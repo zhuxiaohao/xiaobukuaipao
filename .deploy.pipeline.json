@@ -1,0 +1,12 @@
+{
+  "host": "10.1.7.65",
+  "port": 22,
+  "user": "root",
+  "remoteDir": "/opt/otherProject/xiaobukuaipao",
+  "keyPath": ".workbuddy/deploy_ssh/id_ed25519",
+  "sshKeyOnBuild": "/root/.ssh/xiaobu_build",
+  "image": "xiaobu-backend:2.0",
+  "npmRegistry": "https://registry.npmmirror.com",
+  "aptMirror": "mirrors.aliyun.com",
+  "pipIndexUrl": "https://mirrors.aliyun.com/pypi/simple"
+}

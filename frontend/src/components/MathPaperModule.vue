@@ -1,0 +1,830 @@
+<template>
+  <section class="space-y-4">
+    <!-- 根目录级参数化矢量图标库 -->
+    <SpriteDefs />
+
+    <!-- ==================== 视图 A：单元 / 模拟卷选择首页 ==================== -->
+    <template v-if="phase === 'lobby'">
+      <div class="bg-gradient-to-r from-indigo-50 via-sky-50 to-amber-50 border-3 border-indigo-200 rounded-3xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-indigo-600">人教版小学数学（1~6 年级全册）· 平板触控专属</div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-indigo-950 mt-0.5">📝 交互试卷 · {{ currentTermLabel }}</h3>
+            <p class="text-xs font-bold text-stone-500 mt-1">
+              {{ selectedTerm === 'g1_s1' ? '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' : '按人教版真实单元出题 · 分步解析 · 内置大按键键盘支持小数与负数' }}
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              v-if="selectedTerm === 'g1_s1'"
+              type="button"
+              class="btn-bounce px-3 py-2 rounded-xl text-xs font-extrabold border-2"
+              :class="showRuby ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
+              @click="showRuby = !showRuby"
+            >
+              {{ showRuby ? '🔤 拼音开' : '🔤 拼音关' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- 1~6 年级上下册切换栏 -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button
+            v-for="t in ALL_PAPER_TERMS"
+            :key="t.id"
+            type="button"
+            class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+            :class="selectedTerm === t.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white/90 text-stone-600 border-indigo-100 hover:border-indigo-300'"
+            @click="selectedTerm = t.id"
+          >
+            {{ t.label }}
+          </button>
+        </div>
+      </div>
+
+      <!-- 综合模拟卷 + 我的错题本 -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          v-for="m in activeModes"
+          :key="m.id"
+          type="button"
+          class="btn-bounce text-left bg-white border-3 border-amber-300 rounded-3xl p-4 shadow-sm hover:border-amber-400 flex items-center gap-3"
+          @click="startPaper(m.id)"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">
+            {{ m.icon }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-extrabold text-amber-950 text-sm sm:text-base truncate">{{ m.title }}</span>
+              <span v-if="masteryOf(m.id).attempts" class="text-[11px] font-extrabold text-amber-600 shrink-0">
+                {{ '⭐'.repeat(masteryOf(m.id).bestStars || 0) || '已练' }}
+              </span>
+            </div>
+            <div class="text-[11px] font-bold text-stone-500 mt-0.5 truncate">{{ m.desc }}</div>
+            <div v-if="masteryOf(m.id).attempts" class="text-[10px] font-bold text-emerald-600 mt-0.5">
+              最高 {{ masteryOf(m.id).bestPct }}% · 已练 {{ masteryOf(m.id).attempts }} 次
+            </div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="btn-bounce text-left bg-white border-3 border-rose-200 rounded-3xl p-4 shadow-sm hover:border-rose-300 flex items-center gap-3"
+          @click="openMistakeVault"
+        >
+          <div class="w-12 h-12 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-center justify-center text-2xl shrink-0">
+            👾
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="font-extrabold text-rose-900 text-sm sm:text-base">我的错题本</div>
+            <div class="text-[11px] font-bold text-stone-500 mt-0.5">
+              {{ paperMistakeCount > 0 ? `共有 ${paperMistakeCount} 道错题待消灭` : '暂无错题，保持很棒！' }}
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <!-- 单元专项练习 -->
+      <div class="space-y-2">
+        <h4 class="font-extrabold text-stone-700 text-sm px-1">{{ currentTermLabel }} · 按单元专项练习</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <button
+            v-for="u in activeUnits"
+            :key="u.id"
+            type="button"
+            class="btn-bounce text-left bg-white border-2 border-stone-200 hover:border-indigo-300 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between gap-2"
+            @click="startPaper(u.id)"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-2xl shrink-0">{{ u.icon }}</span>
+                <div class="min-w-0">
+                  <div class="text-[10px] font-extrabold text-stone-400">第 {{ u.unit }} 单元</div>
+                  <div class="text-sm font-extrabold text-stone-800 truncate">{{ u.title }}</div>
+                </div>
+              </div>
+              <span v-if="masteryOf(u.id).bestStars" class="text-xs shrink-0">
+                {{ '⭐'.repeat(masteryOf(u.id).bestStars) }}
+              </span>
+            </div>
+            <div class="text-[11px] font-bold text-stone-500 leading-snug">{{ u.desc }}</div>
+            <div class="h-1.5 bg-stone-100 rounded-full overflow-hidden">
+              <div
+                class="h-full bg-emerald-400 rounded-full transition-all"
+                :style="{ width: (masteryOf(u.id).bestPct || 0) + '%' }"
+              ></div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ==================== 视图 B：单题聚焦做题流 ==================== -->
+    <template v-else-if="phase === 'quiz' && currentQ">
+      <!-- 顶部导航条 -->
+      <div class="bg-white border-2 border-indigo-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            class="btn-bounce px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold shrink-0"
+            @click="phase = 'lobby'"
+          >
+            ← 返回
+          </button>
+          <span class="font-extrabold text-indigo-900 text-sm truncate">{{ paperTitle }}</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="btn-bounce px-2.5 py-1.5 rounded-xl text-xs font-bold border"
+            :class="showRuby ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-stone-50 text-stone-500 border-stone-200'"
+            @click="showRuby = !showRuby"
+          >
+            {{ showRuby ? '拼音开' : '拼音关' }}
+          </button>
+          <button
+            type="button"
+            class="btn-bounce px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow-xs"
+            @click="submitPaper"
+          >
+            交卷 ✓
+          </button>
+        </div>
+      </div>
+
+      <!-- 题号胶囊导航 -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button
+          v-for="(qItem, idx) in questions"
+          :key="qItem.id"
+          type="button"
+          class="btn-bounce shrink-0 min-w-[44px] h-11 rounded-xl font-extrabold text-sm border-2 transition"
+          :class="navCapsuleClass(idx)"
+          @click="goTo(idx)"
+        >
+          {{ idx + 1 }}
+        </button>
+      </div>
+
+      <!-- 单题卡片 -->
+      <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+        <!-- 题干与小喇叭朗读 -->
+        <div class="flex items-start gap-3">
+          <button
+            type="button"
+            class="btn-bounce w-12 h-12 rounded-2xl bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-2xl shrink-0"
+            title="点击朗读题目"
+            @click="readCurrentQuestion"
+          >
+            🔊
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 text-[11px] font-extrabold text-indigo-500">
+              <span>第 {{ currentIndex + 1 }} / {{ questions.length }} 题</span>
+              <span class="bg-indigo-50 px-2 py-0.5 rounded-full">第{{ currentQ.unit }}单元</span>
+            </div>
+            <h4 class="text-lg sm:text-xl font-extrabold text-stone-800 mt-1">
+              <RubyText v-if="showRuby" :text="currentQ.title" />
+              <span v-else>{{ currentQ.title }}</span>
+            </h4>
+          </div>
+        </div>
+
+        <!-- 参数化图形展示区 -->
+        <div v-if="currentQ.visual" class="bg-[#FAF6ED] border-2 border-amber-100 rounded-2xl p-3 sm:p-4">
+          <BraceEquationSVG
+            v-if="currentQ.visual.component === 'BraceEquationSVG'"
+            v-bind="currentQ.visual.props"
+          />
+          <ClockSVG
+            v-else-if="currentQ.visual.component === 'ClockSVG'"
+            v-bind="currentQ.visual.props"
+          />
+          <CounterSVG
+            v-else-if="currentQ.visual.component === 'CounterSVG'"
+            v-bind="currentQ.visual.props"
+          />
+          <NumberBondSVG
+            v-else-if="currentQ.visual.component === 'NumberBondSVG'"
+            v-bind="currentQ.visual.props"
+            :slot-values="getCurrentSlots()"
+          />
+          <IsometricCubesSVG
+            v-else-if="currentQ.visual.component === 'IsometricCubesSVG'"
+            v-bind="currentQ.visual.props"
+          />
+          <SceneVisuals
+            v-else
+            :component="currentQ.visual.component"
+            :props-data="currentQ.visual.props"
+          />
+        </div>
+
+        <!-- ==================== 交互区（按 kind 切换） ==================== -->
+        <!-- 1. 槽位填空（内置大键盘输入，绝不唤起系统软键盘） -->
+        <div v-if="currentQ.interaction.kind === 'slots'" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <template v-for="(slot, sIdx) in currentQ.interaction.slots" :key="slot.id">
+              <span
+                v-if="slot.fixedValue !== undefined"
+                class="text-2xl sm:text-3xl font-extrabold text-stone-700 px-1.5"
+              >
+                {{ slot.fixedValue }}
+              </span>
+              <div v-else class="flex flex-col items-center gap-1">
+                <span v-if="currentQ.interaction.slotLabels?.[sIdx]" class="text-[11px] font-bold text-stone-500">
+                  {{ currentQ.interaction.slotLabels[sIdx] }}
+                </span>
+                <button
+                  type="button"
+                  class="btn-bounce min-w-[60px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
+                  :class="
+                    activeSlotIdx === sIdx
+                      ? 'bg-amber-100 border-amber-500 text-amber-900 scale-105 shadow-sm'
+                      : 'bg-sky-50 border-sky-300 text-sky-900'
+                  "
+                  @click="activeSlotIdx = sIdx"
+                >
+                  {{ getCurrentSlots()[sIdx] || (slot.placeholder || '?') }}
+                </button>
+              </div>
+            </template>
+            <span v-if="currentQ.interaction.unitSuffix" class="text-lg font-extrabold text-stone-500">
+              （{{ currentQ.interaction.unitSuffix }}）
+            </span>
+          </div>
+
+          <MathKeypad
+            :keyboard-type="currentQ.interaction.keyboardType || 'digits'"
+            @input="onKeypadInput"
+            @backspace="onKeypadBackspace"
+            @clear="onKeypadClear"
+            @next-slot="focusNextSlot"
+          />
+        </div>
+
+        <!-- 2. 大圆角选择题 -->
+        <div v-else-if="currentQ.interaction.kind === 'choice'" class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+          <button
+            v-for="opt in currentQ.interaction.options"
+            :key="opt.value"
+            type="button"
+            class="btn-bounce min-h-[64px] px-4 py-3 rounded-2xl border-3 text-xl font-extrabold transition"
+            :class="
+              answers[currentQ.id] === opt.value
+                ? 'bg-indigo-500 border-indigo-600 text-white shadow-sm scale-[1.02]'
+                : 'bg-stone-50 border-stone-200 text-stone-800 hover:border-indigo-300'
+            "
+            @click="setAnswer(opt.value)"
+          >
+            {{ opt.label }}
+          </button>
+        </div>
+
+        <!-- 3. 点击配对连线题 -->
+        <MatchPairsBoard
+          v-else-if="currentQ.interaction.kind === 'match_pairs'"
+          :left-items="currentQ.interaction.leftItems"
+          :right-items="currentQ.interaction.rightItems"
+          :model-value="Array.isArray(answers[currentQ.id]) ? answers[currentQ.id] : []"
+          @update:model-value="setAnswer($event)"
+        />
+
+        <!-- 4. 画一画（+ 添一个 / - 减一个） -->
+        <div v-else-if="currentQ.interaction.kind === 'draw_count'" class="space-y-4 max-w-md mx-auto text-center">
+          <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 min-h-[84px] flex items-center justify-center flex-wrap gap-2">
+            <svg
+              v-for="i in drawCurrentCount"
+              :key="i"
+              viewBox="0 0 40 40"
+              class="w-10 h-10 animate-pop"
+            >
+              <use :href="`#mp-icon-${currentQ.interaction.shape}`" />
+            </svg>
+            <span v-if="drawCurrentCount === 0" class="text-xs font-bold text-stone-400">还没有画，点下面「添一个」</span>
+          </div>
+          <div class="flex items-center justify-center gap-4">
+            <button
+              type="button"
+              class="btn-bounce h-14 px-6 rounded-2xl bg-white border-2 border-stone-300 text-base font-extrabold text-stone-700"
+              @click="updateDrawCount(-1)"
+            >
+              − 减一个
+            </button>
+            <span class="text-2xl font-extrabold text-emerald-800 tabular-nums min-w-[40px]">{{ drawCurrentCount }}</span>
+            <button
+              type="button"
+              class="btn-bounce h-14 px-6 rounded-2xl bg-emerald-500 text-white text-base font-extrabold shadow-xs"
+              @click="updateDrawCount(1)"
+            >
+              ＋ 添一个
+            </button>
+          </div>
+        </div>
+
+        <!-- 5. 涂一涂 / 圈一圈（几和第几） -->
+        <div v-else-if="currentQ.interaction.kind === 'paint_ordinal'" class="space-y-3 max-w-md mx-auto text-center">
+          <div class="flex items-center justify-center gap-3 flex-wrap bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4">
+            <button
+              v-for="idx in currentQ.interaction.count"
+              :key="idx"
+              type="button"
+              class="btn-bounce w-14 h-14 rounded-2xl border-3 flex items-center justify-center transition"
+              :class="
+                String(answers[currentQ.id]) === String(idx - 1)
+                  ? 'bg-amber-300 border-amber-500 scale-110 shadow-sm'
+                  : 'bg-white border-stone-200 opacity-50 hover:opacity-80'
+              "
+              @click="setAnswer(String(idx - 1))"
+            >
+              <svg viewBox="0 0 40 40" class="w-10 h-10">
+                <use :href="`#mp-icon-${currentQ.interaction.asset || 'star'}`" />
+              </svg>
+            </button>
+          </div>
+          <div class="flex justify-between text-[11px] font-bold text-stone-400 px-2">
+            <span>← 左边</span>
+            <span class="text-stone-500">从{{ currentQ.interaction.direction === 'left' ? '左' : '右' }}边数，点选那一颗</span>
+            <span>右边 →</span>
+          </div>
+        </div>
+
+        <!-- 6. 计数器拨珠 -->
+        <div v-else-if="currentQ.interaction.kind === 'counter_build'" class="max-w-md mx-auto">
+          <CounterSVG
+            :tens="getCounterVal()[0]"
+            :ones="getCounterVal()[1]"
+            :interactive="true"
+            @update:tens="setCounterVal($event, getCounterVal()[1])"
+            @update:ones="setCounterVal(getCounterVal()[0], $event)"
+          />
+        </div>
+
+        <!-- 上一题 / 下一题 -->
+        <div class="flex items-center justify-between gap-3 pt-2 border-t border-stone-100">
+          <button
+            type="button"
+            class="btn-bounce px-5 h-12 rounded-2xl bg-stone-100 text-stone-700 font-extrabold text-sm disabled:opacity-40"
+            :disabled="currentIndex === 0"
+            @click="goTo(currentIndex - 1)"
+          >
+            ← 上一题
+          </button>
+          <button
+            v-if="currentIndex < questions.length - 1"
+            type="button"
+            class="btn-bounce px-6 h-12 rounded-2xl bg-indigo-500 text-white font-extrabold text-sm shadow-xs"
+            @click="goTo(currentIndex + 1)"
+          >
+            下一题 →
+          </button>
+          <button
+            v-else
+            type="button"
+            class="btn-bounce px-6 h-12 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow-xs"
+            @click="submitPaper"
+          >
+            完成并交卷 🎉
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ==================== 视图 C：交卷结算与错题解析 ==================== -->
+    <template v-else-if="phase === 'result'">
+      <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
+        <div class="text-5xl">{{ resultStars >= 2 ? '🎉' : '💪' }}</div>
+        <h3 class="text-2xl font-extrabold text-stone-800">{{ paperTitle }} · 成绩单</h3>
+        <div class="text-4xl font-extrabold text-amber-500 tracking-wider">
+          {{ '⭐'.repeat(resultStars) }}{{ '☆'.repeat(3 - resultStars) }}
+        </div>
+        <div class="flex items-center justify-center gap-4 text-sm font-extrabold">
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+            答对 {{ resultCorrect }} / {{ questions.length }} 题
+          </span>
+          <span class="bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
+            {{ resultPct }} 分
+          </span>
+          <span v-if="resultReward > 0" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
+            奖励 +{{ resultReward }}⭐
+          </span>
+        </div>
+        <p class="text-sm font-bold text-stone-500">{{ resultMessage }}</p>
+        <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+          <button
+            v-if="wrongQuestionsList.length"
+            type="button"
+            class="btn-bounce px-5 h-12 rounded-2xl bg-rose-500 text-white font-extrabold text-sm shadow-xs"
+            @click="retryWrongOnly"
+          >
+            🔁 只重做错题（{{ wrongQuestionsList.length }}）
+          </button>
+          <button
+            type="button"
+            class="btn-bounce px-5 h-12 rounded-2xl bg-indigo-500 text-white font-extrabold text-sm shadow-xs"
+            @click="startPaper(currentModeId)"
+          >
+            🔄 再来一套新题
+          </button>
+          <button
+            type="button"
+            class="btn-bounce px-5 h-12 rounded-2xl bg-stone-100 text-stone-700 font-extrabold text-sm"
+            @click="phase = 'lobby'"
+          >
+            返回选题
+          </button>
+        </div>
+      </div>
+
+      <!-- 逐题解析（支持切换“只看错题” + 作答对比） -->
+      <div class="flex items-center justify-between px-1">
+        <span class="text-sm font-extrabold text-stone-700">
+          逐题解析（{{ onlyWrongReview ? `错题 ${wrongQuestionsList.length}` : `全部 ${resultDetails.length}` }}）
+        </span>
+        <button
+          v-if="wrongQuestionsList.length"
+          type="button"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          :class="onlyWrongReview ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-600 border-rose-200'"
+          @click="onlyWrongReview = !onlyWrongReview"
+        >
+          {{ onlyWrongReview ? '显示全部' : '只看错题' }}
+        </button>
+      </div>
+      <div class="space-y-2.5">
+        <div
+          v-for="(r, idx) in filteredResultDetails"
+          :key="r.q.id"
+          class="bg-white rounded-2xl border-2 p-4 space-y-2"
+          :class="r.ok ? 'border-emerald-200' : 'border-rose-200'"
+        >
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-extrabold text-sm text-stone-800">
+              <span class="mr-1.5">{{ r.ok ? '✅' : '❌' }}</span>
+              <span>第 {{ r.index + 1 }} 题：{{ r.q.title }}</span>
+            </div>
+            <span
+              class="shrink-0 text-[11px] font-extrabold px-2 py-0.5 rounded-full"
+              :class="r.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'"
+            >
+              {{ r.ok ? '答对啦' : '再看看' }}
+            </span>
+          </div>
+          <div v-if="!r.ok" class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 rounded-lg">
+              你的作答：{{ formatUserAnswer(r.q, r.userVal) }}
+            </span>
+            <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg">
+              正确答案：{{ formatCorrectAnswer(r.q) }}
+            </span>
+          </div>
+          <div class="text-xs font-bold text-stone-600 bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 leading-relaxed">
+            💡 {{ r.q.explanation }}
+          </div>
+        </div>
+      </div>
+    </template>
+  </section>
+</template>
+
+<script setup>
+import { ref, reactive, computed, watch } from 'vue'
+import SpriteDefs from './math-paper/SpriteDefs.vue'
+import RubyText from './math-paper/RubyText.vue'
+import ClockSVG from './math-paper/ClockSVG.vue'
+import BraceEquationSVG from './math-paper/BraceEquationSVG.vue'
+import CounterSVG from './math-paper/CounterSVG.vue'
+import NumberBondSVG from './math-paper/NumberBondSVG.vue'
+import IsometricCubesSVG from './math-paper/IsometricCubesSVG.vue'
+import SceneVisuals from './math-paper/SceneVisuals.vue'
+import MathKeypad from './math-paper/MathKeypad.vue'
+import MatchPairsBoard from './math-paper/MatchPairsBoard.vue'
+import {
+  PAPER_UNITS,
+  PAPER_MODES,
+  generatePaper,
+  gradeQuestion,
+  formatPaperStarRating,
+  formatUserAnswer,
+  formatCorrectAnswer,
+} from '../utils/mathPaper.js'
+import {
+  ALL_PAPER_TERMS,
+  getHigherTermUnits,
+  getHigherTermModes,
+  generateHigherPaper,
+} from '../utils/mathPaperHigher.js'
+import {
+  store,
+  recordStat,
+  rewardStars,
+  addWrongQuestion,
+  recordMathPaperResult,
+  rewardPetFromActivity,
+} from '../store/app.js'
+import { launchConfetti, showToast, switchTab } from '../store/ui.js'
+import { speak, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
+
+const phase = ref('lobby') // lobby | quiz | result
+const initialTerm = ALL_PAPER_TERMS.some((t) => t.id === store.profile?.gradeTerm) ? store.profile.gradeTerm : 'g1_s1'
+const selectedTerm = ref(initialTerm)
+watch(
+  () => store.profile?.gradeTerm,
+  (nextTerm) => {
+    if (phase.value === 'lobby' && nextTerm && ALL_PAPER_TERMS.some((t) => t.id === nextTerm)) {
+      selectedTerm.value = nextTerm
+    }
+  },
+)
+const showRuby = ref(true)
+const currentModeId = ref('u1')
+
+const currentTermLabel = computed(() => ALL_PAPER_TERMS.find((t) => t.id === selectedTerm.value)?.label || '一年级上')
+const activeUnits = computed(() =>
+  selectedTerm.value === 'g1_s1' ? PAPER_UNITS : getHigherTermUnits(selectedTerm.value),
+)
+const activeModes = computed(() =>
+  selectedTerm.value === 'g1_s1' ? PAPER_MODES : getHigherTermModes(selectedTerm.value),
+)
+const paperTitle = ref('')
+const paperAttemptId = ref('')
+const questions = ref([])
+const currentIndex = ref(0)
+const answers = reactive({})
+const activeSlotIdx = ref(0)
+const resultDetails = ref([])
+const resultReward = ref(0)
+const onlyWrongReview = ref(false)
+
+const currentQ = computed(() => questions.value[currentIndex.value] || null)
+
+const paperMistakeCount = computed(() =>
+  (store.profile?.wrongQuestions || []).filter((q) => q.subject === 'math').length,
+)
+
+const filteredResultDetails = computed(() => {
+  const withIdx = resultDetails.value.map((d, index) => ({ ...d, index }))
+  return onlyWrongReview.value ? withIdx.filter((d) => !d.ok) : withIdx
+})
+
+function openMistakeVault() {
+  switchTab('vault', 'monsters')
+}
+
+const resultCorrect = computed(() => resultDetails.value.filter((d) => d.ok).length)
+const resultPct = computed(() =>
+  questions.value.length ? Math.round((resultCorrect.value / questions.value.length) * 100) : 0,
+)
+const resultStars = computed(() => formatPaperStarRating(questions.value.length ? resultCorrect.value / questions.value.length : 0))
+const wrongQuestionsList = computed(() => resultDetails.value.filter((d) => !d.ok).map((d) => d.q))
+
+const resultMessage = computed(() => {
+  if (resultStars.value === 3) return '太厉害了！全盘思路清晰，继续保持！'
+  if (resultStars.value === 2) return '很棒的进步！看看下面几道解析就满分啦！'
+  if (resultStars.value === 1) return '敢于动手挑战就很赞，再试一次会更好！'
+  return '没关系，先听听小喇叭讲解，我们一起再练一次！'
+})
+
+function masteryOf(modeId) {
+  return store.profile?.mathPaperMastery?.[modeId] || { bestPct: 0, bestStars: 0, attempts: 0 }
+}
+
+function initQuestionAnswer(q) {
+  if (!q) return
+  if (q.interaction.kind === 'slots') {
+    answers[q.id] = q.interaction.slots.map((s) => (s.fixedValue !== undefined ? s.fixedValue : ''))
+  } else if (q.interaction.kind === 'draw_count') {
+    answers[q.id] = String(q.interaction.initialCount ?? 0)
+  } else if (q.interaction.kind === 'counter_build') {
+    answers[q.id] = [1, 0]
+  } else if (q.interaction.kind === 'match_pairs') {
+    answers[q.id] = []
+  } else {
+    answers[q.id] = ''
+  }
+}
+
+function focusFirstEditableSlot(q) {
+  if (!q || q.interaction.kind !== 'slots') return
+  const idx = q.interaction.slots.findIndex((s) => s.fixedValue === undefined)
+  activeSlotIdx.value = idx >= 0 ? idx : 0
+}
+
+function startPaper(modeId) {
+  playClickSfx()
+  const paper = selectedTerm.value === 'g1_s1'
+    ? generatePaper(modeId)
+    : generateHigherPaper(selectedTerm.value, modeId)
+  currentModeId.value = modeId
+  paperTitle.value = paper.title
+  paperAttemptId.value = `${modeId}_${Date.now()}`
+  questions.value = paper.questions
+  for (const k of Object.keys(answers)) delete answers[k]
+  for (const q of paper.questions) initQuestionAnswer(q)
+  currentIndex.value = 0
+  focusFirstEditableSlot(paper.questions[0])
+  phase.value = 'quiz'
+}
+
+function retryWrongOnly() {
+  const list = wrongQuestionsList.value
+  if (!list.length) return
+  questions.value = list
+  paperAttemptId.value = `${currentModeId.value}_retry_${Date.now()}`
+  for (const k of Object.keys(answers)) delete answers[k]
+  for (const q of list) initQuestionAnswer(q)
+  currentIndex.value = 0
+  focusFirstEditableSlot(list[0])
+  phase.value = 'quiz'
+}
+
+function goTo(idx) {
+  if (idx < 0 || idx >= questions.value.length) return
+  currentIndex.value = idx
+  focusFirstEditableSlot(questions.value[idx])
+}
+
+function isAnswered(q) {
+  const v = answers[q.id]
+  if (q.interaction.kind === 'slots') {
+    return q.interaction.slots.every((s, i) => s.fixedValue !== undefined || (Array.isArray(v) && v[i] !== ''))
+  }
+  if (q.interaction.kind === 'match_pairs') {
+    return Array.isArray(v) && v.length === q.interaction.leftItems.length
+  }
+  if (q.interaction.kind === 'counter_build') {
+    return Array.isArray(v) && (v[0] > 0 || v[1] > 0)
+  }
+  return v !== '' && v !== undefined
+}
+
+function navCapsuleClass(idx) {
+  const q = questions.value[idx]
+  if (idx === currentIndex.value) return 'bg-indigo-500 text-white border-indigo-600 shadow-xs'
+  if (q && isAnswered(q)) return 'bg-emerald-50 text-emerald-700 border-emerald-300'
+  return 'bg-white text-stone-500 border-stone-200'
+}
+
+function readCurrentQuestion() {
+  if (!currentQ.value) return
+  speak(currentQ.value.ttsText || currentQ.value.title, 'zh-CN', 0.85)
+}
+
+function getCurrentSlots() {
+  if (!currentQ.value) return []
+  if (!Array.isArray(answers[currentQ.value.id])) initQuestionAnswer(currentQ.value)
+  return answers[currentQ.value.id]
+}
+
+function setAnswer(val) {
+  if (!currentQ.value) return
+  playClickSfx()
+  answers[currentQ.value.id] = val
+}
+
+// 槽位内置键盘输入（输入运算符或满 2 位自动跳下一个空位）
+function onKeypadInput(ch) {
+  const q = currentQ.value
+  if (!q || q.interaction.kind !== 'slots') return
+  const slots = q.interaction.slots
+  const arr = [...getCurrentSlots()]
+  let idx = activeSlotIdx.value
+  if (slots[idx]?.fixedValue !== undefined) {
+    idx = slots.findIndex((s) => s.fixedValue === undefined)
+    if (idx < 0) return
+    activeSlotIdx.value = idx
+  }
+  const slot = slots[idx]
+  if (['+', '-', '>', '<', '='].includes(ch) && q.interaction.keyboardType !== 'decimal') {
+    arr[idx] = ch
+  } else if (q.interaction.keyboardType === 'decimal') {
+    const cur = String(arr[idx] || '')
+    if (ch === '-') {
+      arr[idx] = cur.startsWith('-') ? cur.slice(1) : `-${cur}`
+    } else if (ch === '.') {
+      arr[idx] = cur.includes('.') ? cur : `${cur || '0'}.`
+    } else {
+      arr[idx] = cur.length >= 6 ? ch : cur + ch
+    }
+  } else {
+    // 大按键数字输入（高年级最多支持 6 位整数）
+    const cur = slot.slotType === 'operator' ? '' : String(arr[idx] || '')
+    const maxLen = selectedTerm.value === 'g1_s1' ? 2 : 6
+    arr[idx] = cur.length >= maxLen ? ch : cur + ch
+  }
+  answers[q.id] = arr
+  playClickSfx()
+
+  // 自动跳转下一个空位（仅当填了运算符或比大小）
+  if (q.interaction.keyboardType !== 'decimal' && (slot.slotType === 'operator' || ['+', '-', '>', '<', '='].includes(ch))) {
+    const nextIdx = slots.findIndex((s, i) => i > idx && s.fixedValue === undefined)
+    if (nextIdx >= 0) activeSlotIdx.value = nextIdx
+  }
+}
+
+function onKeypadBackspace() {
+  const q = currentQ.value
+  if (!q || q.interaction.kind !== 'slots') return
+  const arr = [...getCurrentSlots()]
+  const cur = String(arr[activeSlotIdx.value] || '')
+  arr[activeSlotIdx.value] = cur.slice(0, -1)
+  answers[q.id] = arr
+}
+
+function onKeypadClear() {
+  const q = currentQ.value
+  if (!q || q.interaction.kind !== 'slots') return
+  const arr = [...getCurrentSlots()]
+  arr[activeSlotIdx.value] = ''
+  answers[q.id] = arr
+}
+
+function focusNextSlot() {
+  const q = currentQ.value
+  if (!q || q.interaction.kind !== 'slots') return
+  const slots = q.interaction.slots
+  let next = slots.findIndex((s, i) => i > activeSlotIdx.value && s.fixedValue === undefined)
+  if (next < 0) next = slots.findIndex((s) => s.fixedValue === undefined)
+  if (next >= 0) activeSlotIdx.value = next
+}
+
+// 画一画
+const drawCurrentCount = computed(() => {
+  if (!currentQ.value) return 0
+  return Math.max(0, Number(answers[currentQ.value.id]) || 0)
+})
+function updateDrawCount(delta) {
+  const q = currentQ.value
+  if (!q) return
+  const next = Math.max(q.interaction.min ?? 0, Math.min(q.interaction.max ?? 12, drawCurrentCount.value + delta))
+  answers[q.id] = String(next)
+  playClickSfx()
+}
+
+// 计数器拨珠
+function getCounterVal() {
+  if (!currentQ.value) return [1, 0]
+  const v = answers[currentQ.value.id]
+  return Array.isArray(v) ? v : [1, 0]
+}
+function setCounterVal(tens, ones) {
+  if (!currentQ.value) return
+  answers[currentQ.value.id] = [tens, ones]
+  playClickSfx()
+}
+
+// 交卷与统一结算（走现有 store/app.js 幂等发奖 + 错题怪兽本）
+function submitPaper() {
+  const details = questions.value.map((q) => {
+    const ok = gradeQuestion(q, answers[q.id])
+    recordStat('math', ok)
+    if (!ok) {
+      addWrongQuestion({
+        type: '数学互动卷',
+        subject: 'math',
+        prompt: q.title,
+        answer: (q.answer?.validSets?.[0] || []).join(' '),
+      })
+    }
+    return { q, ok, userVal: answers[q.id] }
+  })
+  resultDetails.value = details
+  onlyWrongReview.value = false
+  const correct = details.filter((d) => d.ok).length
+  const pct = questions.value.length ? Math.round((correct / questions.value.length) * 100) : 0
+  const stars = formatPaperStarRating(questions.value.length ? correct / questions.value.length : 0)
+
+  // 记录各单元/模拟卷掌握度
+  recordMathPaperResult(currentModeId.value, pct, stars, questions.value.length)
+
+  // 幂等发放星星奖励（每答对 1 题 1⭐，至少 1⭐，封顶 10⭐）
+  const reward = correct > 0 ? Math.min(10, Math.max(2, correct)) : 0
+  resultReward.value = reward
+  if (reward > 0) {
+    rewardStars(reward, 'math', {
+      refKey: `math_paper:${paperAttemptId.value}`,
+      reason: `数学互动卷：${paperTitle.value}（${correct}/${questions.value.length}）`,
+      skillTrack: 'math',
+      skipPetExp: true,
+    })
+  }
+  // 联动小步龙：发放经验（保底 10 EXP）并掉落 1 个数学小果
+  rewardPetFromActivity({
+    rawExp: Math.max(10, Math.round(pct * 0.4)),
+    subject: 'math',
+    moodDelta: 10,
+  })
+
+  phase.value = 'result'
+  if (stars >= 2) {
+    playCelebrateSound()
+    launchConfetti()
+  } else if (correct > 0) {
+    playCorrectSound()
+  } else {
+    playWrongSound()
+  }
+  showToast(`交卷成功！得分 ${pct} 分`)
+}
+</script>

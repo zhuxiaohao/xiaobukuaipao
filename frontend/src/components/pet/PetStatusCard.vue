@@ -1,0 +1,178 @@
+<template>
+  <div class="bg-white border-2 border-emerald-200 rounded-3xl p-4 relative select-none">
+    <div class="flex items-center gap-3">
+      <!-- 左侧头像区（点击摸摸头） -->
+      <div class="relative shrink-0">
+        <!-- 鼓励气泡 -->
+        <div
+          v-if="bubbleText"
+          class="absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm z-20 animate-pop"
+        >
+          {{ bubbleText }}
+        </div>
+        <!-- 经验飘字 -->
+        <div
+          v-if="floatExpText"
+          class="absolute -top-4 left-1/2 whitespace-nowrap text-xs font-extrabold text-emerald-600 z-20 pointer-events-none pet-float-up"
+        >
+          {{ floatExpText }}
+        </div>
+
+        <button
+          type="button"
+          class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border-2 border-emerald-100 flex items-center justify-center p-1 cursor-pointer focus:outline-none touch-manipulation"
+          title="点我摸摸头"
+          @click="onTouchPet"
+        >
+          <img
+            :src="pet.assetUrl"
+            :alt="pet.title"
+            class="w-full h-full object-contain pointer-events-none"
+            :class="animClass"
+            draggable="false"
+          />
+        </button>
+      </div>
+
+      <!-- 中间信息区 -->
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-emerald-900 text-sm truncate">
+            {{ pet.name }} · {{ pet.title }}
+          </span>
+          <div class="flex items-center gap-1 shrink-0">
+            <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+              Lv.{{ pet.level }}
+            </span>
+            <button
+              type="button"
+              class="btn-bounce text-[11px] font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-2 py-0.5 rounded-full"
+              @click="showGallery = true"
+            >
+              图鉴
+            </button>
+          </div>
+        </div>
+
+        <!-- 平滑经验条 -->
+        <div class="h-2.5 bg-emerald-100 rounded-full overflow-hidden mt-2">
+          <div
+            class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500 ease-out"
+            :style="{ width: pet.progress + '%' }"
+          ></div>
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 gap-2">
+          <span class="text-[11px] font-bold text-stone-400 truncate">
+            {{ pet.isMax ? '已达最高等级' : `还差 ${pet.nextExp} 经验升级` }}
+          </span>
+          <button
+            type="button"
+            class="btn-bounce text-[11px] font-extrabold px-2.5 py-1.5 min-h-[32px] rounded-xl shrink-0"
+            :class="canFeed ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-400'"
+            @click="onFeed"
+          >
+            {{ feedBtnText }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部状态栏 -->
+    <div class="flex items-center justify-between gap-2 mt-2.5 text-[11px] font-bold text-stone-400">
+      <span class="truncate">{{ pet.desc }}</span>
+      <span class="flex items-center gap-1.5 shrink-0">
+        <span>心情 {{ pet.mood }}</span>
+        <span
+          v-if="pet.moodBonus"
+          class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold"
+        >
+          经验×1.2
+        </span>
+      </span>
+    </div>
+
+    <!-- 进化图鉴弹窗 -->
+    <EvolutionGalleryModal
+      :visible="showGallery"
+      :pet="pet"
+      @close="showGallery = false"
+    />
+  </div>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import './petAnimations.css'
+import EvolutionGalleryModal from './EvolutionGalleryModal.vue'
+import { store, petState, feedPet, petTouchHead, todayStr } from '../../store/app.js'
+import { PET_TOUCH_QUOTES, PET_FOOD_DEFS } from '../../utils/petEngine.js'
+import { showToast } from '../../store/ui.js'
+import { playClickSfx, playCorrectSound } from '../../utils/audio.js'
+
+const pet = petState
+const showGallery = ref(false)
+const animClass = ref('pet-idle-float')
+const bubbleText = ref('')
+const floatExpText = ref('')
+let bubbleTimer = null
+let animTimer = null
+let floatTimer = null
+
+const fedToday = computed(() => store.profile?.pet?.lastFedDate === todayStr())
+const availFood = computed(() => PET_FOOD_DEFS.find((f) => (pet.value.inventory?.[f.code] || 0) > 0))
+const canFeed = computed(() => !!availFood.value || !fedToday.value)
+
+const feedBtnText = computed(() => {
+  if (availFood.value) {
+    const cnt = pet.value.inventory[availFood.value.code]
+    return `${availFood.value.emoji} 喂${availFood.value.name.slice(2)} (×${cnt})`
+  }
+  if (!fedToday.value) return '🍎 每日喂食'
+  return '今日已喂'
+})
+
+function triggerAnim(cls, ms = 560) {
+  animClass.value = cls
+  clearTimeout(animTimer)
+  animTimer = setTimeout(() => {
+    animClass.value = 'pet-idle-float'
+  }, ms)
+}
+
+function showBubble(msg) {
+  bubbleText.value = msg
+  clearTimeout(bubbleTimer)
+  bubbleTimer = setTimeout(() => {
+    bubbleText.value = ''
+  }, 2000)
+}
+
+function showFloatExp(msg) {
+  floatExpText.value = msg
+  clearTimeout(floatTimer)
+  floatTimer = setTimeout(() => {
+    floatExpText.value = ''
+  }, 1150)
+}
+
+function onTouchPet() {
+  playClickSfx()
+  triggerAnim('pet-wiggle', 420)
+  const res = petTouchHead()
+  const quote = PET_TOUCH_QUOTES[Math.floor(Math.random() * PET_TOUCH_QUOTES.length)]
+  showBubble(res.moodGained ? `${quote} 心情+5` : quote)
+}
+
+function onFeed() {
+  const res = feedPet()
+  if (!res.ok) {
+    showToast(res.reason || '今天已经喂过啦')
+    return
+  }
+  playCorrectSound()
+  triggerAnim('pet-bounce', 560)
+  showFloatExp(`+${res.expGained} EXP${res.moodBonus ? ' (×1.2)' : ''}`)
+  showBubble(res.mode === 'food' ? `真好吃！${res.food.name}` : '吃饱啦，充满能量！')
+}
+</script>

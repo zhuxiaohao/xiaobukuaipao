@@ -1,0 +1,37 @@
+# 裸机部署参考：Nginx 反向代理（把 study.yourdomain.com 换成你的域名）
+# HTTPS 证书可用 certbot 申请；后端 node backend/server/index.mjs 监听 127.0.0.1:8787
+
+server {
+    listen 80;
+    server_name study.yourdomain.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name study.yourdomain.com;
+
+    ssl_certificate     /etc/letsencrypt/live/study.yourdomain.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/study.yourdomain.com/privkey.pem;
+
+    client_max_body_size 16m;
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # 学生端、管理后台 /admin/、/manage-api/*（增量同步与内容包）、/audio/* 全部由后端托管
+    location / {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+    }
+
+    # 若同时使用 PocketBase 云端账号模式，可补充：
+    # location ~ ^/(api|_)/ {
+    #     proxy_pass http://127.0.0.1:8090;
+    #     proxy_set_header Host $host;
+    # }
+}

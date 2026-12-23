@@ -1,0 +1,18 @@
+# 裸机部署参考：Caddy 反向代理（把 study.yourdomain.com 换成你的域名）
+# Caddy 自动申请 HTTPS 证书；后端 node backend/server/index.mjs 监听 127.0.0.1:8787
+study.yourdomain.com {
+	encode zstd gzip
+
+	# 若同时使用 PocketBase 云端账号模式，保留下面两段并改为实际地址
+	# handle /api/* {
+	# 	reverse_proxy 127.0.0.1:8090
+	# }
+	# handle /_/* {
+	# 	reverse_proxy 127.0.0.1:8090
+	# }
+
+	# 学生端 PWA、管理后台 /admin/、/manage-api/*、/audio/* 全部由后端服务提供
+	handle {
+		reverse_proxy 127.0.0.1:8787
+	}
+}

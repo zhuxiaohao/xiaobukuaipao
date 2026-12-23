@@ -1,0 +1,6552 @@
+[
+  {
+    "key": "dict_一",
+    "text": "一，一",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_二",
+    "text": "二，二",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_三",
+    "text": "三，三",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_上",
+    "text": "上，上",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_口",
+    "text": "口，口",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_耳",
+    "text": "耳，耳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_目",
+    "text": "目，目",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_手",
+    "text": "手，手",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_日",
+    "text": "日，日",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_火",
+    "text": "火，火",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_田",
+    "text": "田，田",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_禾",
+    "text": "禾，禾",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_六",
+    "text": "六，六",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_七",
+    "text": "七，七",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_八",
+    "text": "八，八",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_十",
+    "text": "十，十",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_九",
+    "text": "九，九",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_王",
+    "text": "王，王",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_午",
+    "text": "午，午",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_下",
+    "text": "下，下",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_去",
+    "text": "去，去",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_年",
+    "text": "年，年",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_了",
+    "text": "了，了",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_子",
+    "text": "子，子",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_大",
+    "text": "大，大",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_人",
+    "text": "人，人",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_可",
+    "text": "可，可",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_叶",
+    "text": "叶，叶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_东",
+    "text": "东，东",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_西",
+    "text": "西，西",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_竹",
+    "text": "竹，竹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_马",
+    "text": "马，马",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_牙",
+    "text": "牙，牙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_用",
+    "text": "用，用",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_几",
+    "text": "几，几",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_四",
+    "text": "四，四",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_小",
+    "text": "小，小",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_鸟",
+    "text": "鸟，鸟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_是",
+    "text": "是，是",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_天",
+    "text": "天，天",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_女",
+    "text": "女，女",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_开",
+    "text": "开，开",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_关",
+    "text": "关，关",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_先",
+    "text": "先，先",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_云",
+    "text": "云，云",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_雨",
+    "text": "雨，雨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_虫",
+    "text": "虫，虫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_山",
+    "text": "山，山",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_水",
+    "text": "水，水",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_力",
+    "text": "力，力",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_男",
+    "text": "男，男",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_土",
+    "text": "土，土",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_木",
+    "text": "木，木",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_心",
+    "text": "心，心",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_尺",
+    "text": "尺，尺",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_本",
+    "text": "本，本",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_刀",
+    "text": "刀，刀",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_不",
+    "text": "不，不",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_少",
+    "text": "少，少",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_中",
+    "text": "中，中",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_五",
+    "text": "五，五",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_风",
+    "text": "风，风",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_立",
+    "text": "立，立",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_正",
+    "text": "正，正",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_工",
+    "text": "工，工",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_厂",
+    "text": "厂，厂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_门",
+    "text": "门，门",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_卫",
+    "text": "卫，卫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_月",
+    "text": "月，月",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_儿",
+    "text": "儿，儿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_头",
+    "text": "头，头",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_里",
+    "text": "里，里",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_见",
+    "text": "见，见",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_在",
+    "text": "在，在",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_我",
+    "text": "我，我",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_左",
+    "text": "左，左",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_右",
+    "text": "右，右",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_和",
+    "text": "和，和",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_也",
+    "text": "也，也",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_又",
+    "text": "又，又",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_才",
+    "text": "才，才",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_爸",
+    "text": "爸，爸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_妈",
+    "text": "妈，妈",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_比",
+    "text": "比，比",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_巴",
+    "text": "巴，巴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_长",
+    "text": "长，长",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_公",
+    "text": "公，公",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_只",
+    "text": "只，只",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_个",
+    "text": "个，个",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_多",
+    "text": "多，多",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_石",
+    "text": "石，石",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_出",
+    "text": "出，出",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_来",
+    "text": "来，来",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_半",
+    "text": "半，半",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_你",
+    "text": "你，你",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_有",
+    "text": "有，有",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_牛",
+    "text": "牛，牛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_羊",
+    "text": "羊，羊",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_果",
+    "text": "果，果",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_白",
+    "text": "白，白",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_一",
+    "text": "一",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_二",
+    "text": "二",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_三",
+    "text": "三",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_上",
+    "text": "上",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_口",
+    "text": "口",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_耳",
+    "text": "耳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_目",
+    "text": "目",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_手",
+    "text": "手",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_日",
+    "text": "日",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_火",
+    "text": "火",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_田",
+    "text": "田",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_禾",
+    "text": "禾",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_六",
+    "text": "六",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_七",
+    "text": "七",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_八",
+    "text": "八",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_十",
+    "text": "十",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_九",
+    "text": "九",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_王",
+    "text": "王",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_午",
+    "text": "午",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_下",
+    "text": "下",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_去",
+    "text": "去",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_年",
+    "text": "年",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_了",
+    "text": "了",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_子",
+    "text": "子",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_大",
+    "text": "大",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_人",
+    "text": "人",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_可",
+    "text": "可",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_叶",
+    "text": "叶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_东",
+    "text": "东",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_西",
+    "text": "西",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_竹",
+    "text": "竹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_马",
+    "text": "马",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_牙",
+    "text": "牙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_用",
+    "text": "用",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_几",
+    "text": "几",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_四",
+    "text": "四",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_小",
+    "text": "小",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_鸟",
+    "text": "鸟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_是",
+    "text": "是",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_天",
+    "text": "天",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_女",
+    "text": "女",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_开",
+    "text": "开",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_关",
+    "text": "关",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_先",
+    "text": "先",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_云",
+    "text": "云",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_雨",
+    "text": "雨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_虫",
+    "text": "虫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_山",
+    "text": "山",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_水",
+    "text": "水",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_力",
+    "text": "力",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_男",
+    "text": "男",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_土",
+    "text": "土",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_木",
+    "text": "木",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_心",
+    "text": "心",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_尺",
+    "text": "尺",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_本",
+    "text": "本",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_刀",
+    "text": "刀",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_不",
+    "text": "不",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_少",
+    "text": "少",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_中",
+    "text": "中",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_五",
+    "text": "五",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_风",
+    "text": "风",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_立",
+    "text": "立",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_正",
+    "text": "正",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_工",
+    "text": "工",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_厂",
+    "text": "厂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_门",
+    "text": "门",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_卫",
+    "text": "卫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_月",
+    "text": "月",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_儿",
+    "text": "儿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_头",
+    "text": "头",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_里",
+    "text": "里",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_见",
+    "text": "见",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_在",
+    "text": "在",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_我",
+    "text": "我",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_左",
+    "text": "左",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_右",
+    "text": "右",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_和",
+    "text": "和",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_也",
+    "text": "也",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_又",
+    "text": "又",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_才",
+    "text": "才",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_爸",
+    "text": "爸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_妈",
+    "text": "妈",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_比",
+    "text": "比",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_巴",
+    "text": "巴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_长",
+    "text": "长",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_公",
+    "text": "公",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_只",
+    "text": "只",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_个",
+    "text": "个",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_多",
+    "text": "多",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_石",
+    "text": "石",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_出",
+    "text": "出",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_来",
+    "text": "来",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_半",
+    "text": "半",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_你",
+    "text": "你",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_有",
+    "text": "有",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_牛",
+    "text": "牛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_羊",
+    "text": "羊",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_果",
+    "text": "果",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_白",
+    "text": "白",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_国",
+    "text": "国",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_爱",
+    "text": "爱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_们",
+    "text": "们",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_的",
+    "text": "的",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_祖",
+    "text": "祖",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_学",
+    "text": "学",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_生",
+    "text": "生",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_语",
+    "text": "语",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_文",
+    "text": "文",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_地",
+    "text": "地",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_他",
+    "text": "他",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_快",
+    "text": "快",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_乐",
+    "text": "乐",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_读",
+    "text": "读",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_书",
+    "text": "书",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吧",
+    "text": "吧",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "en_hello",
+    "text": "hello",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hi",
+    "text": "hi",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_goodbye",
+    "text": "goodbye",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bye",
+    "text": "bye",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_book",
+    "text": "book",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ruler",
+    "text": "ruler",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pencil",
+    "text": "pencil",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_schoolbag",
+    "text": "schoolbag",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_teacher",
+    "text": "teacher",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_i",
+    "text": "I",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_have",
+    "text": "have",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_a",
+    "text": "a",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_face",
+    "text": "face",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ear",
+    "text": "ear",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eye",
+    "text": "eye",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_nose",
+    "text": "nose",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mouth",
+    "text": "mouth",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_this",
+    "text": "this",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_is",
+    "text": "is",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_my",
+    "text": "my",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dog",
+    "text": "dog",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bird",
+    "text": "bird",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tiger",
+    "text": "tiger",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_monkey",
+    "text": "monkey",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cat",
+    "text": "cat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_what",
+    "text": "what",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_it",
+    "text": "it",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_one",
+    "text": "one",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_two",
+    "text": "two",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_three",
+    "text": "three",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_four",
+    "text": "four",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_five",
+    "text": "five",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_six",
+    "text": "six",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_seven",
+    "text": "seven",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eight",
+    "text": "eight",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_nine",
+    "text": "nine",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ten",
+    "text": "ten",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_how",
+    "text": "how",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_many",
+    "text": "many",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_are",
+    "text": "are",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_there",
+    "text": "there",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_black",
+    "text": "black",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_yellow",
+    "text": "yellow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_blue",
+    "text": "blue",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_red",
+    "text": "red",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_green",
+    "text": "green",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_white",
+    "text": "white",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_colour",
+    "text": "colour",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_apple",
+    "text": "apple",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pear",
+    "text": "pear",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_banana",
+    "text": "banana",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_orange",
+    "text": "orange",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_do",
+    "text": "do",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_you",
+    "text": "you",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_like",
+    "text": "like",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_yes",
+    "text": "yes",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_no",
+    "text": "no",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_c",
+    "text": "c",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_a",
+    "text": "a",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_t",
+    "text": "t",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_d",
+    "text": "d",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dad",
+    "text": "dad",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_b",
+    "text": "b",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_e",
+    "text": "e",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bed",
+    "text": "bed",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_p",
+    "text": "p",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_n",
+    "text": "n",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pen",
+    "text": "pen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_i",
+    "text": "i",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_g",
+    "text": "g",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pig",
+    "text": "pig",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_s",
+    "text": "s",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sit",
+    "text": "sit",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_o",
+    "text": "o",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_x",
+    "text": "x",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_box",
+    "text": "box",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_u",
+    "text": "u",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sun",
+    "text": "sun",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cup",
+    "text": "cup",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bus",
+    "text": "bus",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_m",
+    "text": "m",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_map",
+    "text": "map",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "poem_咏鹅",
+    "text": "《咏鹅》，唐，骆宾王。鹅，鹅，鹅，曲项向天歌。白毛浮绿水，红掌拨清波。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_江南",
+    "text": "《江南》，汉乐府。江南可采莲，莲叶何田田。鱼戏莲叶间。鱼戏莲叶东，鱼戏莲叶西，鱼戏莲叶南，鱼戏莲叶北。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_画",
+    "text": "《画》，佚名。远看山有色，近听水无声。春去花还在，人来鸟不惊。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_悯农（其二）",
+    "text": "《悯农（其二）》，唐，李绅。锄禾日当午，汗滴禾下土。谁知盘中餐，粒粒皆辛苦。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_古朗月行（节选）",
+    "text": "《古朗月行（节选）》，唐，李白。小时不识月，呼作白玉盘。又疑瑶台镜，飞在青云端。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_风",
+    "text": "《风》，唐，李峤。解落三秋叶，能开二月花。过江千尺浪，入竹万竿斜。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_春",
+    "text": "春，春",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_冬",
+    "text": "冬，冬",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吹",
+    "text": "吹，吹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_花",
+    "text": "花，花",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_飞",
+    "text": "飞，飞",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_入",
+    "text": "入，入",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_什",
+    "text": "什，什",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_么",
+    "text": "么，么",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_古",
+    "text": "古，古",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_胡",
+    "text": "胡，胡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_双",
+    "text": "双，双",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_言",
+    "text": "言，言",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_青",
+    "text": "青，青",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_清",
+    "text": "清，清",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_晴",
+    "text": "晴，晴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_苗",
+    "text": "苗，苗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_请",
+    "text": "请，请",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_生",
+    "text": "生，生",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_字",
+    "text": "字，字",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_红",
+    "text": "红，红",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_动",
+    "text": "动，动",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_万",
+    "text": "万，万",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_无",
+    "text": "无，无",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_明",
+    "text": "明，明",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_文",
+    "text": "文，文",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_卡",
+    "text": "卡，卡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_片",
+    "text": "片，片",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_合",
+    "text": "合，合",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_共",
+    "text": "共，共",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_产",
+    "text": "产，产",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_党",
+    "text": "党，党",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_太",
+    "text": "太，太",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_阳",
+    "text": "阳，阳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_光",
+    "text": "光，光",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_井",
+    "text": "井，井",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_主",
+    "text": "主，主",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_江",
+    "text": "江，江",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_住",
+    "text": "住，住",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_方",
+    "text": "方，方",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_后",
+    "text": "后，后",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_告",
+    "text": "告，告",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_的",
+    "text": "的，的",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_会",
+    "text": "会，会",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_北",
+    "text": "北，北",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_京",
+    "text": "京，京",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_广",
+    "text": "广，广",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_写",
+    "text": "写，写",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_认",
+    "text": "认，认",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_走",
+    "text": "走，走",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_河",
+    "text": "河，河",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_说",
+    "text": "说，说",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_让",
+    "text": "让，让",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_自",
+    "text": "自，自",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_己",
+    "text": "己，己",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_从",
+    "text": "从，从",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_好",
+    "text": "好，好",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_们",
+    "text": "们，们",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_叫",
+    "text": "叫，叫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_他",
+    "text": "他，他",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_回",
+    "text": "回，回",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_快",
+    "text": "快，快",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_乐",
+    "text": "乐，乐",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_当",
+    "text": "当，当",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_书",
+    "text": "书，书",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_画",
+    "text": "画，画",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_毛",
+    "text": "毛，毛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_止",
+    "text": "止，止",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_斤",
+    "text": "斤，斤",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_寸",
+    "text": "寸，寸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_丁",
+    "text": "丁，丁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_千",
+    "text": "千，千",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_旦",
+    "text": "旦，旦",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_思",
+    "text": "思，思",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_床",
+    "text": "床，床",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_前",
+    "text": "前，前",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_地",
+    "text": "地，地",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_故",
+    "text": "故，故",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_乡",
+    "text": "乡，乡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_色",
+    "text": "色，色",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_把",
+    "text": "把，把",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_讲",
+    "text": "讲，讲",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_样",
+    "text": "样，样",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_笑",
+    "text": "笑，笑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_再",
+    "text": "再，再",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_节",
+    "text": "节，节",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_米",
+    "text": "米，米",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_间",
+    "text": "间，间",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_分",
+    "text": "分，分",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吃",
+    "text": "吃，吃",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_肉",
+    "text": "肉，肉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_册",
+    "text": "册，册",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_支",
+    "text": "支，支",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_电",
+    "text": "电，电",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_衣",
+    "text": "衣，衣",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_物",
+    "text": "物，物",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_造",
+    "text": "造，造",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_运",
+    "text": "运，运",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_欢",
+    "text": "欢，欢",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_房",
+    "text": "房，房",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_网",
+    "text": "网，网",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_对",
+    "text": "对，对",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_今",
+    "text": "今，今",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_雪",
+    "text": "雪，雪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_细",
+    "text": "细，细",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_夕",
+    "text": "夕，夕",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_语",
+    "text": "语，语",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_打",
+    "text": "打，打",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_皮",
+    "text": "皮，皮",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_跑",
+    "text": "跑，跑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_足",
+    "text": "足，足",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_沙",
+    "text": "沙，沙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_包",
+    "text": "包，包",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_近",
+    "text": "近，近",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_习",
+    "text": "习，习",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_远",
+    "text": "远，远",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_学",
+    "text": "学，学",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_玉",
+    "text": "玉，玉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_义",
+    "text": "义，义",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_饱",
+    "text": "饱，饱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_抱",
+    "text": "抱，抱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_首",
+    "text": "首，首",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_池",
+    "text": "池，池",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_采",
+    "text": "采，采",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_尖",
+    "text": "尖，尖",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_角",
+    "text": "角，角",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_早",
+    "text": "早，早",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_玩",
+    "text": "玩，玩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_眼",
+    "text": "眼，眼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_泪",
+    "text": "泪，泪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_它",
+    "text": "它，它",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_贝",
+    "text": "贝，贝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_气",
+    "text": "气，气",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_机",
+    "text": "机，机",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_台",
+    "text": "台，台",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_唱",
+    "text": "唱，唱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_伞",
+    "text": "伞，伞",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_朵",
+    "text": "朵，朵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_美",
+    "text": "美，美",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_这",
+    "text": "这，这",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_看",
+    "text": "看，看",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_鱼",
+    "text": "鱼，鱼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_面",
+    "text": "面，面",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_问",
+    "text": "问，问",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_加",
+    "text": "加，加",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_豆",
+    "text": "豆，豆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_斗",
+    "text": "斗，斗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_笔",
+    "text": "笔，笔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_知",
+    "text": "知，知",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_道",
+    "text": "道，道",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_放",
+    "text": "放，放",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_平",
+    "text": "平，平",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_安",
+    "text": "安，安",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_元",
+    "text": "元，元",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_灯",
+    "text": "灯，灯",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_车",
+    "text": "车，车",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_站",
+    "text": "站，站",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_坐",
+    "text": "坐，坐",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_老",
+    "text": "老，老",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_师",
+    "text": "师，师",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_国",
+    "text": "国，国",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_都",
+    "text": "都，都",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_百",
+    "text": "百，百",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_听",
+    "text": "听，听",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_时",
+    "text": "时，时",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_点",
+    "text": "点，点",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_林",
+    "text": "林，林",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_高",
+    "text": "高，高",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_兴",
+    "text": "兴，兴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_着",
+    "text": "着，着",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_往",
+    "text": "往，往",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_瓜",
+    "text": "瓜，瓜",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_兔",
+    "text": "兔，兔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_进",
+    "text": "进，进",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_巾",
+    "text": "巾，巾",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_洗",
+    "text": "洗，洗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_她",
+    "text": "她，她",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_空",
+    "text": "空，空",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_还",
+    "text": "还，还",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_干",
+    "text": "干，干",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_身",
+    "text": "身，身",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_星",
+    "text": "星，星",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_久",
+    "text": "久，久",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吓",
+    "text": "吓，吓",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_为",
+    "text": "为，为",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_怕",
+    "text": "怕，怕",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_家",
+    "text": "家，家",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_象",
+    "text": "象，象",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_没",
+    "text": "没，没",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_到",
+    "text": "到，到",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_向",
+    "text": "向，向",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_边",
+    "text": "边，边",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_行",
+    "text": "行，行",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_草",
+    "text": "草，草",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_赶",
+    "text": "赶，赶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_过",
+    "text": "过，过",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_找",
+    "text": "找，找",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_页",
+    "text": "页，页",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_户",
+    "text": "户，户",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_交",
+    "text": "交，交",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_父",
+    "text": "父，父",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_春",
+    "text": "春",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_冬",
+    "text": "冬",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吹",
+    "text": "吹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_花",
+    "text": "花",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_飞",
+    "text": "飞",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_入",
+    "text": "入",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_什",
+    "text": "什",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_么",
+    "text": "么",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_古",
+    "text": "古",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_胡",
+    "text": "胡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_双",
+    "text": "双",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_言",
+    "text": "言",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_青",
+    "text": "青",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_清",
+    "text": "清",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_晴",
+    "text": "晴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_苗",
+    "text": "苗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_请",
+    "text": "请",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_字",
+    "text": "字",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_红",
+    "text": "红",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_动",
+    "text": "动",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_万",
+    "text": "万",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_无",
+    "text": "无",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_明",
+    "text": "明",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_卡",
+    "text": "卡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_片",
+    "text": "片",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_合",
+    "text": "合",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_共",
+    "text": "共",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_产",
+    "text": "产",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_党",
+    "text": "党",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_太",
+    "text": "太",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_阳",
+    "text": "阳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_光",
+    "text": "光",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_井",
+    "text": "井",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_主",
+    "text": "主",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_江",
+    "text": "江",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_住",
+    "text": "住",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_方",
+    "text": "方",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_后",
+    "text": "后",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_告",
+    "text": "告",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_会",
+    "text": "会",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_北",
+    "text": "北",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_京",
+    "text": "京",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_广",
+    "text": "广",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_写",
+    "text": "写",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_认",
+    "text": "认",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_走",
+    "text": "走",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_河",
+    "text": "河",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_说",
+    "text": "说",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_让",
+    "text": "让",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_自",
+    "text": "自",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_己",
+    "text": "己",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_从",
+    "text": "从",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_好",
+    "text": "好",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_叫",
+    "text": "叫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_回",
+    "text": "回",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_当",
+    "text": "当",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_画",
+    "text": "画",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_毛",
+    "text": "毛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_止",
+    "text": "止",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_斤",
+    "text": "斤",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_寸",
+    "text": "寸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_丁",
+    "text": "丁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_千",
+    "text": "千",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_旦",
+    "text": "旦",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_思",
+    "text": "思",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_床",
+    "text": "床",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_前",
+    "text": "前",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_故",
+    "text": "故",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_乡",
+    "text": "乡",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_色",
+    "text": "色",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_把",
+    "text": "把",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_讲",
+    "text": "讲",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_样",
+    "text": "样",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_笑",
+    "text": "笑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_再",
+    "text": "再",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_节",
+    "text": "节",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_米",
+    "text": "米",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_间",
+    "text": "间",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_分",
+    "text": "分",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吃",
+    "text": "吃",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_肉",
+    "text": "肉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_册",
+    "text": "册",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_支",
+    "text": "支",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_电",
+    "text": "电",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_衣",
+    "text": "衣",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_物",
+    "text": "物",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_造",
+    "text": "造",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_运",
+    "text": "运",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_欢",
+    "text": "欢",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_房",
+    "text": "房",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_网",
+    "text": "网",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_对",
+    "text": "对",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_今",
+    "text": "今",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_雪",
+    "text": "雪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_细",
+    "text": "细",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_夕",
+    "text": "夕",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_打",
+    "text": "打",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_皮",
+    "text": "皮",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_跑",
+    "text": "跑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_足",
+    "text": "足",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_沙",
+    "text": "沙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_包",
+    "text": "包",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_近",
+    "text": "近",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_习",
+    "text": "习",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_远",
+    "text": "远",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_玉",
+    "text": "玉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_义",
+    "text": "义",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_饱",
+    "text": "饱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_抱",
+    "text": "抱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_首",
+    "text": "首",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_池",
+    "text": "池",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_采",
+    "text": "采",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_尖",
+    "text": "尖",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_角",
+    "text": "角",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_早",
+    "text": "早",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_玩",
+    "text": "玩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_眼",
+    "text": "眼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_泪",
+    "text": "泪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_它",
+    "text": "它",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_贝",
+    "text": "贝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_气",
+    "text": "气",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_机",
+    "text": "机",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_台",
+    "text": "台",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_唱",
+    "text": "唱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_伞",
+    "text": "伞",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_朵",
+    "text": "朵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_美",
+    "text": "美",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_这",
+    "text": "这",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_看",
+    "text": "看",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_鱼",
+    "text": "鱼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_面",
+    "text": "面",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_问",
+    "text": "问",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_加",
+    "text": "加",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_豆",
+    "text": "豆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_斗",
+    "text": "斗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_笔",
+    "text": "笔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_知",
+    "text": "知",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_道",
+    "text": "道",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_放",
+    "text": "放",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_平",
+    "text": "平",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_安",
+    "text": "安",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_元",
+    "text": "元",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_灯",
+    "text": "灯",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_车",
+    "text": "车",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_站",
+    "text": "站",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_坐",
+    "text": "坐",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_老",
+    "text": "老",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_师",
+    "text": "师",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_都",
+    "text": "都",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_百",
+    "text": "百",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_听",
+    "text": "听",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_时",
+    "text": "时",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_点",
+    "text": "点",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_林",
+    "text": "林",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_高",
+    "text": "高",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_兴",
+    "text": "兴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_着",
+    "text": "着",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_往",
+    "text": "往",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_瓜",
+    "text": "瓜",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_兔",
+    "text": "兔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_进",
+    "text": "进",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_巾",
+    "text": "巾",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_洗",
+    "text": "洗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_她",
+    "text": "她",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_空",
+    "text": "空",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_还",
+    "text": "还",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_干",
+    "text": "干",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_身",
+    "text": "身",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_星",
+    "text": "星",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_久",
+    "text": "久",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吓",
+    "text": "吓",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_为",
+    "text": "为",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_怕",
+    "text": "怕",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_家",
+    "text": "家",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_象",
+    "text": "象",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_没",
+    "text": "没",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_到",
+    "text": "到",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_向",
+    "text": "向",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_边",
+    "text": "边",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_行",
+    "text": "行",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_草",
+    "text": "草",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_赶",
+    "text": "赶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_过",
+    "text": "过",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_找",
+    "text": "找",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_页",
+    "text": "页",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_户",
+    "text": "户",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_交",
+    "text": "交",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_父",
+    "text": "父",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "en_chair",
+    "text": "chair",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_desk",
+    "text": "desk",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_blackboard",
+    "text": "blackboard",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_on",
+    "text": "on",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_under",
+    "text": "under",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_in",
+    "text": "in",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_where",
+    "text": "where",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_the",
+    "text": "the",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_light",
+    "text": "light",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_door",
+    "text": "door",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_near",
+    "text": "near",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_behind",
+    "text": "behind",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_plane",
+    "text": "plane",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ball",
+    "text": "ball",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_doll",
+    "text": "doll",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_train",
+    "text": "train",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_car",
+    "text": "car",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bear",
+    "text": "bear",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_can",
+    "text": "can",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sure",
+    "text": "sure",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sorry",
+    "text": "sorry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rice",
+    "text": "rice",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_noodles",
+    "text": "noodles",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_vegetable",
+    "text": "vegetable",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fish",
+    "text": "fish",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chicken",
+    "text": "chicken",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_egg",
+    "text": "egg",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hungry",
+    "text": "hungry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_want",
+    "text": "want",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_and",
+    "text": "and",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_juice",
+    "text": "juice",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tea",
+    "text": "tea",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_milk",
+    "text": "milk",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_water",
+    "text": "water",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thirsty",
+    "text": "thirsty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thanks",
+    "text": "thanks",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shirt",
+    "text": "shirt",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_t-shirt",
+    "text": "T-shirt",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_skirt",
+    "text": "skirt",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dress",
+    "text": "dress",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_socks",
+    "text": "socks",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shorts",
+    "text": "shorts",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_your",
+    "text": "your",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_r",
+    "text": "r",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_h",
+    "text": "h",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hat",
+    "text": "hat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mat",
+    "text": "mat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_net",
+    "text": "net",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_w",
+    "text": "w",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wet",
+    "text": "wet",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_l",
+    "text": "l",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lip",
+    "text": "lip",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_z",
+    "text": "z",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_zip",
+    "text": "zip",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mop",
+    "text": "mop",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_top",
+    "text": "top",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cut",
+    "text": "cut",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_f",
+    "text": "f",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fun",
+    "text": "fun",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "poem_春晓",
+    "text": "《春晓》，唐，孟浩然。春眠不觉晓，处处闻啼鸟。夜来风雨声，花落知多少。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_赠汪伦",
+    "text": "《赠汪伦》，唐，李白。李白乘舟将欲行，忽闻岸上踏歌声。桃花潭水深千尺，不及汪伦送我情。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_静夜思",
+    "text": "《静夜思》，唐，李白。床前明月光，疑是地上霜。举头望明月，低头思故乡。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_寻隐者不遇",
+    "text": "《寻隐者不遇》，唐，贾岛。松下问童子，言师采药去。只在此山中，云深不知处。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_池上",
+    "text": "《池上》，唐，白居易。小娃撑小艇，偷采白莲回。不解藏踪迹，浮萍一道开。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_小池",
+    "text": "《小池》，宋，杨万里。泉眼无声惜细流，树阴照水爱晴柔。小荷才露尖尖角，早有蜻蜓立上头。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_画鸡",
+    "text": "《画鸡》，明，唐寅。头上红冠不用裁，满身雪白走将来。平生不敢轻言语，一叫千门万户开。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_所见",
+    "text": "《所见》，清，袁枚。牧童骑黄牛，歌声振林樾。意欲捕鸣蝉，忽然闭口立。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_两",
+    "text": "两，两",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_条",
+    "text": "条，条",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_哪",
+    "text": "哪，哪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_宽",
+    "text": "宽，宽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_那",
+    "text": "那，那",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_短",
+    "text": "短，短",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_孩",
+    "text": "孩，孩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_成",
+    "text": "成，成",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_升",
+    "text": "升，升",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_连",
+    "text": "连，连",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_起",
+    "text": "起，起",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_海",
+    "text": "海，海",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_洋",
+    "text": "洋，洋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_许",
+    "text": "许，许",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_作",
+    "text": "作，作",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_法",
+    "text": "法，法",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_如",
+    "text": "如，如",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_已",
+    "text": "已，已",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_经",
+    "text": "经，经",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_别",
+    "text": "别，别",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_轻",
+    "text": "轻，轻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_发",
+    "text": "发，发",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_胆",
+    "text": "胆，胆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_肚",
+    "text": "肚，肚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_识",
+    "text": "识，识",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_转",
+    "text": "转，转",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_夹",
+    "text": "夹，夹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_处",
+    "text": "处，处",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_块",
+    "text": "块，块",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_座",
+    "text": "座，座",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_园",
+    "text": "园，园",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_群",
+    "text": "群，群",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_队",
+    "text": "队，队",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_领",
+    "text": "领，领",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_树",
+    "text": "树，树",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_之",
+    "text": "之，之",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_杨",
+    "text": "杨，杨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_松",
+    "text": "松，松",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_柏",
+    "text": "柏，柏",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_化",
+    "text": "化，化",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_金",
+    "text": "金，金",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_桂",
+    "text": "桂，桂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_拍",
+    "text": "拍，拍",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_世",
+    "text": "世，世",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_界",
+    "text": "界，界",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_彩",
+    "text": "彩，彩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_丛",
+    "text": "丛，丛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_休",
+    "text": "休，休",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_朋",
+    "text": "朋，朋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_友",
+    "text": "友，友",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_保",
+    "text": "保，保",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_护",
+    "text": "护，护",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_季",
+    "text": "季，季",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_肥",
+    "text": "肥，肥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_农",
+    "text": "农，农",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_事",
+    "text": "事，事",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_谷",
+    "text": "谷，谷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_体",
+    "text": "体，体",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_辛",
+    "text": "辛，辛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_苦",
+    "text": "苦，苦",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_初",
+    "text": "初，初",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_丑",
+    "text": "丑，丑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_诚",
+    "text": "诚，诚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_丽",
+    "text": "丽，丽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_提",
+    "text": "提，提",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吗",
+    "text": "吗，吗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_圆",
+    "text": "圆，圆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_哥",
+    "text": "哥，哥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_秋",
+    "text": "秋，秋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_挂",
+    "text": "挂，挂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_啊",
+    "text": "啊，啊",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_宝",
+    "text": "宝，宝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_活",
+    "text": "活，活",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_些",
+    "text": "些，些",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_总",
+    "text": "总，总",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_给",
+    "text": "给，给",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_诉",
+    "text": "诉，诉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_曲",
+    "text": "曲，曲",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_名",
+    "text": "名，名",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_香",
+    "text": "香，香",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_数",
+    "text": "数，数",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_晚",
+    "text": "晚，晚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_奶",
+    "text": "奶，奶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_您",
+    "text": "您，您",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_爷",
+    "text": "爷，爷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_很",
+    "text": "很，很",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_变",
+    "text": "变，变",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_勺",
+    "text": "勺，勺",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_张",
+    "text": "张，张",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_汉",
+    "text": "汉，汉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_图",
+    "text": "图，图",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_泥",
+    "text": "泥，泥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_铁",
+    "text": "铁，铁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_环",
+    "text": "环，环",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_依",
+    "text": "依，依",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_尽",
+    "text": "尽，尽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_穷",
+    "text": "穷，穷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_层",
+    "text": "层，层",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_照",
+    "text": "照，照",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_炉",
+    "text": "炉，炉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_烟",
+    "text": "烟，烟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_川",
+    "text": "川，川",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_直",
+    "text": "直，直",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_银",
+    "text": "银，银",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_仙",
+    "text": "仙，仙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_顶",
+    "text": "顶，顶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_巨",
+    "text": "巨，巨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_位",
+    "text": "位，位",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_闪",
+    "text": "闪，闪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_狗",
+    "text": "狗，狗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_形",
+    "text": "形，形",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_状",
+    "text": "状，状",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_湖",
+    "text": "湖，湖",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_区",
+    "text": "区，区",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_胜",
+    "text": "胜，胜",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_岛",
+    "text": "岛，岛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_弯",
+    "text": "弯，弯",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_现",
+    "text": "现，现",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_就",
+    "text": "就，就",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_外",
+    "text": "外，外",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_份",
+    "text": "份，份",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_枝",
+    "text": "枝，枝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_客",
+    "text": "客，客",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_城",
+    "text": "城，城",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_市",
+    "text": "市，市",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_孔",
+    "text": "孔，孔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_钉",
+    "text": "钉，钉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_味",
+    "text": "味，味",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_号",
+    "text": "号，号",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_丰",
+    "text": "丰，丰",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_观",
+    "text": "观，观",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_呀",
+    "text": "呀，呀",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_答",
+    "text": "答，答",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_话",
+    "text": "话，话",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_抬",
+    "text": "抬，抬",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_能",
+    "text": "能，能",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_信",
+    "text": "信，信",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_阵",
+    "text": "阵，阵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_做",
+    "text": "做，做",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_冻",
+    "text": "冻，冻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_第",
+    "text": "第，第",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_像",
+    "text": "像，像",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_冷",
+    "text": "冷，冷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_冰",
+    "text": "冰，冰",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_亮",
+    "text": "亮，亮",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_种",
+    "text": "种，种",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_棵",
+    "text": "棵，棵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_以",
+    "text": "以，以",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_次",
+    "text": "次，次",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_想",
+    "text": "想，想",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_邻",
+    "text": "邻，邻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_居",
+    "text": "居，居",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吧",
+    "text": "吧，吧",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_奇",
+    "text": "奇，奇",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_怪",
+    "text": "怪，怪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_货",
+    "text": "货，货",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_科",
+    "text": "科，科",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_楼",
+    "text": "楼，楼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_代",
+    "text": "代，代",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_穿",
+    "text": "穿，穿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_视",
+    "text": "视，视",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_利",
+    "text": "利，利",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_路",
+    "text": "路，路",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_同",
+    "text": "同，同",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_志",
+    "text": "志，志",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_军",
+    "text": "军，军",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_敌",
+    "text": "敌，敌",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_常",
+    "text": "常，常",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_非",
+    "text": "非，非",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_每",
+    "text": "每，每",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_战",
+    "text": "战，战",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_士",
+    "text": "士，士",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_戴",
+    "text": "戴，戴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_难",
+    "text": "难，难",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_忘",
+    "text": "忘，忘",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_民",
+    "text": "民，民",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_因",
+    "text": "因，因",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_理",
+    "text": "理，理",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_串",
+    "text": "串，串",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_裤",
+    "text": "裤，裤",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_令",
+    "text": "令，令",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_反",
+    "text": "反，反",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_村",
+    "text": "村，村",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_由",
+    "text": "由，由",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_于",
+    "text": "于，于",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_员",
+    "text": "员，员",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_被",
+    "text": "被，被",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_声",
+    "text": "声，声",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_岁",
+    "text": "岁，岁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_消",
+    "text": "消，消",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_息",
+    "text": "息，息",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_抄",
+    "text": "抄，抄",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_炒",
+    "text": "炒，炒",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_绝",
+    "text": "绝，绝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_灭",
+    "text": "灭，灭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_舟",
+    "text": "舟，舟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_独",
+    "text": "独，独",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_阴",
+    "text": "阴，阴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_似",
+    "text": "似，似",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_野",
+    "text": "野，野",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_低",
+    "text": "低，低",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_论",
+    "text": "论，论",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_船",
+    "text": "船，船",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_猫",
+    "text": "猫，猫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_切",
+    "text": "切，切",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_该",
+    "text": "该，该",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_散",
+    "text": "散，散",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_步",
+    "text": "步，步",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_失",
+    "text": "失，失",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_要",
+    "text": "要，要",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_伙",
+    "text": "伙，伙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_伴",
+    "text": "伴，伴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_歌",
+    "text": "歌，歌",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_得",
+    "text": "得，得",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_闭",
+    "text": "闭，闭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_忙",
+    "text": "忙，忙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_谁",
+    "text": "谁，谁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_汽",
+    "text": "汽，汽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_饥",
+    "text": "饥，饥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_饿",
+    "text": "饿，饿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_宁",
+    "text": "宁，宁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_库",
+    "text": "库，库",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_拿",
+    "text": "拿，拿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_仔",
+    "text": "仔，仔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_极",
+    "text": "极，极",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_送",
+    "text": "送，送",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_椅",
+    "text": "椅，椅",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_怎",
+    "text": "怎，怎",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_拉",
+    "text": "拉，拉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_收",
+    "text": "收，收",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_接",
+    "text": "接，接",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_纸",
+    "text": "纸，纸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_抓",
+    "text": "抓，抓",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_线",
+    "text": "线，线",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_吵",
+    "text": "吵，吵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_但",
+    "text": "但，但",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_受",
+    "text": "受，受",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_句",
+    "text": "句，句",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_哭",
+    "text": "哭，哭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_游",
+    "text": "游，游",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_戏",
+    "text": "戏，戏",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_爱",
+    "text": "爱，爱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_呢",
+    "text": "呢，呢",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_跳",
+    "text": "跳，跳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_咱",
+    "text": "咱，咱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_狼",
+    "text": "狼，狼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "dict_蛇",
+    "text": "蛇，蛇",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_两",
+    "text": "两",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_条",
+    "text": "条",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_哪",
+    "text": "哪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_宽",
+    "text": "宽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_那",
+    "text": "那",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_短",
+    "text": "短",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_孩",
+    "text": "孩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_成",
+    "text": "成",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_升",
+    "text": "升",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_连",
+    "text": "连",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_起",
+    "text": "起",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_海",
+    "text": "海",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_洋",
+    "text": "洋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_许",
+    "text": "许",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_作",
+    "text": "作",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_法",
+    "text": "法",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_如",
+    "text": "如",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_已",
+    "text": "已",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_经",
+    "text": "经",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_别",
+    "text": "别",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_轻",
+    "text": "轻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_发",
+    "text": "发",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_胆",
+    "text": "胆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_肚",
+    "text": "肚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_识",
+    "text": "识",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_转",
+    "text": "转",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_夹",
+    "text": "夹",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_处",
+    "text": "处",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_块",
+    "text": "块",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_座",
+    "text": "座",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_园",
+    "text": "园",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_群",
+    "text": "群",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_队",
+    "text": "队",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_领",
+    "text": "领",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_树",
+    "text": "树",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_之",
+    "text": "之",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_杨",
+    "text": "杨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_松",
+    "text": "松",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_柏",
+    "text": "柏",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_化",
+    "text": "化",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_金",
+    "text": "金",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_桂",
+    "text": "桂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_拍",
+    "text": "拍",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_世",
+    "text": "世",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_界",
+    "text": "界",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_彩",
+    "text": "彩",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_丛",
+    "text": "丛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_休",
+    "text": "休",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_朋",
+    "text": "朋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_友",
+    "text": "友",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_保",
+    "text": "保",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_护",
+    "text": "护",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_季",
+    "text": "季",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_肥",
+    "text": "肥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_农",
+    "text": "农",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_事",
+    "text": "事",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_谷",
+    "text": "谷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_体",
+    "text": "体",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_辛",
+    "text": "辛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_苦",
+    "text": "苦",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_初",
+    "text": "初",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_丑",
+    "text": "丑",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_诚",
+    "text": "诚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_丽",
+    "text": "丽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_提",
+    "text": "提",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吗",
+    "text": "吗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_圆",
+    "text": "圆",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_哥",
+    "text": "哥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_秋",
+    "text": "秋",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_挂",
+    "text": "挂",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_啊",
+    "text": "啊",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_宝",
+    "text": "宝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_活",
+    "text": "活",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_些",
+    "text": "些",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_总",
+    "text": "总",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_给",
+    "text": "给",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_诉",
+    "text": "诉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_曲",
+    "text": "曲",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_名",
+    "text": "名",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_香",
+    "text": "香",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_数",
+    "text": "数",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_晚",
+    "text": "晚",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_奶",
+    "text": "奶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_您",
+    "text": "您",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_爷",
+    "text": "爷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_很",
+    "text": "很",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_变",
+    "text": "变",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_勺",
+    "text": "勺",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_张",
+    "text": "张",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_汉",
+    "text": "汉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_图",
+    "text": "图",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_泥",
+    "text": "泥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_铁",
+    "text": "铁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_环",
+    "text": "环",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_依",
+    "text": "依",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_尽",
+    "text": "尽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_穷",
+    "text": "穷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_层",
+    "text": "层",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_照",
+    "text": "照",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_炉",
+    "text": "炉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_烟",
+    "text": "烟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_川",
+    "text": "川",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_直",
+    "text": "直",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_银",
+    "text": "银",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_仙",
+    "text": "仙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_顶",
+    "text": "顶",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_巨",
+    "text": "巨",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_位",
+    "text": "位",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_闪",
+    "text": "闪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_狗",
+    "text": "狗",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_形",
+    "text": "形",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_状",
+    "text": "状",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_湖",
+    "text": "湖",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_区",
+    "text": "区",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_胜",
+    "text": "胜",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_岛",
+    "text": "岛",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_弯",
+    "text": "弯",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_现",
+    "text": "现",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_就",
+    "text": "就",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_外",
+    "text": "外",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_份",
+    "text": "份",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_枝",
+    "text": "枝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_客",
+    "text": "客",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_城",
+    "text": "城",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_市",
+    "text": "市",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_孔",
+    "text": "孔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_钉",
+    "text": "钉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_味",
+    "text": "味",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_号",
+    "text": "号",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_丰",
+    "text": "丰",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_观",
+    "text": "观",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_呀",
+    "text": "呀",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_答",
+    "text": "答",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_话",
+    "text": "话",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_抬",
+    "text": "抬",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_能",
+    "text": "能",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_信",
+    "text": "信",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_阵",
+    "text": "阵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_做",
+    "text": "做",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_冻",
+    "text": "冻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_第",
+    "text": "第",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_像",
+    "text": "像",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_冷",
+    "text": "冷",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_冰",
+    "text": "冰",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_亮",
+    "text": "亮",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_种",
+    "text": "种",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_棵",
+    "text": "棵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_以",
+    "text": "以",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_次",
+    "text": "次",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_想",
+    "text": "想",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_邻",
+    "text": "邻",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_居",
+    "text": "居",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_奇",
+    "text": "奇",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_怪",
+    "text": "怪",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_货",
+    "text": "货",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_科",
+    "text": "科",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_楼",
+    "text": "楼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_代",
+    "text": "代",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_穿",
+    "text": "穿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_视",
+    "text": "视",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_利",
+    "text": "利",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_路",
+    "text": "路",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_同",
+    "text": "同",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_志",
+    "text": "志",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_军",
+    "text": "军",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_敌",
+    "text": "敌",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_常",
+    "text": "常",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_非",
+    "text": "非",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_每",
+    "text": "每",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_战",
+    "text": "战",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_士",
+    "text": "士",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_戴",
+    "text": "戴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_难",
+    "text": "难",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_忘",
+    "text": "忘",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_民",
+    "text": "民",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_因",
+    "text": "因",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_理",
+    "text": "理",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_串",
+    "text": "串",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_裤",
+    "text": "裤",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_令",
+    "text": "令",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_反",
+    "text": "反",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_村",
+    "text": "村",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_由",
+    "text": "由",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_于",
+    "text": "于",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_员",
+    "text": "员",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_被",
+    "text": "被",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_声",
+    "text": "声",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_岁",
+    "text": "岁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_消",
+    "text": "消",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_息",
+    "text": "息",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_抄",
+    "text": "抄",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_炒",
+    "text": "炒",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_绝",
+    "text": "绝",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_灭",
+    "text": "灭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_舟",
+    "text": "舟",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_独",
+    "text": "独",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_阴",
+    "text": "阴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_似",
+    "text": "似",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_野",
+    "text": "野",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_低",
+    "text": "低",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_论",
+    "text": "论",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_船",
+    "text": "船",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_猫",
+    "text": "猫",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_切",
+    "text": "切",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_该",
+    "text": "该",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_散",
+    "text": "散",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_步",
+    "text": "步",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_失",
+    "text": "失",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_要",
+    "text": "要",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_伙",
+    "text": "伙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_伴",
+    "text": "伴",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_歌",
+    "text": "歌",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_得",
+    "text": "得",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_闭",
+    "text": "闭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_忙",
+    "text": "忙",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_谁",
+    "text": "谁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_汽",
+    "text": "汽",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_饥",
+    "text": "饥",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_饿",
+    "text": "饿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_宁",
+    "text": "宁",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_库",
+    "text": "库",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_拿",
+    "text": "拿",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_仔",
+    "text": "仔",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_极",
+    "text": "极",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_送",
+    "text": "送",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_椅",
+    "text": "椅",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_怎",
+    "text": "怎",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_拉",
+    "text": "拉",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_收",
+    "text": "收",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_接",
+    "text": "接",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_纸",
+    "text": "纸",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_抓",
+    "text": "抓",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_线",
+    "text": "线",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_吵",
+    "text": "吵",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_但",
+    "text": "但",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_受",
+    "text": "受",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_句",
+    "text": "句",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_哭",
+    "text": "哭",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_游",
+    "text": "游",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_戏",
+    "text": "戏",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_呢",
+    "text": "呢",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_跳",
+    "text": "跳",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_咱",
+    "text": "咱",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_狼",
+    "text": "狼",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_蛇",
+    "text": "蛇",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "hz_童",
+    "text": "童",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "en_father",
+    "text": "father",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mother",
+    "text": "mother",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_brother",
+    "text": "brother",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sister",
+    "text": "sister",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_grandmother",
+    "text": "grandmother",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_grandfather",
+    "text": "grandfather",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_who",
+    "text": "who",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_he",
+    "text": "he",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_she",
+    "text": "she",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_classmate",
+    "text": "classmate",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_friend",
+    "text": "friend",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_woman",
+    "text": "woman",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_girl",
+    "text": "girl",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_man",
+    "text": "man",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_boy",
+    "text": "boy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_look",
+    "text": "look",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_his",
+    "text": "his",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_name",
+    "text": "name",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_her",
+    "text": "her",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_or",
+    "text": "or",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_big",
+    "text": "big",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tall",
+    "text": "tall",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pretty",
+    "text": "pretty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thin",
+    "text": "thin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_short",
+    "text": "short",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_handsome",
+    "text": "handsome",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_new",
+    "text": "new",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_does",
+    "text": "does",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bookshop",
+    "text": "bookshop",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_zoo",
+    "text": "zoo",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_school",
+    "text": "school",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_supermarket",
+    "text": "supermarket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_park",
+    "text": "park",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hospital",
+    "text": "hospital",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_go",
+    "text": "go",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_to",
+    "text": "to",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_grass",
+    "text": "grass",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tree",
+    "text": "tree",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_flower",
+    "text": "flower",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_boat",
+    "text": "boat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lake",
+    "text": "lake",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hill",
+    "text": "hill",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_christmas",
+    "text": "christmas",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_card",
+    "text": "card",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_present",
+    "text": "present",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_merry",
+    "text": "merry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_happy",
+    "text": "happy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thank",
+    "text": "thank",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "ph_k",
+    "text": "k",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cake",
+    "text": "cake",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bike",
+    "text": "bike",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cube",
+    "text": "cube",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "poem_梅花",
+    "text": "《梅花》，王安石。墙角数枝梅，凌寒独自开。遥知不是雪，为有暗香来。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_登鹳雀楼",
+    "text": "《登鹳雀楼》，王之涣。白日依山尽，黄河入海流。欲穷千里目，更上一层楼。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_望庐山瀑布",
+    "text": "《望庐山瀑布》，李白。日照香炉生紫烟，遥看瀑布挂前川。飞流直下三千尺，疑是银河落九天。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_小儿垂钓",
+    "text": "《小儿垂钓》，胡令能。蓬头稚子学垂纶，侧坐莓苔草映身。路人借问遥招手，怕得鱼惊不应人。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_敕勒歌",
+    "text": "《敕勒歌》，北朝民歌。敕勒川，阴山下，天似穹庐，笼盖四野。天苍苍，野茫茫，风吹草低见牛羊。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "poem_夜宿山寺",
+    "text": "《夜宿山寺》，李白。危楼高百尺，手可摘星辰。不敢高声语，恐惊天上人。",
+    "voice": "zh-CN-XiaoxiaoNeural"
+  }
+]

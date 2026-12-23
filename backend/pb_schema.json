@@ -1,0 +1,99 @@
+{
+  "description": "小步成长乐园 PocketBase 集合结构参考（推荐直接用 scripts/init_pb.py 自动创建；PocketBase v0.23+）",
+  "collections": [
+    {
+      "name": "users",
+      "type": "auth",
+      "note": "内置家长账号集合；init_pb.py 会开放注册（createRule=\"\"）并限制仅本人可读写",
+      "fields": [
+        { "name": "email", "type": "email", "required": true },
+        { "name": "password", "type": "password", "required": true }
+      ],
+      "rules": {
+        "listRule": "id = @request.auth.id",
+        "viewRule": "id = @request.auth.id",
+        "createRule": "",
+        "updateRule": "id = @request.auth.id",
+        "deleteRule": "id = @request.auth.id"
+      }
+    },
+    {
+      "name": "children",
+      "type": "base",
+      "note": "孩子档案；state 为完整学习档案 JSON（与本地模式字段一致，兼容早期原型备份）",
+      "fields": [
+        { "name": "parent_id", "type": "relation", "required": true, "collectionId": "users", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "name", "type": "text", "required": false, "max": 50 },
+        { "name": "grade_term", "type": "text", "required": false, "max": 16 },
+        { "name": "stars", "type": "number", "required": false, "onlyInt": true },
+        { "name": "daily_limit_min", "type": "number", "required": false, "onlyInt": true },
+        { "name": "state", "type": "json", "required": false, "maxSize": 5242880 }
+      ],
+      "rules": {
+        "listRule": "parent_id = @request.auth.id",
+        "viewRule": "parent_id = @request.auth.id",
+        "createRule": "@request.auth.id != \"\" && parent_id = @request.auth.id",
+        "updateRule": "parent_id = @request.auth.id",
+        "deleteRule": "parent_id = @request.auth.id"
+      }
+    },
+    {
+      "name": "lessons",
+      "type": "base",
+      "note": "题库 / 课程内容（可选云端下发；前端内置题库也可直接使用）",
+      "fields": [
+        { "name": "grade_term", "type": "text", "required": true, "max": 16 },
+        { "name": "subject", "type": "select", "required": true, "maxSelect": 1, "values": ["math", "chinese", "english"] },
+        { "name": "module", "type": "text", "required": false, "max": 50 },
+        { "name": "unit", "type": "text", "required": false, "max": 100 },
+        { "name": "content", "type": "json", "required": false, "maxSize": 2097152 },
+        { "name": "audio_files", "type": "file", "required": false, "maxSelect": 10, "maxSize": 52428800, "mimeTypes": ["audio/mpeg"] }
+      ],
+      "rules": {
+        "listRule": "",
+        "viewRule": "",
+        "createRule": null,
+        "updateRule": null,
+        "deleteRule": null
+      }
+    },
+    {
+      "name": "records",
+      "type": "base",
+      "note": "每日每科做题记录（按 child_id + date + subject 幂等 upsert）",
+      "fields": [
+        { "name": "child_id", "type": "relation", "required": true, "collectionId": "children", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "date", "type": "text", "required": true, "max": 10 },
+        { "name": "subject", "type": "select", "required": true, "maxSelect": 1, "values": ["math", "chinese", "english"] },
+        { "name": "correct_count", "type": "number", "required": false, "onlyInt": true },
+        { "name": "wrong_count", "type": "number", "required": false, "onlyInt": true },
+        { "name": "mistakes", "type": "json", "required": false, "maxSize": 1048576 }
+      ],
+      "rules": {
+        "listRule": "child_id.parent_id = @request.auth.id",
+        "viewRule": "child_id.parent_id = @request.auth.id",
+        "createRule": "@request.auth.id != \"\" && child_id.parent_id = @request.auth.id",
+        "updateRule": "child_id.parent_id = @request.auth.id",
+        "deleteRule": "child_id.parent_id = @request.auth.id"
+      }
+    },
+    {
+      "name": "rewards",
+      "type": "base",
+      "note": "积分商城奖励与兑换历史",
+      "fields": [
+        { "name": "parent_id", "type": "relation", "required": true, "collectionId": "users", "maxSelect": 1, "cascadeDelete": true },
+        { "name": "title", "type": "text", "required": true, "max": 100 },
+        { "name": "cost", "type": "number", "required": true, "onlyInt": true },
+        { "name": "redeemed_history", "type": "json", "required": false, "maxSize": 1048576 }
+      ],
+      "rules": {
+        "listRule": "parent_id = @request.auth.id",
+        "viewRule": "parent_id = @request.auth.id",
+        "createRule": "@request.auth.id != \"\" && parent_id = @request.auth.id",
+        "updateRule": "parent_id = @request.auth.id",
+        "deleteRule": "parent_id = @request.auth.id"
+      }
+    }
+  ]
+}

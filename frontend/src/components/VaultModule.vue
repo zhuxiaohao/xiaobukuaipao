@@ -1,0 +1,457 @@
+<template>
+  <section class="space-y-4">
+    <div class="flex bg-amber-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
+      <button
+        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+        @click="switchSubTab('vault', 'monsters')"
+      >
+        👾 错题
+      </button>
+      <button
+        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+        @click="switchSubTab('vault', 'shop')"
+      >
+        🎁 商城
+      </button>
+      <button
+        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+        @click="switchSubTab('vault', 'ledger')"
+      >
+        📜 流水
+      </button>
+      <button
+        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+        @click="switchSubTab('vault', 'focus')"
+      >
+        ⏱️ 专注
+      </button>
+    </div>
+
+    <!-- ==================== 错题怪兽 ==================== -->
+    <div v-show="ui.sub.vault === 'monsters'" class="space-y-3">
+      <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-red-800">消灭错题怪兽，赢双倍星星！</h3>
+          <p class="text-xs text-red-600 mt-0.5">每重新答对一道错题，奖励 +4⭐</p>
+        </div>
+        <span class="text-3xl">⚔️</span>
+      </div>
+
+      <div v-if="!wrongQuestions.length" class="col-span-full bg-white border-2 border-dashed border-emerald-200 rounded-3xl p-8 text-center">
+        <div class="text-5xl mb-2">🛡️</div>
+        <div class="font-extrabold text-emerald-700">太棒了！目前没有错题怪兽！</div>
+      </div>
+
+      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div
+          v-for="q in wrongQuestions"
+          :key="q.id"
+          class="bg-white border-2 border-red-100 rounded-2xl p-4 flex items-center justify-between shadow-sm"
+        >
+          <div class="min-w-0">
+            <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-md">{{ q.type }}</span>
+            <div class="font-extrabold text-stone-800 text-sm sm:text-base mt-1 break-words">{{ q.prompt }}</div>
+          </div>
+          <div class="flex shrink-0 flex-col sm:flex-row gap-1.5 ml-2">
+            <button
+              class="btn-bounce bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-2.5 rounded-xl border-2 border-sky-200"
+              @click="openRetell(q)"
+            >
+              🗣️ 讲思路
+            </button>
+            <button
+              class="btn-bounce bg-red-500 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-sm"
+              @click="fighting = q"
+            >
+              ⚔️ 消灭 (+4⭐)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 积分商城 ==================== -->
+    <div v-show="ui.sub.vault === 'shop'" class="space-y-4">
+      <div class="bg-gradient-to-r from-amber-100 to-yellow-100 border-2 border-amber-300 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold text-amber-700">当前可用星星</div>
+          <div class="text-3xl font-extrabold text-amber-600 flex items-center gap-1 mt-0.5">
+            <span>⭐</span> <span>{{ store.profile?.stars || 0 }}</span>
+          </div>
+        </div>
+        <div class="text-4xl">🏪</div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div
+          v-for="item in shopItems"
+          :key="item.id"
+          class="bg-white border-2 border-amber-200 rounded-3xl p-4 flex items-center justify-between shadow-sm"
+        >
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">{{ item.emoji || '🎁' }}</span>
+            <div>
+              <div class="font-extrabold text-stone-800">{{ item.name }}</div>
+              <div class="text-sm font-extrabold text-amber-600 mt-0.5">⭐ {{ item.cost }} 颗星</div>
+            </div>
+          </div>
+          <button
+            class="btn-bounce px-4 py-2.5 rounded-2xl font-extrabold text-sm"
+            :class="(store.profile?.stars || 0) >= item.cost ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+            @click="redeemShopItem(item)"
+          >
+            兑换
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white border-2 border-stone-200 rounded-2xl p-4">
+        <h3 class="font-extrabold text-stone-700 text-sm mb-2">📜 最近兑换记录</h3>
+        <div v-if="redeemHistory.length" class="space-y-1.5 text-sm text-stone-600">
+          <div
+            v-for="h in redeemHistory"
+            :key="h.id || h.time + h.name"
+            class="flex items-center justify-between gap-2 bg-stone-50 border border-stone-100 rounded-xl px-3 py-2"
+          >
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-stone-700 truncate">🎁 {{ h.name }}</div>
+              <div class="text-[11px] text-stone-400">{{ h.time }} (-{{ h.cost }}⭐)</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span
+                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full"
+                :class="
+                  h.status === 'pending'
+                    ? 'bg-amber-100 text-amber-800'
+                    : h.status === 'rejected'
+                      ? 'bg-rose-100 text-rose-700'
+                      : 'bg-emerald-100 text-emerald-700'
+                "
+              >
+                {{ h.status === 'pending' ? '待家长确认' : h.status === 'rejected' ? '已退回' : '已完成' }}
+              </span>
+              <button
+                v-if="h.status === 'pending'"
+                type="button"
+                class="text-[10px] font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-lg"
+                @click="onCancelRedeem(h.id)"
+              >
+                取消
+              </button>
+            </div>
+          </div>
+        </div>
+        <div v-else class="text-stone-400 text-xs">还没有兑换记录，快去攒星星吧！</div>
+      </div>
+    </div>
+
+    <!-- ==================== 积分流水账本 ==================== -->
+    <div v-show="ui.sub.vault === 'ledger'" class="space-y-3">
+      <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold text-amber-700">当前星星余额</div>
+          <div class="text-3xl font-extrabold text-amber-600 mt-0.5">⭐ {{ store.profile?.stars ?? 0 }}</div>
+        </div>
+        <div class="text-right text-[11px] font-bold text-stone-500">
+          <div>共 {{ starLedger.length }} 笔记录</div>
+          <div class="mt-0.5">只增不改 · 可追溯</div>
+        </div>
+      </div>
+
+      <div v-if="!starLedger.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+        还没有星星流水记录
+      </div>
+      <div v-else class="bg-white border-2 border-stone-200 rounded-3xl divide-y divide-stone-100 overflow-hidden">
+        <div v-for="l in starLedger" :key="l.id" class="px-4 py-3 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-stone-800 truncate">{{ l.reason }}</div>
+            <div class="text-[11px] font-bold text-stone-400 mt-0.5">
+              {{ String(l.time || '').slice(0, 16).replace('T', ' ') }} · 余额 ⭐{{ l.balanceAfter }}
+            </div>
+          </div>
+          <span
+            class="shrink-0 font-extrabold text-sm px-2.5 py-1 rounded-full"
+            :class="l.delta >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'"
+          >
+            {{ l.delta >= 0 ? `+${l.delta}` : l.delta }}⭐
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 专注时刻 ==================== -->
+    <FocusModule v-if="ui.sub.vault === 'focus'" />
+
+    <!-- 讲题录音弹窗：孩子口头讲思路，家长后台可回放 -->
+    <div
+      v-if="retelling"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      @click.self="closeRetell"
+    >
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-4 border-sky-200 animate-pop space-y-4">
+        <div class="text-5xl">🗣️</div>
+        <h3 class="text-xl font-extrabold text-stone-800">讲讲这道题</h3>
+        <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 text-left">
+          <div class="text-xs font-bold text-sky-600">{{ retelling.type }}</div>
+          <div class="text-sm font-extrabold text-stone-800 mt-1 break-words">{{ retelling.prompt }}</div>
+          <div class="text-xs text-stone-500 mt-1">正确答案：{{ retelling.answer }}</div>
+        </div>
+        <p class="text-xs text-stone-500">先自己想一想，再对着平板说出你的思路</p>
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button
+            class="btn-bounce font-extrabold px-4 py-2.5 rounded-2xl text-sm border-2"
+            :class="retellRecording ? 'animate-pulse bg-rose-500 text-white border-rose-500' : 'bg-rose-50 text-rose-700 border-rose-300'"
+            @click="toggleRetellRecord"
+          >
+            {{ retellRecording ? '⏹️ 停止录音' : '🎙️ 开始录音' }}
+          </button>
+          <button
+            v-if="retellUrl"
+            class="btn-bounce bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-2.5 rounded-2xl text-sm"
+            @click="playRetell"
+          >
+            ▶️ 听我讲的
+          </button>
+        </div>
+        <div v-if="retellSeconds" class="text-xs font-bold text-stone-400">已录 {{ retellSeconds }} 秒</div>
+
+        <div class="flex flex-wrap justify-center gap-2">
+          <button
+            v-if="retellUrl"
+            class="btn-bounce bg-teal-500 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm"
+            @click="saveRetell"
+          >
+            ✅ 保存 (+3⭐)
+          </button>
+          <button
+            class="btn-bounce bg-stone-200 text-stone-700 font-extrabold px-5 py-2.5 rounded-2xl text-sm"
+            @click="closeRetell"
+          >
+            关闭
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 战斗弹窗（选择正确选项消灭错题怪兽） -->
+    <div
+      v-if="fighting"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      @click.self="fighting = null"
+    >
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
+        <div class="text-5xl">👾</div>
+        <h3 class="text-xl font-extrabold text-stone-800">消灭错题怪兽！</h3>
+        <div class="text-lg font-extrabold text-stone-800 mb-1">{{ fighting.prompt }}</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            v-for="(o, i) in fighting.options || []"
+            :key="i"
+            class="btn-bounce bg-amber-50 border-2 border-amber-200 rounded-xl py-3 font-extrabold text-stone-800 break-all"
+            @click="resolveMonster(o)"
+          >
+            {{ o }}
+          </button>
+        </div>
+        <button class="btn-bounce font-extrabold px-5 py-2.5 rounded-2xl text-sm bg-stone-200 text-stone-700" @click="fighting = null">
+          先撤退
+        </button>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { ref, computed, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { store, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated } from '../store/app.js'
+import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
+import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
+import { saveRecording } from '../utils/recordingStore.js'
+
+const FocusModule = defineAsyncComponent(() => import('./FocusModule.vue'))
+
+const fighting = ref(null)
+const wrongQuestions = computed(() => store.profile?.wrongQuestions || [])
+const shopItems = computed(() => store.profile?.shopItems || [])
+const redeemHistory = computed(() => store.profile?.redeemHistory || [])
+const starLedger = computed(() => store.profile?.starLedger || [])
+
+// ---- 讲题录音 ----
+const retelling = ref(null)
+const retellRecording = ref(false)
+const retellUrl = ref('')
+const retellSeconds = ref(0)
+let retellRec = null
+let retellStream = null
+let retellChunks = []
+let retellTimer = null
+let retellBlob = null
+
+function openRetell(q) {
+  stopRetellStream()
+  retelling.value = q
+  retellRecording.value = false
+  retellUrl.value = ''
+  retellBlob = null
+  retellSeconds.value = 0
+}
+
+function closeRetell() {
+  stopRetellStream()
+  clearInterval(retellTimer)
+  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
+  retellUrl.value = ''
+  retelling.value = null
+  retellRecording.value = false
+  retellBlob = null
+}
+
+function stopRetellStream() {
+  try {
+    if (retellRec && retellRec.state === 'recording') retellRec.stop()
+  } catch {}
+  if (retellStream) retellStream.getTracks().forEach((t) => t.stop())
+  retellStream = null
+  retellRecording.value = false
+}
+
+async function toggleRetellRecord() {
+  if (retellRecording.value) {
+    stopRetellStream()
+    return
+  }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showToast('当前浏览器不支持录音，请在 HTTPS 或安卓端使用')
+    return
+  }
+  try {
+    retellStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    retellChunks = []
+    retellBlob = null
+    retellSeconds.value = 0
+    retellRec = new MediaRecorder(retellStream)
+    retellRec.ondataavailable = (e) => {
+      if (e.data.size > 0) retellChunks.push(e.data)
+    }
+    retellRec.onstop = () => {
+      if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
+      retellBlob = new Blob(retellChunks, { type: retellChunks[0]?.type || 'audio/webm' })
+      retellUrl.value = URL.createObjectURL(retellBlob)
+      retellRecording.value = false
+      clearInterval(retellTimer)
+      showToast('🎙️ 录好啦，点“听我讲的”检查一下')
+    }
+    retellRec.start()
+    retellRecording.value = true
+    clearInterval(retellTimer)
+    retellTimer = setInterval(() => { retellSeconds.value++ }, 1000)
+  } catch {
+    showToast('未获取到麦克风权限，请在浏览器设置中允许')
+  }
+}
+
+function playRetell() {
+  if (!retellUrl.value) return
+  new Audio(retellUrl.value).play().catch(() => showToast('播放失败，请再试一次'))
+}
+
+async function saveRetell() {
+  if (!retellBlob || !retelling.value) return
+  try {
+    const q = retelling.value
+    const meta = await saveRecording(
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        childId: store.profile?.childId || 'default',
+        wrongId: q.id,
+        prompt: q.prompt,
+        answer: q.answer,
+        subject: q.subject || '',
+        seconds: retellSeconds.value,
+      },
+      retellBlob,
+    )
+    if (!Array.isArray(store.profile.retellRecords)) store.profile.retellRecords = []
+    store.profile.retellRecords.unshift(meta)
+    store.profile.retellRecords = store.profile.retellRecords.slice(0, 100)
+    rewardStars(3)
+    closeRetell()
+    playCelebrateSound()
+    showToast('🎉 讲题录音已保存，+3⭐ 爸爸妈妈可以在家长后台听到')
+  } catch (e) {
+    showToast('录音保存失败：' + (e?.message || '请检查浏览器存储设置'))
+  }
+}
+
+onBeforeUnmount(() => {
+  stopRetellStream()
+  clearInterval(retellTimer)
+  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
+})
+
+function resolveMonster(sel) {
+  const q = fighting.value
+  if (!q) return
+  const list = store.profile.wrongQuestions
+  const idx = list.findIndex((i) => i.id === q.id)
+  if (idx === -1) {
+    fighting.value = null
+    return
+  }
+  if (sel === q.answer) {
+    fighting.value = null
+    playCelebrateSound()
+    launchConfetti()
+    list.splice(idx, 1)
+    rewardStars(4)
+    noteMonsterDefeated()
+    showToast('⚔️ 怪兽被消灭啦！+4⭐')
+  } else {
+    playWrongSound()
+    showToast('💡 还没打中哦，再想想！')
+  }
+}
+
+function redeemShopItem(item) {
+  const p = store.profile
+  if (p.stars < item.cost) {
+    playWrongSound()
+    showToast(`还差 ${item.cost - p.stars} 颗星哦`)
+    return
+  }
+  showModal({
+    emoji: item.emoji || '🎁',
+    title: '确认兑换奖励？',
+    bodyHtml: `确定花 <b>${item.cost} ⭐</b> 兑换“<b>${item.name}</b>”吗？`,
+    buttons: [
+      { text: '取消', cls: 'bg-stone-200 text-stone-700' },
+      {
+        text: '确定兑换',
+        cls: 'bg-amber-500 text-white',
+        onClick: () => {
+          const res = redeemStarItem(item)
+          if (!res.ok) {
+            playWrongSound()
+            showToast(res.reason || '兑换失败')
+            return
+          }
+          playCelebrateSound()
+          launchConfetti()
+          showToast('🎉 已提交兑换申请！请找爸爸妈妈确认兑现吧！')
+        },
+      },
+    ],
+  })
+}
+
+function onCancelRedeem(id) {
+  if (rejectRedeem(id, '取消兑换退星')) {
+    showToast('已取消申请，星星已退回')
+  }
+}
+</script>

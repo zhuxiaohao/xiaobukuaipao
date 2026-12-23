@@ -1,0 +1,720 @@
+#!/usr/bin/env node
+/**
+ * 小步成长乐园 · 数据管理后台服务（零第三方依赖，Node 18+）
+ *
+ * 模块化拆分：
+ *  - middleware/auth.mjs      无状态 HMAC-SHA256 会话、反代真实 IP 识别与登录限流
+ *  - services/audit.mjs       审计日志自动轮转（>2MB）+ 内存缓存
+ *  - services/audio-jobs.mjs  异步目录扫描音频覆盖率 + 子进程任务与停机清理
+ *  - lib/http.mjs             安全响应头、ETag/304、Gzip 压缩、Range 静态托管
+ *  - lib/content-pipeline.mjs 内容流水线（含 SSRF 校验）
+ */
+import http from 'node:http'
+import crypto from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import {
+  TERM_LABELS,
+  clone,
+  flattenTerm,
+  sortTermIds,
+  termMeta,
+  termStats,
+} from './lib/term-format.mjs'
+import { validateTerm } from './lib/validate.mjs'
+import { createContentPipeline } from './lib/content-pipeline.mjs'
+import { isInside, readJsonBody, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
+import { createAuthService } from './middleware/auth.mjs'
+import { createAuditService } from './services/audit.mjs'
+import { createAudioJobService } from './services/audio-jobs.mjs'
+import { runSeed } from './seed.mjs'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DEFAULT_BACKEND_DIR = path.resolve(__dirname, '..')
+const DEFAULT_ROOT = path.resolve(DEFAULT_BACKEND_DIR, '..')
+
+const REMOTE_FLAG_SCRIPT = '<script>window.__XIAOBU_REMOTE_API__ = true;</script>'
+
+function injectRemoteFlag(html) {
+  if (html.includes('__XIAOBU_REMOTE_API__')) return html
+  return html.replace('<head>', `<head>\n  ${REMOTE_FLAG_SCRIPT}`)
+}
+
+function statsSummary(s) {
+  return `语文 ${s.chineseUnits} 单元/${s.chars} 字/${s.poems} 诗 · 英语 ${s.englishUnits} 单元/${s.words} 词 · 拼读 ${s.phonics} 卡`
+}
+
+function normalizeTermForStorage(id, validatedTerm, existing) {
+  const meta = termMeta(id, existing)
+  return {
+    id,
+    grade: meta.grade,
+    semester: meta.semester,
+    label: meta.label,
+    shortLabel: meta.shortLabel,
+    capabilities: meta.capabilities,
+    chineseUnits: validatedTerm.chineseUnits,
+    poems: validatedTerm.poems,
+    englishUnits: validatedTerm.englishUnits,
+    phonics: validatedTerm.phonics,
+    pinyin: validatedTerm.pinyin,
+  }
+}
+
+export function createAppServer(options = {}) {
+  const ROOT = options.rootDir || DEFAULT_ROOT
+  const BACKEND_DIR = options.backendDir || DEFAULT_BACKEND_DIR
+  const DATA_DIR = options.dataDir || path.join(BACKEND_DIR, 'data')
+  const DATA_FILE = path.join(DATA_DIR, 'curriculum.json')
+  const SEED_FILE = options.seedFile || path.join(BACKEND_DIR, 'data', 'seed.json')
+  const AUDIT_FILE = path.join(DATA_DIR, 'audit.jsonl')
+  const AUDIO_DIR = options.audioDir || path.join(BACKEND_DIR, 'audio')
+  const DIST_DIR = options.distDir || path.join(ROOT, 'frontend', 'dist')
+  const DIST_ADMIN_DIR = options.distAdminDir || path.join(ROOT, 'frontend', 'admin-dist')
+
+  const ADMIN_PASSWORD = options.adminPassword ?? process.env.XIAOBU_ADMIN_PASSWORD ?? 'admin123'
+  const IS_PROD = (options.nodeEnv ?? process.env.NODE_ENV) === 'production'
+  const ALLOW_DEFAULT_PWD = (options.allowDefaultPassword ?? process.env.XIAOBU_ALLOW_DEFAULT_PASSWORD) === '1'
+
+  if (IS_PROD && ADMIN_PASSWORD === 'admin123' && !ALLOW_DEFAULT_PWD) {
+    throw new Error(
+      '生产环境禁止使用默认管理密码 admin123！请设置强密码环境变量 XIAOBU_ADMIN_PASSWORD（如确需临时跳过，请设 XIAOBU_ALLOW_DEFAULT_PASSWORD=1）',
+    )
+  }
+
+  const auth = createAuthService({
+    adminPassword: ADMIN_PASSWORD,
+    trustProxy: options.trustProxy ?? (process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true'),
+  })
+  const audit = createAuditService(AUDIT_FILE)
+
+  function loadCurriculum() {
+    if (!existsSync(DATA_FILE)) {
+      if (existsSync(SEED_FILE)) {
+        mkdirSync(DATA_DIR, { recursive: true })
+        writeFileSync(DATA_FILE, readFileSync(SEED_FILE, 'utf8'), 'utf8')
+      } else {
+        runSeed({ silent: true, reset: false })
+      }
+    }
+    let raw
+    try {
+      raw = JSON.parse(readFileSync(DATA_FILE, 'utf8'))
+    } catch (err) {
+      console.error(`[warn] 读取 ${DATA_FILE} 失败（${err.message}），回退到初始数据`)
+      if (existsSync(SEED_FILE)) {
+        writeFileSync(DATA_FILE, readFileSync(SEED_FILE, 'utf8'), 'utf8')
+      } else {
+        runSeed({ silent: true, reset: true })
+      }
+      raw = JSON.parse(readFileSync(DATA_FILE, 'utf8'))
+    }
+    if (!raw || typeof raw !== 'object' || !raw.terms || typeof raw.terms !== 'object') {
+      throw new Error('backend/data/curriculum.json 格式损坏，请执行 node backend/server/seed.mjs --reset')
+    }
+    const ids = Object.keys(raw.terms)
+    if (!ids.length) {
+      throw new Error('题库数据为空，请执行 node backend/server/seed.mjs --reset')
+    }
+    for (const id of ids) {
+      const meta = termMeta(id, raw.terms[id])
+      raw.terms[id] = {
+        ...raw.terms[id],
+        id,
+        grade: meta.grade,
+        semester: meta.semester,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        capabilities: meta.capabilities,
+      }
+    }
+    return {
+      format: 'xiaobu-curriculum',
+      version: 1,
+      revision: Number(raw.revision) || 1,
+      updatedAt: raw.updatedAt || new Date().toISOString(),
+      terms: raw.terms,
+    }
+  }
+
+  let state = loadCurriculum()
+
+  const pipeline = createContentPipeline({
+    dataFile: path.join(DATA_DIR, 'packs.json'),
+    getTerms: () => state.terms,
+    onAudit: (entry) => audit.append(entry),
+  })
+
+  const audioJobs = createAudioJobService({
+    rootDir: ROOT,
+    audioDir: AUDIO_DIR,
+    getTerms: () => state.terms,
+    onAudit: (entry) => audit.append(entry),
+  })
+
+  function termHash(term) {
+    return crypto.createHash('sha256').update(JSON.stringify(flattenTerm(term)), 'utf8').digest('hex').slice(0, 16)
+  }
+
+  function termOrder() {
+    return sortTermIds(state.terms)
+  }
+
+  function buildSyncManifest() {
+    const terms = {}
+    for (const id of termOrder()) terms[id] = { hash: termHash(state.terms[id]) }
+    const packsInfo = pipeline.getManifestInfo()
+    return {
+      revision: state.revision,
+      updatedAt: state.updatedAt,
+      rolloutPercent: packsInfo.rolloutPercent,
+      terms,
+      packs: packsInfo,
+    }
+  }
+
+  function persistState() {
+    mkdirSync(DATA_DIR, { recursive: true })
+    const tmp = `${DATA_FILE}.tmp`
+    writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
+    renameSync(tmp, DATA_FILE)
+  }
+
+  function buildPublicCurriculum() {
+    const terms = {}
+    const order = termOrder()
+    for (const id of order) terms[id] = flattenTerm(state.terms[id], id)
+    return { revision: state.revision, updatedAt: state.updatedAt, order, terms }
+  }
+
+  function adminTerm(id) {
+    const term = state.terms[id]
+    const meta = termMeta(id, term)
+    return {
+      ...clone(term),
+      id,
+      grade: meta.grade,
+      semester: meta.semester,
+      label: meta.label,
+      shortLabel: meta.shortLabel,
+      capabilities: meta.capabilities,
+      stats: termStats(term),
+    }
+  }
+
+  function buildAdminCurriculum() {
+    const order = termOrder()
+    const terms = {}
+    for (const id of order) terms[id] = adminTerm(id)
+    return {
+      revision: state.revision,
+      updatedAt: state.updatedAt,
+      order,
+      terms,
+      passwordIsDefault: auth.isDefaultPassword,
+    }
+  }
+
+  function resetFromSeed(termId) {
+    if (!existsSync(SEED_FILE)) runSeed({ silent: true, reset: false })
+    const seed = JSON.parse(readFileSync(SEED_FILE, 'utf8'))
+    const ids = termId ? [termId] : Object.keys(seed.terms || {})
+    for (const id of ids) {
+      const source = seed.terms?.[id]
+      if (!source) throw Object.assign(new Error(`初始快照缺少学段 ${id}`), { status: 400 })
+      const copy = clone(source)
+      const meta = termMeta(id, copy)
+      delete copy.id
+      delete copy.label
+      state.terms[id] = {
+        id,
+        grade: meta.grade,
+        semester: meta.semester,
+        label: meta.label,
+        shortLabel: meta.shortLabel,
+        capabilities: meta.capabilities,
+        ...copy,
+      }
+    }
+    state.revision++
+    state.updatedAt = new Date().toISOString()
+    persistState()
+    return ids
+  }
+
+  function serveAudio(req, res, pathname) {
+    const rel = safeDecode(pathname.slice('/audio/'.length))
+    if (rel === null || !rel || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
+    const file = path.resolve(AUDIO_DIR, rel)
+    if (!isInside(AUDIO_DIR, file)) return sendText(res, 403, 'Forbidden')
+    const isManifest = path.basename(file) === 'manifest.json'
+    const ok = serveStaticFile(req, res, file, {
+      cacheControl: isManifest ? 'no-store' : 'public, max-age=2592000, immutable',
+    })
+    if (!ok) return sendText(res, 404, 'Audio Not Found')
+  }
+
+  function serveAdmin(req, res, pathname) {
+    if (pathname === '/admin') {
+      res.writeHead(302, { Location: '/admin/' })
+      return res.end()
+    }
+    if (!existsSync(path.join(DIST_ADMIN_DIR, 'index.html'))) {
+      return sendText(res, 503, '管理后台尚未构建，请先执行：npm run build:admin')
+    }
+    const rel = safeDecode(pathname.slice('/admin/'.length))
+    if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
+    const target = path.resolve(DIST_ADMIN_DIR, rel || 'index.html')
+    if (!isInside(DIST_ADMIN_DIR, target)) return sendText(res, 403, 'Forbidden')
+    const isAsset = rel.startsWith('assets/')
+    if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : 'no-cache' })) return
+    if (!path.extname(rel)) {
+      if (serveStaticFile(req, res, path.join(DIST_ADMIN_DIR, 'index.html'), { cacheControl: 'no-cache' })) return
+    }
+    return sendText(res, 404, 'Not Found')
+  }
+
+  function serveApp(req, res, pathname) {
+    if (!existsSync(path.join(DIST_DIR, 'index.html'))) {
+      return sendText(res, 503, '学生端尚未构建，请先执行：npm run build')
+    }
+    const rel = safeDecode(pathname.slice(1))
+    if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
+    const target = path.resolve(DIST_DIR, rel || 'index.html')
+    if (!isInside(DIST_DIR, target)) return sendText(res, 403, 'Forbidden')
+    const isAsset = rel.startsWith('assets/')
+    const isHtml = target.endsWith('index.html') || path.extname(target) === '.html'
+    if (isHtml) {
+      if (serveStaticFile(req, res, target, { cacheControl: 'no-cache', transformHtml: injectRemoteFlag })) return
+    } else if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : 'no-cache' })) {
+      return
+    }
+    if (!path.extname(rel)) {
+      if (serveStaticFile(req, res, path.join(DIST_DIR, 'index.html'), { cacheControl: 'no-cache', transformHtml: injectRemoteFlag })) return
+    }
+    return sendText(res, 404, 'Not Found')
+  }
+
+  async function handleApi(req, res, pathname, url) {
+    const method = req.method || 'GET'
+
+    // ---- 公开接口（支持 ETag / 304 与 Gzip） ----
+    if (pathname === '/manage-api/health' && method === 'GET') {
+      return sendJson(req, res, 200, { ok: true, service: 'xiaobu-admin', revision: state.revision, time: new Date().toISOString() })
+    }
+    if (pathname === '/manage-api/curriculum' && method === 'GET') {
+      return sendJson(req, res, 200, buildPublicCurriculum(), {
+        etag: `cur-r${state.revision}`,
+        cacheControl: 'no-cache',
+      })
+    }
+    if (pathname === '/manage-api/sync/manifest' && method === 'GET') {
+      const manifest = buildSyncManifest()
+      return sendJson(req, res, 200, manifest, {
+        etag: `man-r${state.revision}-p${manifest.packs?.revision ?? 0}`,
+        cacheControl: 'no-cache',
+      })
+    }
+    const syncTermMatch = /^\/manage-api\/sync\/terms\/([a-zA-Z0-9_]+)$/.exec(pathname)
+    if (syncTermMatch && method === 'GET') {
+      const id = syncTermMatch[1]
+      if (!state.terms[id]) return sendJson(req, res, 404, { error: '学段不存在' })
+      const hash = termHash(state.terms[id])
+      return sendJson(req, res, 200, { id, hash, term: flattenTerm(state.terms[id], id) }, {
+        etag: `term-${id}-${hash}`,
+        cacheControl: 'no-cache',
+      })
+    }
+    if (pathname === '/manage-api/packs' && method === 'GET') {
+      const termId = url.searchParams.get('termId') || ''
+      if (termId && !state.terms[termId]) return sendJson(req, res, 404, { error: '学段不存在' })
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : undefined
+      return sendJson(req, res, 200, pipeline.getPublished({ termId, date }))
+    }
+
+    // ---- 登录 ----
+    if (pathname === '/manage-api/admin/login' && method === 'POST') {
+      const ip = auth.clientIp(req)
+      const rate = auth.checkLoginRate(ip)
+      if (rate.blocked) {
+        return sendJson(req, res, 429, { error: `尝试次数过多，请 ${rate.retryAfter} 秒后再试` }, {
+          extraHeaders: { 'Retry-After': String(rate.retryAfter) },
+        })
+      }
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const password = typeof body?.password === 'string' ? body.password : ''
+      if (!password) return sendJson(req, res, 400, { error: '请输入管理密码' })
+      if (!auth.passwordMatches(password)) {
+        auth.recordLoginFailure(ip)
+        return sendJson(req, res, 401, { error: '管理密码不正确' })
+      }
+      auth.clearLoginFailure(ip)
+      const token = auth.issueToken()
+      audit.append({ action: 'login', summary: '管理员登录后台' })
+      return sendJson(req, res, 200, {
+        ok: true,
+        token,
+        expiresIn: Math.floor(auth.sessionTtlMs / 1000),
+        passwordIsDefault: auth.isDefaultPassword,
+      })
+    }
+
+    // ---- 以下均需登录 ----
+    if (!pathname.startsWith('/manage-api/admin/')) {
+      return sendJson(req, res, 404, { error: '接口不存在' })
+    }
+    const authRes = auth.authenticate(req)
+    if (!authRes.ok) return sendJson(req, res, 401, { error: authRes.error })
+
+    if (pathname === '/manage-api/admin/logout' && method === 'POST') {
+      auth.revokeToken(authRes.token)
+      audit.append({ action: 'logout', summary: '管理员退出登录' })
+      return sendJson(req, res, 200, { ok: true })
+    }
+
+    if (pathname === '/manage-api/admin/curriculum' && method === 'GET') {
+      return sendJson(req, res, 200, buildAdminCurriculum())
+    }
+
+    if (pathname === '/manage-api/admin/terms' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const id = String(body?.id || '').trim()
+      if (!/^[a-zA-Z0-9_]{2,32}$/.test(id)) {
+        return sendJson(req, res, 422, { error: '学段 ID 仅支持 2-32 位字母、数字或下划线（如 g2_s2）' })
+      }
+      if (state.terms[id]) return sendJson(req, res, 409, { error: `学段 ${id} 已存在` })
+      const meta = termMeta(id, body || {})
+      state.terms[id] = {
+        id,
+        grade: meta.grade,
+        semester: meta.semester,
+        label: String(body?.label || meta.label).trim() || meta.label,
+        shortLabel: String(body?.shortLabel || meta.shortLabel).trim() || meta.shortLabel,
+        capabilities: meta.capabilities,
+        chineseUnits: [],
+        poems: [],
+        englishUnits: [],
+        phonics: [],
+        pinyin: [],
+      }
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      persistState()
+      audit.append({ action: 'create', termId: id, summary: `新增学段 ${state.terms[id].label} (${id})` })
+      return sendJson(req, res, 201, {
+        ok: true,
+        ...buildAdminCurriculum(),
+        term: adminTerm(id),
+        message: `已新增学段 ${state.terms[id].label}`,
+      })
+    }
+
+    const termMatch = /^\/manage-api\/admin\/terms\/([a-zA-Z0-9_]+)$/.exec(pathname)
+    if (termMatch && method === 'PUT') {
+      const id = termMatch[1]
+      if (!state.terms[id]) return sendJson(req, res, 404, { error: '学段不存在' })
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const rawTerm = body?.term ?? body
+      const result = validateTerm(rawTerm, { existing: state.terms[id] })
+      if (!result.ok) {
+        return sendJson(req, res, 422, { error: '校验未通过，请修正标出的问题后再保存', errors: result.errors })
+      }
+      const mergedExisting = {
+        ...state.terms[id],
+        ...(rawTerm?.label ? { label: String(rawTerm.label).trim() } : {}),
+        ...(rawTerm?.shortLabel ? { shortLabel: String(rawTerm.shortLabel).trim() } : {}),
+        ...(rawTerm?.capabilities ? { capabilities: rawTerm.capabilities } : {}),
+      }
+      const normalized = normalizeTermForStorage(id, result.term, mergedExisting)
+      state.terms[id] = normalized
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      persistState()
+      audit.append({
+        action: 'update',
+        termId: id,
+        summary: `保存 ${normalized.label}：${statsSummary(termStats(normalized))}`,
+      })
+      return sendJson(req, res, 200, {
+        ok: true,
+        revision: state.revision,
+        updatedAt: state.updatedAt,
+        term: adminTerm(id),
+        message: '已保存并发布，学生端刷新后生效',
+      })
+    }
+
+    if (pathname === '/manage-api/admin/export' && method === 'GET') {
+      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+      return sendJson(
+        req,
+        res,
+        200,
+        {
+          format: 'xiaobu-curriculum',
+          version: 1,
+          revision: state.revision,
+          exportedAt: new Date().toISOString(),
+          terms: clone(state.terms),
+        },
+        { extraHeaders: { 'Content-Disposition': `attachment; filename="xiaobu-curriculum-${stamp}.json"` } },
+      )
+    }
+
+    if (pathname === '/manage-api/admin/import' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const payload = body?.data ?? body
+      if (!payload || typeof payload !== 'object' || !payload.terms || typeof payload.terms !== 'object') {
+        return sendJson(req, res, 422, { error: '导入失败：文件格式不正确', errors: ['需要包含 terms 字段的题库导出 JSON 文件'] })
+      }
+      const errors = []
+      const nextTerms = {}
+      const importIds = sortTermIds(payload.terms)
+      if (!importIds.length) {
+        return sendJson(req, res, 422, { error: '导入失败：terms 中没有任何学段', errors: ['导入文件 terms 对象为空'] })
+      }
+      for (const id of importIds) {
+        if (!/^[a-zA-Z0-9_]{2,32}$/.test(id)) {
+          errors.push(`非法学段 ID：${id}`)
+          continue
+        }
+        const rawTerm = payload.terms[id]
+        if (!rawTerm || typeof rawTerm !== 'object') {
+          errors.push(`学段格式错误：${id}`)
+          continue
+        }
+        const meta = termMeta(id, rawTerm)
+        const result = validateTerm(rawTerm, { existing: state.terms[id] || rawTerm })
+        if (!result.ok) {
+          result.errors.forEach((msg) => errors.push(`[${meta.label}] ${msg}`))
+          continue
+        }
+        nextTerms[id] = normalizeTermForStorage(id, result.term, { ...(state.terms[id] || {}), ...rawTerm })
+      }
+      if (errors.length) {
+        return sendJson(req, res, 422, { error: '导入校验未通过，现有数据未改动', errors: [...new Set(errors)].slice(0, 40) })
+      }
+      for (const id of importIds) state.terms[id] = nextTerms[id]
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      persistState()
+      audit.append({ action: 'import', summary: `导入题库 JSON（覆盖 ${importIds.length} 个学段）` })
+      return sendJson(req, res, 200, { ok: true, ...buildAdminCurriculum(), message: `导入成功，已更新 ${importIds.length} 个学段` })
+    }
+
+    if (pathname === '/manage-api/admin/reset' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const termId = body?.termId ? String(body.termId) : null
+      if (termId && !state.terms[termId]) return sendJson(req, res, 404, { error: '学段不存在' })
+      let ids
+      try {
+        ids = resetFromSeed(termId)
+      } catch (err) {
+        return sendJson(req, res, err.status || 500, { error: err.message })
+      }
+      const labels = ids.map((id) => state.terms[id]?.label || TERM_LABELS[id] || id).join('、')
+      audit.append({ action: 'reset', termId: termId || 'all', summary: `恢复初始版本：${labels}` })
+      return sendJson(req, res, 200, {
+        ok: true,
+        ...buildAdminCurriculum(),
+        message: termId ? `${state.terms[termId]?.label || termId} 已恢复为内置初始版本` : '内置初始学段已恢复为初始版本',
+      })
+    }
+
+    if (pathname === '/manage-api/admin/audit' && method === 'GET') {
+      const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50))
+      return sendJson(req, res, 200, { items: audit.read(limit) })
+    }
+
+    if (pathname === '/manage-api/admin/audio/status' && method === 'GET') {
+      return sendJson(req, res, 200, await audioJobs.buildStatus())
+    }
+
+    if (pathname === '/manage-api/admin/audio/generate' && method === 'POST') {
+      let body = {}
+      if (Number(req.headers['content-length'] || 0) > 0) {
+        try {
+          body = await readJsonBody(req)
+        } catch (err) {
+          return sendJson(req, res, err.status || 400, { error: err.message })
+        }
+      }
+      const resJob = audioJobs.startJob({ force: !!body?.force })
+      if (resJob.conflict) {
+        return sendJson(req, res, 409, { error: '已有音频生成任务正在进行中，请稍候', job: resJob.job })
+      }
+      return sendJson(req, res, 200, { ok: true, job: resJob.job })
+    }
+
+    if (pathname === '/manage-api/admin/audio/job' && method === 'GET') {
+      return sendJson(req, res, 200, { job: audioJobs.jobDetail() })
+    }
+
+    // ---- 内容流水线 ----
+    if (pathname === '/manage-api/admin/pipeline' && method === 'GET') {
+      return sendJson(req, res, 200, {
+        ...pipeline.getAdminState(),
+        terms: termOrder().map((id) => ({ id, label: state.terms[id]?.label || TERM_LABELS[id] || id })),
+      })
+    }
+    if (pathname === '/manage-api/admin/pipeline/run' && method === 'POST') {
+      let body = {}
+      try {
+        if (Number(req.headers['content-length'] || 0) > 0) body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(body?.date || '') ? body.date : undefined
+      const force = !!body?.force
+      const result = await pipeline.run({ date, force })
+      if (!result.busy) audit.append({ action: 'pipeline-run', summary: `生成内容草稿 ${result.created} 个（${result.lastRun?.date || ''}${force ? '，强制刷新' : ''}）` })
+      return sendJson(req, res, 200, { ok: true, ...result, state: pipeline.getAdminState() })
+    }
+    if (pathname === '/manage-api/admin/pipeline/settings' && method === 'POST') {
+      let body = {}
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      try {
+        const settings = pipeline.setSettings({ rolloutPercent: body?.rolloutPercent, feedUrl: body?.feedUrl })
+        audit.append({ action: 'pipeline-settings', summary: `更新流水线设置：灰度 ${settings.rolloutPercent}%${settings.feedUrl ? '，已配置远程内容源' : ''}` })
+        return sendJson(req, res, 200, { ok: true, settings, state: pipeline.getAdminState() })
+      } catch (err) {
+        return sendJson(req, res, err.status || 422, { error: err.message })
+      }
+    }
+    const pipelinePackMatch = /^\/manage-api\/admin\/pipeline\/packs\/([a-zA-Z0-9_-]+)\/(approve|reject)$/.exec(pathname)
+    if (pipelinePackMatch && method === 'POST') {
+      const [, packId, action] = pipelinePackMatch
+      const pack = action === 'approve' ? pipeline.approve(packId) : pipeline.reject(packId)
+      if (!pack) return sendJson(req, res, 404, { error: '内容包不存在' })
+      return sendJson(req, res, 200, {
+        ok: true,
+        pack,
+        message: action === 'approve' ? '已通过并发布，学生端将自动同步更新' : '已驳回该内容包',
+        state: pipeline.getAdminState(),
+      })
+    }
+
+    return sendJson(req, res, 404, { error: '接口不存在' })
+  }
+
+  const server = http.createServer(async (req, res) => {
+    try {
+      const url = new URL(req.url || '/', 'http://localhost')
+      const pathname = safeDecode(url.pathname)
+      if (pathname === null) return sendText(res, 400, 'Bad Request')
+
+      if (pathname.startsWith('/manage-api/')) {
+        return await handleApi(req, res, pathname, url)
+      }
+      if (pathname.startsWith('/audio/')) {
+        return serveAudio(req, res, pathname)
+      }
+      if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+        return serveAdmin(req, res, pathname)
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return sendText(res, 405, 'Method Not Allowed')
+      }
+      return serveApp(req, res, pathname)
+    } catch (err) {
+      console.error('[error]', err)
+      if (!res.headersSent) sendJson(req, res, err.status || 500, { error: err.message || '服务器内部错误' })
+      else res.end()
+    }
+  })
+
+  server.on('clientError', (err, socket) => {
+    if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\n\r\n')
+  })
+
+  return {
+    server,
+    pipeline,
+    audioJobs,
+    auth,
+    getState: () => state,
+    dataFile: DATA_FILE,
+    distDir: DIST_DIR,
+    distAdminDir: DIST_ADMIN_DIR,
+  }
+}
+
+// 直接运行脚本时启动监听，并注册优雅退出（SIGTERM / SIGINT）
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+if (isMain) {
+  const PORT = Number(process.env.PORT || 8787)
+  const HOST = process.env.HOST || '0.0.0.0'
+  const app = createAppServer()
+
+  let pipelineTimer = null
+  app.server.listen(PORT, HOST, () => {
+    const shownHost = HOST === '0.0.0.0' || HOST === '::' ? '127.0.0.1' : HOST
+    const base = `http://${shownHost}:${PORT}`
+    console.log('')
+    console.log('🦁 小步成长乐园 · 数据后台服务已启动')
+    console.log(`   管理后台：${base}/admin/`)
+    console.log(`   学生端　：${base}/`)
+    console.log(`   数据文件：${app.dataFile}（revision ${app.getState().revision}）`)
+    console.log(
+      `   管理密码：${app.auth.isDefaultPassword ? 'admin123（本地默认，生产环境请设置环境变量 XIAOBU_ADMIN_PASSWORD）' : '已通过 XIAOBU_ADMIN_PASSWORD 自定义'}`,
+    )
+    if (!existsSync(path.join(app.distDir, 'index.html'))) console.log('   提示：学生端 frontend/dist/ 尚未构建，请先执行 npm run build')
+    if (!existsSync(path.join(app.distAdminDir, 'index.html'))) console.log('   提示：管理后台 frontend/admin-dist/ 尚未构建，请先执行 npm run build:admin')
+    console.log('')
+
+    const safeEnsure = () => {
+      app.pipeline
+        .ensureDailyDrafts()
+        .then((r) => {
+          if (r && r.created > 0) console.log(`   [pipeline] 已自动生成今日内容草稿 ${r.created} 个，待管理后台审核发布`)
+        })
+        .catch((err) => console.error('[pipeline] 自动生成草稿失败：', err.message))
+    }
+    safeEnsure()
+    pipelineTimer = setInterval(safeEnsure, 30 * 60 * 1000)
+    pipelineTimer.unref?.()
+  })
+
+  const gracefulShutdown = (signal) => {
+    console.log(`\n[shutdown] 收到 ${signal}，正在优雅关闭服务...`)
+    if (pipelineTimer) clearInterval(pipelineTimer)
+    app.audioJobs.shutdown()
+    app.server.close(() => {
+      process.exit(0)
+    })
+    setTimeout(() => process.exit(1), 5000).unref?.()
+  }
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'))
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'))
+}

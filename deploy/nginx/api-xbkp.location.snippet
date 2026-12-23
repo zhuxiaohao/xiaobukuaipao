@@ -1,0 +1,26 @@
+# =========================================================================
+# 小步成长乐园 —— 接口别名「合并片段」
+#
+# 适用场景：api.21weixiao.com 上已有其他项目的 443 server 块。
+# 用法：把下面两个 location 复制到那个 server { ... } 内部，然后：
+#   nginx -t && systemctl reload nginx
+#
+# 效果：https://api.21weixiao.com/xbkp/xxx -> http://127.0.0.1:8787/xxx
+# 前端仍然请求 xbkp 同源 /manage-api，不需要跨域；本别名只用于外部调用/调试。
+# =========================================================================
+
+    location = /xbkp {
+        return 301 /xbkp/;
+    }
+
+    location /xbkp/ {
+        proxy_pass http://127.0.0.1:8787/;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }

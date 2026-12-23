@@ -1,0 +1,177 @@
+/**
+ * 生成二年级上册整学期内容数据（统编版语文 2024/2025 秋修订版写字表 + 人教新起点英语 2A）。
+ * 运行：node scripts/build_g2_data.mjs
+ * 输出：frontend/src/data/terms/g2_s1.js
+ *
+ * 数据来源（2026-12-21 核对）：
+ * - 语文目录：人教社 pep.com.cn 二年级上册目录 + 电子课本网 2025 秋版 + 山东/聊城智慧教育平台，
+ *   按 2024 修订版（第三单元为彩虹/去外婆家/数星星的孩子，第六单元为八角楼上/刘胡兰，
+ *   第七单元古诗为江雪·敕勒歌，第八单元为称赞/纸船和风筝/快乐的小河）。
+ * - 写字表：题好好「二年级上册·写字表（2024 修订版，250 字）」按课排列，
+ *   交叉核对百度文库「2025 年二上语文课后写字表」。注意网上仍有 2017 旧版（第 4 课玲玲的画）混传，未采用。
+ * - 英语：人教新起点 2A 六单元词表（教习网 2026 版 Unit 1 My family … Unit 6 Happy Holidays）。
+ * - 古诗：沿用 frontend/src/data/poemCatalog.js 的 g2_s1 六首（梅花/登鹳雀楼/望庐山瀑布/小儿垂钓/敕勒歌/夜宿山寺）。
+ */
+import { writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = path.resolve(__dirname, '..')
+const OUT = path.join(ROOT, 'frontend', 'src', 'data', 'terms', 'g2_s1.js')
+
+// 语文：2024 修订版二年级上册，按课本单元/课次顺序；写字表按课（田字格生字）
+const CHINESE = [
+  {
+    id: 'u1', title: '第一单元 · 阅读', lessons: [
+      { title: '1 小蝌蚪找妈妈', chars: ['两', '条', '哪', '宽', '那', '短', '孩', '成'] },
+      { title: '2 我是什么', chars: ['升', '连', '起', '海', '洋', '许', '作', '法'] },
+      { title: '3 植物妈妈有办法', chars: ['如', '果', '已', '经', '别', '轻', '发', '胆', '肚', '识'] },
+      { title: '语文园地一', chars: ['转', '夹'] },
+    ],
+  },
+  {
+    id: 'u2', title: '第二单元 · 识字', lessons: [
+      { title: '1 场景歌', chars: ['处', '块', '座', '园', '群', '队', '领'] },
+      { title: '2 树之歌', chars: ['树', '之', '杨', '松', '柏', '化', '金', '桂'] },
+      { title: '3 拍手歌', chars: ['拍', '世', '界', '彩', '丛', '休', '朋', '友', '保', '护'] },
+      { title: '4 田家四季歌', chars: ['季', '肥', '农', '事', '谷', '体', '辛', '苦', '初', '年'] },
+      { title: '语文园地二', chars: ['丑', '诚'] },
+    ],
+  },
+  {
+    id: 'u3', title: '第三单元 · 阅读', lessons: [
+      { title: '4 彩虹', chars: ['丽', '提', '吗', '圆', '哥', '秋', '挂', '啊'] },
+      { title: '5 去外婆家', chars: ['宝', '玩', '活', '些', '总', '给', '诉', '曲', '名', '香'] },
+      { title: '6 数星星的孩子', chars: ['数', '晚', '奶', '您', '爷', '很', '变', '勺', '张', '汉'] },
+      { title: '语文园地三', chars: ['图', '泥', '铁', '环'] },
+    ],
+  },
+  {
+    id: 'u4', title: '第四单元 · 阅读', lessons: [
+      { title: '7 古诗二首（登鹳雀楼·望庐山瀑布）', chars: ['依', '尽', '穷', '层', '照', '炉', '烟', '川', '直', '银'] },
+      { title: '8 黄山奇石', chars: ['仙', '顶', '巨', '位', '闪', '狗', '形', '状'] },
+      { title: '9 日月潭', chars: ['湖', '区', '胜', '岛', '弯', '现', '就', '外'] },
+      { title: '10 葡萄沟', chars: ['份', '枝', '客', '城', '市', '孔', '钉', '味'] },
+      { title: '语文园地四', chars: ['号', '丰'] },
+    ],
+  },
+  {
+    id: 'u5', title: '第五单元 · 阅读', lessons: [
+      { title: '11 坐井观天', chars: ['观', '呀', '答', '话', '抬', '能', '信'] },
+      { title: '12 寒号鸟', chars: ['阵', '做', '冻', '第', '像', '冷', '冰', '亮'] },
+      { title: '13 我要的是葫芦', chars: ['种', '棵', '以', '次', '想', '邻', '居', '吧', '奇', '怪'] },
+      { title: '语文园地五', chars: ['货', '科'] },
+    ],
+  },
+  {
+    id: 'u6', title: '第六单元 · 阅读', lessons: [
+      { title: '14 八角楼上', chars: ['楼', '代', '穿', '视', '利', '路'] },
+      { title: '15 朱德的扁担', chars: ['同', '志', '军', '敌', '常', '非', '每', '战', '士', '戴'] },
+      { title: '16 难忘的泼水节', chars: ['难', '忘', '民', '因', '理', '串', '裤', '令'] },
+      { title: '17 刘胡兰', chars: ['反', '村', '由', '于', '员', '被', '声', '岁', '消', '息'] },
+      { title: '语文园地六', chars: ['抄', '炒'] },
+    ],
+  },
+  {
+    id: 'u7', title: '第七单元 · 阅读', lessons: [
+      { title: '18 古诗二首（江雪·敕勒歌）', chars: ['绝', '灭', '舟', '独', '阴', '似', '野', '低'] },
+      { title: '19 雾在哪里', chars: ['论', '船', '猫', '切', '该', '散', '步', '失'] },
+      { title: '20 雪孩子', chars: ['要', '伙', '伴', '歌', '得', '闭', '忙', '谁', '汽'] },
+      { title: '语文园地七', chars: ['饥', '饿', '宁', '库'] },
+    ],
+  },
+  {
+    id: 'u8', title: '第八单元 · 阅读', lessons: [
+      { title: '21 称赞', chars: ['拿', '仔', '极', '送', '椅', '怎', '拉', '收', '接'] },
+      { title: '22 纸船和风筝', chars: ['纸', '抓', '线', '吵', '但', '受', '句', '哭'] },
+      { title: '23 快乐的小河', chars: ['游', '戏', '爱', '呢', '跳', '咱'] },
+      { title: '语文园地八', chars: ['狼', '蛇'] },
+    ],
+  },
+]
+
+// 英语：人教新起点 2A（2026 版）六单元核心词汇
+const ENGLISH = [
+  { id: 'u1', title: 'Unit 1 · My family 我的家庭', words: [
+    { word: 'father', cn: '父亲；爸爸', emoji: '👨' },
+    { word: 'mother', cn: '母亲；妈妈', emoji: '👩' },
+    { word: 'brother', cn: '兄；弟', emoji: '👦' },
+    { word: 'sister', cn: '姐；妹', emoji: '👧' },
+    { word: 'grandmother', cn: '(外)祖母', emoji: '👵' },
+    { word: 'grandfather', cn: '(外)祖父', emoji: '👴' },
+    { word: 'who', cn: '谁', emoji: '❓' },
+    { word: 'he', cn: '他', emoji: '👉' },
+    { word: 'she', cn: '她', emoji: '👈' },
+  ] },
+  { id: 'u2', title: 'Unit 2 · Boys and Girls 男孩和女孩', words: [
+    { word: 'classmate', cn: '同班同学', emoji: '🧑‍🎓' },
+    { word: 'friend', cn: '朋友', emoji: '🤝' },
+    { word: 'woman', cn: '女人', emoji: '👩' },
+    { word: 'girl', cn: '女孩', emoji: '👧' },
+    { word: 'man', cn: '男人', emoji: '👨' },
+    { word: 'boy', cn: '男孩', emoji: '👦' },
+    { word: 'look', cn: '看；瞧', emoji: '👀' },
+    { word: 'his', cn: '他的', emoji: '🙋' },
+    { word: 'name', cn: '名字', emoji: '🏷️' },
+    { word: 'her', cn: '她的', emoji: '🙋‍♀️' },
+    { word: 'or', cn: '或者；还是', emoji: '↔️' },
+  ] },
+  { id: 'u3', title: 'Unit 3 · My friends 我的朋友', words: [
+    { word: 'big', cn: '大的', emoji: '🐘' },
+    { word: 'tall', cn: '高的', emoji: '🦒' },
+    { word: 'pretty', cn: '漂亮的', emoji: '🌸' },
+    { word: 'thin', cn: '瘦的', emoji: '🥢' },
+    { word: 'short', cn: '矮的；短的', emoji: '🐧' },
+    { word: 'handsome', cn: '英俊的', emoji: '🕺' },
+    { word: 'new', cn: '新的', emoji: '✨' },
+    { word: 'does', cn: '(助动词)', emoji: '❓' },
+  ] },
+  { id: 'u4', title: 'Unit 4 · In the community 在社区', words: [
+    { word: 'bookshop', cn: '书店', emoji: '📚' },
+    { word: 'zoo', cn: '动物园', emoji: '🦁' },
+    { word: 'school', cn: '学校', emoji: '🏫' },
+    { word: 'supermarket', cn: '超市', emoji: '🛒' },
+    { word: 'park', cn: '公园', emoji: '🏞️' },
+    { word: 'hospital', cn: '医院', emoji: '🏥' },
+    { word: 'go', cn: '去', emoji: '🏃' },
+    { word: 'to', cn: '向；朝', emoji: '➡️' },
+  ] },
+  { id: 'u5', title: 'Unit 5 · In the park 在公园', words: [
+    { word: 'grass', cn: '草', emoji: '🌱' },
+    { word: 'tree', cn: '树', emoji: '🌳' },
+    { word: 'flower', cn: '花', emoji: '🌷' },
+    { word: 'boat', cn: '船', emoji: '🚣' },
+    { word: 'lake', cn: '湖', emoji: '🏞️' },
+    { word: 'hill', cn: '小山', emoji: '⛰️' },
+  ] },
+  { id: 'u6', title: 'Unit 6 · Happy holidays 节日快乐', words: [
+    { word: 'christmas', cn: '圣诞节', emoji: '🎄' },
+    { word: 'card', cn: '贺卡', emoji: '💌' },
+    { word: 'present', cn: '礼物', emoji: '🎁' },
+    { word: 'new', cn: '新年；新的', emoji: '🎊' },
+    { word: 'merry', cn: '高兴的', emoji: '😊' },
+    { word: 'happy', cn: '快乐的', emoji: '😄' },
+    { word: 'thank', cn: '谢谢', emoji: '🙏' },
+  ] },
+]
+
+const PHONICS = [
+  { word: 'cake', letters: ['a', 'k', 'e'], emoji: '🍰', cn: '蛋糕' },
+  { word: 'bike', letters: ['b', 'i', 'k', 'e'], emoji: '🚲', cn: '自行车' },
+  { word: 'nose', letters: ['n', 'o', 's', 'e'], emoji: '👃', cn: '鼻子' },
+  { word: 'cube', letters: ['c', 'u', 'b', 'e'], emoji: '🧊', cn: '立方体' },
+]
+
+const data = { chineseUnits: CHINESE, englishUnits: ENGLISH, poems: [], phonics: PHONICS }
+
+const header = `// 本文件由 scripts/build_g2_data.mjs 生成，请勿手工修改。
+// 内容依据：统编版语文二年级上册（2024/2025 秋修订版，250 字写字表）；人教新起点英语 2A。
+
+`
+writeFileSync(OUT, header + 'export const G2_S1_DATA = ' + JSON.stringify(data, null, 2) + '\n', 'utf8')
+
+const chars = CHINESE.flatMap((u) => u.lessons.flatMap((l) => l.chars))
+console.log(`已生成 ${path.relative(ROOT, OUT)}`)
+console.log(`语文 ${CHINESE.length} 单元 / ${CHINESE.reduce((n, u) => n + u.lessons.length, 0)} 课 / ${chars.length} 字（去重 ${new Set(chars).size}）`)
+console.log(`英语 ${ENGLISH.length} 单元 / ${ENGLISH.reduce((n, u) => n + u.words.length, 0)} 词`)

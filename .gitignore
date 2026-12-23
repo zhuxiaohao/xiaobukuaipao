@@ -1,0 +1,24 @@
+node_modules
+# 前端（学生端）构建产物与 PWA 临时产物
+frontend/dist
+frontend/dev-dist
+# 后台：管理界面构建产物、自托管音频、运行时日志
+frontend/admin-dist
+backend/audio
+backend/data/curriculum.json.tmp
+backend/data/packs.json
+backend/data/audit.jsonl
+# 旧版 PocketBase 数据 / 公共目录
+pb_data
+pb_public
+caddy_data
+caddy_config
+smoke-shots
+*.local
+.DS_Store
+__pycache__
+*.pyc
+.env
+# 自动部署的 SSH 私钥与本地缓存（不要提交）
+.workbuddy/
+*.miora

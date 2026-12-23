@@ -1,0 +1,65 @@
+<template>
+  <div
+    v-if="stageConfig"
+    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+  >
+    <div class="bg-gradient-to-b from-amber-50 via-white to-emerald-50 border-4 border-amber-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4 relative overflow-hidden">
+      <div class="text-xs font-extrabold text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full border border-amber-300">
+        ✨ 进化庆典 · 阶段 {{ stageConfig.stage }}
+      </div>
+
+      <!-- 旋转金色光环 + 弹入新形态小步龙 -->
+      <div class="relative w-44 h-44 mx-auto flex items-center justify-center">
+        <div
+          class="absolute inset-0 rounded-full pet-halo-spin opacity-60"
+          style="background: conic-gradient(from 0deg, #FDE68A, transparent 25%, #FCD34D 50%, transparent 75%, #FDE68A);"
+        ></div>
+        <img
+          :src="stageConfig.assetUrl"
+          :alt="stageConfig.title"
+          class="relative z-10 w-36 h-36 object-contain pet-pop-in drop-shadow-md"
+        />
+      </div>
+
+      <div>
+        <h3 class="text-2xl font-extrabold text-emerald-900">
+          进化成「{{ stageConfig.title }}」！
+        </h3>
+        <div class="text-xs font-extrabold text-amber-700 mt-1">{{ stageConfig.tagline }} · {{ stageConfig.periodLabel }}</div>
+        <p class="text-sm font-bold text-stone-500 mt-2">{{ stageConfig.quote }}</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-bounce w-full h-14 rounded-2xl bg-gradient-to-r from-amber-400 to-emerald-500 text-white font-extrabold text-lg shadow-md"
+        @click="onClose"
+      >
+        开心收下！🎉
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed, watch } from 'vue'
+import './petAnimations.css'
+import { store, clearPetEvolutionCelebration } from '../../store/app.js'
+import { getStageConfig } from '../../utils/petEngine.js'
+import { launchConfetti } from '../../store/ui.js'
+import { speak, playCelebrateSound } from '../../utils/audio.js'
+
+const stageConfig = computed(() =>
+  store.petEvolutionStage ? getStageConfig(store.petEvolutionStage) : null,
+)
+
+watch(stageConfig, (cfg) => {
+  if (!cfg) return
+  playCelebrateSound()
+  launchConfetti()
+  speak(`太棒啦！你的小步龙进化成${cfg.title}啦！`, 'zh-CN', 0.9)
+})
+
+function onClose() {
+  clearPetEvolutionCelebration()
+}
+</script>

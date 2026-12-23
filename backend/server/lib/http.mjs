@@ -1,0 +1,202 @@
+// =========================================================================
+// HTTP 响应与静态托管辅助（含安全响应头、ETag/304 协商缓存、Gzip 压缩与 Range 支持）
+// =========================================================================
+import { createReadStream, readFileSync, statSync } from 'node:fs'
+import path from 'node:path'
+import zlib from 'node:zlib'
+
+const MAX_BODY_BYTES = 4 * 1024 * 1024
+const GZIP_THRESHOLD = 1024
+
+const BASE_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+}
+
+export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = null, cacheControl = 'no-store' } = {}) {
+  if (etag) {
+    const quoted = `"${etag}"`
+    const inm = String(req.headers['if-none-match'] || '').trim()
+    if (inm === quoted || inm === `W/${quoted}`) {
+      res.writeHead(304, {
+        ...BASE_SECURITY_HEADERS,
+        ETag: quoted,
+        'Cache-Control': cacheControl,
+        ...extraHeaders,
+      })
+      return res.end()
+    }
+    extraHeaders = { ETag: quoted, ...extraHeaders }
+  }
+
+  const rawBuf = Buffer.from(JSON.stringify(payload), 'utf8')
+  const acceptEnc = String(req.headers['accept-encoding'] || '')
+  const useGzip = rawBuf.length >= GZIP_THRESHOLD && /\bgzip\b/i.test(acceptEnc)
+  const body = useGzip ? zlib.gzipSync(rawBuf) : rawBuf
+
+  const headers = {
+    ...BASE_SECURITY_HEADERS,
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': body.length,
+    'Cache-Control': cacheControl,
+    ...(useGzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
+    ...extraHeaders,
+  }
+  res.writeHead(status, headers)
+  res.end(req.method === 'HEAD' ? undefined : body)
+}
+
+export function sendText(res, status, text, contentType = 'text/plain; charset=utf-8') {
+  const buf = Buffer.from(text, 'utf8')
+  res.writeHead(status, {
+    ...BASE_SECURITY_HEADERS,
+    'Content-Type': contentType,
+    'Content-Length': buf.length,
+    'Cache-Control': 'no-store',
+  })
+  res.end(buf)
+}
+
+export function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = []
+    let size = 0
+    let aborted = false
+    req.on('data', (chunk) => {
+      if (aborted) return
+      size += chunk.length
+      if (size > MAX_BODY_BYTES) {
+        aborted = true
+        const err = new Error('请求体过大（上限 4MB）')
+        err.status = 413
+        reject(err)
+        req.resume()
+        return
+      }
+      chunks.push(chunk)
+    })
+    req.on('end', () => {
+      if (aborted) return
+      if (!chunks.length) return resolve({})
+      try {
+        resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+      } catch {
+        const err = new Error('请求体不是合法的 JSON')
+        err.status = 400
+        reject(err)
+      }
+    })
+    req.on('error', (err) => {
+      if (!aborted) reject(err)
+    })
+  })
+}
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.htm': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.woff': 'font/woff',
+  '.woff2': 'font/woff2',
+  '.txt': 'text/plain; charset=utf-8',
+  '.map': 'application/json; charset=utf-8',
+}
+
+export function mimeOf(file) {
+  return MIME_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream'
+}
+
+export function safeDecode(value) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return null
+  }
+}
+
+export function isInside(base, file) {
+  const resolved = path.resolve(file)
+  return resolved === base || resolved.startsWith(base + path.sep)
+}
+
+export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', transformHtml = null } = {}) {
+  let st
+  try {
+    st = statSync(file)
+  } catch {
+    return false
+  }
+  if (!st.isFile()) return false
+
+  if (transformHtml) {
+    const html = transformHtml(readFileSync(file, 'utf8'))
+    const body = Buffer.from(html, 'utf8')
+    res.writeHead(200, {
+      ...BASE_SECURITY_HEADERS,
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': body.length,
+      'Cache-Control': cacheControl,
+    })
+    res.end(req.method === 'HEAD' ? undefined : body)
+    return true
+  }
+
+  const headers = {
+    ...BASE_SECURITY_HEADERS,
+    'Content-Type': mimeOf(file),
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': cacheControl,
+  }
+
+  const range = req.headers.range
+  if (range) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(String(range).trim())
+    if (match) {
+      let start = match[1] === '' ? null : Number(match[1])
+      let end = match[2] === '' ? null : Number(match[2])
+      if (start === null && end !== null) {
+        start = Math.max(0, st.size - end)
+        end = st.size - 1
+      } else {
+        if (start === null) start = 0
+        if (end === null || end >= st.size) end = st.size - 1
+      }
+      if (Number.isFinite(start) && Number.isFinite(end) && start >= 0 && start <= end && start < st.size) {
+        headers['Content-Range'] = `bytes ${start}-${end}/${st.size}`
+        headers['Content-Length'] = end - start + 1
+        res.writeHead(206, headers)
+        if (req.method === 'HEAD') return res.end(), true
+        const stream = createReadStream(file, { start, end })
+        stream.on('error', () => res.destroy())
+        stream.pipe(res)
+        return true
+      }
+      headers['Content-Range'] = `bytes */${st.size}`
+      res.writeHead(416, headers)
+      res.end()
+      return true
+    }
+  }
+
+  headers['Content-Length'] = st.size
+  res.writeHead(200, headers)
+  if (req.method === 'HEAD') return res.end(), true
+  const stream = createReadStream(file)
+  stream.on('error', () => res.destroy())
+  stream.pipe(res)
+  return true
+}

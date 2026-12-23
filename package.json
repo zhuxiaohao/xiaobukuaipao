@@ -1,0 +1,43 @@
+{
+  "name": "xiaobu-growth-park",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "小步成长乐园 - 小学全科互动学习（Vue 3 + Tailwind + PWA + PocketBase）",
+  "scripts": {
+    "dev": "vite --config frontend/vite.config.js",
+    "build": "vite build --config frontend/vite.config.js",
+    "preview": "vite preview --config frontend/vite.config.js",
+    "dev:admin": "vite --config frontend/admin/vite.config.js",
+    "build:admin": "vite build --config frontend/admin/vite.config.js",
+    "build:all": "npm run build && npm run build:admin",
+    "server": "node backend/server/index.mjs",
+    "seed:server": "node backend/server/seed.mjs",
+    "gen:data": "node scripts/build_term_data.mjs",
+    "gen:icons": "node scripts/gen_icons.mjs",
+    "gen:wordbank": "node scripts/export_wordbank.mjs",
+    "gen:audio": "python scripts/gen_audio.py",
+    "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs",
+    "test:smoke": "node scripts/smoke_test.mjs",
+    "deploy": "python scripts/deploy_remote.py",
+    "publish": "python scripts/publish.py",
+    "pipeline": "python scripts/pipeline_deploy.py",
+    "publish:pipeline": "python scripts/publish.py --pipeline",
+    "test:backend": "node --test scripts/test_backend.mjs",
+    "test:frontend": "node --test scripts/test_frontend_logic.mjs"
+  },
+  "dependencies": {
+    "hanzi-writer": "^3.7.3",
+    "pinyin-pro": "^3.29.5",
+    "pocketbase": "^0.29.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "playwright-core": "^1.66.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

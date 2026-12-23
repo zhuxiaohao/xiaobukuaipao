@@ -1,0 +1,323 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+// 在 Node 环境中模拟 localStorage 与 Audio，用于验证核心前端状态与同步逻辑
+const memStorage = new Map()
+globalThis.localStorage = {
+  getItem: (k) => (memStorage.has(k) ? memStorage.get(k) : null),
+  setItem: (k, v) => memStorage.set(k, String(v)),
+  removeItem: (k) => memStorage.delete(k),
+  clear: () => memStorage.clear(),
+}
+
+const createdAudios = []
+globalThis.Audio = class MockAudio {
+  constructor(url) {
+    this.src = url
+    this.paused = true
+    this.currentTime = 0
+    this.preload = ''
+    createdAudios.push(this)
+  }
+  play() {
+    this.paused = false
+    return Promise.resolve()
+  }
+  pause() {
+    this.paused = true
+  }
+  removeAttribute(attr) {
+    if (attr === 'src') this.src = ''
+  }
+  load() {}
+}
+
+import {
+  extractCustomOverlay,
+  mergeCurriculumWithOverlay,
+  hashLocalPassword,
+  verifyLocalPassword,
+} from '../frontend/src/store/profileUtils.js'
+import { enqueueSnapshot, flushQueue, readQueue, clearQueue } from '../frontend/src/api/pb.js'
+import { speak, stopSpeaking, toggleMute, audioState, getMp3CacheSize } from '../frontend/src/utils/audio.js'
+
+test('自定义题库增量 Overlay：不锁死远端更新，且无损兼容迁移旧全量快照', () => {
+  const builtin = {
+    dictation: ['天地', '山水'],
+    hanzi: ['天', '地', '山', '水'],
+    english: [{ word: 'apple', cn: '苹果', emoji: '🍎' }],
+  }
+  const remoteUpdated = {
+    dictation: ['天地', '山水', '春风'],
+    hanzi: ['天', '地', '山', '水', '春', '风'],
+    english: [
+      { word: 'apple', cn: '苹果', emoji: '🍎' },
+      { word: 'banana', cn: '香蕉', emoji: '🍌' },
+    ],
+  }
+
+  // 模拟旧版全量快照（家长额外加了 1 个听写词和 1 个英语词）
+  const legacyFullSnapshot = {
+    dictation: ['天地', '山水', '月亮'],
+    english: [
+      { word: 'apple', cn: '苹果', emoji: '🍎' },
+      { word: 'rocket', cn: '火箭', emoji: '🚀' },
+    ],
+  }
+  const overlay = extractCustomOverlay(legacyFullSnapshot, builtin)
+  assert.deepEqual(overlay.dictation, ['月亮'])
+  assert.equal(overlay.english.length, 1)
+  assert.equal(overlay.english[0].word, 'rocket')
+
+  // 合并远端新题库 + 家长增量，双方内容同时生效
+  const merged = mergeCurriculumWithOverlay(remoteUpdated, overlay)
+  assert.ok(merged.dictation.includes('春风'), '应包含远端新增听写词')
+  assert.ok(merged.dictation.includes('月亮'), '应保留家长自定义听写词')
+  assert.ok(merged.english.some((w) => w.word === 'banana'), '应包含远端新增英语词')
+  assert.ok(merged.english.some((w) => w.word === 'rocket'), '应保留家长自定义英语词')
+})
+
+test('本地账号密码加盐 SHA-256 哈希与旧版明文密码兼容升级', async () => {
+  const hashed = await hashLocalPassword('myPass123')
+  assert.ok(hashed.startsWith('sha256$'))
+  const ok = await verifyLocalPassword(hashed, 'myPass123')
+  assert.deepEqual(ok, { ok: true, needsUpgrade: false })
+  const bad = await verifyLocalPassword(hashed, 'wrong')
+  assert.deepEqual(bad, { ok: false, needsUpgrade: false })
+
+  // 旧版明文账号验证通过并标记需要无感升级
+  const legacy = await verifyLocalPassword('oldPlain123', 'oldPlain123')
+  assert.deepEqual(legacy, { ok: true, needsUpgrade: true })
+})
+
+test('PocketBase 离线队列防竞态：异步上传期间新入队快照不会丢失', async () => {
+  clearQueue()
+  enqueueSnapshot({ childId: 'c1', stars: 10 })
+
+  const processedStars = []
+  let injectedNew = false
+
+  const res = await flushQueue(async (op) => {
+    processedStars.push(op.profile.stars)
+    if (!injectedNew) {
+      injectedNew = true
+      // 模拟上传耗时期间孩子又答对一题，写入新快照（确保 ts 递增）
+      await new Promise((r) => setTimeout(r, 15))
+      enqueueSnapshot({ childId: 'c1', stars: 25 })
+    }
+  })
+
+  assert.equal(res.ok, true)
+  assert.equal(res.remaining, 0)
+  assert.deepEqual(processedStars, [10, 25], '并发写入的 25 星快照必须被保留并继续回放')
+  assert.equal(readQueue().length, 0)
+})
+
+test('音频引擎静音/切页立即停止 MP3，且 MP3 缓存受 LRU 上限控制', () => {
+  audioState.muted = false
+  createdAudios.length = 0
+
+  speak('苹果', 'zh-CN', 0.85, 'word_apple')
+  const first = createdAudios[0]
+  assert.equal(first.paused, false, '应开始播放第一段 MP3')
+
+  // 连点第二段时第一段立即暂停
+  speak('香蕉', 'zh-CN', 0.85, 'word_banana')
+  assert.equal(first.paused, true, '播放新 MP3 时旧音频应立即暂停')
+  const second = createdAudios[1]
+  assert.equal(second.paused, false)
+
+  // 静音时立即暂停正在播放的 MP3
+  toggleMute()
+  assert.equal(second.paused, true, '静音时应立即暂停正在播放的 MP3')
+  toggleMute() // 恢复非静音
+
+  // 播放超过 60 个不同音频，验证 LRU 上限 <= 50
+  for (let i = 0; i < 65; i++) {
+    speak(`词${i}`, 'zh-CN', 0.85, `key_${i}`)
+  }
+  stopSpeaking()
+  assert.ok(getMp3CacheSize() <= 50, `MP3 缓存应受 LRU 上限 50 控制，实际 ${getMp3CacheSize()}`)
+})
+
+test('知识探索馆 24 篇内容完整性：8 分类全覆盖、含来源说明与合法互动挑战', async () => {
+  const { EXPLORE_CATEGORIES, EXPLORE_ITEMS } = await import('../frontend/src/data/exploreCatalog.js')
+  assert.ok(EXPLORE_CATEGORIES.length >= 9, '应包含全部 + 八大分类')
+  assert.ok(EXPLORE_ITEMS.length >= 24, '探索馆至少应有 24 篇内容')
+  const ids = new Set()
+  for (const item of EXPLORE_ITEMS) {
+    assert.ok(item.id && !ids.has(item.id), `重复或缺失 id: ${item.id}`)
+    ids.add(item.id)
+    assert.ok(item.title && item.summary && item.grades && item.source, `元数据不完整: ${item.id}`)
+    assert.ok(Array.isArray(item.points) && item.points.length >= 2, `要点不足: ${item.id}`)
+    assert.ok(item.challenge && (item.challenge.type === 'order' || item.challenge.type === 'quiz'), `缺少互动挑战: ${item.id}`)
+    if (item.challenge.type === 'order') {
+      assert.ok(Array.isArray(item.challenge.items) && item.challenge.items.length >= 3, `排序题选项不足: ${item.id}`)
+    } else {
+      assert.ok(item.challenge.options.includes(item.challenge.answer), `选择题选项不含答案: ${item.id}`)
+    }
+  }
+})
+
+test('一年级数学互动试卷：8单元+期中期末生成、防超纲/重力校验、等价答案判分', async () => {
+  const {
+    PAPER_UNITS,
+    PAPER_MODES,
+    generatePaper,
+    gradeQuestion,
+    isValidCubeGrid,
+    hasHiddenBaseCube,
+    isValidStepSequence,
+    sumCubeGrid,
+    formatUserAnswer,
+    formatCorrectAnswer,
+  } = await import('../frontend/src/utils/mathPaper.js')
+
+  assert.equal(PAPER_UNITS.length, 8, '应覆盖人教版一上 8 个单元')
+  assert.deepEqual(PAPER_MODES.find((m) => m.id === 'midterm')?.units, [1, 2, 3, 4, 5], '期中卷应覆盖 U1~U5')
+
+  // 校验防超纲序列函数
+  assert.equal(isValidStepSequence(5, [{ op: '-', n: 3 }, { op: '+', n: 2 }], 0, 10), true)
+  assert.equal(isValidStepSequence(2, [{ op: '-', n: 5 }, { op: '+', n: 4 }], 0, 10), false, '中间出现负数应判非法')
+
+  // 校验 3D 积木重力规则与隐藏底层块
+  assert.equal(isValidCubeGrid([[[1, 0], [0, 0]], [[1, 0], [0, 0]]]), true)
+  assert.equal(hasHiddenBaseCube([[[1, 0], [0, 0]], [[1, 0], [0, 0]]]), true)
+  assert.equal(isValidCubeGrid([[[0, 0], [0, 0]], [[1, 0], [0, 0]]]), false, '悬空积木应判非法')
+
+  // 校验开放范围 draw_count 判分
+  const openDraw = { interaction: { kind: 'draw_count' }, answer: { targetCount: { min: 2, max: 5 } } }
+  assert.equal(gradeQuestion(openDraw, '3'), true)
+  assert.equal(gradeQuestion(openDraw, '6'), false)
+
+  // 生成全部 8 单元 + 期中卷 + 连续 5 套期末卷并逐题校验
+  const modes = ['u1', 'u2', 'u3', 'u4', 'u5', 'u6', 'u7', 'u8', 'midterm', 'final', 'final', 'final', 'final', 'final']
+  for (const modeId of modes) {
+    const paper = generatePaper(modeId)
+    assert.ok(paper.questions.length >= 6, `${modeId} 题量应 >= 6`)
+    for (const q of paper.questions) {
+      assert.ok(q.id && q.title && q.ttsText && q.explanation, `题目元数据不完整: ${modeId}`)
+      assert.ok(q.answer?.validSets?.length >= 1, `题目缺少标准答案集: ${q.type}`)
+
+      if (q.type === 'position_grid') {
+        assert.equal(q.visual.props.grid.length, 3, 'U2 位置网格应为 3x3')
+        assert.equal(q.visual.props.grid[0].length, 3, 'U2 位置网格应为 3x3')
+      }
+
+      if (q.type === 'isometric_cubes') {
+        assert.equal(isValidCubeGrid(q.visual.props.grid), true, '生成的 3D 积木绝不能悬空')
+        assert.equal(hasHiddenBaseCube(q.visual.props.grid), true, '3D 积木应至少包含 1 块被压住的底层积木')
+        const total = sumCubeGrid(q.visual.props.grid)
+        assert.ok(total >= 4 && total <= 9, `3D 积木总数应在 4~9 之间，实际 ${total}`)
+        assert.equal(Number(q.answer.validSets[0][0]), total, '答案必须与积木矩阵和一致')
+      }
+
+      if (q.type === 'make_ten') {
+        const { a, b, need, rest, sum } = q.visual.props
+        assert.ok(a >= b, '凑十法应遵循拆小数凑大数')
+        assert.equal(a + need, 10)
+        assert.equal(need + rest, b)
+        assert.equal(a + b, sum)
+      }
+
+      // 校验每个 validSet 都能被判分器判对且格式化函数不报错
+      for (const vs of q.answer.validSets) {
+        let userVal
+        if (q.interaction.kind === 'choice' || q.interaction.kind === 'draw_count' || q.interaction.kind === 'paint_ordinal') {
+          userVal = vs[0]
+        } else if (q.interaction.kind === 'counter_build') {
+          userVal = [Number(vs[0]), Number(vs[1])]
+        } else if (q.interaction.kind === 'match_pairs') {
+          userVal = [...vs].reverse() // 乱序连线也必须判对
+        } else {
+          userVal = vs
+        }
+        assert.equal(gradeQuestion(q, userVal), true, `标准答案应判对: ${q.type} (${modeId})`)
+        assert.ok(formatUserAnswer(q, userVal).length > 0)
+        assert.ok(formatCorrectAnswer(q).length > 0)
+      }
+    }
+  }
+})
+
+test('小学 1~6 年级（一下~六下）11 学期互动试卷：全部单元+期中期末生成与判分', async () => {
+  const { gradeQuestion } = await import('../frontend/src/utils/mathPaper.js')
+  const {
+    ALL_PAPER_TERMS,
+    getHigherTermUnits,
+    getHigherTermModes,
+    generateHigherPaper,
+  } = await import('../frontend/src/utils/mathPaperHigher.js')
+
+  assert.equal(ALL_PAPER_TERMS.length, 12, '应覆盖 1~6 年级共 12 个学期')
+  for (const term of ALL_PAPER_TERMS) {
+    if (term.id === 'g1_s1') continue
+    const units = getHigherTermUnits(term.id)
+    const modes = getHigherTermModes(term.id)
+    assert.ok(units.length >= 4, `${term.id} 至少应有 4 个核心单元`)
+    assert.equal(modes.length, 2, `${term.id} 应包含期中与期末模拟卷`)
+
+    for (const target of [...units.map((u) => u.id), ...modes.map((m) => m.id)]) {
+      const paper = generateHigherPaper(term.id, target)
+      assert.ok(paper.questions.length >= 6, `${term.id}/${target} 题量应 >= 6`)
+      for (const q of paper.questions) {
+        assert.ok(q.id && q.title && q.explanation && q.answer?.validSets?.length >= 1, `题目不完整: ${term.id}/${q.type}`)
+        const ans = q.answer.validSets[0]
+        const userVal = q.interaction.kind === 'choice' ? ans[0] : ans
+        assert.equal(gradeQuestion(q, userVal), true, `标准答案应判对: ${term.id}/${q.type}`)
+      }
+    }
+  }
+})
+
+test('小步龙成长进化系统：跨级进化、心情衰减保底 40、1.2x 加成与旧档无损迁移', async () => {
+  const {
+    PET_STAGE_CONFIGS,
+    getNextLevelExp,
+    getStageByLevel,
+    calculateMoodDecay,
+    normalizePetState,
+    applyExpGain,
+  } = await import('../frontend/src/utils/petEngine.js')
+
+  assert.equal(PET_STAGE_CONFIGS.length, 5, '应有 5 个进化阶段')
+  assert.equal(getNextLevelExp(1), 50)
+  assert.equal(getNextLevelExp(5), 130)
+  assert.equal(getStageByLevel(1), 1)
+  assert.equal(getStageByLevel(6), 2)
+  assert.equal(getStageByLevel(16), 3)
+  assert.equal(getStageByLevel(31), 4)
+  assert.equal(getStageByLevel(51), 5)
+
+  // 模拟 10 天未登录：心情最低保底 40，绝不变负数或 0
+  const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString()
+  assert.equal(calculateMoodDecay({ mood: 85, lastInteractAt: tenDaysAgo }), 40)
+
+  // 老档案只有 { name, exp } 无损迁移
+  const migrated = normalizePetState({ name: '小步龙', exp: 500 })
+  assert.equal(migrated.totalExp, 500)
+  assert.ok(migrated.level >= 6, '500 经验应已超过 Lv.6 进入学步幼龙阶段')
+  assert.ok(migrated.unlockedStages.includes(2))
+
+  // 一次性给予 500 经验 + 心情 >= 80 触发 1.2x 加成并准确触发 didEvolve
+  const init = normalizePetState({ mood: 90, totalExp: 0 })
+  const res = applyExpGain(init, 500, 5)
+  assert.equal(res.moodBonusApplied, true)
+  assert.equal(res.expGained, 600)
+  assert.equal(res.didLevelUp, true)
+  assert.equal(res.didEvolve, true)
+  assert.equal(res.fromStage, 1)
+  assert.ok(res.toStage >= 2)
+})
+
+test('常见英语单词图卡库：9 大分类 108 词、含音标/中文/配图/双语例句', async () => {
+  const { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } = await import('../frontend/src/data/englishBank.js')
+  assert.equal(VOCAB_CATEGORIES.length, 10, '应包含全部 + 9 大主题分类')
+  assert.ok(ENGLISH_VOCAB_BANK.length >= 100, '词库至少 100 词')
+  const catIds = new Set(VOCAB_CATEGORIES.map((c) => c.id))
+  for (const w of ENGLISH_VOCAB_BANK) {
+    assert.ok(catIds.has(w.cat), `未知分类: ${w.cat}`)
+    assert.ok(w.word && w.ipa && w.cn && w.emoji && w.ex && w.exCn, `字段不完整: ${w.word}`)
+  }
+})

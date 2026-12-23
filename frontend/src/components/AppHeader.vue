@@ -1,0 +1,236 @@
+<template>
+  <header class="bg-white/90 backdrop-blur shadow-xs border-b border-amber-200/70 px-2.5 sm:px-5 py-2 flex items-center justify-between gap-1.5 z-30 shrink-0">
+    <div class="flex items-center gap-1.5 sm:gap-2 relative">
+      <!-- 孩子头像快捷切换 -->
+      <div class="relative">
+        <button
+          class="btn-bounce flex items-center gap-1 bg-rose-50 border-2 border-rose-200 px-2.5 py-1 rounded-full text-rose-800 font-extrabold text-xs sm:text-sm shrink-0"
+          title="切换小朋友档案"
+          @click="childMenuOpen = !childMenuOpen"
+        >
+          <span class="text-base leading-none">{{ store.profile?.avatar || '🦁' }}</span>
+          <span class="max-w-[4.5rem] truncate">{{ store.profile?.nickname || '乐乐' }}</span>
+          <span class="text-[10px]">▾</span>
+        </button>
+        <div
+          v-if="childMenuOpen"
+          class="absolute left-0 top-full mt-1.5 w-56 bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1"
+        >
+          <div class="px-2 py-1 text-[11px] font-bold text-stone-400">切换学习小朋友</div>
+          <button
+            v-for="c in store.childrenList"
+            :key="c.id"
+            type="button"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left text-sm font-bold transition"
+            :class="c.id === store.profile?.childId ? 'bg-amber-100 text-amber-900' : 'hover:bg-stone-100 text-stone-700'"
+            @click="onPickChild(c.id)"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="text-lg">{{ c.avatar || '🦁' }}</span>
+              <span class="truncate">{{ c.nickname }}</span>
+            </span>
+            <span class="text-xs text-amber-600 shrink-0">⭐{{ c.stars }}</span>
+          </button>
+          <div class="border-t border-stone-100 pt-1.5 mt-1">
+            <div v-if="addingChild" class="p-1.5 space-y-1.5">
+              <div class="flex gap-1">
+                <button
+                  v-for="av in AVATARS"
+                  :key="av"
+                  type="button"
+                  class="w-7 h-7 rounded-lg text-base flex items-center justify-center border"
+                  :class="newChild.avatar === av ? 'bg-amber-100 border-amber-400' : 'border-stone-200'"
+                  @click="newChild.avatar = av"
+                >
+                  {{ av }}
+                </button>
+              </div>
+              <input
+                v-model.trim="newChild.nickname"
+                type="text"
+                placeholder="输入孩子昵称（如 二宝）"
+                class="w-full border border-stone-300 rounded-lg px-2 py-1 text-xs"
+              />
+              <div class="flex gap-1.5">
+                <button type="button" class="flex-1 bg-amber-500 text-white rounded-lg py-1 text-xs font-bold" @click="onCreateChild">确定</button>
+                <button type="button" class="px-2 bg-stone-100 text-stone-600 rounded-lg py-1 text-xs font-bold" @click="addingChild = false">取消</button>
+              </div>
+            </div>
+            <button
+              v-else
+              type="button"
+              class="w-full text-center py-1.5 rounded-xl text-xs font-extrabold text-sky-600 hover:bg-sky-50"
+              @click="addingChild = true"
+            >
+              + 添加小朋友
+            </button>
+          </div>
+        </div>
+      </div>
+      <!-- 年级学期标签 -->
+      <button
+        class="btn-bounce flex items-center gap-1 bg-sky-50 border-2 border-sky-200 px-2.5 py-1 rounded-full text-sky-800 font-extrabold text-xs sm:text-sm shrink-0"
+        @click="requestGradeSwitch"
+      >
+        <span>{{ gradeLabel }}</span>
+        <span class="text-[10px]">▾</span>
+      </button>
+      <!-- 星星余额 -->
+      <button
+        class="btn-bounce flex items-center gap-1 bg-amber-50 border-2 border-amber-200 px-2.5 py-1 rounded-full shrink-0"
+        @click="switchTab('vault', 'shop')"
+      >
+        <span class="text-base leading-none">⭐</span>
+        <span class="font-extrabold text-amber-600 text-sm leading-none">{{ store.profile?.stars ?? 0 }}</span>
+      </button>
+      <!-- 连续打卡 -->
+      <button
+        class="btn-bounce flex items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2.5 py-1 rounded-full shrink-0"
+        title="连续学习打卡天数"
+        @click="switchTab('today')"
+      >
+        <span class="text-base leading-none">🔥</span>
+        <span class="font-extrabold text-orange-600 text-sm leading-none">{{ streakDays }}</span>
+      </button>
+      <!-- 离线 / 同步状态徽章 -->
+      <button
+        class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border"
+        :class="syncBadgeClass"
+        title="点击立即同步"
+        @click="syncNow(false)"
+      >
+        <span :class="syncDotClass"></span>
+        <span>{{ syncText }}</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- 今日三科打卡气泡 -->
+      <div class="hidden xs:flex items-center gap-1 bg-orange-50/80 px-2 py-1 rounded-full border border-orange-100 shrink-0">
+        <div v-for="s in subjects" :key="s.k" :class="bubbleClass(s)">{{ s.label }}</div>
+      </div>
+
+      <!-- 一键静音开关 -->
+      <button
+        class="btn-bounce w-8 h-8 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-sm shrink-0"
+        title="静音/开启声音"
+        @click="onToggleMute"
+      >
+        {{ audioState.muted ? '🔇' : '🔊' }}
+      </button>
+
+      <!-- 护眼倒计时 + 演示硬锁屏图标 -->
+      <div class="flex items-center gap-1 bg-emerald-50 border-2 border-emerald-200 px-2 py-1 rounded-full shrink-0">
+        <button
+          class="flex items-center gap-1 text-emerald-700 font-bold text-xs sm:text-sm btn-bounce"
+          title="暂停/继续护眼计时"
+          @click="$emit('toggle-eye')"
+        >
+          <span>{{ eyeRunning ? '👀' : '⏸️' }}</span>
+          <span class="tabular-nums">{{ eyeFormatted }}</span>
+        </button>
+        <button
+          class="text-xs bg-white rounded-full w-5 h-5 flex items-center justify-center shadow-xs btn-bounce"
+          title="测试护眼硬锁屏"
+          @click="$emit('hard-lock')"
+        >
+          🔒
+        </button>
+      </div>
+
+      <!-- 家长后台入口（从底部主导航收拢至右上角，降低孩子误触） -->
+      <button
+        type="button"
+        class="btn-bounce w-8 h-8 rounded-full border flex items-center justify-center text-sm shrink-0"
+        :class="ui.tab === 'parent' ? 'bg-amber-500 border-amber-500 text-white shadow-xs' : 'bg-stone-100 border-stone-200 text-stone-600'"
+        title="家长后台"
+        @click="switchTab('parent')"
+      >
+        ⚙️
+      </button>
+    </div>
+  </header>
+</template>
+
+<script setup>
+import { computed, reactive, ref } from 'vue'
+import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm } from '../store/app.js'
+import { ui, switchTab, showToast } from '../store/ui.js'
+import { audioState, toggleMute } from '../utils/audio.js'
+
+const AVATARS = ['🦁', '🐰', '🐼', '🦊', '🐯', '🦄']
+const childMenuOpen = ref(false)
+const addingChild = ref(false)
+const newChild = reactive({ nickname: '', avatar: '🐰' })
+
+async function onPickChild(childId) {
+  childMenuOpen.value = false
+  addingChild.value = false
+  await switchChildProfile(childId)
+}
+
+async function onCreateChild() {
+  if (!newChild.nickname) {
+    showToast('请先输入小朋友昵称')
+    return
+  }
+  const ok = await addChildProfile({
+    nickname: newChild.nickname,
+    avatar: newChild.avatar,
+    gradeTerm: activeTerm.value,
+  })
+  if (ok) {
+    newChild.nickname = ''
+    addingChild.value = false
+    childMenuOpen.value = false
+  }
+}
+
+defineProps({
+  eyeFormatted: { type: String, default: '15:00' },
+  eyeRunning: { type: Boolean, default: true },
+})
+defineEmits(['toggle-eye', 'hard-lock'])
+
+const subjects = [
+  { k: 'math', label: '数', doneCls: 'bg-sky-500 border-sky-500 text-white' },
+  { k: 'chinese', label: '语', doneCls: 'bg-rose-500 border-rose-500 text-white' },
+  { k: 'english', label: '英', doneCls: 'bg-violet-500 border-violet-500 text-white' },
+]
+
+function bubbleClass(s) {
+  const done = (store.profile?.dailyTasks?.[s.k] || 0) >= 5
+  return done
+    ? `w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 scale-110 ${s.doneCls}`
+    : 'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 bg-white border-gray-200 text-gray-400'
+}
+
+const syncText = computed(() => {
+  if (!store.online) return `离线 (${store.pendingSync}待同步)`
+  if (store.syncing) return '同步中...'
+  if (store.pendingSync > 0) return `${store.pendingSync}条待同步`
+  return isCloudMode.value ? '已同步' : '本地已保存'
+})
+
+const syncDotClass = computed(() => {
+  if (!store.online) return 'w-2 h-2 rounded-full bg-amber-500'
+  if (store.syncing || store.pendingSync > 0) return 'w-2 h-2 rounded-full bg-sky-500 animate-pulse'
+  return 'w-2 h-2 rounded-full bg-emerald-500'
+})
+
+const syncBadgeClass = computed(() => {
+  if (!store.online) return 'bg-amber-50 border-amber-200 text-amber-700'
+  if (store.syncing || store.pendingSync > 0) return 'bg-sky-50 border-sky-200 text-sky-700'
+  return 'bg-emerald-50 border-emerald-200 text-emerald-700'
+})
+
+function requestGradeSwitch() {
+  switchTab('parent')
+  if (!ui.parentUnlocked) showToast('请先解锁家长后台切换年级学期')
+}
+
+function onToggleMute() {
+  const muted = toggleMute()
+  showToast(muted ? '已开启静音模式' : '已开启声音')
+}
+</script>

@@ -1,0 +1,204 @@
+// =========================================================================
+// 音频引擎：自托管 MP3 优先（LRU 缓存 + 失败自动降级） -> Web Speech TTS 兜底
+// 内置 Web Audio 交互音效（点击 / 答对 / 答错 / 庆祝）与全局静音
+// =========================================================================
+import { reactive } from 'vue'
+
+const AUDIO_URL_KEY = 'xiaobu_v2_audio_url'
+const MAX_MP3_CACHE = 50
+const FAIL_COOLDOWN = 60 * 1000
+
+const storedAudioUrl = typeof localStorage !== 'undefined' ? localStorage.getItem(AUDIO_URL_KEY) : null
+// 默认走同源 /audio/：线上由 Caddy 托管 backend/audio，本地由 vite 中间件托管同一目录
+let audioBaseUrl = storedAudioUrl === null ? '/audio/' : storedAudioUrl
+let audioCtx = null
+let activeAudio = null
+
+export const audioState = reactive({
+  muted: false,
+})
+
+export function getAudioBaseUrl() {
+  return audioBaseUrl
+}
+
+export function setAudioBaseUrl(url) {
+  audioBaseUrl = (url || '').trim()
+  try {
+    localStorage.setItem(AUDIO_URL_KEY, audioBaseUrl)
+  } catch {}
+}
+
+export function toggleMute() {
+  audioState.muted = !audioState.muted
+  if (audioState.muted) stopSpeaking()
+  return audioState.muted
+}
+
+function getAudioCtx() {
+  if (typeof window === 'undefined') return null
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (AC) audioCtx = new AC()
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume()
+  return audioCtx
+}
+
+/** 平台初始化时调用一次，解锁移动端 / WebView 的音频播放权限 */
+export function unlockAudio() {
+  try {
+    getAudioCtx()
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window && !window.__xiaobuPrimed) {
+      window.__xiaobuPrimed = true
+      const u = new SpeechSynthesisUtterance('')
+      u.volume = 0
+      window.speechSynthesis.speak(u)
+    }
+  } catch {}
+}
+
+export function playTone(freqs, type = 'sine', dur = 0.22, vol = 0.14) {
+  if (audioState.muted) return
+  const ctx = getAudioCtx()
+  if (!ctx) return
+  const now = ctx.currentTime
+  freqs.forEach((f, i) => {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(f, now + i * 0.08)
+    gain.gain.setValueAtTime(vol, now + i * 0.08)
+    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + dur)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(now + i * 0.08)
+    osc.stop(now + i * 0.08 + dur + 0.02)
+  })
+}
+
+export const playClickSfx = () => playTone([720], 'sine', 0.05, 0.07)
+
+/** 凑十满 10 变十棒 / 拼装成功：清脆的上升和弦 */
+export const playMagicMergeSound = () => playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.24, 0.14)
+
+/** 小步龙小店收银叮咚双音 */
+export const playCashRegisterSound = () => playTone([987.77, 1318.51], 'sine', 0.28, 0.16)
+export const playCorrectSound = () => playTone([523.25, 659.25, 783.99], 'sine', 0.24)
+/** 连击答对：每级升约一个半音（封顶 6 级），仍受全局静音控制 */
+export const playComboSound = (combo = 1) => {
+  const step = Math.min(Math.max(0, (Number(combo) || 1) - 1), 6)
+  const base = 523.25 * Math.pow(1.05946, step)
+  playTone([base, base * 1.26, base * 1.5], 'sine', 0.22)
+}
+export const playWrongSound = () => playTone([290, 220], 'triangle', 0.22)
+export const playCelebrateSound = () => playTone([523.25, 659.25, 783.99, 1046.5], 'sine', 0.35)
+
+// -------------------------------------------------------------------------
+// MP3 LRU 缓存：复用实例、上限 50 条防内存泄漏；加载失败的 URL 在冷却期内不重复请求
+// -------------------------------------------------------------------------
+const mp3Cache = new Map()
+
+function touchCache(url, entry) {
+  mp3Cache.delete(url)
+  mp3Cache.set(url, entry)
+  if (mp3Cache.size > MAX_MP3_CACHE) {
+    const oldestKey = mp3Cache.keys().next().value
+    const oldest = mp3Cache.get(oldestKey)
+    mp3Cache.delete(oldestKey)
+    if (oldest?.audio && oldest.audio !== activeAudio) {
+      try {
+        oldest.audio.pause()
+        oldest.audio.removeAttribute?.('src')
+        oldest.audio.load?.()
+      } catch {}
+    }
+  }
+}
+
+export function getMp3CacheSize() {
+  return mp3Cache.size
+}
+
+function stopActiveMp3() {
+  if (!activeAudio) return
+  try {
+    activeAudio.pause()
+    activeAudio.currentTime = 0
+  } catch {}
+  activeAudio = null
+}
+
+function resolveMp3Url(audioKey) {
+  if (!audioBaseUrl || !audioKey) return null
+  const base = audioBaseUrl.endsWith('/') ? audioBaseUrl : audioBaseUrl + '/'
+  return `${base}${encodeURIComponent(audioKey)}.mp3`
+}
+
+function playMp3(url, onFail) {
+  const cached = mp3Cache.get(url)
+  if (cached && cached.failedAt && Date.now() - cached.failedAt < FAIL_COOLDOWN) {
+    onFail()
+    return
+  }
+  let entry = cached
+  if (!entry || entry.failedAt) {
+    const audio = new Audio(url)
+    audio.preload = 'metadata'
+    entry = { audio, failedAt: 0 }
+  }
+  touchCache(url, entry)
+
+  const { audio } = entry
+  // 先停止上一段正在播放的 MP3 或 TTS，防止连点叠音
+  stopSpeaking()
+  activeAudio = audio
+
+  const markFail = () => {
+    entry.failedAt = Date.now()
+    if (activeAudio === audio) activeAudio = null
+    onFail()
+  }
+  try {
+    audio.currentTime = 0
+    const p = audio.play()
+    if (p && typeof p.catch === 'function') p.catch(markFail)
+  } catch {
+    markFail()
+  }
+}
+
+export function stopSpeaking() {
+  stopActiveMp3()
+  try {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
+  } catch {}
+}
+
+function fallbackTTS(text, lang, rate) {
+  stopActiveMp3()
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+  try {
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = lang
+    u.rate = rate
+    u.pitch = 1.05
+    window.speechSynthesis.speak(u)
+  } catch {}
+}
+
+/**
+ * 朗读一段文字：
+ * 1. 若配置了音频服务器且传入 audioKey，优先播放服务器 MP3（带 LRU 缓存与失败降级）
+ * 2. 否则 / 播放失败时降级为 Web Speech API TTS
+ */
+export function speak(text, lang = 'zh-CN', rate = 0.85, audioKey = null) {
+  if (audioState.muted) return
+  const url = resolveMp3Url(audioKey)
+  if (url) {
+    playMp3(url, () => fallbackTTS(text, lang, rate))
+    return
+  }
+  fallbackTTS(text, lang, rate)
+}

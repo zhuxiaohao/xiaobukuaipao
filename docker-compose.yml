@@ -1,0 +1,77 @@
+# =========================================================================
+# 小步成长乐园 —— 一键部署（后端服务 + Caddy HTTPS + 可选 PocketBase）
+#   1) 复制 .env.example 为 .env，修改管理密码与域名
+#   2) docker compose up -d --build
+#   3) 学生端 https://域名/  ·  管理后台 https://域名/admin/  ·  直连 http://服务器IP:8787/
+# 说明：前端（学生端 + 管理后台界面）在 frontend/，后端（API、数据、音频、内容流水线）在 backend/
+# =========================================================================
+services:
+  backend:
+    build:
+      context: .
+      # 国内构建加速：默认 npmmirror + 阿里云 apt/pip 源，可在 .env 覆盖
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmmirror.com}
+        APT_MIRROR: ${APT_MIRROR:-mirrors.aliyun.com}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple}
+    image: xiaobu-backend:2.0
+    container_name: xiaobu-backend
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8787
+      # 内容流水线按本地日期生成每日内容，容器时区必须为东八区
+      TZ: Asia/Shanghai
+      XIAOBU_ADMIN_PASSWORD: ${XIAOBU_ADMIN_PASSWORD:-admin123}
+      XIAOBU_PYTHON: python3
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    volumes:
+      # 题库、内容包草稿/发布记录、审计日志（必须持久化并定期备份）
+      # :Z 让 CentOS/RHEL SELinux 开启时自动打容器标签，非 SELinux 系统自动忽略
+      - ./backend/data:/app/backend/data:Z
+      # 自托管朗读 MP3（可由管理后台「音频中心」生成，丢失可重建）
+      - ./backend/audio:/app/backend/audio:Z
+    ports:
+      # 同时保留直连端口：内网无域名时可直接访问 http://服务器IP:8787/ 与 /admin/
+      # 用宿主机 Nginx 反代时，在 .env 设 XIAOBU_BIND=127.0.0.1 只监听本机，避免 8787 暴露公网
+      - "${XIAOBU_BIND:-0.0.0.0}:8787:8787"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/manage-api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: xiaobu-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # 留空则使用 Caddyfile 默认 study.yourdomain.com
+      XIAOBU_DOMAIN: ${XIAOBU_DOMAIN:-study.yourdomain.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - ./caddy_data:/data
+      - ./caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # 仅在使用「云端账号同步（PocketBase 模式）」时需要；不启用云端可 `docker compose up -d backend caddy`
+  pocketbase:
+    image: ghcr.io/muchobien/pocketbase:latest
+    container_name: xiaobu-pb
+    restart: unless-stopped
+    ports:
+      - "${XIAOBU_PB_BIND:-127.0.0.1}:8090:8090"
+    volumes:
+      - ./pb_data:/pb_data
+      - ./pb_public:/pb_public
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

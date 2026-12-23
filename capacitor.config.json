@@ -1,0 +1,18 @@
+{
+  "appId": "com.xiaobu.learning",
+  "appName": "小步成长乐园",
+  "webDir": "frontend/dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#FAF6ED"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "backgroundColor": "#FAF6ED"
+    }
+  }
+}

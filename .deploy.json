@@ -1,0 +1,49 @@
+{
+  "host": "120.27.157.65",
+  "port": 22,
+  "user": "root",
+  "remoteDir": "/opt/otherProject/xiaobukuaipao",
+  "legacyDir": "/opt/otherProject",
+  "containerName": "xiaobu-backend",
+  "keyPath": ".workbuddy/deploy_ssh/id_ed25519",
+  "composeCmd": "docker-compose",
+  "service": "backend",
+  "healthUrl": "http://127.0.0.1:8787/manage-api/health",
+  "publicUrl": "https://xbkp.21weixiao.com/",
+  "verifyAsset": "index-RY7d5a9_.js",
+  "syncDirs": [
+    "backend",
+    "frontend",
+    "scripts",
+    "deploy",
+    "doc"
+  ],
+  "syncFiles": [
+    "Dockerfile",
+    "docker-compose.yml",
+    "Caddyfile",
+    "package.json",
+    "package-lock.json",
+    "capacitor.config.json",
+    ".dockerignore",
+    ".env.example",
+    ".gitignore",
+    "README.md",
+    "DEPLOY.md"
+  ],
+  "exclude": [
+    "node_modules",
+    ".workbuddy",
+    "smoke-shots",
+    "frontend/dist",
+    "frontend/admin-dist",
+    "frontend/dev-dist",
+    "backend/data",
+    "backend/audio",
+    "backend/__pycache__",
+    "doc",
+    "*.log",
+    "*.pyc",
+    "__pycache__"
+  ]
+}

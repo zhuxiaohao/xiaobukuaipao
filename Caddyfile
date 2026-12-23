@@ -1,0 +1,25 @@
+# 域名由 docker-compose 的 XIAOBU_DOMAIN 环境变量注入；DNS A 记录需指向本机公网 IP
+# Caddy 会自动申请并续期 Let's Encrypt HTTPS 证书（需放行 80/443）
+{$XIAOBU_DOMAIN:study.yourdomain.com} {
+	encode zstd gzip
+
+	# PocketBase REST API（/api/...）与管理后台（/_/...）；未启用云端模式时可忽略
+	handle /api/* {
+		reverse_proxy pocketbase:8090
+	}
+	handle /_/* {
+		reverse_proxy pocketbase:8090
+	}
+
+	# 其余全部交给后端服务 backend:8787：
+	#   学生端 PWA、管理后台 /admin/、/manage-api/*（含增量同步与内容包接口）、
+	#   /audio/* 自托管音频（后端已带缓存头与 Range 支持）
+	handle {
+		reverse_proxy backend:8787
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}

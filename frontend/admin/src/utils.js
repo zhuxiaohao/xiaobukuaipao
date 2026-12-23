@@ -1,0 +1,88 @@
+// 通用展示与草稿转换工具
+export const TERM_EMOJI = { g1_s1: '🌱', g1_s2: '🌿', g2_s1: '🌳' }
+
+export const AUDIT_ACTION = {
+  login: { label: '登录', cls: 'bg-stone-100 text-stone-600', emoji: '🔑' },
+  logout: { label: '退出', cls: 'bg-stone-100 text-stone-600', emoji: '🚪' },
+  update: { label: '保存题库', cls: 'bg-emerald-50 text-emerald-700', emoji: '💾' },
+  import: { label: '导入数据', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
+  reset: { label: '恢复初始', cls: 'bg-amber-50 text-amber-700', emoji: '↩️' },
+  'audio-generate': { label: '音频生成', cls: 'bg-violet-50 text-violet-700', emoji: '🔊' },
+}
+
+export function fmtDateTime(iso) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return String(iso)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+export function fmtClock(iso) {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return String(iso)
+  const p = (n) => String(n).padStart(2, '0')
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+}
+
+export function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value))
+}
+
+/** 后台保存的学段数据 → 编辑器草稿（古诗行转为纯文本，便于编辑） */
+export function toEditorDraft(term) {
+  const poems = (term.poems || []).map((p) => {
+    let lines = []
+    if (Array.isArray(p.lines) && p.lines.length) {
+      lines = p.lines.map((line) => {
+        if (Array.isArray(line)) {
+          return line.map((pair) => (Array.isArray(pair) ? String(pair[0] ?? '') : String(pair ?? ''))).join('')
+        }
+        return String(line ?? '')
+      })
+    } else if (p.fullText) {
+      lines = String(p.fullText).split(/\r?\n/)
+    }
+    return { title: p.title || '', author: p.author || '', lines: lines.length ? lines : [''] }
+  })
+
+  return cloneJson({
+    chineseUnits: (term.chineseUnits || []).map((u) => ({
+      id: u.id,
+      title: u.title || '',
+      lessons: (u.lessons || []).map((l) => ({ title: l.title || '', chars: [...(l.chars || [])] })),
+    })),
+    poems,
+    englishUnits: (term.englishUnits || []).map((u) => ({
+      id: u.id,
+      title: u.title || '',
+      words: (u.words || []).map((w) => ({ word: w.word || '', cn: w.cn || '', emoji: w.emoji || '🌟' })),
+    })),
+    phonics: (term.phonics || []).map((p) => ({
+      word: p.word || '',
+      cn: p.cn || '',
+      emoji: p.emoji || '🌟',
+    })),
+  })
+}
+
+export function isCjkChar(ch) {
+  return /^[\u4e00-\u9fa5]$/.test(ch)
+}
+
+export function cjkCharsOf(text) {
+  return Array.from(String(text || '')).filter(isCjkChar)
+}
+
+/** 生成不重复的单元 ID：u1 / u2 … */
+export function nextUnitId(units) {
+  const used = new Set((units || []).map((u) => u.id))
+  let n = (units || []).length + 1
+  let id = `u${n}`
+  while (used.has(id)) {
+    n++
+    id = `u${n}`
+  }
+  return id
+}

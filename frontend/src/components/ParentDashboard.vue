@@ -1,0 +1,860 @@
+<template>
+  <section class="space-y-4">
+    <!-- 乘法锁 -->
+    <div v-if="!ui.parentUnlocked" class="bg-white border-4 border-stone-200 rounded-3xl p-6 text-center space-y-4 shadow-sm max-w-md mx-auto">
+      <div class="text-5xl">🔒</div>
+      <h3 class="text-xl font-extrabold text-stone-800">家长专属后台</h3>
+      <p class="text-sm text-stone-500">请回答下面这道乘法题解锁管理功能：</p>
+      <div class="text-3xl font-extrabold text-amber-600">{{ lockQuestion.a }} × {{ lockQuestion.b }} = ?</div>
+      <div class="flex justify-center gap-2 max-w-xs mx-auto">
+        <input
+          v-model="lockInput"
+          type="number"
+          placeholder="输入答案"
+          class="w-32 text-center text-xl font-bold border-2 border-stone-300 rounded-xl px-3 py-2 outline-none focus:border-amber-500"
+          @keyup.enter="verifyLock"
+        />
+        <button class="btn-bounce bg-amber-500 text-white font-extrabold px-5 py-2 rounded-xl" @click="verifyLock">解锁</button>
+      </div>
+      <div class="text-sm font-bold text-red-500 h-5">{{ lockMsg }}</div>
+    </div>
+
+    <!-- 家长面板 -->
+    <div v-else class="space-y-4">
+      <div class="flex justify-between items-center bg-stone-800 text-white px-4 py-3 rounded-2xl">
+        <span class="font-bold text-sm">🔓 家长模式 ({{ accountBadge }})</span>
+        <button class="text-xs bg-stone-600 px-3 py-1.5 rounded-lg font-bold" @click="lockPanel">重新锁定</button>
+      </div>
+
+      <!-- 1. 学情小看板 -->
+      <div class="bg-white border-2 border-sky-200 rounded-2xl p-4 space-y-4">
+        <h4 class="font-extrabold text-sky-900">📊 学情小看板</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- 最近7天打卡日历 -->
+          <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-100">
+            <div class="text-xs font-bold text-sky-700 mb-2">最近 7 天学习打卡</div>
+            <div class="grid grid-cols-7 gap-1.5 text-center">
+              <div
+                v-for="d in last7Days"
+                :key="d.ds"
+                class="p-1.5 rounded-xl border"
+                :class="d.checked ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-stone-400 border-stone-200'"
+              >
+                <div class="text-[10px]">{{ d.label }}</div>
+                <div class="text-sm font-extrabold mt-0.5">{{ d.checked ? '✓' : '·' }}</div>
+              </div>
+            </div>
+          </div>
+          <!-- 各科正确率 -->
+          <div class="bg-stone-50 rounded-2xl p-3 border border-stone-200 space-y-2">
+            <div class="text-xs font-bold text-stone-600">各科答题正确率</div>
+            <div class="space-y-1.5 text-xs font-bold">
+              <div v-for="s in accuracyRows" :key="s.k" class="flex items-center gap-2">
+                <span class="w-8">{{ s.name }}</span>
+                <div class="flex-1 bg-stone-200 h-2.5 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full" :class="s.color" :style="{ width: s.pct + '%' }"></div>
+                </div>
+                <span class="w-16 text-right text-stone-600">{{ s.total ? s.pct + '%' : '暂无' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 高频薄弱点标签 -->
+        <div>
+          <div class="text-xs font-bold text-stone-500 mb-1.5">高频错题薄弱点：</div>
+          <div class="flex flex-wrap gap-1.5">
+            <template v-if="weakTags.length">
+              <span
+                v-for="t in weakTags"
+                :key="t.type"
+                class="bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full"
+              >
+                {{ t.type }} ({{ t.count }}题待消灭)
+              </span>
+            </template>
+            <span v-else class="text-xs font-bold text-emerald-600">🎉 目前暂无高频错题，表现很棒！</span>
+          </div>
+        </div>
+
+        <!-- 数学互动卷·单元掌握度（覆盖 1~6 年级，有作答记录时展示） -->
+        <div v-if="mathPaperRows.length" class="bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-indigo-800">📝 数学互动卷 · 单元掌握度</div>
+            <span class="text-[10px] font-bold text-indigo-500">按最高得分记录</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div
+              v-for="row in mathPaperRows"
+              :key="row.id"
+              class="bg-white border border-indigo-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs"
+            >
+              <div class="min-w-0">
+                <div class="font-extrabold text-stone-700 truncate">{{ row.icon }} {{ row.title }}</div>
+                <div class="text-[10px] text-stone-400">已练 {{ row.attempts }} 次</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-extrabold text-emerald-600 tabular-nums">{{ row.bestPct }}%</span>
+                <span v-if="row.bestStars" class="text-[11px]">{{ '⭐'.repeat(row.bestStars) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 本周学习报告 -->
+      <div class="bg-white border-2 border-violet-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
+          <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-violet-500">学习天数</div>
+            <div class="text-2xl font-extrabold text-violet-700 mt-0.5">{{ weeklyReport.daysLearned }}<span class="text-xs font-bold"> / 7 天</span></div>
+          </div>
+          <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-sky-500">答题总数</div>
+            <div class="text-2xl font-extrabold text-sky-700 mt-0.5">{{ weeklyReport.total }}<span class="text-xs font-bold"> 题</span></div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-emerald-500">正确率</div>
+            <div class="text-2xl font-extrabold text-emerald-700 mt-0.5">{{ weeklyReport.total ? weeklyReport.accuracy + '%' : '—' }}</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-100 rounded-2xl p-3">
+            <div class="text-[11px] font-bold text-amber-500">每日一练</div>
+            <div class="text-2xl font-extrabold text-amber-700 mt-0.5">{{ weeklyReport.practiceDays }}<span class="text-xs font-bold"> 天</span></div>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+          <span class="bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-full">本周新徽章 {{ weeklyReport.badgeCount }} 枚</span>
+          <span class="bg-sky-50 border border-sky-200 text-sky-700 px-2.5 py-1 rounded-full">宠物 Lv.{{ weeklyReport.petLevel }}</span>
+          <span class="bg-rose-50 border border-rose-200 text-rose-700 px-2.5 py-1 rounded-full">待复习错题 {{ weeklyReport.dueReview }} 题</span>
+          <span class="bg-stone-50 border border-stone-200 text-stone-600 px-2.5 py-1 rounded-full">答对 {{ weeklyReport.correct }} · 答错 {{ weeklyReport.wrong }}</span>
+          <span class="bg-teal-50 border border-teal-200 text-teal-700 px-2.5 py-1 rounded-full">专注 {{ weeklyReport.focusDays }} 天 · {{ weeklyReport.focusMinutes }} 分钟</span>
+        </div>
+        <div v-if="weeklyReport.focusReflections.length" class="bg-teal-50/60 border border-teal-100 rounded-xl p-3 space-y-1.5">
+          <div class="text-[11px] font-bold text-teal-700">孩子写的专注复盘</div>
+          <div v-for="f in weeklyReport.focusReflections" :key="f.date" class="text-xs text-stone-700">
+            <b class="text-teal-600">{{ f.date.slice(5) }}</b> · {{ f.minutes }} 分钟：{{ f.reflection }}
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.9 星星积分流水核对与兑换审批 -->
+      <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h4 class="font-extrabold text-amber-900">📜 星星流水与兑换审批</h4>
+          <span class="text-xs font-extrabold text-amber-700">当前余额 ⭐{{ store.profile?.stars ?? 0 }}</span>
+        </div>
+
+        <!-- 待审批兑换申请 -->
+        <div v-if="pendingRedeems.length" class="bg-amber-50/80 border border-amber-200 rounded-xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-amber-900">⏳ 待家长确认的兑换申请（{{ pendingRedeems.length }} 笔）</div>
+          <div
+            v-for="r in pendingRedeems"
+            :key="r.id"
+            class="bg-white border border-amber-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs"
+          >
+            <div class="min-w-0">
+              <div class="font-extrabold text-stone-800 truncate">🎁 {{ r.name }}（{{ r.cost }}⭐）</div>
+              <div class="text-[10px] text-stone-400">{{ r.time }}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                class="btn-bounce bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg"
+                @click="onApproveRedeem(r.id)"
+              >
+                确认兑现
+              </button>
+              <button
+                type="button"
+                class="btn-bounce bg-rose-50 border border-rose-200 text-rose-600 font-bold px-2.5 py-1 rounded-lg"
+                @click="onRejectRedeem(r.id)"
+              >
+                驳回退星
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="(store.profile?.starLedger || []).length" class="max-h-56 overflow-y-auto divide-y divide-stone-100 border border-stone-100 rounded-xl">
+          <div v-for="l in (store.profile?.starLedger || []).slice(0, 20)" :key="l.id" class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold text-stone-700 truncate">{{ l.reason }}</div>
+              <div class="text-[10px] text-stone-400">{{ String(l.time || '').slice(0, 16).replace('T', ' ') }} · 结余 ⭐{{ l.balanceAfter }}</div>
+            </div>
+            <span class="font-extrabold shrink-0" :class="l.delta >= 0 ? 'text-emerald-600' : 'text-rose-500'">
+              {{ l.delta >= 0 ? `+${l.delta}` : l.delta }}⭐
+            </span>
+          </div>
+        </div>
+        <div v-else class="text-xs text-stone-400">暂无流水记录</div>
+      </div>
+
+      <!-- 1.8 讲题录音回放 -->
+      <div class="bg-white border-2 border-sky-200 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h4 class="font-extrabold text-sky-900">🗣️ 讲题录音（孩子讲思路）</h4>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-sky-500">{{ retellList.length }} 条</span>
+            <button
+              v-if="retellList.length"
+              class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 font-bold px-2.5 py-1 rounded-lg text-[11px]"
+              @click="exportRetells"
+            >
+              📤 导出备份
+            </button>
+            <button
+              class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2.5 py-1 rounded-lg text-[11px]"
+              @click="importRetells"
+            >
+              📥 导入备份
+            </button>
+          </div>
+        </div>
+        <div v-if="retellList.length" class="space-y-2">
+          <div
+            v-for="r in retellList"
+            :key="r.id"
+            class="bg-sky-50/70 border border-sky-100 rounded-xl px-3 py-2 flex items-start justify-between gap-2"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-sky-600">{{ r.createdAt.slice(5, 16).replace('T', ' ') }} · {{ r.seconds || 0 }} 秒</div>
+              <div class="text-sm font-extrabold text-stone-800 break-words">{{ r.prompt }}</div>
+              <div class="text-[11px] text-stone-500 mt-0.5">正确答案：{{ r.answer }}</div>
+            </div>
+            <div class="flex shrink-0 flex-col gap-1.5">
+              <button
+                class="btn-bounce bg-sky-500 text-white font-extrabold text-xs px-3 py-1.5 rounded-lg"
+                @click="playRetellClip(r)"
+              >
+                ▶️ 播放
+              </button>
+              <button
+                class="btn-bounce bg-stone-100 text-stone-500 font-extrabold text-xs px-3 py-1.5 rounded-lg"
+                @click="removeRetellClip(r)"
+              >
+                删除
+              </button>
+            </div>
+          </div>
+        </div>
+        <div v-else class="text-xs text-stone-400">孩子还没有讲题录音。让他在「成长宝库」对错题点「🗣️ 讲思路」吧。</div>
+        <p class="text-[11px] text-stone-400">录音存本机浏览器（IndexedDB），不随学习档案 JSON 或云端同步；可用上方「导出/导入备份」在两台平板间迁移。</p>
+      </div>
+
+      <!-- 2. 孩子信息、年级学期与护眼设置 -->
+      <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+        <h4 class="font-extrabold text-stone-700">🎒 孩子信息与学期切换</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-stone-500">孩子昵称</label>
+            <input v-model="form.nickname" type="text" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-sky-400" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-stone-500">当前年级学期</label>
+            <select v-model="form.gradeTerm" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold bg-white outline-none focus:border-sky-400">
+              <option v-for="t in termOptions" :key="t.id" :value="t.id">{{ t.title }} ({{ t.id }})</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-stone-500">护眼时长 (分钟)</label>
+            <input v-model="form.eyeLimitMin" type="number" min="1" max="60" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-sky-400" />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button class="btn-bounce bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-sm" @click="saveSettings">💾 保存设置</button>
+          <button class="btn-bounce bg-emerald-100 text-emerald-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(10)">+10 星星</button>
+          <button class="btn-bounce bg-rose-100 text-rose-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(-5)">-5 星星</button>
+          <button class="btn-bounce bg-amber-100 text-amber-800 font-bold px-3 py-2 rounded-xl text-sm" @click="onArchiveMastered">🧹 归档已掌握错题</button>
+        </div>
+      </div>
+
+      <!-- 3. 去 JSON 化极简题库录入 -->
+      <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
+        <h4 class="font-extrabold text-emerald-800">📝 极简题库录入（免手写 JSON）</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-stone-600">批量追加听写词（每行一个词）</label>
+            <textarea
+              v-model="quickDictation"
+              rows="3"
+              class="w-full border-2 border-stone-200 rounded-xl p-2.5 text-xs font-bold outline-none focus:border-emerald-400"
+              placeholder="例如：
+开心
+阳光
+小草"
+            ></textarea>
+            <button class="btn-bounce bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitDictationWords">
+              ➕ 追加到本学期听写
+            </button>
+          </div>
+          <div class="space-y-2">
+            <label class="text-xs font-bold text-stone-600">批量追加英语单词（每行格式：英文=中文）</label>
+            <textarea
+              v-model="quickEnglish"
+              rows="3"
+              class="w-full border-2 border-stone-200 rounded-xl p-2.5 text-xs font-bold outline-none focus:border-emerald-400"
+              placeholder="例如：
+Moon=月亮
+Star=星星"
+            ></textarea>
+            <button class="btn-bounce bg-violet-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitEnglishWords">
+              ➕ 追加到本学期英语
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 自定义积分商城 -->
+      <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+        <h4 class="font-extrabold text-stone-700">🎁 自定义家庭积分商城</h4>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            v-model="newShopName"
+            type="text"
+            placeholder="奖励名称 (如: 吃冰淇淋)"
+            class="flex-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-400"
+          />
+          <input
+            v-model="newShopCost"
+            type="number"
+            placeholder="所需星星"
+            class="w-full sm:w-28 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-400"
+          />
+          <button class="btn-bounce bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm" @click="addShopItem">添加奖励</button>
+        </div>
+        <div class="space-y-1.5 pt-1">
+          <div
+            v-for="i in shopItems"
+            :key="i.id"
+            class="flex justify-between items-center bg-stone-50 px-3 py-2 rounded-xl text-sm"
+          >
+            <span class="font-bold">{{ i.name }} ({{ i.cost }}⭐)</span>
+            <button class="text-xs text-rose-500 font-bold" @click="deleteShopItem(i.id)">删除</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 自建音频服务器 + PocketBase + JSON 备份 -->
+      <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-3">
+        <h4 class="font-extrabold text-stone-700">☁️ 音频服务器、PocketBase 与档案备份</h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs font-bold text-stone-500">自托管 MP3 音频基础 URL（默认 /audio/，留空则用系统 TTS）</label>
+            <input
+              v-model="form.audioUrl"
+              type="text"
+              placeholder="/audio/"
+              class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400"
+            />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-stone-500">PocketBase 后端域名（留空为本地模式）</label>
+            <input
+              v-model="form.pbUrl"
+              type="url"
+              placeholder="https://study.yourdomain.com"
+              class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button class="btn-bounce bg-stone-700 text-white font-bold px-4 py-2 rounded-xl text-xs" @click="saveServer">💾 保存服务器配置</button>
+          <button class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-3.5 py-2 rounded-xl text-xs" @click="copyBackup">
+            📋 复制档案备份
+          </button>
+          <button class="btn-bounce bg-amber-50 border border-amber-200 text-amber-700 font-bold px-3.5 py-2 rounded-xl text-xs" @click="openRestore">
+            🔄 恢复档案
+          </button>
+          <button class="btn-bounce bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs ml-auto" @click="logout">🚪 退出登录</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script setup>
+import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { GRADE_LABELS } from '../data/curriculum.js'
+import {
+  store,
+  termOptions,
+  gradeLabel,
+  localDateStr,
+  saveParentSettings,
+  archiveMasteredWrongQuestions,
+  parentAdjustStars,
+  addCustomDictation,
+  addCustomEnglish,
+  saveServerSettings,
+  restoreProfile,
+  backupProfileJson,
+  handleLogout,
+  saveProfile,
+  approveRedeem,
+  rejectRedeem,
+} from '../store/app.js'
+
+const pendingRedeems = computed(() =>
+  (store.profile?.redeemHistory || []).filter((r) => r.status === 'pending'),
+)
+
+const mathPaperRows = computed(() => {
+  const m = store.profile?.mathPaperMastery || {}
+  const defs = [
+    ...PAPER_UNITS.map((u) => ({ id: u.id, icon: u.icon, title: `一上·第${u.unit}单元·${u.title}` })),
+    ...PAPER_MODES.map((p) => ({ id: p.id, icon: p.icon, title: `一上·${p.title}` })),
+    ...ALL_PAPER_TERMS.filter((t) => t.id !== 'g1_s1').flatMap((t) => [
+      ...getHigherTermUnits(t.id).map((u) => ({ id: u.id, icon: u.icon, title: `${t.label}·${u.title}` })),
+      ...getHigherTermModes(t.id).map((p) => ({ id: p.id, icon: p.icon, title: `${t.label}·${p.title}` })),
+    ]),
+  ]
+  return defs
+    .filter((d) => m[d.id]?.attempts > 0)
+    .map((d) => ({ ...d, ...m[d.id] }))
+})
+
+function onApproveRedeem(id) {
+  if (approveRedeem(id)) showToast('✅ 已确认兑现')
+}
+
+function onRejectRedeem(id) {
+  if (rejectRedeem(id, '家长驳回退星')) showToast('↩️ 已驳回并退回星星（已写反向流水）')
+}
+import { ui, showToast, showModal } from '../store/ui.js'
+import { playWrongSound } from '../utils/audio.js'
+import { calcStreak } from '../utils/game.js'
+import { PAPER_UNITS, PAPER_MODES } from '../utils/mathPaper.js'
+import { ALL_PAPER_TERMS, getHigherTermUnits, getHigherTermModes } from '../utils/mathPaperHigher.js'
+import {
+  listRecordings,
+  getRecordingBlob,
+  deleteRecording,
+  exportRecordingBackup,
+  importRecordingBackup,
+} from '../utils/recordingStore.js'
+
+// =========================================================================
+// 讲题录音回放（IndexedDB）
+// =========================================================================
+const retellList = ref([])
+
+async function refreshRetells() {
+  try {
+    retellList.value = await listRecordings(store.profile?.childId || 'default')
+  } catch {
+    retellList.value = []
+  }
+}
+
+async function playRetellClip(r) {
+  try {
+    const blob = await getRecordingBlob(r.id)
+    if (!blob) {
+      showToast('这条录音已丢失')
+      return
+    }
+    const url = URL.createObjectURL(blob)
+    const audio = new Audio(url)
+    audio.onended = () => URL.revokeObjectURL(url)
+    await audio.play()
+  } catch {
+    showToast('播放失败，请检查浏览器是否支持')
+  }
+}
+
+async function exportRetells() {
+  try {
+    const payload = await exportRecordingBackup(store.profile?.childId || 'default')
+    const json = JSON.stringify(payload)
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `讲题录音备份-${store.profile?.childId || 'default'}-${localDateStr()}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    showToast(`📤 已导出 ${payload.clips.length} 条录音`)
+  } catch (e) {
+    showToast('导出失败：' + (e?.message || '请检查浏览器设置'))
+  }
+}
+
+function importRetells() {
+  const input = document.createElement('input')
+  input.type = 'file'
+  input.accept = '.json,application/json'
+  input.onchange = async () => {
+    const file = input.files?.[0]
+    if (!file) return
+    try {
+      const payload = JSON.parse(await file.text())
+      const added = await importRecordingBackup(payload)
+      await refreshRetells()
+      showToast(added ? `📥 已导入 ${added} 条录音` : '备份中的录音都已存在，无需重复导入')
+    } catch (e) {
+      showToast('导入失败：' + (e?.message || '文件格式不正确'))
+    }
+  }
+  input.click()
+}
+
+function removeRetellClip(r) {
+  showModal({
+    emoji: '🗑️',
+    title: '删除这条讲题录音？',
+    bodyHtml: `“<b>${r.prompt || '这道题'}</b>”的录音将被永久删除。`,
+    buttons: [
+      { text: '取消', cls: 'bg-stone-200 text-stone-700' },
+      {
+        text: '确认删除',
+        cls: 'bg-rose-500 text-white',
+        onClick: async () => {
+          try {
+            await deleteRecording(r.id)
+            if (Array.isArray(store.profile?.retellRecords)) {
+              store.profile.retellRecords = store.profile.retellRecords.filter((x) => x.id !== r.id)
+              saveProfile(false)
+            }
+            await refreshRetells()
+            showToast('已删除')
+          } catch {
+            showToast('删除失败')
+          }
+        },
+      },
+    ],
+  })
+}
+
+watch(
+  () => [ui.parentUnlocked, store.profile?.childId],
+  ([unlocked]) => {
+    if (unlocked) refreshRetells()
+  },
+  { immediate: true },
+)
+
+// =========================================================================
+// 乘法锁
+// =========================================================================
+const lockQuestion = reactive({ a: 6, b: 8, answer: 48 })
+const lockInput = ref('')
+const lockMsg = ref('')
+
+function genLock() {
+  lockQuestion.a = Math.floor(Math.random() * 4) + 6
+  lockQuestion.b = Math.floor(Math.random() * 4) + 6
+  lockQuestion.answer = lockQuestion.a * lockQuestion.b
+  lockInput.value = ''
+  lockMsg.value = ''
+}
+
+function verifyLock() {
+  if (parseInt(lockInput.value, 10) === lockQuestion.answer) {
+    ui.parentUnlocked = true
+    populate()
+  } else {
+    playWrongSound()
+    lockMsg.value = '答案不对哦，请家长来输入'
+  }
+}
+
+function lockPanel() {
+  ui.parentUnlocked = false
+  genLock()
+  lockInput.value = ''
+  lockMsg.value = ''
+}
+
+watch(
+  () => ui.tab,
+  (tab) => {
+    if (tab === 'parent' && !ui.parentUnlocked) genLock()
+  },
+)
+
+// =========================================================================
+// 家长面板表单
+// =========================================================================
+const form = reactive({ nickname: '', gradeTerm: 'g1_s1', eyeLimitMin: 15, pbUrl: '', audioUrl: '' })
+const quickDictation = ref('')
+const quickEnglish = ref('')
+const newShopName = ref('')
+const newShopCost = ref('')
+
+const accountBadge = computed(() => {
+  const s = store.session
+  if (!s) return ''
+  return s.mode === 'pocketbase' ? `云端: ${s.username}` : `本地: ${s.username}`
+})
+
+const shopItems = computed(() => store.profile?.shopItems || [])
+
+function populate() {
+  const p = store.profile
+  if (!p) return
+  form.nickname = p.nickname || '乐乐'
+  form.gradeTerm = p.gradeTerm || 'g1_s1'
+  form.eyeLimitMin = p.eyeLimitMin || 15
+  form.pbUrl = store.pbUrl || ''
+  form.audioUrl = store.audioUrl || ''
+}
+
+watch(
+  () => ui.parentUnlocked,
+  (unlocked) => {
+    if (unlocked) populate()
+  },
+)
+
+// =========================================================================
+// 学情看板
+// =========================================================================
+const last7Days = computed(() => {
+  const dates = store.profile?.historyDates || []
+  const out = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    const ds = localDateStr(d)
+    out.push({ ds, label: ds.slice(5), checked: dates.includes(ds) })
+  }
+  return out
+})
+
+const accuracyRows = computed(() => {
+  const st = store.profile?.stats || {}
+  return [
+    { k: 'math', name: '数学', color: 'bg-sky-500' },
+    { k: 'chinese', name: '语文', color: 'bg-rose-500' },
+    { k: 'english', name: '英语', color: 'bg-violet-500' },
+  ].map((s) => {
+    const cur = st[s.k] || { right: 0, total: 0 }
+    const pct = cur.total ? Math.round((cur.right / cur.total) * 100) : 0
+    return { ...s, pct, total: cur.total }
+  })
+})
+
+const weakTags = computed(() => {
+  const counts = {}
+  ;(store.profile?.wrongQuestions || []).forEach((q) => {
+    counts[q.type] = (counts[q.type] || 0) + 1
+  })
+  return Object.keys(counts).map((type) => ({ type, count: counts[type] }))
+})
+
+// 本周学习报告（最近 7 天）
+const weeklyReport = computed(() => {
+  const p = store.profile
+  const today = localDateStr()
+  const dates = []
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date()
+    d.setDate(d.getDate() - i)
+    dates.push(localDateStr(d))
+  }
+  const history = new Set(p?.historyDates || [])
+  const daysLearned = dates.filter((d) => history.has(d)).length
+  const dr = p?.dailyRecords || {}
+  let correct = 0
+  let wrong = 0
+  for (const d of dates) {
+    for (const s of Object.values(dr[d] || {})) {
+      correct += s?.correct_count || 0
+      wrong += s?.wrong_count || 0
+    }
+  }
+  const total = correct + wrong
+  const accuracy = total ? Math.round((correct / total) * 100) : 0
+  const practiceDays = dates.filter((d) => p?.dailyPractice?.[d]?.completed).length
+  const weekAgo = Date.now() - 7 * 24 * 3600 * 1000
+  const badgeCount = (p?.badges || []).filter((b) => {
+    const t = new Date(typeof b === 'string' ? 0 : b.time || 0).getTime()
+    return Number.isFinite(t) && t >= weekAgo
+  }).length
+  const petLevel = Math.min(5, Math.floor((p?.pet?.exp || 0) / 60) + 1)
+  const dueReview = (p?.wrongQuestions || []).filter((q) => {
+    const rv = q.review || {}
+    return !rv.mastered && (!rv.dueDate || rv.dueDate <= today)
+  }).length
+  const focusEntries = dates
+    .filter((d) => p?.focusSessions?.[d])
+    .map((d) => ({ date: d, ...p.focusSessions[d] }))
+  return {
+    daysLearned,
+    total,
+    correct,
+    wrong,
+    accuracy,
+    practiceDays,
+    badgeCount,
+    petLevel,
+    dueReview,
+    focusDays: focusEntries.length,
+    focusMinutes: focusEntries.reduce((sum, f) => sum + (Number(f.minutes) || 0), 0),
+    focusReflections: focusEntries.filter((f) => f.reflection).slice(-3).reverse(),
+    streak: calcStreak(p?.historyDates || [], today),
+  }
+})
+
+// =========================================================================
+// 设置 / 星星 / 题库 / 商城
+// =========================================================================
+function saveSettings() {
+  const changed = saveParentSettings({
+    nickname: form.nickname,
+    gradeTerm: form.gradeTerm,
+    eyeLimitMin: form.eyeLimitMin,
+  })
+  const picked = termOptions.value.find((t) => t.id === form.gradeTerm)
+  showToast(changed ? `已切换至 ${picked?.label || GRADE_LABELS[form.gradeTerm] || form.gradeTerm}` : '孩子设置已保存')
+  populate()
+}
+
+function onArchiveMastered() {
+  const count = archiveMasteredWrongQuestions()
+  showToast(count > 0 ? `🧹 已归档清理 ${count} 道已掌握的旧错题` : '暂无已掌握的错题需要归档')
+}
+
+function adjustStars(d) {
+  parentAdjustStars(d)
+  showToast(`当前星星：${store.profile?.stars || 0} ⭐`)
+}
+
+function submitDictationWords() {
+  const lines = quickDictation.value
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean)
+  if (!lines.length) {
+    showToast('请先输入词语，每行一个')
+    return
+  }
+  const n = addCustomDictation(lines)
+  quickDictation.value = ''
+  showToast(`✅ 成功追加 ${n} 个听写词！`)
+}
+
+function submitEnglishWords() {
+  const lines = quickEnglish.value
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s.includes('='))
+  if (!lines.length) {
+    showToast('请按“英文=中文”格式输入，每行一个')
+    return
+  }
+  const pairs = lines
+    .map((line) => {
+      const [w, cn] = line.split('=').map((s) => s.trim())
+      return { word: w, cn }
+    })
+    .filter((x) => x.word && x.cn)
+  if (!pairs.length) {
+    showToast('请按“英文=中文”格式输入，每行一个')
+    return
+  }
+  const n = addCustomEnglish(pairs)
+  quickEnglish.value = ''
+  showToast(`✅ 成功追加 ${n} 个英语单词！`)
+}
+
+function addShopItem() {
+  const name = newShopName.value.trim()
+  const cost = parseInt(newShopCost.value, 10)
+  if (!name || isNaN(cost) || cost <= 0) {
+    showToast('请输入有效名称和星星数')
+    return
+  }
+  store.profile.shopItems.push({ id: Date.now(), name, cost, emoji: '🎁' })
+  newShopName.value = ''
+  newShopCost.value = ''
+  saveProfile()
+  showToast('已添加新奖励')
+}
+
+function deleteShopItem(id) {
+  store.profile.shopItems = store.profile.shopItems.filter((i) => i.id !== id)
+  saveProfile()
+}
+
+// =========================================================================
+// 服务器配置 / 备份恢复 / 退出
+// =========================================================================
+function saveServer() {
+  saveServerSettings(form.pbUrl, form.audioUrl)
+  form.pbUrl = store.pbUrl
+  form.audioUrl = store.audioUrl
+  showToast('☁️ 服务器与音频地址已保存')
+}
+
+async function copyBackup() {
+  const text = backupProfileJson()
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text)
+      showToast('📋 学习档案 JSON 已复制到剪贴板！')
+      return
+    }
+    throw new Error('no clipboard')
+  } catch {
+    try {
+      const ta = document.createElement('textarea')
+      ta.value = text
+      ta.style.position = 'fixed'
+      ta.style.opacity = '0'
+      document.body.appendChild(ta)
+      ta.select()
+      const ok = document.execCommand('copy')
+      document.body.removeChild(ta)
+      showToast(ok ? '📋 学习档案 JSON 已复制到剪贴板！' : '复制失败，请检查浏览器权限')
+    } catch {
+      showToast('复制失败，请检查浏览器权限')
+    }
+  }
+}
+
+function openRestore() {
+  showModal({
+    emoji: '🔄',
+    title: '恢复学习档案',
+    bodyHtml: `<textarea id="restore-json-input" rows="4" class="w-full border-2 border-stone-200 rounded-xl p-2 text-xs font-mono" placeholder="粘贴备份的档案 JSON..."></textarea>`,
+    buttons: [
+      { text: '取消', cls: 'bg-stone-200 text-stone-700' },
+      {
+        text: '确认恢复',
+        cls: 'bg-emerald-500 text-white',
+        onClick: () => {
+          try {
+            const el = document.getElementById('restore-json-input')
+            const data = JSON.parse(el ? el.value : '')
+            if (!restoreProfile(data)) throw new Error('invalid')
+            populate()
+            showToast('🎉 学习档案恢复成功！')
+          } catch {
+            showToast('恢复失败：JSON 格式不正确')
+          }
+        },
+      },
+    ],
+  })
+}
+
+function logout() {
+  handleLogout()
+  ui.parentUnlocked = false
+  ui.tab = 'math'
+  ui.sub = { math: 'calc', chinese: 'dictation', english: 'listen', vault: 'monsters' }
+  showToast('已退出登录')
+}
+
+onMounted(() => {
+  if (ui.parentUnlocked) populate()
+  else genLock()
+})
+</script>

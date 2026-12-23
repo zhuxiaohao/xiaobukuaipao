@@ -1,0 +1,62 @@
+// =========================================================================
+// 跟读录音回放（MediaRecorder），每个场景（古诗 / 自然拼读）独立实例
+// =========================================================================
+import { reactive, onBeforeUnmount } from 'vue'
+import { showToast } from '../store/ui.js'
+
+export function useVoiceRecorder(key) {
+  const state = reactive({ recording: false, hasUrl: false, url: '' })
+  let rec = null
+  let chunks = []
+  let stream = null
+
+  async function toggle() {
+    if (rec && rec.state === 'recording') {
+      rec.stop()
+      return
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('当前浏览器不支持录音，请在 HTTPS 或安卓端使用')
+      return
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      chunks = []
+      rec = new MediaRecorder(stream)
+      rec.ondataavailable = (e) => {
+        if (e.data.size > 0) chunks.push(e.data)
+      }
+      rec.onstop = () => {
+        if (stream) stream.getTracks().forEach((t) => t.stop())
+        const blob = new Blob(chunks, { type: 'audio/webm' })
+        if (state.url) URL.revokeObjectURL(state.url)
+        state.url = URL.createObjectURL(blob)
+        state.hasUrl = true
+        state.recording = false
+        showToast(key === 'poem' ? '🎙️ 录音完成，点击“听我读的”听听吧！' : '🎙️ 录音完成，点击“回放”听听吧！')
+      }
+      rec.start()
+      state.recording = true
+    } catch {
+      showToast('未获取到麦克风权限，请在浏览器设置中允许麦克风')
+    }
+  }
+
+  function play() {
+    if (!state.url) return
+    new Audio(state.url).play().catch(() => showToast('播放失败，请再试一次'))
+  }
+
+  function stop() {
+    try {
+      if (rec && rec.state === 'recording') rec.stop()
+    } catch {}
+  }
+
+  onBeforeUnmount(() => {
+    stop()
+    if (state.url) URL.revokeObjectURL(state.url)
+  })
+
+  return { state, toggle, play, stop }
+}
