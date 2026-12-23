@@ -1313,3 +1313,58 @@ export function formatCorrectAnswer(question) {
   }
   return first.join(' ')
 }
+
+/**
+ * 将数学互动卷题目转换为可独立复现于「错题怪兽」的错题记录：
+ * - 始终输出合法 prompt、answer、options、explanation
+ * - 纯图形/连线/拨珠题显式标记 reviewMode: 'self_check'，杜绝弹窗空白卡死
+ */
+export function toWrongQuestionEntry(q) {
+  const answer = formatCorrectAnswer(q)
+  const prompt = (q?.ttsText && q.ttsText.length > (q.title || '').length ? q.ttsText : q?.title) || '数学互动卷错题'
+  const kind = q?.interaction?.kind
+  const base = {
+    type: '数学互动卷',
+    subject: 'math',
+    prompt,
+    answer,
+    explanation: q?.explanation || '',
+  }
+
+  if (kind === 'choice' && Array.isArray(q.interaction?.options) && q.interaction.options.length >= 2) {
+    const opts = [...new Set(q.interaction.options.map((o) => String(o.label)))]
+    if (!opts.includes(answer)) opts[0] = answer
+    return { ...base, options: opts }
+  }
+
+  // 单数值答案（口算/应用题/计数/填数等）：生成 3 个合理范围干扰项
+  const numCandidate = Number(q?.answer?.validSets?.[0]?.[0])
+  const isSingleNum =
+    kind === 'slots' &&
+    (q.interaction?.slots?.length === 1 ||
+      (q.interaction?.slots?.filter((s) => s.fixedValue === undefined).length === 1 && !['compare'].includes(q.interaction?.keyboardType))) &&
+    q.answer?.validSets?.[0]?.length === 1 &&
+    Number.isFinite(numCandidate)
+
+  if (isSingleNum) {
+    const opts = new Set([String(numCandidate)])
+    const deltas = [1, -1, 2, -2, 3, -3, 10]
+    for (const d of deltas) {
+      if (opts.size >= 4) break
+      const c = Number.isInteger(numCandidate) ? numCandidate + d : Number((numCandidate + d * 0.1).toFixed(2))
+      if (c >= 0 && String(c) !== String(numCandidate)) opts.add(String(c))
+    }
+    return {
+      ...base,
+      answer: String(numCandidate),
+      options: [...opts].sort(() => Math.random() - 0.5),
+    }
+  }
+
+  // 其他图形/连线/拨珠/多槽位题：使用自查模式，避免脱离图形后无法盲选
+  return {
+    ...base,
+    reviewMode: 'self_check',
+    options: [answer],
+  }
+}

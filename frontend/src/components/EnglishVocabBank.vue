@@ -142,7 +142,10 @@
           <div class="text-center space-y-3">
             <div class="text-5xl">{{ quiz.correct >= 4 ? '🏆' : '🎉' }}</div>
             <h4 class="text-2xl font-extrabold text-stone-800">答对 {{ quiz.correct }} / {{ quiz.items.length }} 题！</h4>
-            <div class="text-sm font-extrabold text-violet-700">奖励 +{{ quiz.reward }}⭐ · 掉落 1 颗 🍬 英语糖果</div>
+            <div class="text-sm font-extrabold text-violet-700">
+              {{ quiz.reward > 0 ? `奖励 +${quiz.reward}⭐` : '再多练练就能拿星星哦！' }}
+              <span v-if="quiz.droppedCandy"> · 掉落 1 颗 🍬 英语糖果</span>
+            </div>
             <button
               type="button"
               class="btn-bounce w-full h-12 rounded-2xl bg-violet-600 text-white font-extrabold"
@@ -160,7 +163,7 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } from '../data/englishBank.js'
-import { recordStat, rewardStars, rewardPetFromActivity } from '../store/app.js'
+import { store, recordStat, rewardStars, rewardPetFromActivity, todayStr } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 
@@ -263,21 +266,44 @@ function answerQuiz(opt) {
     if (!quiz.value) return
     if (qz.idx + 1 >= qz.items.length) {
       qz.done = true
-      const stars = Math.max(2, qz.correct)
+      // 防刷：0 分不给星星与糖果；每个主题每日最多领 2 次奖励
+      const today = todayStr()
+      const p = store.profile
+      if (p) {
+        if (!p.dailyExtra) p.dailyExtra = { date: today }
+        if (p.dailyExtra.date !== today) p.dailyExtra = { date: today, monsters: 0, practice: false }
+        if (!p.dailyExtra.engVocabCounts) p.dailyExtra.engVocabCounts = {}
+      }
+      const used = Number(p?.dailyExtra?.engVocabCounts?.[activeCat.value]) || 0
+      const stars = qz.correct > 0 && used < 2 ? qz.correct : 0
       qz.reward = stars
-      rewardStars(stars, 'english', {
-        refKey: `eng_vocab_quiz:${activeCat.value}:${Date.now()}`,
-        reason: `英语单词图卡小测（${qz.correct}/${qz.items.length}）`,
-        skillTrack: 'english',
-        skipPetExp: true,
-      })
-      rewardPetFromActivity({
-        rawExp: Math.max(10, qz.correct * 6),
-        subject: 'english',
-        moodDelta: 10,
-      })
-      playCelebrateSound()
-      launchConfetti()
+      qz.droppedCandy = false
+      if (stars > 0) {
+        const attemptNo = used + 1
+        if (p?.dailyExtra?.engVocabCounts) p.dailyExtra.engVocabCounts[activeCat.value] = attemptNo
+        rewardStars(stars, 'english', {
+          refKey: `eng_vocab_quiz:${activeCat.value}:${today}:${attemptNo}`,
+          reason: `英语单词图卡小测（${qz.correct}/${qz.items.length}）`,
+          skillTrack: 'english',
+          skipPetExp: true,
+        })
+        if (qz.correct >= 3) {
+          qz.droppedCandy = true
+          rewardPetFromActivity({
+            rawExp: Math.max(10, qz.correct * 6),
+            subject: 'english',
+            moodDelta: 10,
+          })
+        } else {
+          rewardPetFromActivity({
+            rawExp: Math.max(4, qz.correct * 3),
+            subject: null,
+            moodDelta: 5,
+          })
+        }
+        playCelebrateSound()
+        launchConfetti()
+      }
     } else {
       qz.idx++
       qz.locked = false

@@ -35,25 +35,25 @@
       {{ n }}
     </text>
 
-    <!-- 时针（短而粗） -->
+    <!-- 时针（短而粗，统一红色） -->
     <line
       x1="100"
       y1="100"
       x2="100"
       y2="56"
-      stroke="#0F172A"
+      stroke="#EF4444"
       stroke-width="7.5"
       stroke-linecap="round"
       :transform="`rotate(${hourAngle} 100 100)`"
     />
 
-    <!-- 分针（细而长） -->
+    <!-- 分针（细而长，统一蓝色） -->
     <line
       x1="100"
       y1="100"
       x2="100"
       y2="34"
-      stroke="#E11D48"
+      stroke="#2563EB"
       stroke-width="4"
       stroke-linecap="round"
       :transform="`rotate(${minuteAngle} 100 100)`"

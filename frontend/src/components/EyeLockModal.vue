@@ -22,26 +22,51 @@
       </div>
       <div class="text-xs font-bold text-rose-500 min-h-[16px]">{{ msg }}</div>
       <div class="pt-1 border-t border-stone-100">
-        <button
-          type="button"
-          class="text-xs font-bold text-stone-400 hover:text-stone-600 underline underline-offset-2"
-          @click="skipRemind"
-        >
-          紧急情况，先跳过本次休息提醒
-        </button>
+        <template v-if="!skipMode">
+          <button
+            type="button"
+            class="text-xs font-bold text-stone-400 hover:text-stone-600 underline underline-offset-2"
+            @click="openSkipVerify"
+          >
+            家长紧急跳过（需验证）
+          </button>
+        </template>
+        <div v-else class="space-y-2 pt-1">
+          <div class="text-xs font-bold text-stone-600">
+            家长验证：{{ skipChallenge.a }} × {{ skipChallenge.b }} = ?
+          </div>
+          <div class="flex justify-center gap-2">
+            <input
+              v-model="skipInput"
+              type="number"
+              placeholder="答案"
+              class="w-24 text-center text-sm font-bold border-2 border-stone-300 rounded-xl px-2 py-1.5 outline-none focus:border-amber-500"
+              @keyup.enter="confirmSkip"
+            />
+            <button type="button" class="btn-bounce bg-amber-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl" @click="confirmSkip">
+              确认跳过
+            </button>
+            <button type="button" class="btn-bounce bg-stone-100 text-stone-500 text-xs font-bold px-2.5 py-1.5 rounded-xl" @click="skipMode = false">
+              取消
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { ui, closeEyeLock } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
 
 const emit = defineEmits(['unlocked'])
 const inputVal = ref('')
 const msg = ref('')
+const skipMode = ref(false)
+const skipInput = ref('')
+const skipChallenge = reactive({ a: 12, b: 6, answer: 72 })
 
 watch(
   () => ui.eyeLock.visible,
@@ -49,6 +74,8 @@ watch(
     if (v) {
       inputVal.value = ''
       msg.value = ''
+      skipMode.value = false
+      skipInput.value = ''
     }
   },
 )
@@ -63,8 +90,21 @@ function verify() {
   }
 }
 
-function skipRemind() {
-  closeEyeLock()
-  emit('unlocked')
+function openSkipVerify() {
+  skipChallenge.a = Math.floor(Math.random() * 6) + 11
+  skipChallenge.b = Math.floor(Math.random() * 5) + 4
+  skipChallenge.answer = skipChallenge.a * skipChallenge.b
+  skipInput.value = ''
+  skipMode.value = true
+}
+
+function confirmSkip() {
+  if (parseInt(skipInput.value, 10) === skipChallenge.answer) {
+    closeEyeLock()
+    emit('unlocked')
+  } else {
+    playWrongSound()
+    msg.value = '家长验证未通过，请休息一会儿吧'
+  }
 }
 </script>

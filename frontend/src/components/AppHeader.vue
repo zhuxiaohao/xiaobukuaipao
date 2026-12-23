@@ -14,6 +14,11 @@
         </button>
         <div
           v-if="childMenuOpen"
+          class="fixed inset-0 z-40"
+          @click="childMenuOpen = false; addingChild = false"
+        ></div>
+        <div
+          v-if="childMenuOpen"
           class="absolute left-0 top-full mt-1.5 w-56 bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1"
         >
           <div class="px-2 py-1 text-[11px] font-bold text-stone-400">切换学习小朋友</div>
@@ -119,8 +124,8 @@
         {{ audioState.muted ? '🔇' : '🔊' }}
       </button>
 
-      <!-- 护眼倒计时 + 演示硬锁屏图标 -->
-      <div class="flex items-center gap-1 bg-emerald-50 border-2 border-emerald-200 px-2 py-1 rounded-full shrink-0">
+      <!-- 护眼倒计时（测试锁屏按钮已收拢至家长后台，防误触） -->
+      <div class="flex items-center gap-1 bg-emerald-50 border-2 border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
         <button
           class="flex items-center gap-1 text-emerald-700 font-bold text-xs sm:text-sm btn-bounce"
           title="暂停/继续护眼计时"
@@ -128,13 +133,6 @@
         >
           <span>{{ eyeRunning ? '👀' : '⏸️' }}</span>
           <span class="tabular-nums">{{ eyeFormatted }}</span>
-        </button>
-        <button
-          class="text-xs bg-white rounded-full w-5 h-5 flex items-center justify-center shadow-xs btn-bounce"
-          title="测试护眼硬锁屏"
-          @click="$emit('hard-lock')"
-        >
-          🔒
         </button>
       </div>
 

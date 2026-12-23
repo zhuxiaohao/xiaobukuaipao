@@ -354,7 +354,7 @@
           v-if="result.stars >= 1 && nextLevel"
           class="btn-bounce bg-emerald-500 text-white font-extrabold px-5 py-3 rounded-2xl text-sm shadow-sm"
           :title="nextLevel.title"
-          @click="startLevel(nextLevel)"
+          @click="nextLevel.isExtraPoem ? startExtraPoemLevel(nextLevel) : startLevel(nextLevel)"
         >
           ➡️ 下一关
         </button>
@@ -618,12 +618,19 @@ const combo = ref(0)
 const maxCombo = ref(0)
 const questionResults = ref([])
 let advanceTimer = null
+let autoAudioTimer = null
 
 const currentQ = computed(() => questions.value[qIndex.value] || null)
 
 const nextLevel = computed(() => {
   const lv = quizLevel.value
   if (!lv) return null
+  if (lv.isExtraPoem) {
+    const list = extraPoemLevels.value
+    const idx = list.findIndex((x) => x.key === lv.key)
+    if (idx < 0 || idx + 1 >= list.length) return null
+    return list[idx + 1]
+  }
   const subject = subjects.value.find((s) => s.id === lv.subject)
   if (!subject) return null
   const list = playableItems(subject)
@@ -749,6 +756,26 @@ const feedbackClass = computed(() => (needsFix.value ? 'text-amber-600' : 'text-
 function clearAdvance() {
   if (advanceTimer) clearTimeout(advanceTimer)
   advanceTimer = null
+  if (autoAudioTimer) clearTimeout(autoAudioTimer)
+  autoAudioTimer = null
+}
+
+function maybeAutoPlayQuestionAudio() {
+  if (autoAudioTimer) clearTimeout(autoAudioTimer)
+  autoAudioTimer = null
+  const lv = quizLevel.value
+  const q = currentQ.value
+  if (!lv || !q?.audioText) return
+  const shouldAuto =
+    levelMode.value === 'chinese_orchard' ||
+    lv.kind === 'pinyin' ||
+    lv.subject === 'english'
+  if (!shouldAuto) return
+  autoAudioTimer = setTimeout(() => {
+    if (phase.value === 'quiz' && currentQ.value === q) {
+      playQuestionAudio()
+    }
+  }, 250)
 }
 
 function scrollTop() {
@@ -791,6 +818,7 @@ function startLevel(lv) {
   questionResults.value = []
   phase.value = 'quiz'
   scrollTop()
+  maybeAutoPlayQuestionAudio()
 }
 
 function playQuestionAudio() {
@@ -878,6 +906,7 @@ function nextQuestion() {
     needsFix.value = false
     picked.value = ''
     lastCorrect.value = false
+    maybeAutoPlayQuestionAudio()
     return
   }
   finishLevel()
@@ -953,7 +982,9 @@ function exitQuiz() {
 }
 
 function retryLevel() {
-  if (quizLevel.value) startLevel(quizLevel.value)
+  if (!quizLevel.value) return
+  if (quizLevel.value.isExtraPoem) startExtraPoemLevel(quizLevel.value)
+  else startLevel(quizLevel.value)
 }
 
 function backToMap() {

@@ -294,7 +294,7 @@
 
         <div v-show="clockMode === 'free'" class="space-y-4 text-center">
           <div class="text-2xl font-extrabold text-amber-700 bg-amber-50 py-4 rounded-2xl border-2 border-amber-200">
-            现在是：{{ clockFreeText }}
+            {{ clockFreeText.startsWith('现在是：') ? clockFreeText : `现在是：${clockFreeText}` }}
           </div>
           <div class="grid grid-cols-2 gap-3">
             <button
@@ -1007,27 +1007,36 @@ const shopCatalog = computed(() => [
 ])
 
 function saveShopProgress() {
+  const next = {
+    gold: Math.max(0, Number(shopGold.value) || 0),
+    customers: Math.max(0, Number(shopCustomers.value) || 0),
+    unlocked: [...unlockedNames.value],
+  }
+  if (store.profile) {
+    store.profile.shopProgress = next
+    saveProfile()
+  }
   try {
-    localStorage.setItem(
-      shopStorageKey(),
-      JSON.stringify({
-        gold: shopGold.value,
-        customers: shopCustomers.value,
-        unlocked: unlockedNames.value,
-      }),
-    )
+    localStorage.setItem(shopStorageKey(), JSON.stringify(next))
   } catch {
     // ignore storage errors
   }
 }
 
 watch(
-  () => store.profile?.childId,
+  () => [store.profile?.childId, store.profile?.shopProgress?.gold, store.profile?.shopProgress?.customers],
   () => {
-    const next = loadShopProgress()
-    shopGold.value = next.gold
-    shopCustomers.value = next.customers
-    unlockedNames.value = next.unlocked
+    const sp = store.profile?.shopProgress
+    if (sp && typeof sp === 'object') {
+      shopGold.value = Math.max(0, Number(sp.gold) || 0)
+      shopCustomers.value = Math.max(0, Number(sp.customers) || 0)
+      unlockedNames.value = Array.isArray(sp.unlocked) ? [...sp.unlocked] : []
+    } else {
+      const next = loadShopProgress()
+      shopGold.value = next.gold
+      shopCustomers.value = next.customers
+      unlockedNames.value = next.unlocked
+    }
   },
 )
 

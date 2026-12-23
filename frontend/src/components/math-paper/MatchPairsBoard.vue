@@ -1,53 +1,55 @@
 <template>
-  <div class="relative max-w-md mx-auto select-none">
-    <div class="grid grid-cols-2 gap-12 items-center relative z-10">
-      <!-- 左侧卡片 -->
-      <div class="space-y-3">
-        <button
-          v-for="item in leftItems"
-          :key="'L-' + item.id"
-          type="button"
-          class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
-          :class="leftCardClass(item.id)"
-          @click="onSelectLeft(item.id)"
-        >
-          <ClockSVG v-if="item.clock" :hour="item.clock.hour" :minute="item.clock.minute" svg-class="w-16 h-16" />
-          <span v-else>{{ item.label }}</span>
-        </button>
+  <div class="max-w-md mx-auto select-none space-y-3">
+    <div class="relative">
+      <div class="grid grid-cols-2 gap-12 items-center relative z-10">
+        <!-- 左侧卡片 -->
+        <div class="space-y-3">
+          <button
+            v-for="item in leftItems"
+            :key="'L-' + item.id"
+            type="button"
+            class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
+            :class="leftCardClass(item.id)"
+            @click="onSelectLeft(item.id)"
+          >
+            <ClockSVG v-if="item.clock" :hour="item.clock.hour" :minute="item.clock.minute" svg-class="w-16 h-16" />
+            <span v-else>{{ item.label }}</span>
+          </button>
+        </div>
+
+        <!-- 右侧卡片 -->
+        <div class="space-y-3">
+          <button
+            v-for="item in rightItems"
+            :key="'R-' + item.id"
+            type="button"
+            class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
+            :class="rightCardClass(item.id)"
+            @click="onSelectRight(item.id)"
+          >
+            {{ item.label }}
+          </button>
+        </div>
       </div>
 
-      <!-- 右侧卡片 -->
-      <div class="space-y-3">
-        <button
-          v-for="item in rightItems"
-          :key="'R-' + item.id"
-          type="button"
-          class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
-          :class="rightCardClass(item.id)"
-          @click="onSelectRight(item.id)"
-        >
-          {{ item.label }}
-        </button>
-      </div>
+      <!-- 中间动态 SVG 连线（仅覆盖卡片区域，端点精准居中对齐） -->
+      <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <line
+          v-for="(line, idx) in svgLines"
+          :key="idx"
+          :x1="44"
+          :y1="line.y1"
+          :x2="56"
+          :y2="line.y2"
+          :stroke="line.color"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          vector-effect="non-scaling-stroke"
+        />
+      </svg>
     </div>
 
-    <!-- 中间动态 SVG 连线 -->
-    <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <line
-        v-for="(line, idx) in svgLines"
-        :key="idx"
-        :x1="44"
-        :y1="line.y1"
-        :x2="56"
-        :y2="line.y2"
-        :stroke="line.color"
-        stroke-width="2.5"
-        stroke-linecap="round"
-        vector-effect="non-scaling-stroke"
-      />
-    </svg>
-
-    <div class="text-center text-xs font-bold text-stone-400 mt-3">
+    <div class="text-center text-xs font-bold text-stone-400">
       先点左边，再点右边连线；再点已连线卡片可取消
     </div>
   </div>

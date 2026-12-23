@@ -321,3 +321,53 @@ test('常见英语单词图卡库：9 大分类 108 词、含音标/中文/配�
     assert.ok(w.word && w.ipa && w.cn && w.emoji && w.ex && w.exCn, `字段不完整: ${w.word}`)
   }
 })
+
+test('P0/P1 回归：toWrongQuestionEntry、pet 跨多阶不漏中间阶段、daily 无泄题与变式', async () => {
+  const { generatePaper, toWrongQuestionEntry } = await import('../frontend/src/utils/mathPaper.js')
+  const { normalizePetState, applyExpGain } = await import('../frontend/src/utils/petEngine.js')
+  const { buildDailyQuestionsLocal, buildReviewQuestions } = await import('../frontend/src/utils/daily.js')
+
+  // 1. 所有一上题型转错题都必须有 prompt / answer / options
+  for (const m of ['u1', 'u3', 'u5', 'u6', 'u7', 'u8']) {
+    const p = generatePaper(m)
+    for (const q of p.questions) {
+      const entry = toWrongQuestionEntry(q)
+      assert.ok(entry.prompt && entry.answer && Array.isArray(entry.options) && entry.options.length >= 1)
+      if (entry.reviewMode !== 'self_check') {
+        assert.ok(entry.options.includes(entry.answer), `选项应包含正确答案: ${q.type}`)
+      }
+    }
+  }
+
+  // 2. 小步龙从 Lv.1 直接升到 Lv.16+，unlockedStages 必须包含中间阶段 2
+  const initPet = normalizePetState({ totalExp: 0, mood: 90 })
+  const bigJump = applyExpGain(initPet, 3500, 5)
+  assert.ok(bigJump.toStage >= 3)
+  assert.ok(bigJump.nextState.unlockedStages.includes(1))
+  assert.ok(bigJump.nextState.unlockedStages.includes(2), '跨多阶段进化不应漏掉阶段 2')
+  assert.ok(bigJump.nextState.unlockedStages.includes(3))
+
+  // 3. 每日一练无“的正确写法是”泄题模板、无 "·" 假选项
+  const fakeCur = { dictation: ['天地', '山水'], hanzi: ['天', '地', '山', '水'], english: [{ word: 'cat', cn: '猫', emoji: '🐱' }, { word: 'dog', cn: '狗', emoji: '🐶' }], poems: [] }
+  const dailyQs = buildDailyQuestionsLocal(fakeCur, '2026-12-23', 'g1_s1')
+  for (const dq of dailyQs) {
+    assert.ok(!String(dq.prompt).includes('的正确写法是'), `发现泄题模板: ${dq.prompt}`)
+    for (const opt of dq.options || []) {
+      assert.ok(!String(opt).includes('·'), `发现假选项: ${opt}`)
+    }
+  }
+
+  // 4. 错题变式：填括号与混合运算都能正常生成
+  const rv = buildReviewQuestions(
+    [
+      { id: 1, subject: 'math', type: '口算', prompt: '8 + ( ) = 15', answer: '7', options: ['7', '6', '8', '9'] },
+      { id: 2, subject: 'math', type: '混合运算', prompt: '3 × 4 + 5 = ?', answer: '17', options: ['17', '12', '15', '19'] },
+    ],
+    fakeCur,
+    5,
+    '2026-12-23',
+  )
+  assert.equal(rv.length, 2)
+  assert.equal(rv.some((x) => x.prompt.includes('( )')), true)
+  assert.equal(rv.some((x) => x.prompt.includes('×')), true)
+})

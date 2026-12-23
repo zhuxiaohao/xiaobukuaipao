@@ -248,9 +248,26 @@
         <div class="text-5xl">👾</div>
         <h3 class="text-xl font-extrabold text-stone-800">消灭错题怪兽！</h3>
         <div class="text-lg font-extrabold text-stone-800 mb-1">{{ fighting.prompt }}</div>
-        <div class="grid grid-cols-2 gap-2.5">
+
+        <!-- 图形/连线/历史遗留无选项错题：兜底自查解析模式，避免空白卡死 -->
+        <template v-if="fighting.reviewMode === 'self_check' || !fighting.options || fighting.options.length < 2">
+          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-left space-y-1.5">
+            <div class="text-xs font-extrabold text-amber-800">正确答案：{{ fighting.answer }}</div>
+            <div v-if="fighting.explanation" class="text-xs font-bold text-stone-600 leading-relaxed">
+              💡 {{ fighting.explanation }}
+            </div>
+          </div>
           <button
-            v-for="(o, i) in fighting.options || []"
+            class="btn-bounce w-full bg-emerald-500 text-white font-extrabold py-3 rounded-2xl text-sm shadow-sm"
+            @click="resolveMonster(fighting.answer)"
+          >
+            ✅ 我学会啦（消灭怪兽 +4⭐）
+          </button>
+        </template>
+
+        <div v-else class="grid grid-cols-2 gap-2.5">
+          <button
+            v-for="(o, i) in fighting.options"
             :key="i"
             class="btn-bounce bg-amber-50 border-2 border-amber-200 rounded-xl py-3 font-extrabold text-stone-800 break-all"
             @click="resolveMonster(o)"

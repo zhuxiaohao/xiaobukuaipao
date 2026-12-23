@@ -4,7 +4,15 @@
 // - 错题变式题：根据错题类型生成「换数字 / 换干扰项」的同类新题
 // =========================================================================
 
+import { pinyin } from 'pinyin-pro'
 import { getTermMeta } from '../data/curriculum.js'
+
+export function localDateStr(d = new Date()) {
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}`
+}
 
 function hashSeed(str) {
   let h = 2166136261 >>> 0
@@ -51,17 +59,15 @@ function makeOptions(answer, rnd, distractorPool = []) {
     opts.add(p)
   }
   let guard = 0
-  while (opts.size < 4 && guard++ < 60) {
-    const n = Number(ans)
-    if (Number.isFinite(n)) {
-      const delta = randInt(rnd, 1, Math.max(3, Math.ceil(Math.abs(n) * 0.3) + 2)) * (rnd() < 0.5 ? -1 : 1)
-      const cand = n + delta
-      if (cand >= 0 && cand !== n) opts.add(String(cand))
-      else opts.add(String(n + opts.size + 1))
-    } else {
-      opts.add(`${ans}${'·'.repeat(opts.size)}`)
-    }
+  const n = Number(ans)
+  const isNum = ans.trim() !== '' && Number.isFinite(n)
+  while (isNum && opts.size < 4 && guard++ < 60) {
+    const delta = randInt(rnd, 1, Math.max(3, Math.ceil(Math.abs(n) * 0.3) + 2)) * (rnd() < 0.5 ? -1 : 1)
+    const cand = n + delta
+    if (cand >= 0 && cand !== n) opts.add(String(cand))
+    else opts.add(String(n + opts.size + 1))
   }
+  // 非数字题不拼接 "·" 造假选项
   return shuffle([...opts], rnd)
 }
 
@@ -140,10 +146,13 @@ function genChineseQuestions(cur, rnd, count = 3) {
     const chosen = pickN(words, rnd, count - out.length)
     for (const word of chosen) {
       const distractors = pickN(words.filter((w) => w !== word), rnd, 6)
+      const py = pinyin(word, { toneType: 'symbol' })
       out.push({
         subject: 'chinese',
-        type: '听写易错词',
-        prompt: `“${word}” 的正确写法是？`,
+        type: '看拼音选字',
+        prompt: `看拼音“${py}”，选出正确的字词`,
+        audioText: word,
+        audioKey: `dict_${word}`,
         answer: word,
         options: makeOptions(word, rnd, distractors),
       })
@@ -189,7 +198,48 @@ function isChinese(ch) {
 }
 
 function variantMath(item, rnd) {
-  const m = /(\d+)\s*([+\-×x*÷/])\s*(\d+)/.exec(item.prompt || '')
+  const prompt = String(item.prompt || '')
+  // 1) 填括号题：a + ( ) = sum
+  const blankMatch = /(\d+)\s*\+\s*\(\s*\)\s*=\s*(\d+)/.exec(prompt)
+  if (blankMatch) {
+    const origSum = Number(blankMatch[2])
+    const max = origSum > 20 ? 100 : 20
+    const sum = randInt(rnd, 6, max)
+    const a = randInt(rnd, 1, sum - 1)
+    const ans = sum - a
+    const pool = []
+    for (let d = -5; d <= 5; d++) if (d !== 0 && ans + d >= 0) pool.push(ans + d)
+    return {
+      subject: 'math',
+      type: '填括号变式',
+      prompt: `${a} + ( ) = ${sum}`,
+      answer: String(ans),
+      options: makeOptions(String(ans), rnd, pool),
+    }
+  }
+  // 2) 三项混合运算：a × b ± c
+  const mixedMatch = /(\d+)\s*[×x*]\s*(\d+)\s*([+\-])\s*(\d+)/.exec(prompt)
+  if (mixedMatch) {
+    const op = mixedMatch[3]
+    const a = randInt(rnd, 2, 9)
+    const b = randInt(rnd, 2, 9)
+    const prod = a * b
+    const c = op === '+' ? randInt(rnd, 1, 15) : randInt(rnd, 1, Math.max(1, prod - 1))
+    const ans = op === '+' ? prod + c : prod - c
+    const pool = []
+    for (let d = -6; d <= 6; d++) if (d !== 0 && ans + d >= 0) pool.push(ans + d)
+    return {
+      subject: 'math',
+      type: '混合运算变式',
+      prompt: `${a} × ${b} ${op} ${c} = ?`,
+      answer: String(ans),
+      options: makeOptions(String(ans), rnd, pool),
+    }
+  }
+  // 3) 若含 3 个及以上运算数，避免错误截断，直接回退原题打乱选项
+  if ((prompt.match(/[+\-×x*÷/]/g) || []).length >= 2) return null
+
+  const m = /(\d+)\s*([+\-×x*÷/])\s*(\d+)/.exec(prompt)
   if (!m) return null
   let op = m[2] === 'x' || m[2] === '*' ? '×' : m[2] === '/' ? '÷' : m[2]
   const origA = Number(m[1])
@@ -251,16 +301,18 @@ function variantEnglish(item, cur, rnd) {
 function variantChinese(item, cur, rnd) {
   if (item.type === '语文听写') {
     const m = /“([^”]+)”/.exec(item.prompt || '')
-    const word = m?.[1] || item.answer
-    const words = [...new Set([...(cur.dictation || []), word])].filter((w) => typeof w === 'string' && w)
-    if (words.length >= 2) {
-      const distractors = words.filter((w) => w !== word)
+    const word = item.answer || m?.[1] || ''
+    const words = [...new Set([...(cur.dictation || []), word])].filter((w) => typeof w === 'string' && w && w !== word)
+    if (word && words.length >= 1) {
+      const py = pinyin(word, { toneType: 'symbol' })
       return {
         subject: 'chinese',
         type: '听写变式题',
-        prompt: `“${word}” 的正确写法是？`,
+        prompt: `看拼音“${py}”，选出正确的字词`,
+        audioText: word,
+        audioKey: `dict_${word}`,
         answer: word,
-        options: makeOptions(word, rnd, distractors),
+        options: makeOptions(word, rnd, words),
       }
     }
   }
@@ -284,7 +336,7 @@ function variantChinese(item, cur, rnd) {
  * @param {number} limit
  */
 export function buildReviewQuestions(wrongQuestions = [], cur = {}, limit = 5, dateStr = '') {
-  const today = dateStr || new Date().toISOString().slice(0, 10)
+  const today = dateStr || localDateStr()
   const rnd = mulberry32(hashSeed(`review:${today}:${wrongQuestions.length}`))
   const list = Array.isArray(wrongQuestions) ? wrongQuestions : []
   const due = list.filter((q) => {
@@ -317,7 +369,7 @@ export function buildReviewQuestions(wrongQuestions = [], cur = {}, limit = 5, d
 }
 
 export function countDueWrong(wrongQuestions = [], dateStr = '') {
-  const today = dateStr || new Date().toISOString().slice(0, 10)
+  const today = dateStr || localDateStr()
   return (wrongQuestions || []).filter((q) => {
     const rv = q.review || {}
     if (rv.mastered) return false

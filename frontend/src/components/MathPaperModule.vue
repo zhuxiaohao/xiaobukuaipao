@@ -508,6 +508,7 @@ import {
   formatPaperStarRating,
   formatUserAnswer,
   formatCorrectAnswer,
+  toWrongQuestionEntry,
 } from '../utils/mathPaper.js'
 import {
   ALL_PAPER_TERMS,
@@ -556,6 +557,7 @@ const activeSlotIdx = ref(0)
 const resultDetails = ref([])
 const resultReward = ref(0)
 const onlyWrongReview = ref(false)
+const isRetryWrongMode = ref(false)
 
 const currentQ = computed(() => questions.value[currentIndex.value] || null)
 
@@ -586,8 +588,17 @@ const resultMessage = computed(() => {
   return '没关系，先听听小喇叭讲解，我们一起再练一次！'
 })
 
+function masteryKey(modeId) {
+  return `${selectedTerm.value}::${modeId}`
+}
+
 function masteryOf(modeId) {
-  return store.profile?.mathPaperMastery?.[modeId] || { bestPct: 0, bestStars: 0, attempts: 0 }
+  const m = store.profile?.mathPaperMastery || {}
+  const scoped = m[masteryKey(modeId)]
+  if (scoped) return scoped
+  // 兼容旧版未带学期前缀的一年级上册键
+  if (selectedTerm.value === 'g1_s1' && m[modeId]) return m[modeId]
+  return { bestPct: 0, bestStars: 0, attempts: 0 }
 }
 
 function initQuestionAnswer(q) {
@@ -617,6 +628,7 @@ function startPaper(modeId) {
     ? generatePaper(modeId)
     : generateHigherPaper(selectedTerm.value, modeId)
   currentModeId.value = modeId
+  isRetryWrongMode.value = false
   paperTitle.value = paper.title
   paperAttemptId.value = `${modeId}_${Date.now()}`
   questions.value = paper.questions
@@ -630,6 +642,7 @@ function startPaper(modeId) {
 function retryWrongOnly() {
   const list = wrongQuestionsList.value
   if (!list.length) return
+  isRetryWrongMode.value = true
   questions.value = list
   paperAttemptId.value = `${currentModeId.value}_retry_${Date.now()}`
   for (const k of Object.keys(answers)) delete answers[k]
@@ -726,6 +739,7 @@ function onKeypadInput(ch) {
 function onKeypadBackspace() {
   const q = currentQ.value
   if (!q || q.interaction.kind !== 'slots') return
+  if (q.interaction.slots[activeSlotIdx.value]?.fixedValue !== undefined) return
   const arr = [...getCurrentSlots()]
   const cur = String(arr[activeSlotIdx.value] || '')
   arr[activeSlotIdx.value] = cur.slice(0, -1)
@@ -735,6 +749,7 @@ function onKeypadBackspace() {
 function onKeypadClear() {
   const q = currentQ.value
   if (!q || q.interaction.kind !== 'slots') return
+  if (q.interaction.slots[activeSlotIdx.value]?.fixedValue !== undefined) return
   const arr = [...getCurrentSlots()]
   arr[activeSlotIdx.value] = ''
   answers[q.id] = arr
@@ -780,12 +795,7 @@ function submitPaper() {
     const ok = gradeQuestion(q, answers[q.id])
     recordStat('math', ok)
     if (!ok) {
-      addWrongQuestion({
-        type: '数学互动卷',
-        subject: 'math',
-        prompt: q.title,
-        answer: (q.answer?.validSets?.[0] || []).join(' '),
-      })
+      addWrongQuestion(toWrongQuestionEntry(q))
     }
     return { q, ok, userVal: answers[q.id] }
   })
@@ -795,10 +805,12 @@ function submitPaper() {
   const pct = questions.value.length ? Math.round((correct / questions.value.length) * 100) : 0
   const stars = formatPaperStarRating(questions.value.length ? correct / questions.value.length : 0)
 
-  // 记录各单元/模拟卷掌握度
-  recordMathPaperResult(currentModeId.value, pct, stars, questions.value.length)
+  // 错题重做模式不覆盖原整卷掌握度，防止重做 1 题刷成 100% 3★
+  if (!isRetryWrongMode.value) {
+    recordMathPaperResult(masteryKey(currentModeId.value), pct, stars, questions.value.length)
+  }
 
-  // 幂等发放星星奖励（每答对 1 题 1⭐，至少 1⭐，封顶 10⭐）
+  // 防刷保护：0 分不发星、不发经验、不掉食物；非重做模式且 >= 60 分才掉数学小果（每日最多 3 颗）
   const reward = correct > 0 ? Math.min(10, Math.max(2, correct)) : 0
   resultReward.value = reward
   if (reward > 0) {
@@ -808,13 +820,31 @@ function submitPaper() {
       skillTrack: 'math',
       skipPetExp: true,
     })
+    const dropFood = !isRetryWrongMode.value && pct >= 60
+    const p = store.profile
+    let allowFood = false
+    if (dropFood && p) {
+      if (!p.dailyExtra) p.dailyExtra = {}
+      const cnt = Number(p.dailyExtra.mathPaperFruits) || 0
+      if (cnt < 3) {
+        p.dailyExtra.mathPaperFruits = cnt + 1
+        allowFood = true
+      }
+    }
+    if (allowFood) {
+      rewardPetFromActivity({
+        rawExp: Math.max(10, Math.round(pct * 0.4)),
+        subject: 'math',
+        moodDelta: 10,
+      })
+    } else {
+      rewardPetFromActivity({
+        rawExp: Math.max(5, Math.round(pct * 0.2)),
+        subject: null,
+        moodDelta: 5,
+      })
+    }
   }
-  // 联动小步龙：发放经验（保底 10 EXP）并掉落 1 个数学小果
-  rewardPetFromActivity({
-    rawExp: Math.max(10, Math.round(pct * 0.4)),
-    subject: 'math',
-    moodDelta: 10,
-  })
 
   phase.value = 'result'
   if (stars >= 2) {
@@ -825,6 +855,6 @@ function submitPaper() {
   } else {
     playWrongSound()
   }
-  showToast(`交卷成功！得分 ${pct} 分`)
+  showToast(correct > 0 ? `交卷成功！得分 ${pct} 分` : '还没有答对题目哦，看看解析再试一次！')
 }
 </script>

@@ -738,8 +738,8 @@ export const G2_S1_DATA = {
           "emoji": "🎁"
         },
         {
-          "word": "new",
-          "cn": "新年；新的",
+          "word": "New Year",
+          "cn": "新年",
           "emoji": "🎊"
         },
         {
@@ -762,21 +762,49 @@ export const G2_S1_DATA = {
   ],
   "poems": [],
   "phonics": [
-    { "word": "cake", "letters": ["c", "a", "k", "e"], "emoji": "🍰", "cn": "蛋糕" },
-    { "word": "lake", "letters": ["l", "a", "k", "e"], "emoji": "🏞️", "cn": "湖" },
-    { "word": "name", "letters": ["n", "a", "m", "e"], "emoji": "🏷️", "cn": "名字" },
-    { "word": "gate", "letters": ["g", "a", "t", "e"], "emoji": "🚪", "cn": "大门" },
-    { "word": "bike", "letters": ["b", "i", "k", "e"], "emoji": "🚲", "cn": "自行车" },
-    { "word": "kite", "letters": ["k", "i", "t", "e"], "emoji": "🪁", "cn": "风筝" },
-    { "word": "five", "letters": ["f", "i", "v", "e"], "emoji": "5️⃣", "cn": "五" },
-    { "word": "nine", "letters": ["n", "i", "n", "e"], "emoji": "9️⃣", "cn": "九" },
-    { "word": "nose", "letters": ["n", "o", "s", "e"], "emoji": "👃", "cn": "鼻子" },
-    { "word": "home", "letters": ["h", "o", "m", "e"], "emoji": "🏠", "cn": "家" },
-    { "word": "bone", "letters": ["b", "o", "n", "e"], "emoji": "🦴", "cn": "骨头" },
-    { "word": "rose", "letters": ["r", "o", "s", "e"], "emoji": "🌹", "cn": "玫瑰" },
-    { "word": "cube", "letters": ["c", "u", "b", "e"], "emoji": "🧊", "cn": "立方体" },
-    { "word": "cute", "letters": ["c", "u", "t", "e"], "emoji": "🥰", "cn": "可爱的" },
-    { "word": "tree", "letters": ["t", "r", "e", "e"], "emoji": "🌳", "cn": "大树" },
-    { "word": "book", "letters": ["b", "o", "o", "k"], "emoji": "📘", "cn": "书本" }
+    {
+      "word": "cake",
+      "letters": [
+        "c",
+        "a",
+        "k",
+        "e"
+      ],
+      "emoji": "🍰",
+      "cn": "蛋糕"
+    },
+    {
+      "word": "bike",
+      "letters": [
+        "b",
+        "i",
+        "k",
+        "e"
+      ],
+      "emoji": "🚲",
+      "cn": "自行车"
+    },
+    {
+      "word": "nose",
+      "letters": [
+        "n",
+        "o",
+        "s",
+        "e"
+      ],
+      "emoji": "👃",
+      "cn": "鼻子"
+    },
+    {
+      "word": "cube",
+      "letters": [
+        "c",
+        "u",
+        "b",
+        "e"
+      ],
+      "emoji": "🧊",
+      "cn": "立方体"
+    }
   ]
 }

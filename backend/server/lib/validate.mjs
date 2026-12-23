@@ -92,11 +92,11 @@ export function validateTerm(raw, { existing } = {}) {
   const out = {}
 
   // ---------------------------------------------------------------------
-  // 语文：单元 → 课 → 生字
+  // 语文：单元 → 课 → 生字（新建学段允许暂为空数组，非空时严格校验）
   // ---------------------------------------------------------------------
   const rawChinese = raw.chineseUnits
-  if (!Array.isArray(rawChinese) || rawChinese.length === 0) {
-    errors.push('语文至少需要 1 个单元')
+  if (rawChinese !== undefined && !Array.isArray(rawChinese)) {
+    errors.push('语文单元数据必须是数组')
   }
   const chineseUnits = []
   const chineseIds = new Map()
@@ -204,15 +204,15 @@ export function validateTerm(raw, { existing } = {}) {
   })
 
   // ---------------------------------------------------------------------
-  // 英语：单元 → 单词
+  // 英语：单元 → 单词（单单元内去重，允许跨单元复现一词多义；允许暂为空）
   // ---------------------------------------------------------------------
   const rawEnglish = raw.englishUnits
-  if (!Array.isArray(rawEnglish) || rawEnglish.length === 0) {
-    errors.push('英语至少需要 1 个单元')
+  if (rawEnglish !== undefined && !Array.isArray(rawEnglish)) {
+    errors.push('英语单元数据必须是数组')
   }
   const englishUnits = []
   const englishIds = new Map()
-  const wordLoc = new Map()
+  let totalEnglishWords = 0
 
   ;(Array.isArray(rawEnglish) ? rawEnglish : []).slice(0, 60).forEach((u, ui) => {
     const unitTag = `英语第 ${ui + 1} 单元`
@@ -241,6 +241,7 @@ export function validateTerm(raw, { existing } = {}) {
     if (!Array.isArray(rawWords) || rawWords.length === 0) {
       errors.push(`${unitTag}「${title || '未命名'}」至少需要 1 个单词`)
     }
+    const unitWords = new Set()
     const words = []
     ;(Array.isArray(rawWords) ? rawWords : []).slice(0, 200).forEach((w, wi) => {
       const wordTag = `${unitTag}「${title || '未命名'}」第 ${wi + 1} 个单词`
@@ -260,17 +261,20 @@ export function validateTerm(raw, { existing } = {}) {
 
       if (word && WORD_RE.test(word)) {
         const key = word.toLowerCase()
-        if (wordLoc.has(key)) {
-          errors.push(`英语单词「${word}」重复：${wordLoc.get(key)} 与 ${unitTag}「${title || '未命名'}」`)
+        if (unitWords.has(key)) {
+          errors.push(`英语单词「${word}」在${unitTag}「${title || '未命名'}」内重复`)
         } else {
-          wordLoc.set(key, `${unitTag}「${title || '未命名'}」`)
+          unitWords.add(key)
         }
-        if (cn) words.push({ word, cn, emoji })
+        if (cn) {
+          words.push({ word, cn, emoji })
+          totalEnglishWords++
+        }
       }
     })
     englishUnits.push({ id: uid, title, words })
   })
-  if (wordLoc.size > 1000) errors.push('单学期英语单词不能超过 1000 个')
+  if (totalEnglishWords > 1000) errors.push('单学期英语单词不能超过 1000 个')
 
   // ---------------------------------------------------------------------
   // 自然拼读卡

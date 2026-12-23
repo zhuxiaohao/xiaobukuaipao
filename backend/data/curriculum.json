@@ -4804,8 +4804,8 @@
               "emoji": "🎁"
             },
             {
-              "word": "new",
-              "cn": "新年；新的",
+              "word": "New Year",
+              "cn": "新年",
               "emoji": "🎊"
             },
             {
@@ -4830,6 +4830,7 @@
         {
           "word": "cake",
           "letters": [
+            "c",
             "a",
             "k",
             "e"

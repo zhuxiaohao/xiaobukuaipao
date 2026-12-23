@@ -223,10 +223,13 @@
 <script setup>
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { api } from '../api.js'
-import { fmtClock } from '../utils.js'
+import { fmtClock, termShortLabel } from '../utils.js'
 
 const notify = inject('notify', () => {})
-const TERM_SHORT = { g1_s1: '一上', g1_s2: '一下', g2_s1: '二上' }
+const TERM_SHORT = new Proxy(
+  { g1_s1: '一上', g1_s2: '一下', g2_s1: '二上' },
+  { get: (t, k) => t[k] || termShortLabel(String(k)) },
+)
 
 const status = ref(null)
 const loading = ref(false)

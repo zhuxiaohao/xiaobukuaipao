@@ -181,16 +181,64 @@ export async function createChild(profile) {
   return { id: created.id, state: created.state || payload.state }
 }
 
+/** 轻量级多端安全合并：防止双设备同时登录时后写入快照覆盖先写入的星级、经验与勋章 */
+function mergeChildState(local, remote) {
+  if (!remote || typeof remote !== 'object') return local
+  const merged = { ...remote, ...local }
+  merged.stars = Math.max(Number(local.stars) || 0, Number(remote.stars) || 0)
+  // 闯关进度按每关取最高星级与最好成绩
+  const cp = { ...(remote.challengeProgress || {}) }
+  for (const [k, v] of Object.entries(local.challengeProgress || {})) {
+    const r = cp[k]
+    if (!r || (Number(v?.stars) || 0) >= (Number(r?.stars) || 0)) cp[k] = v
+  }
+  merged.challengeProgress = cp
+  // 数学互动卷掌握度取最高 bestPct
+  const mp = { ...(remote.mathPaperMastery || {}) }
+  for (const [k, v] of Object.entries(local.mathPaperMastery || {})) {
+    const r = mp[k]
+    if (!r || (Number(v?.bestPct) || 0) >= (Number(r?.bestPct) || 0)) mp[k] = v
+  }
+  merged.mathPaperMastery = mp
+  // 集合并集
+  merged.exploreDone = [...new Set([...(remote.exploreDone || []), ...(local.exploreDone || [])])]
+  merged.rewardEventKeys = [...new Set([...(remote.rewardEventKeys || []), ...(local.rewardEventKeys || [])])].slice(-500)
+  merged.historyDates = [...new Set([...(remote.historyDates || []), ...(local.historyDates || [])])]
+  const badgeMap = new Map()
+  for (const b of [...(remote.badges || []), ...(local.badges || [])]) {
+    const id = typeof b === 'string' ? b : b?.id
+    if (id && !badgeMap.has(id)) badgeMap.set(id, b)
+  }
+  merged.badges = [...badgeMap.values()]
+  // 宠物总经验取较大值
+  if (local.pet || remote.pet) {
+    const lt = Number(local.pet?.totalExp ?? local.pet?.exp ?? 0)
+    const rt = Number(remote.pet?.totalExp ?? remote.pet?.exp ?? 0)
+    merged.pet = lt >= rt ? local.pet : remote.pet
+  }
+  merged.stateVersion = Math.max(Number(local.stateVersion) || 0, Number(remote.stateVersion) || 0) + 1
+  merged.updatedAt = new Date().toISOString()
+  return merged
+}
+
 /** 保存孩子档案：优先使用显式 childId，其次缓存 childId，否则查找 / 新建 */
 export async function saveChildState(profile, explicitChildId = '') {
   const client = getPb()
   const userId = getUserId()
   if (!userId) throw new Error('未登录云端账号')
-  const payload = buildChildPayload(profile)
+  let payload = buildChildPayload(profile)
   let childId = explicitChildId || profile?.childId || getActiveChildId()
 
   if (childId) {
     try {
+      // 拉取当前云端 stateVersion，若云端更新则先做安全并集合并
+      const currentRemote = await client.collection('children').getOne(childId)
+      const remoteVer = Number(currentRemote?.state?.stateVersion || 0)
+      const localVer = Number(profile?.stateVersion || 0)
+      if (remoteVer > localVer) {
+        const mergedState = mergeChildState(profile, currentRemote.state)
+        payload = buildChildPayload(mergedState)
+      }
       await client.collection('children').update(childId, payload)
       setActiveChildId(childId)
       return childId
@@ -257,10 +305,16 @@ export async function pushDailyRecords(profile, childId) {
     existingMap = new Map()
   }
 
+  const nowD = new Date()
+  const today = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
   const mistakesBySubject = {}
   for (const subject of ['math', 'chinese', 'english']) {
     mistakesBySubject[subject] = (profile.wrongQuestions || [])
-      .filter((q) => String(q.type || '').startsWith(SUBJECT_LABEL[subject]))
+      .filter((q) => {
+        const matchSubj = q.subject === subject || String(q.type || '').startsWith(SUBJECT_LABEL[subject])
+        const isToday = q.createdAt === today || q.lastWrongAt === today
+        return matchSubj && isToday
+      })
       .slice(0, 10)
       .map((q) => ({ type: q.type, prompt: q.prompt, answer: q.answer }))
   }
@@ -273,8 +327,9 @@ export async function pushDailyRecords(profile, childId) {
       if (!stat || (!stat.correct_count && !stat.wrong_count)) continue
       const correctCount = stat.correct_count || 0
       const wrongCount = stat.wrong_count || 0
-      const mistakes = mistakesBySubject[subject]
       const existing = existingMap.get(`${date}::${subject}`)
+      // 仅对当日记录写入当日活跃错题；历史日期保留原有 mistakes，避免污染过去 14 天
+      const mistakes = date === today ? mistakesBySubject[subject] : existing?.mistakes || []
 
       // 未发生变化则跳过，大幅减少无效写请求
       if (
@@ -333,12 +388,13 @@ export async function pushRewards(profile) {
   for (let i = 0; i < shopItems.length; i++) {
     const item = shopItems[i]
     const existing = existingMap.get(item.name)
-    // 仅在第一条奖励记录上附带完整兑换历史，其余保留自身历史避免 N 倍冗余写入
+    // 将兑换历史按奖励名称拆分挂载到各自条目，不再全部单点堆在 shopItems[0]
+    const itemHistory = history.filter((h) => h && h.name === item.name)
     const payload = {
       parent_id: userId,
       title: item.name,
       cost: item.cost,
-      redeemed_history: i === 0 ? history : existing?.redeemed_history || [],
+      redeemed_history: itemHistory.length ? itemHistory : existing?.redeemed_history || [],
     }
     if (
       existing &&

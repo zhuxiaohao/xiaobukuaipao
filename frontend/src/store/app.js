@@ -188,9 +188,41 @@ function normalizeProfile(base, incoming) {
   }
   merged.exploreDone = Array.isArray(incoming?.exploreDone) ? incoming.exploreDone : []
   merged.exploreFavorites = Array.isArray(incoming?.exploreFavorites) ? incoming.exploreFavorites : []
-  merged.mathPaperMastery = incoming?.mathPaperMastery && typeof incoming.mathPaperMastery === 'object'
-    ? incoming.mathPaperMastery
-    : {}
+
+  // mathPaperMastery 旧键无损迁移：无 "::" 前缀的视为 g1_s1::
+  const rawMastery = incoming?.mathPaperMastery && typeof incoming.mathPaperMastery === 'object' ? incoming.mathPaperMastery : {}
+  const migratedMastery = {}
+  for (const [k, v] of Object.entries(rawMastery)) {
+    if (!k || !v || typeof v !== 'object') continue
+    const newKey = k.includes('::') ? k : `g1_s1::${k}`
+    if (!migratedMastery[newKey] || (Number(v.bestPct) || 0) >= (Number(migratedMastery[newKey].bestPct) || 0)) {
+      migratedMastery[newKey] = { ...v }
+    }
+  }
+  merged.mathPaperMastery = migratedMastery
+
+  // 小步龙小店进度（纳入档案支持云同步与 JSON 备份；自动迁移旧 localStorage 键）
+  if (incoming?.shopProgress && typeof incoming.shopProgress === 'object') {
+    merged.shopProgress = {
+      gold: Math.max(0, Number(incoming.shopProgress.gold) || 0),
+      customers: Math.max(0, Number(incoming.shopProgress.customers) || 0),
+      unlocked: Array.isArray(incoming.shopProgress.unlocked) ? [...new Set(incoming.shopProgress.unlocked)] : [],
+    }
+  } else {
+    let legacy = null
+    try {
+      const cid = merged.childId || 'default'
+      legacy = JSON.parse(localStorage.getItem(`xiaobu_shop_progress_v1::${cid}`) || localStorage.getItem('xiaobu_shop_progress_v1') || 'null')
+    } catch {}
+    merged.shopProgress = {
+      gold: Math.max(0, Number(legacy?.gold) || 0),
+      customers: Math.max(0, Number(legacy?.customers) || 0),
+      unlocked: Array.isArray(legacy?.unlocked) ? [...new Set(legacy.unlocked)] : [],
+    }
+  }
+
+  merged.stateVersion = Math.max(1, Number(incoming?.stateVersion) || 1)
+  merged.updatedAt = String(incoming?.updatedAt || new Date().toISOString())
   return merged
 }
 
@@ -397,6 +429,8 @@ function syncChildrenListFromLocal(accEntry) {
 export function saveProfile(markPending = true) {
   if (!store.session || !store.profile) return
   const p = store.profile
+  p.stateVersion = (Number(p.stateVersion) || 0) + 1
+  p.updatedAt = new Date().toISOString()
   if (!Array.isArray(p.historyDates)) p.historyDates = []
   const today = todayStr()
   if (!p.historyDates.includes(today)) p.historyDates.push(today)
@@ -853,6 +887,16 @@ export function rewardStars(amount, subject = null, meta = {}) {
   if (subject && p.dailyTasks[subject] !== undefined) {
     const prev = p.dailyTasks[subject]
     p.dailyTasks[subject] = prev + 1
+    // 每完成 5 次学科练习里程碑，自动掉落 1 份对应学科食物
+    if (Math.floor(p.dailyTasks[subject] / 5) > Math.floor(prev / 5)) {
+      const foodMap = { math: 'math_fruit', chinese: 'chinese_leaf', english: 'english_candy' }
+      const foodLabel = { math: '🍎 数学小果', chinese: '🌿 语文嫩叶', english: '🍬 英语糖果' }
+      const fCode = foodMap[subject]
+      if (fCode && p.pet?.inventory && p.pet.inventory[fCode] !== undefined) {
+        p.pet.inventory[fCode] += 1
+        showToast(`🎁 掉落 1 份${foodLabel[subject]}，快去喂小步龙吧！`)
+      }
+    }
     if (prev < 5 && p.dailyTasks[subject] >= 5) {
       playCelebrateSound()
       launchConfetti()
@@ -1158,19 +1202,24 @@ export function claimQuest(id) {
   return true
 }
 
-/** 喂养小步龙：优先消耗背包学科食物（+20 EXP, +15 心情），否则使用每日免费喂食（+15 EXP, +10 心情） */
-export function feedPet() {
+/** 喂养小步龙：支持传入指定食物 code；未传参时优先消耗背包第一份食物，否则使用每日免费喂食 */
+export function feedPet(foodCode = null) {
   const p = store.profile
   if (!p) return { ok: false, reason: '未登录' }
   const today = todayStr()
   p.pet = normalizePetState(p.pet || {})
-  const avail = PET_FOOD_DEFS.find((f) => (p.pet.inventory?.[f.code] || 0) > 0)
+  const avail = foodCode
+    ? PET_FOOD_DEFS.find((f) => f.code === foodCode && (p.pet.inventory?.[f.code] || 0) > 0)
+    : PET_FOOD_DEFS.find((f) => (p.pet.inventory?.[f.code] || 0) > 0)
   if (avail) {
     p.pet.inventory[avail.code] -= 1
     const res = gainPetExp(avail.exp, avail.mood)
     checkBadges()
     saveProfile()
     return { ok: true, mode: 'food', food: avail, expGained: res?.expGained || avail.exp, moodBonus: !!res?.moodBonusApplied }
+  }
+  if (foodCode) {
+    return { ok: false, reason: '这个食物用完啦，再去学习赢一点吧' }
   }
   if (p.pet.lastFedDate === today) {
     return { ok: false, reason: '今天已经喂过啦，去做题赢小果吧' }

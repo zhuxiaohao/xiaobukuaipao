@@ -1,12 +1,12 @@
 <template>
   <section class="space-y-4">
-    <!-- 认 · 读 · 写 · 拼 · 练 五步学习动线（借鉴猫小帅拼音结构） -->
+    <!-- 认 · 读 · 写 · 拼 · 练 · 拓 统一导航栏 -->
     <div class="bg-white border-2 border-rose-200 rounded-2xl p-2 flex items-center gap-1 overflow-x-auto no-scrollbar shadow-2xs">
       <button
         v-for="(step, idx) in learningSteps"
         :key="step.key"
         type="button"
-        class="btn-bounce flex-1 min-w-[64px] py-2 px-2 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
+        class="btn-bounce flex-1 min-w-[60px] py-2 px-2 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
         :class="
           isStepActive(step)
             ? 'bg-rose-500 text-white shadow-sm'
@@ -18,19 +18,6 @@
           {{ idx + 1 }}
         </span>
         <span>{{ step.label }}</span>
-      </button>
-    </div>
-
-    <!-- 子模块切换 -->
-    <div class="flex bg-rose-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
-      <button
-        v-for="t in subTabs"
-        :key="t.id"
-        class="flex-1 min-w-[82px] py-2 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.chinese === t.id ? 'bg-white text-rose-700 shadow-sm' : 'text-rose-800/70'"
-        @click="switchSubTab('chinese', t.id)"
-      >
-        {{ t.label }}
       </button>
     </div>
 
@@ -201,6 +188,23 @@
           </button>
           <button class="btn-bounce flex-1 bg-emerald-500 text-white font-extrabold py-3 rounded-2xl text-sm shadow-sm" @click="startHanziQuiz">
             ✍️ 开始描红
+          </button>
+        </div>
+        <div v-if="hanziFallback" class="flex gap-2.5 w-full justify-center">
+          <button
+            type="button"
+            class="btn-bounce flex-1 bg-stone-100 text-stone-700 border border-stone-200 font-extrabold py-2.5 rounded-2xl text-sm"
+            @click="clearCanvas"
+          >
+            🧹 清除重写
+          </button>
+          <button
+            type="button"
+            class="btn-bounce flex-1 bg-rose-500 text-white font-extrabold py-2.5 rounded-2xl text-sm shadow-sm disabled:opacity-45"
+            :disabled="fallbackStrokes < 2"
+            @click="checkinFallbackHanzi"
+          >
+            ✅ 写完打卡 (+2⭐)
           </button>
         </div>
       </div>
@@ -470,6 +474,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { pinyin } from 'pinyin-pro'
 import HanziWriterLib from 'hanzi-writer'
 import PinyinLab from './PinyinLab.vue'
 import ChineseFunModule from './ChineseFunModule.vue'
@@ -487,14 +492,6 @@ import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 
 const HanziWriter = HanziWriterLib?.default || HanziWriterLib
 
-const subTabs = [
-  { id: 'dictation', label: '✍️ 报听写' },
-  { id: 'hanzi', label: '🖌️ 笔顺描红' },
-  { id: 'pinyin', label: '🚂 拼音拼装' },
-  { id: 'poem', label: '🎋 古诗跟读' },
-  { id: 'fun', label: '🎯 趣味拓展' },
-]
-
 const pinyinView = ref('lab')
 const learningSteps = [
   { key: 'know', label: '认', sub: 'pinyin', pinyinView: 'quiz' },
@@ -502,6 +499,7 @@ const learningSteps = [
   { key: 'write', label: '写', sub: 'hanzi' },
   { key: 'spell', label: '拼', sub: 'pinyin', pinyinView: 'lab' },
   { key: 'practice', label: '练', sub: 'dictation' },
+  { key: 'fun', label: '拓', sub: 'fun' },
 ]
 
 function isStepActive(step) {
@@ -670,11 +668,20 @@ function markDictationWord(word, isRight) {
     playWrongSound()
     if (!store.profile.wrongDictationWords) store.profile.wrongDictationWords = []
     if (!store.profile.wrongDictationWords.includes(word)) store.profile.wrongDictationWords.push(word)
+    const pool = [...new Set(curriculum.value.dictation || [])].filter((w) => w && w !== word)
+    const distractors = pool.sort(() => Math.random() - 0.5).slice(0, 3)
+    const opts = [word, ...distractors].sort(() => Math.random() - 0.5)
+    let py = word
+    try {
+      py = pinyin(word, { toneType: 'symbol' })
+    } catch {}
     addWrongQuestion({
       type: '语文听写',
-      prompt: `听写易错词：“${word}”`,
+      subject: 'chinese',
+      prompt: `听音/看拼音“${py}”选字词`,
+      audioText: word,
       answer: word,
-      options: [word, '再写一遍', '已订正'],
+      options: opts,
     })
     saveProfile()
     marked[word] = 'wrong'
@@ -723,6 +730,7 @@ const currentHanziUnitLabel = computed(() => {
 const currentHanzi = ref('天')
 const hanziStatus = ref('')
 const hanziFallback = ref(false)
+const fallbackStrokes = ref(0)
 const hanziContainer = ref(null)
 const canvasRef = ref(null)
 let hanziWriter = null
@@ -773,7 +781,9 @@ function speakCurrentHanzi() {
 function renderFallbackCanvas() {
   hanziWriter = null
   hanziFallback.value = true
-  hanziStatus.value = `当前生字：“${currentHanzi.value}”，请直接用手指在田字格内描红`
+  fallbackStrokes.value = 0
+  clearCanvas()
+  hanziStatus.value = `当前生字：“${currentHanzi.value}”，请在田字格内至少写 2 笔再打卡`
 }
 
 function renderCurrentHanzi() {
@@ -862,6 +872,7 @@ function startDraw(e) {
   const h = getCanvasCtx()
   if (!h) return
   drawing = true
+  fallbackStrokes.value++
   const p = pointerPos(e, h.cv)
   h.ctx.beginPath()
   h.ctx.moveTo(p.x, p.y)
@@ -884,10 +895,24 @@ function endDraw() {
 }
 
 function clearCanvas() {
+  fallbackStrokes.value = 0
   nextTick(() => {
     const cv = canvasRef.value
     if (cv) cv.getContext('2d').clearRect(0, 0, cv.width, cv.height)
   })
+}
+
+function checkinFallbackHanzi() {
+  if (fallbackStrokes.value < 2) {
+    showToast('先在田字格里至少写 2 笔再打卡哦！')
+    return
+  }
+  playCelebrateSound()
+  launchConfetti()
+  recordStat('chinese', true)
+  rewardStars(2, 'chinese')
+  hanziStatus.value = `🎉 太棒了！“${currentHanzi.value}”打卡成功！+2⭐`
+  fallbackStrokes.value = 0
 }
 
 watch(

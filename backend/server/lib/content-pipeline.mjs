@@ -9,6 +9,7 @@ import { assertSafeFeedUrl, validateFeedUrlSyntax } from './ssrf.mjs'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { pinyin } from 'pinyin-pro'
 import { TERM_LABELS, flattenTerm, sortTermIds, termMeta } from './term-format.mjs'
 
 // -------------------------------------------------------------------------
@@ -417,17 +418,15 @@ function makeOptions(answer, rnd, distractorPool = []) {
     opts.add(p)
   }
   let guard = 0
-  while (opts.size < 4 && guard++ < 60) {
-    const n = Number(answer)
-    if (Number.isFinite(n)) {
-      const delta = randInt(rnd, 1, Math.max(3, Math.ceil(Math.abs(n) * 0.3) + 2)) * (rnd() < 0.5 ? -1 : 1)
-      const cand = n + delta
-      if (cand >= 0 && cand !== n) opts.add(String(cand))
-      else opts.add(String(n + opts.size + 1))
-    } else {
-      opts.add(`${answer}${'·'.repeat(opts.size)}`)
-    }
+  const n = Number(answer)
+  const isNum = String(answer).trim() !== '' && Number.isFinite(n)
+  while (isNum && opts.size < 4 && guard++ < 60) {
+    const delta = randInt(rnd, 1, Math.max(3, Math.ceil(Math.abs(n) * 0.3) + 2)) * (rnd() < 0.5 ? -1 : 1)
+    const cand = n + delta
+    if (cand >= 0 && cand !== n) opts.add(String(cand))
+    else opts.add(String(n + opts.size + 1))
   }
+  // 非数字题严禁拼接 "·" 造假选项，直接返回去重后的真实选项
   return shuffle([...opts], rnd)
 }
 
@@ -507,10 +506,13 @@ function genChineseQuestions(flat, rnd, count = 3) {
     const chosen = pickN(words, rnd, count - out.length)
     for (const word of chosen) {
       const distractors = pickN(words.filter((w) => w !== word), rnd, 6)
+      const py = pinyin(word, { toneType: 'symbol' })
       out.push({
         subject: 'chinese',
-        type: '听写易错词',
-        prompt: `“${word}” 的正确写法是？`,
+        type: '看拼音选字',
+        prompt: `看拼音“${py}”，选出正确的字词`,
+        audioText: word,
+        audioKey: `dict_${word}`,
         answer: word,
         options: makeOptions(word, rnd, distractors),
       })
@@ -598,6 +600,28 @@ const EMPTY_STATE = () => ({
 export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
   let state = load()
   let generating = false
+  let cachedPublishedHash = null
+
+  function invalidateHash() {
+    cachedPublishedHash = null
+  }
+
+  function pruneOldPacks(retentionDays = 60, today = localDateStr()) {
+    const cutoff = addDays(today, -retentionDays)
+    const currentWeek = weekStartStr(today)
+    const published = []
+    const kept = []
+    for (const p of state.packs) {
+      if (p.status === 'published') {
+        published.push(p)
+      } else {
+        const isCurrent = p.kind === 'daily' ? p.date >= today : p.week >= currentWeek
+        if (isCurrent || (p.date && p.date >= cutoff)) kept.push(p)
+      }
+    }
+    published.sort((a, b) => String(b.publishedAt || '').localeCompare(String(a.publishedAt || '')))
+    state.packs = [...published.slice(0, 90), ...kept]
+  }
 
   function load() {
     try {
@@ -653,6 +677,8 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
 
   async function buildWeeklyPack(termId, dateStr, feedUrl) {
     const week = weekStartStr(dateStr)
+    const term = getTerms()[termId]
+    const meta = termMeta(termId, term)
     let theme = await fetchFeedTheme(feedUrl, dateStr)
     if (!theme) theme = pickLocalWeeklyTheme(dateStr)
     const rnd = mulberry32(hashSeed(`weekly:${week}:${termId}`))
@@ -663,7 +689,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
       date: dateStr,
       week,
       title: `本周专题 · ${theme.title}`,
-      subtitle: `${TERM_LABELS[termId] || termId} · 每周一个主题词包`,
+      subtitle: `${meta.label || TERM_LABELS[termId] || termId} · 每周一个主题词包`,
       status: 'draft',
       source: theme.source,
       createdAt: new Date().toISOString(),
@@ -720,6 +746,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
           }
         }
       }
+      pruneOldPacks(60, date)
       state.lastRun = { at: new Date().toISOString(), date, created: created.length, total: state.packs.length }
       state.revision++
       state.updatedAt = new Date().toISOString()
@@ -754,6 +781,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     pack.reviewedAt = pack.publishedAt
     state.revision++
     state.updatedAt = new Date().toISOString()
+    invalidateHash()
     persist()
     onAudit({ action: 'pipeline-publish', summary: `发布内容包：${pack.title}（${TERM_LABELS[pack.termId] || pack.termId}）` })
     return pack
@@ -766,6 +794,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     pack.reviewedAt = new Date().toISOString()
     state.revision++
     state.updatedAt = new Date().toISOString()
+    invalidateHash()
     persist()
     onAudit({ action: 'pipeline-reject', summary: `驳回内容包：${pack.title}` })
     return pack
@@ -785,11 +814,13 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
   }
 
   function getPublishedHash() {
+    if (cachedPublishedHash) return cachedPublishedHash
     const published = state.packs
       .filter((p) => p.status === 'published')
       .map((p) => ({ id: p.id, publishedAt: p.publishedAt, content: p.content }))
       .sort((a, b) => a.id.localeCompare(b.id))
-    return crypto.createHash('sha256').update(JSON.stringify(published), 'utf8').digest('hex').slice(0, 16)
+    cachedPublishedHash = crypto.createHash('sha256').update(JSON.stringify(published), 'utf8').digest('hex').slice(0, 16)
+    return cachedPublishedHash
   }
 
   function getPublished({ termId = '', date = localDateStr() } = {}) {

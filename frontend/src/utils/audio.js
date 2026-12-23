@@ -155,10 +155,12 @@ function playMp3(url, onFail) {
   activeAudio = audio
 
   const markFail = () => {
+    audio.onerror = null
     entry.failedAt = Date.now()
     if (activeAudio === audio) activeAudio = null
     onFail()
   }
+  audio.onerror = markFail
   try {
     audio.currentTime = 0
     const p = audio.play()

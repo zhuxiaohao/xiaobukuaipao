@@ -17,6 +17,7 @@
     "gen:icons": "node scripts/gen_icons.mjs",
     "gen:wordbank": "node scripts/export_wordbank.mjs",
     "gen:audio": "python scripts/gen_audio.py",
+    "check:data": "node scripts/check_data.mjs",
     "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs",
     "test:smoke": "node scripts/smoke_test.mjs",
     "deploy": "python scripts/deploy_remote.py",

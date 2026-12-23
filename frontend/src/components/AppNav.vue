@@ -12,7 +12,7 @@
       :key="t.id"
       class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-20 py-1 md:py-2.5 rounded-2xl relative"
       :class="[
-        ui.tab === t.id ? 'text-amber-600 bg-amber-50' : 'text-stone-400',
+        isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-400',
       ]"
       @click="switchTab(t.id)"
     >
@@ -34,10 +34,16 @@ import { ui, switchTab } from '../store/ui.js'
 const tabs = [
   { id: 'today', icon: '🌟', label: '乐园' },
   { id: 'challenge', icon: '🎮', label: '冒险' },
+  { id: 'study', icon: '📚', label: '学科' },
   { id: 'explore', icon: '🧭', label: '探索' },
   { id: 'growth', icon: '🌱', label: '成长' },
   { id: 'vault', icon: '🎁', label: '宝库' },
 ]
+
+function isActiveTab(id) {
+  if (id === 'study') return ['study', 'math', 'chinese', 'english'].includes(ui.tab)
+  return ui.tab === id
+}
 
 const wrongCount = computed(() => store.profile?.wrongQuestions?.length || 0)
 </script>

@@ -1,5 +1,22 @@
 // 通用展示与草稿转换工具
 export const TERM_EMOJI = { g1_s1: '🌱', g1_s2: '🌿', g2_s1: '🌳' }
+const GRADE_CN = ['', '一', '二', '三', '四', '五', '六']
+
+export function termEmoji(id) {
+  if (TERM_EMOJI[id]) return TERM_EMOJI[id]
+  const m = /^g(\d+)_s(\d+)$/.exec(String(id || ''))
+  if (!m) return '📘'
+  const g = Number(m[1])
+  return g <= 1 ? '🌱' : g <= 2 ? '🌿' : g <= 4 ? '🌳' : '🌲'
+}
+
+export function termShortLabel(id, fallback = '') {
+  const m = /^g(\d+)_s(\d+)$/.exec(String(id || ''))
+  if (!m) return fallback || String(id || '')
+  const g = Number(m[1])
+  const s = Number(m[2])
+  return `${GRADE_CN[g] || g}${s === 1 ? '上' : '下'}`
+}
 
 export const AUDIT_ACTION = {
   login: { label: '登录', cls: 'bg-stone-100 text-stone-600', emoji: '🔑' },

@@ -177,7 +177,8 @@ export function applyExpGain(state, rawExp, moodDelta = 0, now = new Date()) {
   }
 
   const toStage = getStageByLevel(level)
-  const unlockedStages = Array.from(new Set([...safeState.unlockedStages, toStage])).sort((a, b) => a - b)
+  const rangeUnlocked = Array.from({ length: toStage }, (_, i) => i + 1)
+  const unlockedStages = Array.from(new Set([...safeState.unlockedStages, ...rangeUnlocked])).sort((a, b) => a - b)
 
   const nextState = {
     ...safeState,

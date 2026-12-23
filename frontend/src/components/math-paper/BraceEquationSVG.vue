@@ -153,10 +153,10 @@ const rightStartX = computed(() => 20 + leftBoxW.value + gap.value)
 const boxH = computed(() => maxRows.value * cell + 16)
 
 const vbWidth = computed(() => Math.max(240, 20 + leftBoxW.value + gap.value + rightBoxW.value + 24))
-const braceY = computed(() => 18 + boxH.value + 6)
+const braceY = computed(() => 18 + boxH.value + (props.leftLabel ? 24 : 6))
 const vbHeight = computed(() => (props.bracePosition === 'bottom' && props.totalLabel ? braceY.value + 48 : 20 + boxH.value + 16))
 
-const leftPoints = computed(() => gridPoints(props.leftCount, 22, 20))
+const leftPoints = computed(() => gridPoints(props.leftCount, 18, 20))
 const rightPoints = computed(() => gridPoints(props.rightCount, rightStartX.value + 4, 20))
 
 const bracePath = computed(() => {

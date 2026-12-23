@@ -149,7 +149,7 @@ const ENGLISH = [
     { word: 'christmas', cn: '圣诞节', emoji: '🎄' },
     { word: 'card', cn: '贺卡', emoji: '💌' },
     { word: 'present', cn: '礼物', emoji: '🎁' },
-    { word: 'new', cn: '新年；新的', emoji: '🎊' },
+    { word: 'New Year', cn: '新年', emoji: '🎊' },
     { word: 'merry', cn: '高兴的', emoji: '😊' },
     { word: 'happy', cn: '快乐的', emoji: '😄' },
     { word: 'thank', cn: '谢谢', emoji: '🙏' },
@@ -157,7 +157,7 @@ const ENGLISH = [
 ]
 
 const PHONICS = [
-  { word: 'cake', letters: ['a', 'k', 'e'], emoji: '🍰', cn: '蛋糕' },
+  { word: 'cake', letters: ['c', 'a', 'k', 'e'], emoji: '🍰', cn: '蛋糕' },
   { word: 'bike', letters: ['b', 'i', 'k', 'e'], emoji: '🚲', cn: '自行车' },
   { word: 'nose', letters: ['n', 'o', 's', 'e'], emoji: '👃', cn: '鼻子' },
   { word: 'cube', letters: ['c', 'u', 'b', 'e'], emoji: '🧊', cn: '立方体' },

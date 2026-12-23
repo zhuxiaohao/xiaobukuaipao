@@ -561,6 +561,7 @@ const break10NeedMore = computed(() => Math.max(0, break10.value.b - break10Remo
 const mul = ref({ rows: 3, cols: 4, ans: 12 })
 const mulBuiltRows = ref(0)
 const balance = ref({ left: 7, right: 4 })
+const balanceDirty = ref(false)
 const balanceSign = computed(() =>
   balance.value.left > balance.value.right ? '>' : balance.value.left < balance.value.right ? '<' : '=',
 )
@@ -687,10 +688,12 @@ function genBalance() {
     left: Math.floor(Math.random() * 12) + 1,
     right: Math.floor(Math.random() * 12) + 1,
   }
+  balanceDirty.value = false
 }
 
 function adjustBalance(side, delta) {
   playClickSfx()
+  balanceDirty.value = true
   const next = Math.max(0, Math.min(20, balance.value[side] + delta))
   balance.value = { ...balance.value, [side]: next }
 }
@@ -699,9 +702,13 @@ function answerBalance(sign) {
   if (sign === balanceSign.value) {
     stage.value = 'done'
     playMagicMergeSound()
-    recordStat('math', true)
-    rewardStars(3, 'math')
-    feedbackText.value = `🎉 答对啦！${balance.value.left} ${sign} ${balance.value.right} (+3⭐)`
+    if (!balanceDirty.value) {
+      recordStat('math', true)
+      rewardStars(3, 'math')
+      feedbackText.value = `🎉 答对啦！${balance.value.left} ${sign} ${balance.value.right} (+3⭐)`
+    } else {
+      feedbackText.value = `✨ 探索成功！${balance.value.left} ${sign} ${balance.value.right}（自由调节模式不重复发星）`
+    }
     feedbackCls.value = 'text-emerald-600'
     playCelebrateSound()
     launchConfetti()
@@ -747,8 +754,8 @@ const teacherLine = computed(() => {
     return `看一看天平哪边更沉？你也可以自己点加减放积木！`
   }
   const x = mul.value
-  if (stage.value === 'step1') return `我们要算 ${x.rows} 乘 ${x.cols}，请你点一点“再摆一排”，摆出 ${x.rows} 排小鸡！`
-  if (stage.value === 'step2') return `摆好啦！一共有 ${x.rows} 排，每排有 ${x.cols} 只小鸡，一共有多少只小鸡呢？`
+  if (stage.value === 'step1') return `我们要算 ${x.rows} 乘 ${x.cols}，请你点一点“再摆一排”，摆出 ${x.rows} 排积木！`
+  if (stage.value === 'step2') return `摆好啦！一共有 ${x.rows} 排，每排有 ${x.cols} 块积木，一共有多少块积木呢？`
   return `太厉害了！${x.rows} 个 ${x.cols} 相加就是 ${x.rows} 乘 ${x.cols} 等于 ${x.ans}！`
 })
 

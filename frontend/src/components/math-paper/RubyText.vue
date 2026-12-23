@@ -10,6 +10,12 @@
   </span>
 </template>
 
+<script>
+// 提升至模块顶层作用域，避免组件重新挂载时缓存失效
+const rubyCache = new Map()
+const HAN_RE = /[\u4e00-\u9fff]/
+</script>
+
 <script setup>
 import { computed } from 'vue'
 import { pinyin } from 'pinyin-pro'
@@ -18,13 +24,10 @@ const props = defineProps({
   text: { type: String, default: '' },
 })
 
-const cache = new Map()
-const HAN_RE = /[\u4e00-\u9fff]/
-
 const segments = computed(() => {
   const s = String(props.text || '')
   if (!s) return []
-  if (cache.has(s)) return cache.get(s)
+  if (rubyCache.has(s)) return rubyCache.get(s)
 
   let pyList = []
   try {
@@ -33,14 +36,12 @@ const segments = computed(() => {
     pyList = []
   }
 
-  // pinyin-pro 在 nonZh:'spaced' 下对非汉字可能合并或跳过，这里逐字符对齐更安全
   const chars = [...s]
   const out = []
   let pyIdx = 0
   for (const ch of chars) {
     if (HAN_RE.test(ch)) {
       let py = ''
-      // 取按词上下文的拼音，避免单独注音丢失多音字语境
       while (pyIdx < pyList.length && pyList[pyIdx] === '') pyIdx++
       const candidate = pyList[pyIdx]
       if (candidate && !HAN_RE.test(candidate) && candidate !== ch) {
@@ -59,8 +60,8 @@ const segments = computed(() => {
       out.push({ ch, py: '' })
     }
   }
-  if (cache.size > 200) cache.clear()
-  cache.set(s, out)
+  if (rubyCache.size > 300) rubyCache.clear()
+  rubyCache.set(s, out)
   return out
 })
 </script>

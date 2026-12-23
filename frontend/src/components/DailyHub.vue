@@ -23,7 +23,19 @@
         <h3 class="font-extrabold text-violet-900">🎮 动手玩一玩</h3>
         <span class="text-[11px] font-bold text-violet-500">点一下直接开玩</span>
       </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button
+          type="button"
+          class="btn-bounce text-left rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 p-3 flex items-center gap-3 shadow-2xs"
+          @click="goQuick('math', 'paper')"
+        >
+          <span class="w-11 h-11 rounded-2xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">📝</span>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-indigo-900 truncate">数学互动密卷</div>
+            <div class="text-[11px] font-bold text-indigo-600 truncate">1~6 年级全册可练</div>
+          </div>
+        </button>
+
         <button
           type="button"
           class="btn-bounce text-left rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 p-3 flex items-center gap-3 shadow-2xs"
@@ -221,25 +233,26 @@
           <div v-else class="text-xs text-stone-400">本周专题准备中，后台发布后会自动同步到这里～</div>
         </div>
 
-        <!-- 徽章墙 -->
-        <div class="bg-white border-2 border-stone-200 rounded-3xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="font-extrabold text-stone-700">🏅 徽章墙</h3>
-            <span class="text-[11px] font-bold text-stone-400">已获得 {{ earnedCount }}/{{ BADGES.length }}</span>
-          </div>
-          <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2">
-            <div
-              v-for="b in badgeList"
-              :key="b.id"
-              class="rounded-2xl border-2 p-2 text-center"
-              :class="b.earned ? 'bg-amber-50 border-amber-200' : 'bg-stone-50 border-stone-100 opacity-50'"
-              :title="b.desc"
-            >
-              <div class="text-2xl">{{ b.icon }}</div>
-              <div class="text-[10px] font-extrabold mt-1 leading-tight" :class="b.earned ? 'text-amber-800' : 'text-stone-400'">{{ b.name }}</div>
+        <!-- 徽章进度摘要（完整徽章墙与纪念册已统一收拢至「成长」中心） -->
+        <button
+          type="button"
+          class="w-full btn-bounce bg-white border-2 border-stone-200 hover:border-amber-300 rounded-3xl p-4 flex items-center justify-between gap-3 text-left"
+          @click="switchTab('growth')"
+        >
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-stone-700 text-sm">🏅 成就勋章与成长纪念册</span>
+              <span class="text-xs font-extrabold text-amber-600">已获 {{ earnedCount }} / {{ BADGES.length }}</span>
+            </div>
+            <div class="h-2 bg-stone-100 rounded-full overflow-hidden mt-2">
+              <div
+                class="h-full bg-amber-400 rounded-full transition-all"
+                :style="{ width: Math.round((earnedCount / Math.max(1, BADGES.length)) * 100) + '%' }"
+              ></div>
             </div>
           </div>
-        </div>
+          <span class="text-xs font-extrabold text-amber-600 shrink-0">查看 →</span>
+        </button>
 
         <!-- 排行榜 + 同步状态 -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -302,7 +315,17 @@
             <span class="text-[10px] font-extrabold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-md">{{ currentQ.type }}</span>
             <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md" :class="subjectBadgeCls">{{ subjectLabel(currentQ.subject) }}</span>
           </div>
-          <div class="text-xl sm:text-2xl font-extrabold text-stone-800 text-center py-2">{{ currentQ.prompt }}</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-stone-800 text-center py-2 flex items-center justify-center gap-2 flex-wrap">
+            <span>{{ currentQ.prompt }}</span>
+            <button
+              v-if="currentQ.audioText"
+              type="button"
+              class="btn-bounce px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-800"
+              @click="speak(currentQ.audioText, 'zh-CN', 0.85, currentQ.audioKey || undefined)"
+            >
+              🔊 听一听
+            </button>
+          </div>
           <div class="grid grid-cols-2 gap-2.5">
             <button
               v-for="(o, i) in currentQ.options"
@@ -353,6 +376,7 @@ import {
   checkContentSync,
   refreshPacks,
   recordStat,
+  addWrongQuestion,
   rewardStars,
   recordDailyPractice,
   applyReviewResult,
@@ -492,6 +516,15 @@ function answerQuiz(option) {
   } else {
     playWrongSound()
     qz.feedback = `💡 正确答案是：${q.answer}`
+  }
+  if (qz.mode === 'daily' && !ok) {
+    addWrongQuestion({
+      type: q.type || '每日一练',
+      subject: q.subject,
+      prompt: q.prompt,
+      answer: q.answer,
+      options: q.options,
+    })
   }
   recordStat(q.subject, ok)
   if (qz.mode === 'review' && q.wrongId !== undefined) {
