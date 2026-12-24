@@ -278,9 +278,9 @@ def ship_image(build, prod):
         image = build.get("image", "xiaobu-backend:2.0")
         trust_new_host = os.environ.get("XIAOBU_TRUST_NEW_HOST") == "1"
         trust_step = (
-            f'grep -q " {prod["host"]} " /root/.ssh/known_hosts 2>/dev/null || (ssh-keyscan -H {prod["host"]} >> /root/.ssh/known_hosts 2>/dev/null && echo "[ssh] 已写入新主机指纹，请人工核对")'
+            f'ssh-keygen -F {prod["host"]} -f /root/.ssh/known_hosts >/dev/null 2>&1 || (ssh-keyscan -H {prod["host"]} >> /root/.ssh/known_hosts 2>/dev/null && echo "[ssh] 已写入新主机指纹，请人工核对")'
             if trust_new_host
-            else f'grep -q " {prod["host"]} " /root/.ssh/known_hosts 2>/dev/null || (echo "[ssh] known_hosts 缺少 {prod["host"]} 指纹；如需首次信任请设置 XIAOBU_TRUST_NEW_HOST=1" >&2; exit 1)'
+            else f'ssh-keygen -F {prod["host"]} -f /root/.ssh/known_hosts >/dev/null 2>&1 || (echo "[ssh] known_hosts 缺少 {prod["host"]} 指纹；如需首次信任请设置 XIAOBU_TRUST_NEW_HOST=1" >&2; exit 1)'
         )
         script = f"""set -e
 {trust_step}
