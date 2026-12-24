@@ -414,7 +414,9 @@ export async function saveChildState(profile, explicitChildId = '') {
       setLastSyncedVersion(existing, syncedVersion)
       return { childId: existing, mergedState, syncedVersion }
     }
-  } catch {}
+  } catch (e) {
+    if (e?.status !== 404) throw e
+  }
   const created = await client.collection('children').create(payload)
   const syncedVersion = Number(nextProfile?.stateVersion || 1)
   setActiveChildId(created.id)

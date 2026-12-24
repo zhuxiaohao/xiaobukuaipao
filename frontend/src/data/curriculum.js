@@ -10,7 +10,9 @@ import { G1_S2_DATA } from './terms/g1_s2.js'
 import { G2_S1_DATA } from './terms/g2_s1.js'
 import { BUILTIN_POEM_CATALOG } from './poems/builtin.js'
 
-import { TERM_LABELS } from '../../../shared/term-meta.mjs'
+import { TERM_LABELS, GRADE_CN, parseTermId, defaultCapabilitiesForTerm } from '../../../shared/term-meta.mjs'
+
+export { parseTermId, defaultCapabilitiesForTerm }
 
 export const GRADE_LABELS = { ...TERM_LABELS }
 
@@ -173,29 +175,6 @@ export const MARKET_ITEMS = [
 ]
 
 export const SUBJECT_LABELS = { math: '数学', chinese: '语文', english: '英语' }
-
-const GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
-
-export function parseTermId(id) {
-  const m = /^g(\d+)_s(\d+)$/i.exec(String(id || ''))
-  if (m) return { grade: Number(m[1]), semester: Number(m[2]) }
-  return { grade: 99, semester: 99 }
-}
-
-export function defaultCapabilitiesForTerm(id, grade, semester) {
-  const g = Number(grade) || parseTermId(id).grade
-  const s = Number(semester) || parseTermId(id).semester
-  let math = ['add_sub_20', 'fill_blank_20', 'clock', 'rmb']
-  if (g === 1 && s === 2) math = ['add_sub_100', 'fill_blank_100', 'clock', 'rmb']
-  else if (g === 2 && s === 1) math = ['mul_table', 'add_sub_100', 'clock', 'rmb']
-  else if (g === 2 && s >= 2) math = ['mul_table', 'div_table', 'mixed_ops', 'add_sub_100']
-  else if (g >= 3 && g < 99) math = ['within_10000', 'mul_table', 'div_table', 'mixed_ops']
-  const chinese = ['hanzi', 'dictation', 'poem']
-  if (g >= 2 && g < 99) chinese.push('words')
-  const english = ['vocab', 'phonics']
-  if (g >= 2 && g < 99) english.push('spelling')
-  return { math, chinese, english }
-}
 
 export function getTermMeta(id, term = null) {
   const parsed = parseTermId(id)

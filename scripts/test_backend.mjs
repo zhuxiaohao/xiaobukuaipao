@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
@@ -28,6 +28,21 @@ async function startTestServer(extraOpts = {}) {
     },
   }
 }
+
+test('损坏的 curriculum.json 在回退初始数据前先留存 .corrupt.* 备份', () => {
+  const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'xiaobu-corrupt-'))
+  try {
+    const corruptRaw = '{ broken json !!!'
+    writeFileSync(path.join(tmpDir, 'curriculum.json'), corruptRaw, 'utf8')
+    const app = createAppServer({ dataDir: tmpDir, adminPassword: 'strong-test-password-2026' })
+    assert.ok(app.getState().terms.g1_s1, '回退后应成功加载初始题库')
+    const backups = readdirSync(tmpDir).filter((f) => f.startsWith('curriculum.json.corrupt.'))
+    assert.equal(backups.length, 1, '应生成一份 curriculum.json.corrupt.* 备份')
+    assert.equal(readFileSync(path.join(tmpDir, backups[0]), 'utf8'), corruptRaw, '备份内容应保留原损坏文件')
+  } finally {
+    rmSync(tmpDir, { recursive: true, force: true })
+  }
+})
 
 test('生产环境禁止使用默认管理密码 admin123', () => {
   const tmpDir = mkdtempSync(path.join(os.tmpdir(), 'xiaobu-prod-'))

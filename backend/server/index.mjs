@@ -11,7 +11,7 @@
  */
 import http from 'node:http'
 import crypto from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -106,6 +106,15 @@ export function createAppServer(options = {}) {
     try {
       raw = JSON.parse(readFileSync(DATA_FILE, 'utf8'))
     } catch (err) {
+      const corruptBackup = `${DATA_FILE}.corrupt.${Date.now()}`
+      try {
+        if (existsSync(DATA_FILE)) {
+          copyFileSync(DATA_FILE, corruptBackup)
+          console.error(`[warn] 已备份损坏的题库文件至 ${corruptBackup}`)
+        }
+      } catch (bakErr) {
+        console.error(`[warn] 备份损坏的题库文件失败（${bakErr.message}）`)
+      }
       console.error(`[warn] 读取 ${DATA_FILE} 失败（${err.message}），回退到初始数据`)
       if (existsSync(SEED_FILE)) {
         writeFileSync(DATA_FILE, readFileSync(SEED_FILE, 'utf8'), 'utf8')
@@ -223,7 +232,7 @@ export function createAppServer(options = {}) {
   function persistState({ skipSnapshot = false } = {}) {
     mkdirSync(DATA_DIR, { recursive: true })
     if (!skipSnapshot) snapshotBeforeWrite()
-    const tmp = `${DATA_FILE}.tmp`
+    const tmp = `${DATA_FILE}.${process.pid}.${Date.now()}.tmp`
     writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
     renameSync(tmp, DATA_FILE)
   }

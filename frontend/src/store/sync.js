@@ -25,7 +25,14 @@ export function getLocalAccounts() {
 export function saveLocalAccounts(acc) {
   try {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc))
-  } catch {}
+    return { ok: true }
+  } catch (err) {
+    const isQuota = err?.name === 'QuotaExceededError' || err?.code === 22
+    if (isQuota) {
+      showToast('⚠️ 本地存储空间已满，请先导出备份或清理历史记录')
+    }
+    return { ok: false, error: err }
+  }
 }
 
 export function ensureAccountChildren(accEntry, username) {
@@ -70,10 +77,12 @@ export function clearAutoFlushTimer() {
 }
 
 /** 持久化当前档案到本地账号库；云端模式下同时加入同步队列 */
-export function saveProfile(markPending = true) {
+export function saveProfile(markPending = true, { bumpVersion = true } = {}) {
   if (!store.session || !store.profile) return
   const p = store.profile
-  p.stateVersion = (Number(p.stateVersion) || 0) + 1
+  if (bumpVersion) {
+    p.stateVersion = (Number(p.stateVersion) || 0) + 1
+  }
   p.updatedAt = new Date().toISOString()
   if (!Array.isArray(p.historyDates)) p.historyDates = []
   const today = todayStr()
@@ -86,7 +95,8 @@ export function saveProfile(markPending = true) {
     p.childId = cid
     acc.activeChildId = cid
     acc.children[cid] = JSON.parse(JSON.stringify(p))
-    acc.profile = JSON.parse(JSON.stringify(p))
+    // 消除双份全量深拷贝冗余：新写入仅保留 acc.children[cid]
+    delete acc.profile
     saveLocalAccounts(accounts)
     if (!isCloudMode.value) syncChildrenListFromLocal(acc)
     else {
@@ -121,7 +131,7 @@ export async function syncNow(silent = false) {
       normalized.childId = childId
       store.profile = normalized
       pb.setLastSyncedVersion(childId, syncedVersion)
-      saveProfile(false)
+      saveProfile(false, { bumpVersion: false })
     }
   })
   store.syncing = false

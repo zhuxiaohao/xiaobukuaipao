@@ -384,17 +384,23 @@ function sanitizeFeedTheme(theme) {
   }
 }
 
+const MAX_FEED_BYTES = 1024 * 1024
+
 async function fetchFeedTheme(feedUrl, dateStr) {
   if (!feedUrl) return null
+  let timer = null
   try {
     const safeUrl = await assertSafeFeedUrl(feedUrl)
     if (!safeUrl) return null
     const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 4000)
+    timer = setTimeout(() => ctrl.abort(), 4000)
     const res = await fetch(safeUrl, { signal: ctrl.signal, redirect: 'error', headers: { Accept: 'application/json' } })
-    clearTimeout(timer)
     if (!res.ok) return null
-    const data = await res.json()
+    const contentLen = Number(res.headers.get('content-length') || 0)
+    if (contentLen > MAX_FEED_BYTES) return null
+    const rawText = await res.text()
+    if (Buffer.byteLength(rawText, 'utf8') > MAX_FEED_BYTES) return null
+    const data = JSON.parse(rawText)
     const themes = Array.isArray(data?.themes) ? data.themes : Array.isArray(data) ? data : []
     const hit = themes.find((t) => {
       if (!t || typeof t !== 'object') return false
@@ -404,6 +410,8 @@ async function fetchFeedTheme(feedUrl, dateStr) {
     return hit ? sanitizeFeedTheme(hit) : null
   } catch {
     return null
+  } finally {
+    if (timer) clearTimeout(timer)
   }
 }
 
