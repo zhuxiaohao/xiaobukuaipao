@@ -33,9 +33,25 @@ export function setAiTutorConfig(cfg) {
   } catch {}
 }
 
+function isSafeAiEndpoint(endpoint) {
+  const url = String(endpoint || '').trim()
+  if (/^https:\/\//i.test(url)) return true
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(url)) return true
+  return false
+}
+
+function createTimeoutSignal(ms = 12000) {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return { signal: AbortSignal.timeout(ms), cancel: () => {} }
+  }
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), ms)
+  return { signal: ctrl.signal, cancel: () => clearTimeout(timer) }
+}
+
 export function isAiTutorEnabled() {
   const cfg = getAiTutorConfig()
-  return cfg.enabled && /^https?:\/\//i.test(cfg.endpoint)
+  return cfg.enabled && isSafeAiEndpoint(cfg.endpoint)
 }
 
 /**
@@ -45,9 +61,11 @@ export function isAiTutorEnabled() {
 export async function evaluateRetell({ question, transcript = '' } = {}) {
   if (!isAiTutorEnabled() || !transcript) return null
   const cfg = getAiTutorConfig()
+  const timeout = createTimeoutSignal(12000)
   try {
     const res = await fetch(cfg.endpoint, {
       method: 'POST',
+      signal: timeout.signal,
       headers: {
         'Content-Type': 'application/json',
         ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
@@ -65,6 +83,8 @@ export async function evaluateRetell({ question, transcript = '' } = {}) {
     return data?.choices?.[0]?.message?.content || data?.text || null
   } catch {
     return null
+  } finally {
+    timeout.cancel()
   }
 }
 
@@ -75,9 +95,11 @@ export async function evaluateRetell({ question, transcript = '' } = {}) {
 export async function explainMistake({ question, userAnswer = '' } = {}) {
   if (!isAiTutorEnabled() || !question) return null
   const cfg = getAiTutorConfig()
+  const timeout = createTimeoutSignal(12000)
   try {
     const res = await fetch(cfg.endpoint, {
       method: 'POST',
+      signal: timeout.signal,
       headers: {
         'Content-Type': 'application/json',
         ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
@@ -95,5 +117,7 @@ export async function explainMistake({ question, userAnswer = '' } = {}) {
     return data?.choices?.[0]?.message?.content || data?.text || null
   } catch {
     return null
+  } finally {
+    timeout.cancel()
   }
 }

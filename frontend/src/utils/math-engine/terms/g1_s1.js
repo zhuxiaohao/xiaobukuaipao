@@ -315,7 +315,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: prompt,
         key: `${askRoll ? 'roll' : 'stable'}:${correct}:${scene}:${decoys.join(',')}`,
-        visual: { component: 'Solid3DSVG', props: { mode: 'cuboid', a: 4, b: 3, c: 2 } },
+        visual: { component: 'Solid3DSVG', props: { mode: 'cuboid', dims: { a: 4, b: 3, c: 2 } } },
         ...C(correct, decoys, ctx.rng),
         explanation: askRoll
           ? '球没有平平的面，向各个方向都容易滚动。'

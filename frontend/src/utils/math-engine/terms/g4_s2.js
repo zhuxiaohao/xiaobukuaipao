@@ -351,7 +351,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `一个三角形两条边分别长 ${a} 厘米和 ${b} 厘米，第三条边（取整厘米数）${askMax ? '最长' : '最短'}是多少厘米？`,
         key: `${a}:${b}:${askMax ? 'max' : 'min'}`,
-        visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { a, b, c: ans } } },
+        visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { a: `${a}cm`, b: `${b}cm`, c: '?' } } },
         ...S([ans], { unitSuffix: '厘米' }),
         explanation: `第三边 x 满足 ${a - b} < x < ${a + b}，整厘米数${askMax ? '最大' : '最小'}为 ${ans} 厘米。`,
         steps: [`两边之差：${a} - ${b} = ${a - b}，两边之和：${a} + ${b} = ${a + b}`, `第三边范围：${a - b} < x < ${a + b}`, `取整${askMax ? '最大' : '最小'}为 ${ans} 厘米`],
@@ -366,7 +366,7 @@ export const termConfig = {
         return buildQ(ctx, {
           title: `一个等腰三角形的顶角是 ${apex}°，它的一个底角是多少度？`,
           key: `iso_base:${apex}`,
-          visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: [base, base, apex] } } },
+          visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: ['?', null, apex] } } },
           ...S([base], { unitSuffix: '°' }),
           explanation: `两底角相等：(180° - ${apex}°) ÷ 2 = ${base}°。`,
           steps: [`内角和 180°，减去顶角：180 - ${apex} = ${180 - apex}°`, `两底角平分：${180 - apex} ÷ 2 = ${base}°`],
@@ -378,7 +378,7 @@ export const termConfig = {
         return buildQ(ctx, {
           title: `一个等腰三角形的一个底角是 ${base}°，它的顶角是多少度？`,
           key: `iso_apex:${base}`,
-          visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: [base, base, apex] } } },
+          visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: [base, null, '?'] } } },
           ...S([apex], { unitSuffix: '°' }),
           explanation: `两底角都是 ${base}°，顶角 = 180° - ${base}° × 2 = ${apex}°。`,
           steps: [`两底角之和：${base} × 2 = ${2 * base}°`, `顶角：180 - ${2 * base} = ${apex}°`],
@@ -389,7 +389,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `一个直角三角形的一个锐角是 ${acute}°，另一个锐角是多少度？`,
         key: `right:${acute}`,
-        visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: [90, acute, other] } } },
+        visual: { component: 'Geometry2DSVG', props: { mode: 'triangle', params: { angles: [90, acute, '?'] } } },
         ...S([other], { unitSuffix: '°' }),
         explanation: `直角三角形两锐角互余：90° - ${acute}° = ${other}°。`,
         steps: ['三角形内角和 180°，直角占 90°', `两锐角和为 90°，另一个锐角 = 90 - ${acute} = ${other}°`],

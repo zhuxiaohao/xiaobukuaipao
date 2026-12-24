@@ -125,9 +125,9 @@
       <text x="220" y="248" text-anchor="middle" font-size="18" font-weight="900" class="halo">{{ p.a ?? p.base ?? '' }}</text>
       <text x="112" y="150" text-anchor="middle" font-size="18" font-weight="900" class="halo">{{ p.b ?? p.left ?? '' }}</text>
       <text x="305" y="150" text-anchor="middle" font-size="18" font-weight="900" class="halo">{{ p.c ?? p.right ?? '' }}</text>
-      <text v-if="p.angles?.[0] !== undefined" x="100" y="212" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[0] }}°</text>
-      <text v-if="p.angles?.[1] !== undefined" x="340" y="212" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[1] }}°</text>
-      <text v-if="p.angles?.[2] !== undefined" x="210" y="92" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[2] }}°</text>
+      <text v-if="p.angles?.[0] !== undefined && p.angles?.[0] !== null && p.angles?.[0] !== ''" x="100" y="212" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[0] === '?' ? '?' : `${p.angles[0]}°` }}</text>
+      <text v-if="p.angles?.[1] !== undefined && p.angles?.[1] !== null && p.angles?.[1] !== ''" x="340" y="212" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[1] === '?' ? '?' : `${p.angles[1]}°` }}</text>
+      <text v-if="p.angles?.[2] !== undefined && p.angles?.[2] !== null && p.angles?.[2] !== ''" x="210" y="92" text-anchor="middle" font-size="15" font-weight="900" fill="#b45309">{{ p.angles[2] === '?' ? '?' : `${p.angles[2]}°` }}</text>
     </g>
 
     <!-- 6. 韦恩图（重叠问题） -->

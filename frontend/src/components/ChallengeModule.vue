@@ -1,5 +1,6 @@
 <template>
   <section class="space-y-4">
+    <SpriteDefs />
     <!-- ================= 地图页 ================= -->
     <template v-if="phase === 'map'">
       <div class="bg-white border-4 border-violet-200 rounded-3xl p-5 shadow-sm">
@@ -247,12 +248,20 @@
           >
             🔊 听一听
           </button>
-          <div
-            v-if="currentQ.visual && parametricVisualComponents[currentQ.visual.component]"
-            class="mt-3 w-full max-w-lg"
-          >
+          <div v-if="currentQ.visual" class="mt-3 w-full max-w-lg">
             <component
+              v-if="parametricVisualComponents[currentQ.visual.component]"
               :is="parametricVisualComponents[currentQ.visual.component]"
+              :props-data="currentQ.visual.props"
+            />
+            <component
+              v-else-if="legacyVisualComponents[currentQ.visual.component]"
+              :is="legacyVisualComponents[currentQ.visual.component]"
+              v-bind="currentQ.visual.props"
+            />
+            <SceneVisuals
+              v-else
+              :component="currentQ.visual.component"
               :props-data="currentQ.visual.props"
             />
           </div>
@@ -410,7 +419,9 @@ import { ui, showToast, launchConfetti, switchTab } from '../store/ui.js'
 import { playCorrectSound, playComboSound, playWrongSound, playCelebrateSound, speak, stopSpeaking } from '../utils/audio.js'
 import { petInfo } from '../utils/game.js'
 import { getTextbookToc } from '../data/textbookToc.js'
-import { parametricVisualComponents } from './math-paper/visualRegistry.js'
+import { parametricVisualComponents, legacyVisualComponents } from './math-paper/visualRegistry.js'
+import SceneVisuals from './math-paper/SceneVisuals.vue'
+import SpriteDefs from './math-paper/SpriteDefs.vue'
 import { loadTermPoems } from '../data/poems/builtin.js'
 import {
   buildChallengeSubjects,

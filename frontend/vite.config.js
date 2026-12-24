@@ -121,7 +121,9 @@ export default defineConfig({
             if (id.includes('pocketbase')) return 'vendor-pb'
             if (id.includes('hanzi-writer')) return 'vendor-hanzi'
             if (id.includes('pinyin-pro')) return 'vendor-pinyin'
+            return
           }
+          if (id.includes('utils/math-engine/terms/')) return 'math-engine-terms'
         },
       },
     },

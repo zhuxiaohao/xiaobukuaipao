@@ -149,7 +149,7 @@ function textDecoys(text, rng) {
 
 /** 比较符号与 emoji 答案干扰项 */
 function symbolDecoys(text, rng) {
-  if (/^[<>]=?$/.test(text)) {
+  if (/^(?:[<>]=?|=)$/.test(text)) {
     return shuffleUnique(['>', '<', '=', '≥', '≤'].filter((x) => x !== text), rng).slice(0, 3)
   }
   const emojis = [...String(text).matchAll(/[\p{Extended_Pictographic}]/gu)].map((m) => m[0])
@@ -173,15 +173,20 @@ function makeDecoys(correct, rng) {
 
 /** 引擎 QuestionObj → 闯关题契约；无法生成合格选项时返回 null */
 export function adaptEngineQuestion(q, rng = Math.random) {
-  const correct = correctTextOf(q)
+  let correct = correctTextOf(q)
   if (!correct) return null
   let candidates = []
-  if (q.interaction?.kind === 'choice') {
-    candidates = (q.interaction.options || []).map((o) => String(o.label ?? o.value))
+  let isChoice = q.interaction?.kind === 'choice'
+  if (isChoice) {
+    const rawOpts = q.interaction.options || []
+    const matched = rawOpts.find((o) => String(o.value) === correct)
+    if (matched && matched.label !== undefined) correct = String(matched.label)
+    candidates = rawOpts.map((o) => String(o.label ?? o.value))
   }
   const decoys = makeDecoys(correct, rng)
   const others = shuffleUnique([...candidates, ...decoys].filter((x) => x !== correct), rng).slice(0, 3)
-  if (others.length < 2) return null
+  const minOthers = isChoice && candidates.length >= 2 ? 1 : 2
+  if (others.length < minOthers) return null
   const options = shuffleUnique([correct, ...others], rng)
   return {
     subject: 'math',

@@ -60,9 +60,9 @@
 
       <rect x="270" y="76" width="92" height="150" rx="14" fill="#f8fafc" stroke="#334155" stroke-width="3" />
       <rect x="298" y="50" width="36" height="28" rx="5" fill="#f8fafc" stroke="#334155" stroke-width="3" />
-      <rect x="272" y="78" width="88" :height="waterH2" rx="8" fill="rgba(56,189,248,0.55)" />
-      <text x="316" :y="78 + waterH2 + 18" text-anchor="middle" font-size="15" font-weight="900" fill="#0369a1">h₂ = {{ dims.h2 ?? 0 }}</text>
-      <text x="316" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">倒放（空）</text>
+      <rect x="272" :y="226 - waterH1" width="88" :height="waterH1" rx="8" fill="rgba(56,189,248,0.55)" />
+      <text x="316" :y="78 + Math.max(18, Math.round(waterH2 / 2))" text-anchor="middle" font-size="14" font-weight="900" fill="#475569">h₂={{ dims.h2 ?? 0 }}（空）</text>
+      <text x="316" y="250" text-anchor="middle" font-size="13" font-weight="800" fill="#475569">倒放（上空下水）</text>
     </g>
   </svg>
 </template>
@@ -73,7 +73,7 @@ import { computed } from 'vue'
 const props = defineProps({ propsData: { type: Object, default: () => ({}) } })
 const d = computed(() => props.propsData || {})
 const mode = computed(() => d.value.mode || 'cuboid')
-const dims = computed(() => d.value.dims || {})
+const dims = computed(() => d.value.dims || d.value)
 const caption = computed(() => d.value.caption || '')
 const vbH = computed(() => (mode.value === 'cuboid_cut' ? 290 : 270))
 const cutCount = computed(() => Math.max(1, Math.min(4, Number(d.value.cutCount) || 1)))

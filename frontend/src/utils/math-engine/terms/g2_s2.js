@@ -207,7 +207,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `彩旗按「${colors.map((c) => c.name).join('、')}」的顺序不断重复排列，第 ${N} 面彩旗是什么颜色？`,
         key: `${N}:${p}:${colors.map((c) => c.name).join('')}:${correct}`,
-        visual: { component: 'SceneVisuals', props: { component: 'ShapeGroupSVG', propsData: { shapes: colors.map((c) => c.icon) } } },
+        visual: { component: 'ShapeGroupSVG', props: { shapes: colors.map((c) => c.icon) } },
         ...ci,
         explanation: `一组有 ${p} 面，${N} ÷ ${p} = ${q}（组）…… ${r}（面），${r === 0 ? `没有余数，取每组最后一面：${correct}` : `余数是 ${r}，取第 ${r} 面：${correct}`}。`,
         steps: [`一组循环有 ${p} 面：${colors.map((c) => c.name).join('、')}`, `${N} ÷ ${p} = ${q} …… ${r}`, `余数为 ${r}，对应「${correct}」`],
@@ -224,7 +224,10 @@ export const termConfig = {
         return buildQ(ctx, {
           title: `红花有 ${a} 朵，黄花有 ${total} 朵，黄花的朵数是红花的几倍？`,
           key: `times:${a}:${k}`,
-          visual: { component: 'BraceEquationSVG', props: { mode: 'sub_part', asset: 'star', leftCount: total, rightCount: a } },
+          visual: {
+            component: 'NumberLineSVG',
+            props: { mode: 'segment', segments: 2, segmentLabels: [`红花 ${a}朵`, `黄花 ${total}朵`], totalLabel: '黄花是红花的 ? 倍' },
+          },
           ...S([k], { unitSuffix: '倍' }),
           explanation: `求 ${total} 是 ${a} 的几倍，用除法：${total} ÷ ${a} = ${k}。`,
           steps: ['1 倍量是红花的朵数', `列式：${total} ÷ ${a} = ${k}（倍）`],
@@ -233,7 +236,10 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `红花有 ${a} 朵，黄花的朵数是红花的 ${k} 倍，黄花有多少朵？`,
         key: `total:${a}:${k}`,
-        visual: { component: 'BraceEquationSVG', props: { mode: 'add_total', asset: 'star', leftCount: a, rightCount: total - a } },
+        visual: {
+          component: 'NumberLineSVG',
+          props: { mode: 'segment', segments: 2, segmentLabels: [`红花 ${a}朵`, `${k} 倍`], totalLabel: '黄花 ? 朵' },
+        },
         ...S([total], { unitSuffix: '朵' }),
         explanation: `求 ${a} 的 ${k} 倍，用乘法：${a} × ${k} = ${total}（朵）。`,
         steps: [`求一个数的几倍用乘法`, `列式：${a} × ${k} = ${total}（朵）`],

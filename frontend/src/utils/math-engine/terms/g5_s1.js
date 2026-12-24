@@ -366,11 +366,11 @@ export const termConfig = {
       const a = ctx.ri(3, 15)
       const b = ctx.ri(a + 2, a + 18)
       const h = ctx.ri(3, 16)
-      const ans = ((a + b) * h) / 2
+      const ans = formatNum(((a + b) * h) / 2)
       return buildQ(ctx, {
         title: `一个梯形的上底是 ${a} 厘米，下底是 ${b} 厘米，高是 ${h} 厘米，面积是多少平方厘米？`,
         key: `${a}:${b}:${h}`,
-        ...intSlot(ans, { unitSuffix: '平方厘米' }),
+        ...decSlot(ans, { unitSuffix: '平方厘米' }),
         explanation: `S = (${a} + ${b}) × ${h} ÷ 2 = ${ans} 平方厘米。`,
         steps: ['梯形面积 = (上底 + 下底) × 高 ÷ 2', `(${a} + ${b}) × ${h} ÷ 2 = ${ans}`],
       })
@@ -380,11 +380,11 @@ export const termConfig = {
       const a = ctx.ri(6, 20)
       const b = ctx.ri(4, 14)
       const h = ctx.ri(4, 12)
-      const ans = a * b + (a * h) / 2
+      const ans = formatNum(a * b + (a * h) / 2)
       return buildQ(ctx, {
         title: `一个组合图形由一个长 ${a} 厘米、宽 ${b} 厘米的长方形和一个底 ${a} 厘米、高 ${h} 厘米的三角形拼成。总面积是多少平方厘米？`,
         key: `${a}:${b}:${h}`,
-        ...intSlot(ans, { unitSuffix: '平方厘米' }),
+        ...decSlot(ans, { unitSuffix: '平方厘米' }),
         explanation: `长方形 ${a} × ${b} = ${a * b}，三角形 ${a} × ${h} ÷ 2 = ${(a * h) / 2}，合计 ${ans} 平方厘米。`,
         steps: [`长方形面积 ${a * b}`, `三角形面积 ${(a * h) / 2}`, `相加得 ${ans}`],
       })

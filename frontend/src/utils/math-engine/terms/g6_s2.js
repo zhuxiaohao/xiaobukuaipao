@@ -348,7 +348,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `一个平面图形的面积是 ${S} 平方厘米，把它按 ${k} : 1 放大后，面积是多少平方厘米？`,
         key: `${S}:${k}`,
-        visual: { component: 'Geometry2DSVG', props: { mode: 'rect_dim', params: { a: k * 6, b: 6, labelA: `放大后 ${k * 6}`, labelB: '放大后 6' } } },
+        visual: { component: 'Geometry2DSVG', props: { mode: 'rect_dim', params: { a: '?', b: '?', labelA: `按 ${k}:1 放大`, labelB: `原面积 ${S}` } } },
         ...numSlot(ans, { unitSuffix: '平方厘米' }),
         explanation: `面积扩大 k² = ${k}² = ${k * k} 倍：${S} × ${k * k} = ${ans} 平方厘米。`,
         steps: [`边长放大 ${k} 倍，面积放大 ${k} × ${k} = ${k * k} 倍`, `${S} × ${k * k} = ${ans}（平方厘米）`],
@@ -441,7 +441,7 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `一个长方形的周长是 ${P} 厘米，长与宽的比是 ${p} : ${q}，这个长方形的面积是多少平方厘米？`,
         key: `${p}:${q}:${u}`,
-        visual: { component: 'Geometry2DSVG', props: { mode: 'rect_dim', params: { a, b, labelA: `长 ${a}`, labelB: `宽 ${b}` } } },
+        visual: { component: 'Geometry2DSVG', props: { mode: 'rect_dim', params: { a: '?', b: '?', labelA: `长 (${p}份)`, labelB: `宽 (${q}份)` } } },
         ...numSlot(ans, { unitSuffix: '平方厘米' }),
         explanation: `长 + 宽 = ${P} ÷ 2 = ${a + b} 厘米，按 ${p}:${q} 分配得长 ${a}、宽 ${b}，面积 = ${ans} 平方厘米。`,
         steps: [`长宽和 = 周长 ÷ 2 = ${P} ÷ 2 = ${a + b} 厘米`, `总份数 = ${p} + ${q} = ${p + q}，每份 ${u} 厘米`, `长 ${a} 厘米、宽 ${b} 厘米，面积 = ${ans} 平方厘米`],

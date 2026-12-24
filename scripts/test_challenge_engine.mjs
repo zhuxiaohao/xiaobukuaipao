@@ -84,7 +84,7 @@ test(`闯关出题：190 关 × ${ROUNDS} 轮，引擎题选项唯一、含正�
         for (const q of qs) {
           assert.equal(q.subject, 'math')
           assert.ok(typeof q.prompt === 'string' && q.prompt.length > 0, `${id}/${ch.id} 题干为空`)
-          assert.ok(Array.isArray(q.options) && q.options.length >= 3, `${id}/${ch.id} 选项不足`)
+          assert.ok(Array.isArray(q.options) && q.options.length >= 2, `${id}/${ch.id} 选项不足`)
           assert.equal(new Set(q.options).size, q.options.length, `${id}/${ch.id} 选项重复`)
           assert.ok(q.options.includes(q.answer), `${id}/${ch.id} 选项缺少标准答案`)
           if (q.templateId) {

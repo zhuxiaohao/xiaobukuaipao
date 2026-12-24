@@ -16,7 +16,7 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button
-              v-if="!hasTermEngine(selectedTerm)"
+              v-if="selectedTerm.startsWith('g1_') || selectedTerm.startsWith('g2_')"
               type="button"
               class="btn-bounce px-3 py-2 rounded-xl text-xs font-extrabold border-2"
               :class="showRuby ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
@@ -600,7 +600,10 @@ watch(
     }
   },
 )
-const showRuby = ref(true)
+const showRuby = ref(initialTerm.startsWith('g1_') || initialTerm.startsWith('g2_'))
+watch(selectedTerm, (t) => {
+  showRuby.value = t.startsWith('g1_') || t.startsWith('g2_')
+})
 const currentModeId = ref('u1')
 const showMethodTip = ref(false)
 const paperSizePreset = ref('standard')

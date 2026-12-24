@@ -419,15 +419,27 @@ export const termConfig = {
     // ---------------- U5 数量关系 ----------------
     tpl(5, 'qty_relation', 1, '求比一个数多/少几的数', '先判断求大数还是求小数：求大数用加法，求小数用减法', (ctx) => {
       const A = ctx.ri(15, 65)
-      const d = ctx.ri(5, 25)
       const more = ctx.rng() < 0.5
+      const d = more ? ctx.ri(5, Math.min(25, 95 - A)) : ctx.ri(5, Math.min(25, A - 3))
       const ans = more ? A + d : A - d
       const asset = ctx.pick(['apple', 'star'])
       const unit = asset === 'apple' ? '个' : '颗'
+      const noun = asset === 'apple' ? '苹果' : '星星'
+      const visual = A <= 15 && d <= 10
+        ? { component: 'BraceEquationSVG', props: { mode: more ? 'add_total' : 'sub_part', asset, leftCount: A, rightCount: d } }
+        : {
+            component: 'NumberLineSVG',
+            props: {
+              mode: 'segment',
+              segments: 2,
+              segmentLabels: more ? [`小明 ${A}${unit}`, `多 ${d}${unit}`] : [`小红 ?${unit}`, `少 ${d}${unit}`],
+              totalLabel: more ? `小红 ?${unit}` : `小明 ${A}${unit}`,
+            },
+          }
       return buildQ(ctx, {
-        title: `小明有 ${A} ${unit}${asset === 'apple' ? '苹果' : '星星'}，小红比小明${more ? '多' : '少'} ${d} ${unit}，小红有多少${unit}？`,
+        title: `小明有 ${A} ${unit}${noun}，小红比小明${more ? '多' : '少'} ${d} ${unit}，小红有多少${unit}？`,
         key: `${A}:${d}:${more ? 'more' : 'less'}:${asset}`,
-        visual: { component: 'BraceEquationSVG', props: { mode: more ? 'add_total' : 'sub_part', asset, leftCount: A, rightCount: d } },
+        visual,
         ...S([ans], { unitSuffix: unit }),
         explanation: `求比 ${A} ${more ? '多' : '少'} ${d} 的数，用${more ? '加' : '减'}法：${A} ${more ? '+' : '-'} ${d} = ${ans}（${unit}）。`,
         steps: [`判断：求${more ? '大数用加法' : '小数用减法'}`, `列式：${A} ${more ? '+' : '-'} ${d} = ${ans}（${unit}）`],
@@ -436,17 +448,21 @@ export const termConfig = {
 
     tpl(5, 'two_step_rel', 2, '连续两问数量关系应用题', '第一问的结果就是第二问的条件，按顺序分两步算', (ctx) => {
       const A = ctx.ri(14, 45)
-      const d = ctx.ri(5, 18)
       const more = ctx.rng() < 0.5
+      const d = more ? ctx.ri(4, 18) : ctx.ri(4, Math.min(18, A - 3))
       const B = more ? A + d : A - d
       const total = A + B
-      const [n1, n2] = ctx.pick([['小猫', '小狗', '只'], ['红气球', '蓝气球', '个'], ['故事书', '图画书', '本']])
+      const [place, n1, n2, unit, category] = ctx.pick([
+        ['草地上', '小猫', '小狗', '只', '小动物'],
+        ['教室里', '红气球', '蓝气球', '个', '气球'],
+        ['书架上', '故事书', '图画书', '本', '书'],
+      ])
       return buildQ(ctx, {
-        title: `书架上有 ${A} 本${n1}，${n2}比${n1}${more ? '多' : '少'} ${d} 本。① ${n2}有多少本？② 两种书一共有多少本？（依次填两问答案）`,
+        title: `${place}有 ${A} ${unit}${n1}，${n2}比${n1}${more ? '多' : '少'} ${d} ${unit}。① ${n2}有多少${unit}？② 两种${category}一共有多少${unit}？（依次填两问答案）`,
         key: `${A}:${d}:${more}:${n1}`,
-        ...S([B, total], { labels: ['第①问', '第②问'], unitSuffix: '本' }),
-        explanation: `第一问：${A} ${more ? '+' : '-'} ${d} = ${B}（本）；第二问：${A} + ${B} = ${total}（本）。`,
-        steps: [`第一问求${n2}：${A} ${more ? '+' : '-'} ${d} = ${B}（本）`, `第二问求合计：${A} + ${B} = ${total}（本）`],
+        ...S([B, total], { labels: ['第①问', '第②问'], unitSuffix: unit }),
+        explanation: `第一问：${A} ${more ? '+' : '-'} ${d} = ${B}（${unit}）；第二问：${A} + ${B} = ${total}（${unit}）。`,
+        steps: [`第一问求${n2}：${A} ${more ? '+' : '-'} ${d} = ${B}（${unit}）`, `第二问求合计：${A} + ${B} = ${total}（${unit}）`],
       })
     }, ['word_problem', 'two_step']),
 
@@ -457,7 +473,15 @@ export const termConfig = {
       return buildQ(ctx, {
         title: `哥哥有 ${A} 张邮票，弟弟有 ${B} 张邮票。哥哥给弟弟几张，两人的邮票就同样多？`,
         key: `${A}:${B}`,
-        visual: { component: 'BraceEquationSVG', props: { mode: 'sub_part', asset: 'star', leftCount: A, rightCount: B } },
+        visual: {
+          component: 'NumberLineSVG',
+          props: {
+            mode: 'segment',
+            segments: 2,
+            segmentLabels: [`弟弟 ${B}张`, '相差 ?张'],
+            totalLabel: `哥哥 ${A}张`,
+          },
+        },
         ...S([k], { unitSuffix: '张' }),
         explanation: `两人相差 ${A} - ${B} = ${2 * k} 张，把相差数的一半给弟弟：${2 * k} ÷ 2 = ${k} 张。`,
         steps: [`求相差：${A} - ${B} = ${2 * k}（张）`, `移多补少只需移动相差数的一半：${2 * k} ÷ 2 = ${k}（张）`, `验算：哥哥剩 ${A - k}，弟弟有 ${B + k}，相等`],

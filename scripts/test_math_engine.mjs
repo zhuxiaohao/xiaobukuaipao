@@ -20,6 +20,7 @@ import {
   simplifyFrac,
 } from '../frontend/src/utils/math-engine/index.js'
 import { assertValidQuestion } from '../frontend/src/utils/math-engine/validators.js'
+import { adaptEngineQuestion } from '../frontend/src/utils/engineChallengeAdapter.js'
 import { gradeQuestion, toWrongQuestionEntry } from '../frontend/src/utils/mathPaper.js'
 
 const EXPECTED_TEMPLATE_COUNTS = {
@@ -192,4 +193,52 @@ test('精确数学工具：小数运算无浮点尾差、分数化简正确', ()
   assert.equal(formatNum(decMul(1.2, 0.8)), '0.96')
   assert.equal(formatNum(decDiv(4.5, 0.9)), '5')
   assert.deepEqual(simplifyFrac(12, 18), { n: 2, d: 3 })
+})
+
+test('V6 审计门禁：非负/键盘匹配/视觉契约/文本防呆/319 模板闯关适配 100%', () => {
+  const BAD_TEXT_RE = /undefined|NaN|\[object|本小猫|本红气球|null°/
+  for (const tpl of getAllTemplates()) {
+    const grade = Number(tpl.termId.slice(1, 2))
+    for (let seed = 1; seed <= 20; seed++) {
+      const q = tpl.generate(createSeededRng(seed * 97 + 13))
+      assert.ok(!BAD_TEXT_RE.test(q.title), `文本异常(${tpl.id}): ${q.title}`)
+      assert.ok(!BAD_TEXT_RE.test(q.explanation || ''), `解析异常(${tpl.id}): ${q.explanation}`)
+
+      if (q.interaction?.kind === 'slots') {
+        const kb = q.interaction.keyboardType || 'digits'
+        for (const a of q.answer.validSets[0]) {
+          const s = String(a)
+          if (grade <= 5 && s.trim() !== '' && Number.isFinite(Number(s))) {
+            assert.ok(Number(s) >= 0, `1~5年级不应出现负数答案(${tpl.id}): ${s}`)
+          }
+          if (s.includes('.')) {
+            assert.ok(['decimal', 'math_full'].includes(kb), `小数答案缺少小数键盘(${tpl.id}): ${s} kb=${kb}`)
+          }
+          if (s.includes('-') && !s.startsWith('-0')) {
+            assert.ok(['decimal', 'math_full', 'fraction', 'signed'].includes(kb), `负数答案键盘不匹配(${tpl.id}): ${s} kb=${kb}`)
+          }
+          if (s.includes('/')) {
+            assert.ok(['fraction', 'math_full'].includes(kb), `分数答案键盘不匹配(${tpl.id}): ${s} kb=${kb}`)
+          }
+        }
+      }
+
+      if (q.visual) {
+        assert.notEqual(q.visual.component, 'SceneVisuals', `禁止双层嵌套 SceneVisuals(${tpl.id})`)
+        if (q.visual.component === 'Solid3DSVG') {
+          assert.ok(q.visual.props?.dims, `Solid3DSVG 缺少 dims(${tpl.id})`)
+        }
+        if (q.visual.component === 'BraceEquationSVG') {
+          const lc = Number(q.visual.props?.leftCount || 0)
+          const rc = Number(q.visual.props?.rightCount || 0)
+          assert.ok(lc <= 20 && rc <= 20, `BraceEquationSVG 图标过多(${tpl.id}): left=${lc} right=${rc}`)
+        }
+      }
+
+      const adapted = adaptEngineQuestion(q, createSeededRng(seed * 131 + 5))
+      assert.ok(adapted, `闯关适配失败(${tpl.id} seed=${seed})`)
+      assert.ok(Array.isArray(adapted.options) && adapted.options.length >= 2, `闯关选项不足(${tpl.id})`)
+      assert.ok(adapted.options.includes(adapted.answer), `闯关答案不在选项中(${tpl.id})`)
+    }
+  }
 })
