@@ -553,17 +553,12 @@ const extraPoemLevels = computed(() =>
   })),
 )
 
-function startExtraPoemLevel(lv) {
-  const mergedCur = {
-    ...curriculum.value,
-    poems: extraPoemsList.value,
-  }
-  const qs = buildLevelQuestions(lv, mergedCur)
+function enterQuiz(lv, qs) {
   if (!qs.length) {
-    showToast('这首古诗暂时无法出题，换一首试试')
+    showToast(lv.isExtraPoem ? '这首古诗暂时无法出题，换一首试试' : '这一关的题目还在准备中')
     return
   }
-  clearTimeout(advanceTimer)
+  clearAdvance()
   quizLevel.value = lv
   questions.value = qs
   qIndex.value = 0
@@ -578,6 +573,16 @@ function startExtraPoemLevel(lv) {
   maxCombo.value = 0
   questionResults.value = qs.map(() => null)
   phase.value = 'quiz'
+  scrollTop()
+  maybeAutoPlayQuestionAudio()
+}
+
+function startExtraPoemLevel(lv) {
+  const mergedCur = {
+    ...curriculum.value,
+    poems: extraPoemsList.value,
+  }
+  enterQuiz(lv, buildLevelQuestions(lv, mergedCur))
 }
 
 onMounted(() => {
@@ -797,28 +802,7 @@ function onLevelClick(lv) {
 
 function startLevel(lv) {
   if (!lv || !lv.playable) return
-  const qs = buildLevelQuestions(lv, curriculum.value)
-  if (!qs.length) {
-    showToast('这一关的题目还在准备中')
-    return
-  }
-  clearAdvance()
-  quizLevel.value = lv
-  questions.value = qs
-  qIndex.value = 0
-  answered.value = false
-  needsFix.value = false
-  picked.value = ''
-  lastCorrect.value = false
-  correctCount.value = 0
-  wrongList.value = []
-  result.value = null
-  combo.value = 0
-  maxCombo.value = 0
-  questionResults.value = []
-  phase.value = 'quiz'
-  scrollTop()
-  maybeAutoPlayQuestionAudio()
+  enterQuiz(lv, buildLevelQuestions(lv, curriculum.value))
 }
 
 function playQuestionAudio() {

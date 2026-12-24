@@ -12,6 +12,7 @@
   "publicUrl": "https://xbkp.21weixiao.com/",
   "verifyAsset": "index-RY7d5a9_.js",
   "syncDirs": [
+    "shared",
     "backend",
     "frontend",
     "scripts",

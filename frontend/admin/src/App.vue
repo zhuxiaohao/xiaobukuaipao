@@ -171,7 +171,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, provide, reactive, ref } from 'vue'
 import { api, clearToken, getToken } from './api.js'
-import { TERM_EMOJI, cloneJson, fmtDateTime, toEditorDraft } from './utils.js'
+import { termEmoji, cloneJson, fmtDateTime, toEditorDraft } from './utils.js'
 import LoginView from './components/LoginView.vue'
 import OverviewPanel from './components/OverviewPanel.vue'
 import TermEditor from './components/TermEditor.vue'
@@ -240,7 +240,7 @@ const navTerms = computed(() => {
     return {
       id,
       label: t.label,
-      emoji: TERM_EMOJI[id] || '📚',
+      emoji: termEmoji(id),
       stats: t.stats,
       dirty: !!dirtyMap.value[id],
     }

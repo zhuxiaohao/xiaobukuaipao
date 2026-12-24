@@ -371,3 +371,81 @@ test('P0/P1 回归：toWrongQuestionEntry、pet 跨多阶不漏中间阶段、da
   assert.equal(rv.some((x) => x.prompt.includes('( )')), true)
   assert.equal(rv.some((x) => x.prompt.includes('×')), true)
 })
+
+test('R2 回归：mergeChildState 不复活扣星且合并双端数据、小数负数等价判分、mastery 前缀键', async () => {
+  const { mergeChildState } = await import('../frontend/src/api/pb.js')
+  const { gradeQuestion } = await import('../frontend/src/utils/mathPaper.js')
+
+  // 1. mergeChildState：设备 A 兑换扣星（50 -> 30），设备 B 仍是旧余额 50，合并后不得复活成 50
+  const remote = {
+    stateVersion: 10,
+    updatedAt: '2026-12-23T10:00:00.000Z',
+    stars: 50,
+    starLedger: [{ id: 'l1', delta: 50, balanceAfter: 50, time: '2026-12-23T09:00:00.000Z' }],
+    challengeProgress: { 'g1_s1::math::m0': { stars: 2, best: 4 } },
+    mathPaperMastery: { 'g1_s1::u1': { bestPct: 80, bestStars: 2, attempts: 1 } },
+    dailyRecords: { '2026-12-23': { math: { correct_count: 5, wrong_count: 1 } } },
+    shopProgress: { gold: 20, customers: 3, unlocked: ['小蛋糕'] },
+    wrongQuestions: [{ prompt: '3+5=?', answer: '8', wrongCount: 1 }],
+  }
+  const local = {
+    stateVersion: 10, // 模拟同版本号并发
+    updatedAt: '2026-12-23T10:05:00.000Z',
+    stars: 30,
+    starLedger: [
+      { id: 'l1', delta: 50, balanceAfter: 50, time: '2026-12-23T09:00:00.000Z' },
+      { id: 'l2', delta: -20, balanceAfter: 30, time: '2026-12-23T10:05:00.000Z' },
+    ],
+    challengeProgress: { 'g1_s1::math::m1': { stars: 3, best: 5 } },
+    mathPaperMastery: { 'g2_s1::midterm': { bestPct: 90, bestStars: 3, attempts: 1 } },
+    dailyRecords: { '2026-12-23': { math: { correct_count: 8, wrong_count: 2 }, english: { correct_count: 4, wrong_count: 0 } } },
+    shopProgress: { gold: 35, customers: 2, unlocked: ['小熊'] },
+    wrongQuestions: [{ prompt: '6+7=?', answer: '13', wrongCount: 1 }],
+  }
+  const merged = mergeChildState(local, remote)
+  assert.equal(merged.stars, 30, '兑换扣星后合并不得复活已消费星星')
+  assert.equal(merged.challengeProgress['g1_s1::math::m0'].stars, 2)
+  assert.equal(merged.challengeProgress['g1_s1::math::m1'].stars, 3)
+  assert.equal(merged.mathPaperMastery['g1_s1::u1'].bestPct, 80)
+  assert.equal(merged.mathPaperMastery['g2_s1::midterm'].bestPct, 90)
+  assert.equal(merged.dailyRecords['2026-12-23'].math.correct_count, 8)
+  assert.equal(merged.dailyRecords['2026-12-23'].english.correct_count, 4)
+  assert.equal(merged.shopProgress.gold, 35)
+  assert.equal(merged.shopProgress.customers, 3)
+  assert.deepEqual(new Set(merged.shopProgress.unlocked), new Set(['小蛋糕', '小熊']))
+  assert.equal(merged.wrongQuestions.length, 2)
+  assert.equal(merged.stateVersion, 11)
+
+  // 2. 小数与负数等价判分
+  const qInt = { interaction: { kind: 'slots', slots: [{}] }, answer: { validSets: [['2']] } }
+  assert.equal(gradeQuestion(qInt, ['2.0']), true)
+  assert.equal(gradeQuestion(qInt, ['02']), true)
+  assert.equal(gradeQuestion(qInt, ['+2.00']), true)
+  const qZero = { interaction: { kind: 'slots', slots: [{}] }, answer: { validSets: [['0']] } }
+  assert.equal(gradeQuestion(qZero, ['-0']), true)
+  assert.equal(gradeQuestion(qZero, ['0.0']), true)
+  const qDec = { interaction: { kind: 'slots', slots: [{}] }, answer: { validSets: [['1.5']] } }
+  assert.equal(gradeQuestion(qDec, ['1.50']), true)
+  assert.equal(gradeQuestion(qDec, ['1.51']), false)
+})
+
+test('mathBrainGen 10 类无限算法出题器：200 次压力测试无 NaN/负数/重复选项', async () => {
+  const { BRAIN_CATEGORIES, generateBrainQuestion } = await import('../frontend/src/utils/mathBrainGen.js')
+  const cats = BRAIN_CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
+  assert.equal(cats.length, 10, '应包含 10 类思维拓展题型')
+
+  for (const cat of cats) {
+    for (const hard of [false, true]) {
+      for (let i = 0; i < 200; i++) {
+        const q = generateBrainQuestion(cat, hard)
+        assert.ok(q && q.prompt && q.explain, `题目字段缺失: ${cat}/${hard}`)
+        assert.ok(Array.isArray(q.options) && q.options.length === 4, `选项长度不为 4: ${cat}/${hard}`)
+        assert.equal(new Set(q.options).size, 4, `选项存在重复: ${cat}/${hard} -> ${JSON.stringify(q.options)}`)
+        assert.ok(q.options.includes(q.answer), `答案不在选项内: ${cat}/${hard}`)
+        if (typeof q.answer === 'number') {
+          assert.ok(Number.isFinite(q.answer) && q.answer >= 0, `数值答案非法: ${cat}/${hard} -> ${q.answer}`)
+        }
+      }
+    }
+  }
+})

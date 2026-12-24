@@ -12,6 +12,17 @@ npx repomix --style markdown --output codebase.md --ignore "backend/audio/**,**/
 - `backend/` —— **后端**：后台 API 服务 `backend/server/` + 数据 `backend/data/` + 朗读音频 `backend/audio/` + PocketBase 集合定义 `backend/pb_schema.json`。
 - `scripts/` —— 两端共用的工具脚本（生成题库、生成音频、生成图标、冒烟测试）。
 
+## 线上地址与账号信息
+
+- **学生端前台**：https://xbkp.21weixiao.com/
+- **数据管理后台**：https://xbkp.21weixiao.com/admin/
+  - 登录密码：`c39054e28f4c1b21`（对应服务器 `/opt/otherProject/xiaobukuaipao/.env` 中的 `XIAOBU_ADMIN_PASSWORD`）
+- **健康检查 API**：https://xbkp.21weixiao.com/manage-api/health
+- **PocketBase 后台（启用云端模式时生效）**：https://xbkp.21weixiao.com/_/
+- **修改密码后重启命令**：`docker-compose up -d --no-build --force-recreate backend`
+
+> 提示：若后续将本仓库推送到公共代码托管平台，请先移除此处明文密码。
+
 ## 功能清单（核心能力全部保留）
 
 | 模块 | 能力 |

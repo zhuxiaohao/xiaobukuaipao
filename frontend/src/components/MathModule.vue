@@ -218,55 +218,7 @@
             🖐️ 自由拨一拨
           </button>
         </div>
-        <svg viewBox="0 0 220 220" class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-sm">
-          <circle cx="110" cy="110" r="102" fill="#FFFBEB" stroke="#F59E0B" stroke-width="8" />
-          <circle cx="110" cy="110" r="94" fill="#FFFFFF" stroke="#FEF3C7" stroke-width="2" />
-          <g>
-            <template v-for="m in clockMarks" :key="m.i">
-              <text
-                :x="m.numX"
-                :y="m.numY"
-                text-anchor="middle"
-                dominant-baseline="central"
-                font-size="16"
-                font-weight="800"
-                fill="#4A3F35"
-              >
-                {{ m.i }}
-              </text>
-              <line
-                :x1="m.tx1"
-                :y1="m.ty1"
-                :x2="m.tx2"
-                :y2="m.ty2"
-                stroke="#F59E0B"
-                stroke-width="3"
-                stroke-linecap="round"
-              />
-            </template>
-          </g>
-          <line
-            x1="110"
-            y1="110"
-            x2="110"
-            y2="55"
-            stroke="#EF4444"
-            stroke-width="8"
-            stroke-linecap="round"
-            :transform="`rotate(${hourAngle} 110 110)`"
-          />
-          <line
-            x1="110"
-            y1="110"
-            x2="110"
-            y2="32"
-            stroke="#3B82F6"
-            stroke-width="5"
-            stroke-linecap="round"
-            :transform="`rotate(${minuteAngle} 110 110)`"
-          />
-          <circle cx="110" cy="110" r="7" fill="#F59E0B" stroke="#FFFFFF" stroke-width="2" />
-        </svg>
+        <ClockSVG :hour="clockHour" :minute="clockMinute" svg-class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-sm" />
         <div class="flex items-center gap-4 text-xs font-bold mt-2">
           <span class="flex items-center gap-1 text-red-500">
             <span class="w-3 h-1.5 bg-red-500 rounded-full inline-block"></span> 短针时针
@@ -609,6 +561,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick, defineAsyncComponent } from 'vue'
 import MathInteractive from './MathInteractive.vue'
 import MathBrainModule from './MathBrainModule.vue'
+import ClockSVG from './math-paper/ClockSVG.vue'
 const MathPaperModule = defineAsyncComponent(() => import('./MathPaperModule.vue'))
 import { MARKET_ITEMS } from '../data/curriculum.js'
 import { store, gradeLabel, activeCapabilities, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../store/app.js'
@@ -877,25 +830,6 @@ const clockOptions = ref([])
 const clockFeedback = reactive({ text: '', cls: '' })
 let clockNextTimer = null
 
-const clockMarks = computed(() =>
-  Array.from({ length: 12 }, (_, idx) => {
-    const i = idx + 1
-    const rad = ((i * 30 - 90) * Math.PI) / 180
-    return {
-      i,
-      numX: 110 + 74 * Math.cos(rad),
-      numY: 110 + 74 * Math.sin(rad),
-      tx1: 110 + 88 * Math.cos(rad),
-      ty1: 110 + 88 * Math.sin(rad),
-      tx2: 110 + 94 * Math.cos(rad),
-      ty2: 110 + 94 * Math.sin(rad),
-    }
-  })
-)
-
-const minuteAngle = computed(() => clockMinute.value * 6)
-const hourAngle = computed(() => ((clockHour.value % 12) + clockMinute.value / 60) * 30)
-
 const formatClockText = (h, m) => (m === 0 ? `${h}点整` : `${h}点半`)
 const clockFreeText = computed(
   () =>
@@ -964,30 +898,15 @@ const UNLOCKABLE_ITEMS = [
   { emoji: '🎁', name: '惊喜盲盒', priceJiao: 45, unlockCost: 15 },
   { emoji: '🧸', name: '毛绒小熊', priceJiao: 60, unlockCost: 25 },
 ]
-const SHOP_STORAGE_PREFIX = 'xiaobu_shop_progress_v1'
-function shopStorageKey() {
-  const cid = store.profile?.childId || 'default'
-  return `${SHOP_STORAGE_PREFIX}::${cid}`
-}
-function loadShopProgress() {
-  try {
-    const key = shopStorageKey()
-    let raw = localStorage.getItem(key)
-    // 无损兼容旧版全局 key：仅在默认孩子档案首次读取时迁移
-    if (!raw && (store.profile?.childId || 'default') === 'default') {
-      raw = localStorage.getItem(SHOP_STORAGE_PREFIX)
-    }
-    const parsed = raw ? JSON.parse(raw) : null
-    return {
-      gold: Number(parsed?.gold) || 0,
-      customers: Number(parsed?.customers) || 0,
-      unlocked: Array.isArray(parsed?.unlocked) ? parsed.unlocked : [],
-    }
-  } catch {
-    return { gold: 0, customers: 0, unlocked: [] }
+function readProfileShopProgress() {
+  const sp = store.profile?.shopProgress
+  return {
+    gold: Math.max(0, Number(sp?.gold) || 0),
+    customers: Math.max(0, Number(sp?.customers) || 0),
+    unlocked: Array.isArray(sp?.unlocked) ? [...sp.unlocked] : [],
   }
 }
-const initShop = loadShopProgress()
+const initShop = readProfileShopProgress()
 const shopMode = ref('pay') // pay | change
 const shopGold = ref(initShop.gold)
 const shopCustomers = ref(initShop.customers)
@@ -1016,27 +935,20 @@ function saveShopProgress() {
     store.profile.shopProgress = next
     saveProfile()
   }
-  try {
-    localStorage.setItem(shopStorageKey(), JSON.stringify(next))
-  } catch {
-    // ignore storage errors
-  }
 }
 
 watch(
-  () => [store.profile?.childId, store.profile?.shopProgress?.gold, store.profile?.shopProgress?.customers],
+  () => [
+    store.profile?.childId,
+    store.profile?.shopProgress?.gold,
+    store.profile?.shopProgress?.customers,
+    store.profile?.shopProgress?.unlocked?.length,
+  ],
   () => {
-    const sp = store.profile?.shopProgress
-    if (sp && typeof sp === 'object') {
-      shopGold.value = Math.max(0, Number(sp.gold) || 0)
-      shopCustomers.value = Math.max(0, Number(sp.customers) || 0)
-      unlockedNames.value = Array.isArray(sp.unlocked) ? [...sp.unlocked] : []
-    } else {
-      const next = loadShopProgress()
-      shopGold.value = next.gold
-      shopCustomers.value = next.customers
-      unlockedNames.value = next.unlocked
-    }
+    const next = readProfileShopProgress()
+    shopGold.value = next.gold
+    shopCustomers.value = next.customers
+    unlockedNames.value = next.unlocked
   },
 )
 

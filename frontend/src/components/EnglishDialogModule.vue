@@ -31,6 +31,30 @@
       </div>
     </div>
 
+    <!-- 情景问答对话模式 -->
+    <div v-if="currentPairs.length" class="space-y-2.5">
+      <div class="text-xs font-extrabold text-indigo-800 px-1">🎭 情景小对话（一键连播，孩子跟读 B 角）</div>
+      <div
+        v-for="(pair, pi) in currentPairs"
+        :key="pi"
+        class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2"
+      >
+        <div class="flex items-start justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-indigo-900">A: {{ pair.a.en }} <span v-show="showCn" class="text-stone-500 font-bold">({{ pair.a.cn }})</span></div>
+        </div>
+        <div class="flex items-start justify-between gap-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-emerald-800">B: {{ pair.b.en }} <span v-show="showCn" class="text-stone-500 font-bold">({{ pair.b.cn }})</span></div>
+        </div>
+        <button
+          type="button"
+          class="btn-bounce bg-indigo-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs"
+          @click="playPair(pair)"
+        >
+          🔊 播放整段对话
+        </button>
+      </div>
+    </div>
+
     <!-- 句型列表 -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div
@@ -93,48 +117,21 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { store, rewardStars } from '../store/app.js'
 import { speak, playMagicMergeSound } from '../utils/audio.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 
-const SCENES = [
-  { id: 'greet', icon: '👋', label: '问候与介绍' },
-  { id: 'school', icon: '🎒', label: '校园与礼貌' },
-  { id: 'food', icon: '🍎', label: '食物与喜好' },
-  { id: 'life', icon: '🌈', label: '数字与颜色' },
-]
+const SCENES = ref([])
+const SENTENCES = ref({})
+const PAIRS = ref({})
 
-const SENTENCES = {
-  greet: [
-    { en: 'Good morning!', cn: '早上好！', emoji: '🌅' },
-    { en: 'How are you?', cn: '你好吗？', emoji: '😊' },
-    { en: 'I am fine, thank you.', cn: '我很好，谢谢你。', emoji: '👍' },
-    { en: 'What is your name?', cn: '你叫什么名字？', emoji: '🏷️' },
-    { en: 'Nice to meet you!', cn: '很高兴认识你！', emoji: '🤝' },
-  ],
-  school: [
-    { en: 'Stand up, please.', cn: '请起立。', emoji: '🧍' },
-    { en: 'Sit down, please.', cn: '请坐下。', emoji: '🪑' },
-    { en: 'Open your book.', cn: '打开你的书。', emoji: '📘' },
-    { en: 'Thank you very much!', cn: '非常感谢你！', emoji: '🙏' },
-    { en: 'You are welcome.', cn: '不客气。', emoji: '💛' },
-  ],
-  food: [
-    { en: 'I like apples.', cn: '我喜欢苹果。', emoji: '🍎' },
-    { en: 'Do you like bananas?', cn: '你喜欢香蕉吗？', emoji: '🍌' },
-    { en: 'Yes, I do.', cn: '是的，我喜欢。', emoji: '😋' },
-    { en: 'Can I have some water?', cn: '我能喝点水吗？', emoji: '💧' },
-    { en: 'It is yummy!', cn: '真好吃！', emoji: '🍰' },
-  ],
-  life: [
-    { en: 'What colour is it?', cn: '它是什么颜色？', emoji: '🎨' },
-    { en: 'It is red and yellow.', cn: '它是红色和黄色的。', emoji: '🌈' },
-    { en: 'How many ducks?', cn: '有多少只小鸭子？', emoji: '🦆' },
-    { en: 'I have five books.', cn: '我有五本书。', emoji: '📚' },
-    { en: 'See you tomorrow!', cn: '明天见！', emoji: '👋' },
-  ],
-}
+onMounted(async () => {
+  const mod = await import('../data/englishDialogBank.js')
+  SCENES.value = mod.DIALOG_SCENES
+  SENTENCES.value = mod.DIALOG_SENTENCES
+  PAIRS.value = mod.DIALOG_PAIRS || {}
+})
 
 const activeScene = ref('greet')
 const showCn = ref(true)
@@ -147,7 +144,12 @@ const practiced = computed(() =>
     .map((k) => k.slice('en_dialog:'.length)),
 )
 
-const currentSentences = computed(() => SENTENCES[activeScene.value] || [])
+const currentSentences = computed(() => SENTENCES.value[activeScene.value] || [])
+const currentPairs = computed(() => PAIRS.value[activeScene.value] || [])
+
+function playPair(pair) {
+  speak(`${pair.a.en} ${pair.b.en}`, 'en-US', 0.85)
+}
 
 function playSentence(item) {
   speak(item.en, 'en-US', 0.85)

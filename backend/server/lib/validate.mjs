@@ -309,5 +309,14 @@ export function validateTerm(raw, { existing } = {}) {
   out.phonics = phonics
   out.pinyin = raw.pinyin !== undefined ? sanitizePinyin(raw.pinyin) : sanitizePinyin(existing?.pinyin)
 
+  if (
+    chineseUnits.length === 0 &&
+    englishUnits.length === 0 &&
+    poems.length === 0 &&
+    phonics.length === 0
+  ) {
+    errors.push('学段不能全部为空，请至少保留 1 个语文单元、英语单元、古诗或拼读卡')
+  }
+
   return finish(errors, out)
 }

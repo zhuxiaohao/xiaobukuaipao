@@ -95,7 +95,7 @@
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-10 h-10 rounded-2xl bg-[#FBF3E4] border border-[#F0E2CC] flex items-center justify-center text-2xl shrink-0">
-                {{ TERM_EMOJI[id] || '📚' }}
+                {{ termEmoji(id) }}
               </span>
               <div class="min-w-0">
                 <div class="text-base font-extrabold text-stone-800 truncate">{{ data.terms[id].label }}</div>
@@ -141,7 +141,7 @@
 <script setup>
 import { computed, inject, onMounted, reactive, ref } from 'vue'
 import { api } from '../api.js'
-import { TERM_EMOJI, fmtDateTime } from '../utils.js'
+import { termEmoji, fmtDateTime } from '../utils.js'
 
 const props = defineProps({
   data: { type: Object, required: true },

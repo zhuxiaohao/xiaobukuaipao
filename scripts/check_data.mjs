@@ -67,3 +67,28 @@ for (const id of curTermIds) {
 }
 
 console.log('✅ check_data.mjs 全部通过')
+
+// 校验扩充题库（语文趣味拓展 + 英语日常情景对话）
+const { CHINESE_FUN_BANK } = await import('../frontend/src/data/chineseFunBank.js')
+assert.ok(CHINESE_FUN_BANK.length >= 350, `语文趣味拓展题量应 >= 350，实际 ${CHINESE_FUN_BANK.length}`)
+const seenFunIds = new Set()
+for (const q of CHINESE_FUN_BANK) {
+  assert.ok(q.id && !seenFunIds.has(q.id), `重复或缺失题目 ID: ${q.id}`)
+  seenFunIds.add(q.id)
+  assert.ok(Array.isArray(q.options) && q.options.length === 4, `选项数不为 4: ${q.id}`)
+  assert.equal(new Set(q.options).size, 4, `选项存在重复: ${q.id}`)
+  assert.ok(q.options.includes(q.answer), `答案不在选项中: ${q.id}`)
+}
+console.log(`✅ [check:data] chineseFunBank: ${CHINESE_FUN_BANK.length} 题校验通过`)
+
+const { DIALOG_SCENES, DIALOG_SENTENCES, DIALOG_PAIRS } = await import('../frontend/src/data/englishDialogBank.js')
+assert.ok(DIALOG_SCENES.length >= 12, `英语情景场景应 >= 12，实际 ${DIALOG_SCENES.length}`)
+let sentenceCount = 0
+for (const s of DIALOG_SCENES) {
+  const list = DIALOG_SENTENCES[s.id] || []
+  assert.ok(list.length >= 10, `场景 ${s.id} 句型应 >= 10，实际 ${list.length}`)
+  sentenceCount += list.length
+}
+assert.ok(sentenceCount >= 140, `英语日常句型总数应 >= 140，实际 ${sentenceCount}`)
+assert.ok(Object.keys(DIALOG_PAIRS).length >= 5, '应包含多组 A/B 情景对话')
+console.log(`✅ [check:data] englishDialogBank: ${DIALOG_SCENES.length} 场景 / ${sentenceCount} 句校验通过`)

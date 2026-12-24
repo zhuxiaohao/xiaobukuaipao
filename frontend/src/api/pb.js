@@ -5,6 +5,8 @@
 // =========================================================================
 import PocketBase from 'pocketbase'
 
+import { derivePetFromTotalExp } from '../utils/petEngine.js'
+
 const PB_URL_KEY = 'xiaobu_v2_pb_url'
 const QUEUE_KEY = 'xiaobu_v2_sync_queue'
 const CHILD_KEY_PREFIX = 'xiaobu_v2_pb_child_'
@@ -13,6 +15,18 @@ let pb = null
 let flushing = false
 // 记录已推送的奖励签名，避免每次答题重复同步商城配置
 const lastRewardsHashByUser = new Map()
+// 记录每个孩子档案上次成功与云端对齐的版本号（用于检测同版本号并发修改）
+const lastSyncedVersionByChild = new Map()
+
+export function setLastSyncedVersion(childId, version) {
+  if (!childId) return
+  lastSyncedVersionByChild.set(String(childId), Math.max(0, Number(version) || 0))
+}
+
+export function getLastSyncedVersion(childId) {
+  if (!childId) return null
+  return lastSyncedVersionByChild.has(String(childId)) ? lastSyncedVersionByChild.get(String(childId)) : null
+}
 
 // -------------------------------------------------------------------------
 // 服务器配置
@@ -67,6 +81,7 @@ export function isCloudAuthed() {
 
 export function logoutCloud() {
   lastRewardsHashByUser.clear()
+  lastSyncedVersionByChild.clear()
   if (pb) pb.authStore.clear()
 }
 
@@ -167,6 +182,9 @@ export async function loadChildState(preferredChildId = '') {
   const targetId = preferredChildId || getActiveChildId()
   const rec = (targetId && children.find((c) => c.id === targetId)) || children[0]
   setActiveChildId(rec.id)
+  if (rec.state?.stateVersion != null) {
+    setLastSyncedVersion(rec.id, rec.state.stateVersion)
+  }
   return { childId: rec.id, state: rec.state || null, children }
 }
 
@@ -181,27 +199,141 @@ export async function createChild(profile) {
   return { id: created.id, state: created.state || payload.state }
 }
 
-/** 轻量级多端安全合并：防止双设备同时登录时后写入快照覆盖先写入的星级、经验与勋章 */
-function mergeChildState(local, remote) {
+/**
+ * 多端安全合并纯函数：防止双设备并发写入覆盖彼此进度，且绝不通过 Math.max(stars) 复活已消费星星
+ */
+export function mergeChildState(local, remote) {
   if (!remote || typeof remote !== 'object') return local
+  if (!local || typeof local !== 'object') return remote
+
+  const localTs = Date.parse(local.updatedAt || 0) || 0
+  const remoteTs = Date.parse(remote.updatedAt || 0) || 0
+  const base = localTs >= remoteTs ? local : remote
+  const other = localTs >= remoteTs ? remote : local
   const merged = { ...remote, ...local }
-  merged.stars = Math.max(Number(local.stars) || 0, Number(remote.stars) || 0)
-  // 闯关进度按每关取最高星级与最好成绩
+
+  // 1. 星星账本去重 + 差额叠加计算余额（防止兑换扣星后被旧快照复活）
+  const baseLedger = Array.isArray(base.starLedger) ? base.starLedger : []
+  const otherLedger = Array.isArray(other.starLedger) ? other.starLedger : []
+  const baseLedgerIds = new Set(baseLedger.map((x) => x?.id).filter(Boolean))
+  let otherExtraDelta = 0
+  for (const entry of otherLedger) {
+    if (!entry || !entry.id) continue
+    if (!baseLedgerIds.has(entry.id)) {
+      otherExtraDelta += Number(entry.delta) || 0
+    }
+  }
+  const ledgerMap = new Map()
+  for (const entry of [...otherLedger, ...baseLedger]) {
+    if (!entry?.id) continue
+    if (!ledgerMap.has(entry.id)) ledgerMap.set(entry.id, entry)
+  }
+  merged.starLedger = [...ledgerMap.values()]
+    .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')))
+    .slice(0, 300)
+  const baseStars = Math.max(0, Number(base.stars) || 0)
+  merged.stars = Math.max(0, baseStars + otherExtraDelta)
+
+  // 2. 兑换历史按 id 去重，终态（approved/rejected）优先于 pending
+  const redeemMap = new Map()
+  for (const item of [...(remote.redeemHistory || []), ...(local.redeemHistory || [])]) {
+    if (!item?.id) continue
+    const prev = redeemMap.get(item.id)
+    if (!prev) {
+      redeemMap.set(item.id, item)
+    } else if (prev.status === 'pending' && item.status && item.status !== 'pending') {
+      redeemMap.set(item.id, item)
+    }
+  }
+  merged.redeemHistory = [...redeemMap.values()].slice(0, 100)
+
+  // 3. 闯关进度按每关取最高星级与最好成绩
   const cp = { ...(remote.challengeProgress || {}) }
   for (const [k, v] of Object.entries(local.challengeProgress || {})) {
     const r = cp[k]
-    if (!r || (Number(v?.stars) || 0) >= (Number(r?.stars) || 0)) cp[k] = v
+    if (!r || (Number(v?.stars) || 0) > (Number(r?.stars) || 0) || ((Number(v?.stars) || 0) === (Number(r?.stars) || 0) && (Number(v?.best) || 0) >= (Number(r?.best) || 0))) {
+      cp[k] = v
+    }
   }
   merged.challengeProgress = cp
-  // 数学互动卷掌握度取最高 bestPct
+
+  // 4. 数学互动卷掌握度取最高 bestPct
   const mp = { ...(remote.mathPaperMastery || {}) }
   for (const [k, v] of Object.entries(local.mathPaperMastery || {})) {
     const r = mp[k]
     if (!r || (Number(v?.bestPct) || 0) >= (Number(r?.bestPct) || 0)) mp[k] = v
   }
   merged.mathPaperMastery = mp
-  // 集合并集
+
+  // 5. dailyRecords 按 date+subject 取较大 correct_count / wrong_count
+  const dr = {}
+  const allDates = new Set([...Object.keys(remote.dailyRecords || {}), ...Object.keys(local.dailyRecords || {})])
+  for (const d of allDates) {
+    const rDay = remote.dailyRecords?.[d] || {}
+    const lDay = local.dailyRecords?.[d] || {}
+    dr[d] = {}
+    for (const s of new Set([...Object.keys(rDay), ...Object.keys(lDay)])) {
+      const rv = rDay[s] || {}
+      const lv = lDay[s] || {}
+      dr[d][s] = {
+        correct_count: Math.max(Number(rv.correct_count) || 0, Number(lv.correct_count) || 0),
+        wrong_count: Math.max(Number(rv.wrong_count) || 0, Number(lv.wrong_count) || 0),
+      }
+    }
+  }
+  merged.dailyRecords = dr
+
+  // 6. dailyPractice 按日期合并
+  const dp = { ...(remote.dailyPractice || {}) }
+  for (const [d, v] of Object.entries(local.dailyPractice || {})) {
+    const r = dp[d]
+    if (!r || (v?.completed && !r?.completed) || (Number(v?.correct) || 0) >= (Number(r?.correct) || 0)) {
+      dp[d] = v
+    }
+  }
+  merged.dailyPractice = dp
+
+  // 7. 成长路线 skillPoints 逐项取较大值
+  const sp = {}
+  for (const k of ['math', 'language', 'english', 'science', 'creative']) {
+    sp[k] = Math.max(Number(remote.skillPoints?.[k]) || 0, Number(local.skillPoints?.[k]) || 0)
+  }
+  merged.skillPoints = sp
+
+  // 8. 小步龙小店进度合并
+  const rShop = remote.shopProgress || {}
+  const lShop = local.shopProgress || {}
+  merged.shopProgress = {
+    gold: Math.max(Number(rShop.gold) || 0, Number(lShop.gold) || 0),
+    customers: Math.max(Number(rShop.customers) || 0, Number(lShop.customers) || 0),
+    unlocked: [...new Set([...(rShop.unlocked || []), ...(lShop.unlocked || [])])],
+  }
+
+  // 9. 错题本按 prompt+answer 合并
+  const wqMap = new Map()
+  for (const q of [...(remote.wrongQuestions || []), ...(local.wrongQuestions || [])]) {
+    if (!q) continue
+    const key = `${String(q.prompt || '')}::${String(q.answer || '')}`
+    const prev = wqMap.get(key)
+    if (!prev) {
+      wqMap.set(key, q)
+    } else {
+      const mastered = Boolean(prev.review?.mastered || q.review?.mastered)
+      const prevTs = String(prev.lastWrongAt || prev.createdAt || '')
+      const curTs = String(q.lastWrongAt || q.createdAt || '')
+      const newer = curTs >= prevTs ? q : prev
+      wqMap.set(key, {
+        ...newer,
+        wrongCount: Math.max(Number(prev.wrongCount) || 1, Number(q.wrongCount) || 1),
+        review: mastered ? { ...(newer.review || {}), mastered: true } : newer.review,
+      })
+    }
+  }
+  merged.wrongQuestions = [...wqMap.values()]
+
+  // 10. 集合并集
   merged.exploreDone = [...new Set([...(remote.exploreDone || []), ...(local.exploreDone || [])])]
+  merged.exploreFavorites = [...new Set([...(remote.exploreFavorites || []), ...(local.exploreFavorites || [])])]
   merged.rewardEventKeys = [...new Set([...(remote.rewardEventKeys || []), ...(local.rewardEventKeys || [])])].slice(-500)
   merged.historyDates = [...new Set([...(remote.historyDates || []), ...(local.historyDates || [])])]
   const badgeMap = new Map()
@@ -210,53 +342,84 @@ function mergeChildState(local, remote) {
     if (id && !badgeMap.has(id)) badgeMap.set(id, b)
   }
   merged.badges = [...badgeMap.values()]
-  // 宠物总经验取较大值
+
+  // 11. 宠物：totalExp 取较大值并重算 level/stage/unlockedStages；inventory 取交互时间较新端快照
   if (local.pet || remote.pet) {
-    const lt = Number(local.pet?.totalExp ?? local.pet?.exp ?? 0)
-    const rt = Number(remote.pet?.totalExp ?? remote.pet?.exp ?? 0)
-    merged.pet = lt >= rt ? local.pet : remote.pet
+    const lp = local.pet || {}
+    const rp = remote.pet || {}
+    const totalExp = Math.max(Number(lp.totalExp ?? lp.exp ?? 0), Number(rp.totalExp ?? rp.exp ?? 0))
+    const derived = derivePetFromTotalExp(totalExp)
+    const lPetTs = Date.parse(lp.lastInteractAt || lp.lastFedDate || 0) || 0
+    const rPetTs = Date.parse(rp.lastInteractAt || rp.lastFedDate || 0) || 0
+    const newerPet = lPetTs >= rPetTs ? lp : rp
+    const unlocked = [...new Set([...(rp.unlockedStages || [1]), ...(lp.unlockedStages || [1]), ...Array.from({ length: derived.stage }, (_, i) => i + 1)])].sort((a, b) => a - b)
+    merged.pet = {
+      ...newerPet,
+      totalExp,
+      exp: totalExp,
+      level: derived.level,
+      stage: derived.stage,
+      unlockedStages: unlocked,
+      inventory: newerPet.inventory ? { ...newerPet.inventory } : undefined,
+    }
   }
+
   merged.stateVersion = Math.max(Number(local.stateVersion) || 0, Number(remote.stateVersion) || 0) + 1
   merged.updatedAt = new Date().toISOString()
   return merged
 }
 
-/** 保存孩子档案：优先使用显式 childId，其次缓存 childId，否则查找 / 新建 */
+/** 保存孩子档案：检测 lastSyncedVersion 并发冲突，合并后返回 { childId, mergedState, syncedVersion } */
 export async function saveChildState(profile, explicitChildId = '') {
   const client = getPb()
   const userId = getUserId()
   if (!userId) throw new Error('未登录云端账号')
-  let payload = buildChildPayload(profile)
+  let mergedState = null
+  let nextProfile = profile
+  let payload = buildChildPayload(nextProfile)
   let childId = explicitChildId || profile?.childId || getActiveChildId()
 
   if (childId) {
     try {
-      // 拉取当前云端 stateVersion，若云端更新则先做安全并集合并
       const currentRemote = await client.collection('children').getOne(childId)
       const remoteVer = Number(currentRemote?.state?.stateVersion || 0)
+      const lastSynced = getLastSyncedVersion(childId)
       const localVer = Number(profile?.stateVersion || 0)
-      if (remoteVer > localVer) {
-        const mergedState = mergeChildState(profile, currentRemote.state)
-        payload = buildChildPayload(mergedState)
+      const hasConflict = lastSynced !== null ? remoteVer !== lastSynced : remoteVer > localVer
+      if (hasConflict && currentRemote?.state) {
+        mergedState = mergeChildState(profile, currentRemote.state)
+        nextProfile = mergedState
+        payload = buildChildPayload(nextProfile)
       }
       await client.collection('children').update(childId, payload)
+      const syncedVersion = Number(nextProfile?.stateVersion || 1)
       setActiveChildId(childId)
-      return childId
+      setLastSyncedVersion(childId, syncedVersion)
+      return { childId, mergedState, syncedVersion }
     } catch (e) {
       if (e?.status !== 404) throw e
       childId = ''
     }
   }
   try {
-    const { childId: existing } = await loadChildState()
+    const { childId: existing, state: existingState } = await loadChildState()
     if (existing) {
+      if (existingState) {
+        mergedState = mergeChildState(profile, existingState)
+        nextProfile = mergedState
+        payload = buildChildPayload(nextProfile)
+      }
       await client.collection('children').update(existing, payload)
-      return existing
+      const syncedVersion = Number(nextProfile?.stateVersion || 1)
+      setLastSyncedVersion(existing, syncedVersion)
+      return { childId: existing, mergedState, syncedVersion }
     }
   } catch {}
   const created = await client.collection('children').create(payload)
+  const syncedVersion = Number(nextProfile?.stateVersion || 1)
   setActiveChildId(created.id)
-  return created.id
+  setLastSyncedVersion(created.id, syncedVersion)
+  return { childId: created.id, mergedState: null, syncedVersion }
 }
 
 const SUBJECT_LABEL = { math: '数学', chinese: '语文', english: '英语' }
@@ -469,11 +632,16 @@ export function ackQueueOp(processedOp) {
   return next
 }
 
-async function processOp(op) {
+async function processOp(op, onMerged = null) {
   if (op.type === 'save_state') {
-    const childId = await saveChildState(op.profile, op.childId || '')
-    await pushDailyRecords(op.profile, childId)
-    await pushRewards(op.profile)
+    const res = await saveChildState(op.profile, op.childId || '')
+    const childId = typeof res === 'string' ? res : res.childId
+    const effectiveProfile = (typeof res === 'object' && res?.mergedState) ? res.mergedState : op.profile
+    if (typeof res === 'object' && res?.mergedState && typeof onMerged === 'function') {
+      onMerged({ childId, mergedState: res.mergedState, syncedVersion: res.syncedVersion })
+    }
+    await pushDailyRecords(effectiveProfile, childId)
+    await pushRewards(effectiveProfile)
   }
 }
 
@@ -481,14 +649,14 @@ async function processOp(op) {
  * 回放离线队列。成功返回 { ok: true, remaining: 0 }；
  * 失败时保留未处理的操作返回 { ok: false, remaining, error }
  */
-export async function flushQueue(customProcessor = null) {
+export async function flushQueue(customProcessor = null, onMerged = null) {
   if (flushing) return { ok: false, remaining: readQueue().length, error: '正在同步中' }
   if (!customProcessor) {
     if (!getServerUrl()) return { ok: false, remaining: readQueue().length, error: '未配置服务器' }
     if (!isCloudAuthed()) return { ok: false, remaining: readQueue().length, error: '云端登录已过期' }
   }
   flushing = true
-  const runner = customProcessor || processOp
+  const runner = customProcessor || ((op) => processOp(op, onMerged))
   try {
     let guard = 0
     while (guard < 50) {

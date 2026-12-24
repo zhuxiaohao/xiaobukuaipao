@@ -74,6 +74,21 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
+            // 实时管理与同步接口：仅走网络，禁止 SW 缓存拦截
+            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/'),
+            handler: 'NetworkOnly',
+          },
+          {
+            // 页面导航：网络优先（3s 超时回退预缓存），确保拿到服务端注入的最新 index.html
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'xiaobu-pages-v1',
+              networkTimeoutSeconds: 3,
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // 自托管 MP3 音频：缓存优先，离线可听
             urlPattern: ({ url }) => /\.mp3$/i.test(url.pathname),
             handler: 'CacheFirst',

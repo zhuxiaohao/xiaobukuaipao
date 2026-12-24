@@ -1,7 +1,7 @@
 // =========================================================================
 // 把 poem-viz 的课标必背诗词导入项目题库（按学期分配，去重）
 // 数据源：https://github.com/littlejcai/poem-viz 的 dist/assets/poems.js
-// 输出：frontend/src/data/poemCatalog.js —— 按学期导出 { termId: [poem对象] }
+// 输出：scripts/data/poemCatalog.js —— 按学期导出 { termId: [poem对象] }
 // 诗词原文公有领域；讲解数据 PoeMath（Apache-2.0），经 poem-viz（MIT）整理。
 //
 // 用法：node scripts/import_poem_catalog.mjs [--file path/to/poems.js]
@@ -14,7 +14,7 @@ import { pinyin } from 'pinyin-pro'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const SOURCE_URL = 'https://raw.githubusercontent.com/littlejcai/poem-viz/main/dist/assets/poems.js'
-const OUT_FILE = path.join(ROOT, 'frontend', 'src', 'data', 'poemCatalog.js')
+const OUT_FILE = path.join(ROOT, 'scripts', 'data', 'poemCatalog.js')
 
 const POEM_PINYIN_OVERRIDES = { 曲项向天歌: { 曲: 'qū' } }
 const CJK = /[\u4e00-\u9fa5]/

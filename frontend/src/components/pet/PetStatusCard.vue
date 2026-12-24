@@ -66,26 +66,28 @@
           <span class="text-[11px] font-bold text-stone-400 truncate">
             {{ pet.isMax ? '已达最高等级' : `还差 ${pet.nextExp} 经验升级` }}
           </span>
-          <div v-if="pet.totalFood > 0" class="flex items-center gap-1 shrink-0">
-            <button
-              v-for="f in foodButtons"
-              :key="f.code"
-              type="button"
-              class="btn-bounce text-[11px] font-extrabold px-2 py-1 min-h-[30px] rounded-xl bg-amber-50 border border-amber-300 text-amber-900 shadow-2xs"
-              :title="`喂${f.name} (+${f.exp} EXP)`"
-              @click="onFeed(f.code)"
-            >
-              {{ f.emoji }}×{{ f.count }}
-            </button>
-          </div>
           <button
-            v-else
             type="button"
             class="btn-bounce text-[11px] font-extrabold px-2.5 py-1.5 min-h-[32px] rounded-xl shrink-0"
-            :class="canFeed ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-400'"
-            @click="onFeed()"
+            :class="!fedToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-400'"
+            @click="onFeed('__free__')"
           >
-            {{ feedBtnText }}
+            {{ !fedToday ? '🍎 每日免费喂' : '今日已喂' }}
+          </button>
+        </div>
+
+        <!-- 零食背包栏（有食物时单独一行展示，与每日免费喂食共存） -->
+        <div v-if="foodButtons.length" class="flex flex-wrap items-center gap-1.5 mt-2">
+          <span class="text-[10px] font-bold text-stone-400">🎒 零食投喂</span>
+          <button
+            v-for="f in foodButtons"
+            :key="f.code"
+            type="button"
+            class="btn-bounce text-[11px] font-extrabold px-2 py-1 min-h-[28px] rounded-xl bg-amber-50 border border-amber-300 text-amber-900 shadow-2xs"
+            :title="`喂${f.name} (+${f.exp} EXP)`"
+            @click="onFeed(f.code)"
+          >
+            {{ f.emoji }}×{{ f.count }}
           </button>
         </div>
       </div>
@@ -115,7 +117,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onBeforeUnmount } from 'vue'
 import './petAnimations.css'
 import EvolutionGalleryModal from './EvolutionGalleryModal.vue'
 import { store, petState, feedPet, petTouchHead, todayStr } from '../../store/app.js'
@@ -184,8 +186,14 @@ const foodButtons = computed(() =>
   })).filter((f) => f.count > 0),
 )
 
+onBeforeUnmount(() => {
+  clearTimeout(bubbleTimer)
+  clearTimeout(animTimer)
+  clearTimeout(floatTimer)
+})
+
 function onFeed(foodCode = null) {
-  const res = feedPet(foodCode)
+  const res = feedPet(foodCode === '__free__' ? null : foodCode)
   if (!res.ok) {
     showToast(res.reason || '今天已经喂过啦')
     return

@@ -407,7 +407,7 @@
             {{ resultPct }} 分
           </span>
           <span v-if="resultReward > 0" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
-            奖励 +{{ resultReward }}⭐
+            奖励 +{{ resultReward }}⭐<span v-if="resultDroppedFruit"> · 掉落 1 个 🍎 数学小果</span>
           </span>
         </div>
         <p class="text-sm font-bold text-stone-500">{{ resultMessage }}</p>
@@ -523,6 +523,8 @@ import {
   addWrongQuestion,
   recordMathPaperResult,
   rewardPetFromActivity,
+  ensureDailyExtra,
+  saveProfile,
 } from '../store/app.js'
 import { launchConfetti, showToast, switchTab } from '../store/ui.js'
 import { speak, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
@@ -556,6 +558,7 @@ const answers = reactive({})
 const activeSlotIdx = ref(0)
 const resultDetails = ref([])
 const resultReward = ref(0)
+const resultDroppedFruit = ref(false)
 const onlyWrongReview = ref(false)
 const isRetryWrongMode = ref(false)
 
@@ -718,7 +721,7 @@ function onKeypadInput(ch) {
     } else if (ch === '.') {
       arr[idx] = cur.includes('.') ? cur : `${cur || '0'}.`
     } else {
-      arr[idx] = cur.length >= 6 ? ch : cur + ch
+      arr[idx] = cur.length >= 8 ? ch : cur + ch
     }
   } else {
     // 大按键数字输入（高年级最多支持 6 位整数）
@@ -813,25 +816,29 @@ function submitPaper() {
   // 防刷保护：0 分不发星、不发经验、不掉食物；非重做模式且 >= 60 分才掉数学小果（每日最多 3 颗）
   const reward = correct > 0 ? Math.min(10, Math.max(2, correct)) : 0
   resultReward.value = reward
+  resultDroppedFruit.value = false
   if (reward > 0) {
     rewardStars(reward, 'math', {
       refKey: `math_paper:${paperAttemptId.value}`,
       reason: `数学互动卷：${paperTitle.value}（${correct}/${questions.value.length}）`,
       skillTrack: 'math',
       skipPetExp: true,
+      skipFoodDrop: true,
     })
     const dropFood = !isRetryWrongMode.value && pct >= 60
     const p = store.profile
     let allowFood = false
     if (dropFood && p) {
-      if (!p.dailyExtra) p.dailyExtra = {}
-      const cnt = Number(p.dailyExtra.mathPaperFruits) || 0
+      const extra = ensureDailyExtra(p)
+      const cnt = Number(extra.mathPaperFruits) || 0
       if (cnt < 3) {
-        p.dailyExtra.mathPaperFruits = cnt + 1
+        extra.mathPaperFruits = cnt + 1
         allowFood = true
+        saveProfile()
       }
     }
     if (allowFood) {
+      resultDroppedFruit.value = true
       rewardPetFromActivity({
         rawExp: Math.max(10, Math.round(pct * 0.4)),
         subject: 'math',

@@ -14,9 +14,17 @@ const PACKS_KEY = 'xiaobu_v2_packs_cache'
 const DEVICE_KEY = 'xiaobu_v2_device_id'
 
 let memoryTermsCache = null
+let remoteUnavailable = false
 
 export function isRemoteEnabled() {
-  return typeof window !== 'undefined' && (window.__XIAOBU_REMOTE_API__ === true || import.meta.env.DEV)
+  if (typeof window === 'undefined') return false
+  if (window.__XIAOBU_REMOTE_API__ === true || import.meta.env.DEV) return true
+  if (remoteUnavailable) return false
+  return window.location.protocol === 'http:' || window.location.protocol === 'https:'
+}
+
+export function markRemoteUnavailable() {
+  remoteUnavailable = true
 }
 
 function safeGet(key) {
@@ -148,7 +156,20 @@ async function fetchJson(url, timeoutMs = 5000) {
 }
 
 export async function fetchManifest() {
-  return fetchJson('/manage-api/sync/manifest')
+  try {
+    return await fetchJson('/manage-api/sync/manifest')
+  } catch (err) {
+    // 静态部署无后端 API 时（非 DEV 且未显式注入标记），本会话静默降级不再重复探测
+    if (
+      typeof window !== 'undefined' &&
+      window.__XIAOBU_REMOTE_API__ !== true &&
+      !import.meta.env.DEV &&
+      /HTTP 404|SyntaxError|JSON/i.test(String(err?.message || err))
+    ) {
+      markRemoteUnavailable()
+    }
+    throw err
+  }
 }
 
 /**

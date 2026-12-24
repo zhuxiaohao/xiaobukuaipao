@@ -18,6 +18,7 @@ ARG NPM_REGISTRY=https://registry.npmmirror.com
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --registry="${NPM_REGISTRY}"
 
+COPY shared ./shared
 COPY frontend ./frontend
 RUN npm run build:all
 
@@ -51,6 +52,7 @@ RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g; s|security.debian.org|${APT_MIRROR
 
 COPY package.json ./
 COPY --from=deps /app/node_modules ./node_modules
+COPY shared ./shared
 COPY backend ./backend
 COPY scripts ./scripts
 COPY --from=build /app/frontend/dist ./frontend/dist

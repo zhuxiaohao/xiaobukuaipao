@@ -21,10 +21,15 @@ export function termShortLabel(id, fallback = '') {
 export const AUDIT_ACTION = {
   login: { label: '登录', cls: 'bg-stone-100 text-stone-600', emoji: '🔑' },
   logout: { label: '退出', cls: 'bg-stone-100 text-stone-600', emoji: '🚪' },
+  create: { label: '新增学段', cls: 'bg-emerald-50 text-emerald-700', emoji: '➕' },
   update: { label: '保存题库', cls: 'bg-emerald-50 text-emerald-700', emoji: '💾' },
   import: { label: '导入数据', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
   reset: { label: '恢复初始', cls: 'bg-amber-50 text-amber-700', emoji: '↩️' },
   'audio-generate': { label: '音频生成', cls: 'bg-violet-50 text-violet-700', emoji: '🔊' },
+  'pipeline-run': { label: '生成草稿', cls: 'bg-sky-50 text-sky-700', emoji: '🤖' },
+  'pipeline-publish': { label: '发布内容包', cls: 'bg-emerald-50 text-emerald-700', emoji: '🚀' },
+  'pipeline-reject': { label: '驳回内容包', cls: 'bg-rose-50 text-rose-700', emoji: '✖️' },
+  'pipeline-settings': { label: '流水线设置', cls: 'bg-stone-100 text-stone-700', emoji: '⚙️' },
 }
 
 export function fmtDateTime(iso) {

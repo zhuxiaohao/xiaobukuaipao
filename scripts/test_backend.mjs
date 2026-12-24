@@ -155,3 +155,92 @@ test('内容流水线 feedUrl 拦截内网、回环及云元数据 SSRF 地址',
     await ctx.close()
   }
 })
+
+async function login(baseUrl) {
+  const loginRes = await fetch(`${baseUrl}/manage-api/admin/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: 'strong-test-password-2026' }),
+  })
+  const { token } = await loginRes.json()
+  return token
+}
+
+test('学段保存校验：g2_s1 完整数据返回 200，全空学段拦截 422', async () => {
+  const ctx = await startTestServer()
+  try {
+    const token = await login(ctx.baseUrl)
+    const getRes = await fetch(`${ctx.baseUrl}/manage-api/admin/curriculum`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    assert.equal(getRes.status, 200)
+    const g2Body = await getRes.json()
+    const g2Term = g2Body.terms?.g2_s1
+    assert.ok(g2Term, '应存在 g2_s1 学段数据')
+
+    const putOk = await fetch(`${ctx.baseUrl}/manage-api/admin/terms/g2_s1`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(g2Term),
+    })
+    assert.equal(putOk.status, 200, '修复后的 g2_s1 完整数据应能正常保存')
+
+    const putEmpty = await fetch(`${ctx.baseUrl}/manage-api/admin/terms/g2_s1`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ chineseUnits: [], englishUnits: [], poems: [], phonics: [] }),
+    })
+    assert.equal(putEmpty.status, 422, '四项全空学段应返回 422 阻断')
+  } finally {
+    await ctx.close()
+  }
+})
+
+test('流水线：新增 g2_s2 后周专题副标题含「二年级·下册」且无泄题/假选项', async () => {
+  const ctx = await startTestServer()
+  try {
+    const token = await login(ctx.baseUrl)
+    const createRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ id: 'g2_s2', label: '二年级·下册', grade: 2, semester: 2 }),
+    })
+    assert.equal(createRes.status, 201)
+
+    const putRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms/g2_s2`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        chineseUnits: [{ id: 'u1', title: '第一单元', lessons: [{ title: '春天', chars: ['春', '风', '花', '草'] }] }],
+        englishUnits: [{ id: 'u1', title: 'Unit 1', words: [{ word: 'spring', cn: '春天', emoji: '🌸' }, { word: 'sunny', cn: '晴朗', emoji: '☀️' }] }],
+        poems: [],
+        phonics: [],
+      }),
+    })
+    assert.equal(putRes.status, 200)
+
+    const runRes = await fetch(`${ctx.baseUrl}/manage-api/admin/pipeline/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ termIds: ['g2_s2'], kinds: ['daily', 'weekly'] }),
+    })
+    assert.equal(runRes.status, 200)
+    const runData = await runRes.json()
+    const created = runData.packs || []
+    const weekly = created.find((p) => p.kind === 'weekly' && p.termId === 'g2_s2')
+    const daily = created.find((p) => p.kind === 'daily' && p.termId === 'g2_s2')
+    if (weekly) {
+      assert.ok(String(weekly.subtitle || '').includes('二年级·下册'), `周专题副标题应含二年级·下册，实际: ${weekly.subtitle}`)
+    }
+    if (daily) {
+      for (const q of daily.items || daily.questions || []) {
+        assert.ok(!String(q.prompt || '').includes('的正确写法是'), `每日一练不应泄题: ${q.prompt}`)
+        for (const opt of q.options || []) {
+          assert.ok(!String(opt).includes('·'), `每日一练不应有假选项: ${opt}`)
+        }
+      }
+    }
+  } finally {
+    await ctx.close()
+  }
+})

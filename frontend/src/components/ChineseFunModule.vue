@@ -2,9 +2,23 @@
   <section class="space-y-4">
     <!-- 顶部说明 + 分类筛选 -->
     <div class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
-      <div>
-        <h3 class="text-lg sm:text-xl font-extrabold text-rose-900">🎯 语文趣味拓展</h3>
-        <p class="text-xs text-stone-500 mt-1">课外积累：反义词、量词搭配、成语填空、歇后语小猜谜</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-rose-900">🎯 语文趣味拓展</h3>
+          <p class="text-xs text-stone-500 mt-1">课外积累：反义词、近义词、量词搭配、成语填空、歇后语（共 {{ totalCount }} 题）</p>
+        </div>
+        <div class="flex bg-rose-50 p-1 rounded-2xl border border-rose-100 gap-1">
+          <button
+            v-for="gf in GRADE_FILTERS"
+            :key="gf.id"
+            type="button"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition"
+            :class="gradeFilter === gf.id ? 'bg-rose-500 text-white shadow-2xs' : 'text-rose-700'"
+            @click="setGradeFilter(gf.id)"
+          >
+            {{ gf.label }}
+          </button>
+        </div>
       </div>
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
         <button
@@ -79,64 +93,24 @@ import { ref, onMounted } from 'vue'
 import { recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 
-const CATEGORIES = [
+const CATEGORIES = ref([
   { id: 'all', icon: '🎲', label: '综合随机' },
   { id: 'antonym', icon: '↔️', label: '反义词' },
+  { id: 'synonym', icon: '≈', label: '近义词' },
   { id: 'measure', icon: '📏', label: '量词搭配' },
   { id: 'idiom', icon: '📜', label: '成语填空' },
   { id: 'riddle', icon: '😄', label: '歇后语' },
+])
+const GRADE_FILTERS = [
+  { id: 'all', label: '全部' },
+  { id: '1-2', label: '1-2年级' },
+  { id: '3-6', label: '3-6年级' },
 ]
 
-const BANK = [
-  // 反义词
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“宽” 的反义词是？', options: ['窄', '大', '长', '高'], answer: '窄', explain: '马路很宽，小巷很窄。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“冷” 的反义词是？', options: ['热', '冰', '凉', '雪'], answer: '热', explain: '冬天很冷，夏天很热。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“早” 的反义词是？', options: ['晚', '快', '慢', '近'], answer: '晚', explain: '早睡早起，晚上天黑得早。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“深” 的反义词是？', options: ['浅', '远', '轻', '重'], answer: '浅', explain: '大海很深，小溪很浅。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“高” 的反义词是？', options: ['低', '胖', '瘦', '多'], answer: '低', explain: '山很高，山脚很低。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“前” 的反义词是？', options: ['后', '左', '右', '上'], answer: '后', explain: '前门进，后门出。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“轻” 的反义词是？', options: ['重', '软', '硬', '新'], answer: '重', explain: '羽毛很轻，石头很重。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“粗” 的反义词是？', options: ['细', '短', '直', '弯'], answer: '细', explain: '大树很粗，小草很细。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“真” 的反义词是？', options: ['假', '好', '坏', '黑'], answer: '假', explain: '真金不怕火炼，真心不假。' },
-  { cat: 'antonym', tag: '↔️ 反义词', prompt: '“新” 的反义词是？', options: ['旧', '老', '小', '少'], answer: '旧', explain: '新衣服和旧衣服是一对反义词。' },
-
-  // 量词搭配
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 马', options: ['匹', '头', '只', '条'], answer: '匹', explain: '马常用的量词是“匹”：一匹白马！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 牛', options: ['头', '匹', '朵', '把'], answer: '头', explain: '大型动物常常用“头”：一头黄牛！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 雨伞', options: ['把', '本', '座', '双'], answer: '把', explain: '有把手能握住的东西常常用“把”：一把伞！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 小河', options: ['条', '颗', '面', '张'], answer: '条', explain: '细细长长的东西常常用“条”：一条小河！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 红花', options: ['朵', '棵', '只', '片'], answer: '朵', explain: '花儿用“朵”：一朵红花！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 大树', options: ['棵', '颗', '朵', '条'], answer: '棵', explain: '植物用木字旁的“棵”：一棵大树！（小珠子用“颗”）' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 星星', options: ['颗', '棵', '辆', '座'], answer: '颗', explain: '小小圆圆的东西用页字旁的“颗”：一颗星星！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 大桥', options: ['座', '间', '辆', '把'], answer: '座', explain: '高大稳固的建筑常常用“座”：一座大桥！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 鞋子', options: ['双', '条', '支', '台'], answer: '双', explain: '成对出现的物品用“双”：一双鞋子！' },
-  { cat: 'measure', tag: '📏 量词搭配', prompt: '一 ( ? ) 汽车', options: ['辆', '艘', '架', '匹'], answer: '辆', explain: '有轮子的车用“辆”，船用“艘”，飞机用“架”！' },
-
-  // 成语填空
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '画龙点 ( ? )', options: ['睛', '心', '尾', '脚'], answer: '睛', explain: '画龙点睛：比喻在关键处加上一笔，使内容更生动！' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '守株待 ( ? )', options: ['兔', '鸟', '鱼', '羊'], answer: '兔', explain: '守株待兔：不要指望不劳而获的偶然幸运。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '亡羊补 ( ? )', options: ['牢', '门', '墙', '草'], answer: '牢', explain: '亡羊补牢：发现错误及时改正，还不算晚。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '井底之 ( ? )', options: ['蛙', '鱼', '虫', '蛇'], answer: '蛙', explain: '井底之蛙：比喻见识短浅的人。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '一举两 ( ? )', options: ['得', '全', '美', '空'], answer: '得', explain: '一举两得：做一件事同时得到两样好处！' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '自相矛 ( ? )', options: ['盾', '枪', '剑', '弓'], answer: '盾', explain: '自相矛盾：说话做事前后对不上。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '对牛弹 ( ? )', options: ['琴', '歌', '鼓', '笛'], answer: '琴', explain: '对牛弹琴：对听不懂的人讲道理没有用。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '狐假虎 ( ? )', options: ['威', '皮', '牙', '胆'], answer: '威', explain: '狐假虎威：借着别人的势力来吓唬人。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '水落石 ( ? )', options: ['出', '下', '飞', '沉'], answer: '出', explain: '水落石出：比喻事情的真相全部弄清楚了。' },
-  { cat: 'idiom', tag: '📜 成语填空', prompt: '百发百 ( ? )', options: ['中', '好', '赢', '对'], answer: '中', explain: '百发百中：每次都打中，形容本领非常高强！' },
-
-  // 歇后语
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '芝麻开花 —— ( ? )', options: ['节节高', '香喷喷', '白茫茫', '圆滚滚'], answer: '节节高', explain: '祝小朋友学习像芝麻开花一样节节高！' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '竹篮打水 —— ( ? )', options: ['一场空', '满满当当', '清凉解渴', '越打越多'], answer: '一场空', explain: '竹篮有缝隙，水全漏光了，形容白忙活一场。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '小葱拌豆腐 —— ( ? )', options: ['一清二白', '又酸又甜', '五颜六色', '热气腾腾'], answer: '一清二白', explain: '青葱配白豆腐，比喻非常清楚明白、清白。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '十五个吊桶打水 —— ( ? )', options: ['七上八下', '平平稳稳', '哗啦哗啦', '干干净净'], answer: '七上八下', explain: '形容心里非常紧张、不安。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '泥菩萨过河 —— ( ? )', options: ['自身难保', '勇往直前', '顺风顺水', '乘风破浪'], answer: '自身难保', explain: '泥做的碰到水就化了，自己都顾不上自己。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '姜太公钓鱼 —— ( ? )', options: ['愿者上钩', '满载而归', '无功而返', '顺水推舟'], answer: '愿者上钩', explain: '姜太公直钩无饵钓鱼，愿意的鱼儿自己上钩。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '肉包子打狗 —— ( ? )', options: ['有去无回', '礼尚往来', '喜出望外', '一箭双雕'], answer: '有去无回', explain: '狗狗把肉包子吃掉啦，当然不会还回来！' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '哑巴吃黄连 —— ( ? )', options: ['有苦说不出', '甜甜蜜蜜', '笑口常开', '大声喊叫'], answer: '有苦说不出', explain: '黄连很苦，哑巴又说不出来，形容心里有委屈没法讲。' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '铁杵磨成针 —— ( ? )', options: ['功到自然成', '白费力气', '半途而废', '一蹴而就'], answer: '功到自然成', explain: '只要坚持下功夫，再难的事也能做成！' },
-  { cat: 'riddle', tag: '😄 歇后语', prompt: '兔子尾巴 —— ( ? )', options: ['长不了', '甩不停', '软绵绵', '毛茸茸'], answer: '长不了', explain: '兔子尾巴天生短，形容某个情况持续不了多久。' },
-]
-
+let bankData = []
+const totalCount = ref(0)
+const gradeFilter = ref('all')
+const recentIds = []
 const category = ref('all')
 const q = ref(null)
 const answered = ref(false)
@@ -147,12 +121,28 @@ const solved = ref(0)
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
 
 function nextQuestion() {
-  const pool = category.value === 'all' ? BANK : BANK.filter((it) => it.cat === category.value)
-  const item = pool[Math.floor(Math.random() * pool.length)]
+  if (!bankData.length) return
+  let pool = category.value === 'all' ? bankData : bankData.filter((it) => it.cat === category.value)
+  if (gradeFilter.value !== 'all') {
+    const byGrade = pool.filter((it) => it.grade === gradeFilter.value)
+    if (byGrade.length) pool = byGrade
+  }
+  const fresh = pool.filter((it) => !recentIds.includes(it.id))
+  const pickPool = fresh.length ? fresh : pool
+  const item = pickPool[Math.floor(Math.random() * pickPool.length)]
+  if (item.id) {
+    recentIds.push(item.id)
+    if (recentIds.length > Math.min(40, Math.floor(pool.length / 2))) recentIds.shift()
+  }
   q.value = { ...item, options: shuffle(item.options) }
   answered.value = false
   picked.value = ''
   isRight.value = false
+}
+
+function setGradeFilter(id) {
+  gradeFilter.value = id
+  nextQuestion()
 }
 
 function setCategory(id) {
@@ -196,7 +186,13 @@ function pickOption(opt) {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
+  const mod = await import('../data/chineseFunBank.js')
+  bankData = mod.CHINESE_FUN_BANK || []
+  totalCount.value = bankData.length
+  if (Array.isArray(mod.CHINESE_FUN_CATEGORIES)) {
+    CATEGORIES.value = mod.CHINESE_FUN_CATEGORIES
+  }
   nextQuestion()
 })
 </script>

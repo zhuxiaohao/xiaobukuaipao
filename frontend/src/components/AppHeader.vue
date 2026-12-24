@@ -188,7 +188,7 @@ defineProps({
   eyeFormatted: { type: String, default: '15:00' },
   eyeRunning: { type: Boolean, default: true },
 })
-defineEmits(['toggle-eye', 'hard-lock'])
+defineEmits(['toggle-eye'])
 
 const subjects = [
   { k: 'math', label: '数', doneCls: 'bg-sky-500 border-sky-500 text-white' },

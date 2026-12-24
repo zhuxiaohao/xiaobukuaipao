@@ -10,11 +10,9 @@ import { G1_S2_DATA } from './terms/g1_s2.js'
 import { G2_S1_DATA } from './terms/g2_s1.js'
 import { BUILTIN_POEM_CATALOG } from './poems/builtin.js'
 
-export const GRADE_LABELS = {
-  g1_s1: '一年级·上册',
-  g1_s2: '一年级·下册',
-  g2_s1: '二年级·上册',
-}
+import { TERM_LABELS } from '../../../shared/term-meta.mjs'
+
+export const GRADE_LABELS = { ...TERM_LABELS }
 
 export const GRADE_OPTIONS = [
   {
@@ -78,10 +76,15 @@ export function buildChineseUnits(cur, fallbackTitle = '本学期') {
   const listed = new Set()
 
   for (const u of cur?.chineseUnits || []) {
-    const lessons = (u.lessons || []).map((l) => ({ title: l.title, chars: [...l.chars] }))
+    const lessons = (u.lessons || []).map((l) => ({
+      title: l.title,
+      chars: [...(l.chars || [])],
+      words: Array.isArray(l.words) ? [...l.words] : [],
+    }))
     const chars = lessons.flatMap((l) => l.chars)
+    const words = [...new Set(lessons.flatMap((l) => l.words))]
     chars.forEach((c) => listed.add(c))
-    units.push({ id: u.id, title: u.title, lessons, chars })
+    units.push({ id: u.id, title: u.title, lessons, chars, words })
   }
 
   const extra = (cur?.dictation || []).filter((w) => !listed.has(w))

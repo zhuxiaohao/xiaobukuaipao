@@ -68,8 +68,8 @@ export function createEmptyProfile(username, overrides = {}) {
     dailyRecords: {},
     // 每日一练完成记录（按日期）
     dailyPractice: {},
-    // 当日额外计数（错题怪兽 / 每日一练）
-    dailyExtra: { date: today, monsters: 0, practice: false },
+    // 当日额外计数（错题怪兽 / 每日一练 / 数学互动卷小果 / 英语词卡小测）
+    dailyExtra: { date: today, monsters: 0, practice: false, mathPaperFruits: 0, engVocabCounts: {} },
     // 当日已领取的每日任务奖励
     claimedQuests: { date: today, ids: [] },
     // 累计计数（徽章判定用）
@@ -108,6 +108,28 @@ export function createEmptyProfile(username, overrides = {}) {
   }
 }
 
+/** 统一获取并按天初始化 dailyExtra，防止跨天不重置或不同模块互相抹掉字段 */
+export function ensureDailyExtra(p = store.profile) {
+  if (!p) return null
+  const today = todayStr()
+  if (!p.dailyExtra || p.dailyExtra.date !== today) {
+    p.dailyExtra = {
+      date: today,
+      monsters: 0,
+      practice: false,
+      mathPaperFruits: 0,
+      engVocabCounts: {},
+    }
+  } else {
+    if (typeof p.dailyExtra.monsters !== 'number') p.dailyExtra.monsters = 0
+    if (typeof p.dailyExtra.mathPaperFruits !== 'number') p.dailyExtra.mathPaperFruits = 0
+    if (!p.dailyExtra.engVocabCounts || typeof p.dailyExtra.engVocabCounts !== 'object') {
+      p.dailyExtra.engVocabCounts = {}
+    }
+  }
+  return p.dailyExtra
+}
+
 function normalizeProfile(base, incoming) {
   const merged = { ...base, ...(incoming || {}) }
   merged.dailyTasks = { math: 0, chinese: 0, english: 0, ...(incoming?.dailyTasks || {}) }
@@ -126,8 +148,8 @@ function normalizeProfile(base, incoming) {
 
   const today = todayStr()
   merged.dailyPractice = incoming?.dailyPractice && typeof incoming.dailyPractice === 'object' ? incoming.dailyPractice : {}
-  merged.dailyExtra = { date: today, monsters: 0, practice: false, ...(incoming?.dailyExtra || {}) }
-  if (merged.dailyExtra.date !== today) merged.dailyExtra = { date: today, monsters: 0, practice: false }
+  merged.dailyExtra = incoming?.dailyExtra && typeof incoming.dailyExtra === 'object' ? { ...incoming.dailyExtra } : null
+  ensureDailyExtra(merged)
   const cq = incoming?.claimedQuests
   merged.claimedQuests = cq && cq.date === today && Array.isArray(cq.ids) ? { date: today, ids: [...cq.ids] } : { date: today, ids: [] }
   merged.counters = { practiceDone: 0, monsters: 0, reviews: 0, totalStars: 0, ...(incoming?.counters || {}) }
@@ -471,7 +493,15 @@ export async function syncNow(silent = false) {
     return true
   }
   store.syncing = true
-  const res = await pb.flushQueue()
+  const res = await pb.flushQueue(null, ({ childId, mergedState, syncedVersion }) => {
+    if (mergedState && store.profile && (store.profile.childId || 'default') === (childId || 'default')) {
+      const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), mergedState)
+      normalized.childId = childId
+      store.profile = normalized
+      pb.setLastSyncedVersion(childId, syncedVersion)
+      saveProfile(false)
+    }
+  })
   store.syncing = false
   if (res.ok) {
     store.pendingSync = 0
@@ -887,8 +917,8 @@ export function rewardStars(amount, subject = null, meta = {}) {
   if (subject && p.dailyTasks[subject] !== undefined) {
     const prev = p.dailyTasks[subject]
     p.dailyTasks[subject] = prev + 1
-    // 每完成 5 次学科练习里程碑，自动掉落 1 份对应学科食物
-    if (Math.floor(p.dailyTasks[subject] / 5) > Math.floor(prev / 5)) {
+    // 每完成 5 次学科练习里程碑，自动掉落 1 份对应学科食物（模块自带掉食物时可跳过）
+    if (!meta?.skipFoodDrop && Math.floor(p.dailyTasks[subject] / 5) > Math.floor(prev / 5)) {
       const foodMap = { math: 'math_fruit', chinese: 'chinese_leaf', english: 'english_candy' }
       const foodLabel = { math: '🍎 数学小果', chinese: '🌿 语文嫩叶', english: '🍬 英语糖果' }
       const fCode = foodMap[subject]
@@ -1122,9 +1152,8 @@ export function checkBadges() {
 export function noteMonsterDefeated() {
   const p = store.profile
   if (!p) return
-  const today = todayStr()
-  if (!p.dailyExtra || p.dailyExtra.date !== today) p.dailyExtra = { date: today, monsters: 0, practice: false }
-  p.dailyExtra.monsters = (p.dailyExtra.monsters || 0) + 1
+  const extra = ensureDailyExtra(p)
+  extra.monsters = (extra.monsters || 0) + 1
   if (!p.counters) p.counters = {}
   p.counters.monsters = (p.counters.monsters || 0) + 1
   gainPetExp(4)
@@ -1165,8 +1194,8 @@ export function recordDailyPractice(correct, total) {
   p.dailyPractice[today] = { completed: true, correct, total, time: new Date().toISOString() }
   const keys = Object.keys(p.dailyPractice).sort()
   while (keys.length > 30) delete p.dailyPractice[keys.shift()]
-  if (!p.dailyExtra || p.dailyExtra.date !== today) p.dailyExtra = { date: today, monsters: 0, practice: false }
-  p.dailyExtra.practice = true
+  const extra = ensureDailyExtra(p)
+  extra.practice = true
   if (!p.counters) p.counters = {}
   if (firstTimeToday) {
     p.counters.practiceDone = (p.counters.practiceDone || 0) + 1

@@ -10,7 +10,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="w-11 h-11 rounded-2xl bg-white border border-[#EADFCB] shadow-sm flex items-center justify-center text-2xl">
-            {{ TERM_EMOJI[term.id] || '📚' }}
+            {{ termEmoji(term.id) }}
           </span>
           <h1 class="text-2xl font-extrabold tracking-tight text-stone-800">{{ term.label }}</h1>
           <span class="rounded-md bg-stone-800/90 text-amber-50 text-[11px] font-mono px-2 py-0.5">{{ term.id }}</span>
@@ -87,7 +87,7 @@ import ChinesePanel from './ChinesePanel.vue'
 import PoemPanel from './PoemPanel.vue'
 import EnglishPanel from './EnglishPanel.vue'
 import PhonicsPanel from './PhonicsPanel.vue'
-import { TERM_EMOJI } from '../utils.js'
+import { termEmoji } from '../utils.js'
 
 const props = defineProps({
   term: { type: Object, required: true },

@@ -4,11 +4,24 @@
 import { reactive, onBeforeUnmount } from 'vue'
 import { showToast } from '../store/ui.js'
 
+function pickSupportedAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
+  const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
+  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''
+}
+
 export function useVoiceRecorder(key) {
   const state = reactive({ recording: false, hasUrl: false, url: '' })
   let rec = null
   let chunks = []
   let stream = null
+
+  function releaseStream() {
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop())
+      stream = null
+    }
+  }
 
   async function toggle() {
     if (rec && rec.state === 'recording') {
@@ -22,13 +35,15 @@ export function useVoiceRecorder(key) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       chunks = []
-      rec = new MediaRecorder(stream)
+      const preferredMime = pickSupportedAudioMimeType()
+      rec = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream)
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) chunks.push(e.data)
       }
       rec.onstop = () => {
-        if (stream) stream.getTracks().forEach((t) => t.stop())
-        const blob = new Blob(chunks, { type: 'audio/webm' })
+        releaseStream()
+        const mime = chunks[0]?.type || rec?.mimeType || 'audio/webm'
+        const blob = new Blob(chunks, { type: mime })
         if (state.url) URL.revokeObjectURL(state.url)
         state.url = URL.createObjectURL(blob)
         state.hasUrl = true
@@ -38,6 +53,8 @@ export function useVoiceRecorder(key) {
       rec.start()
       state.recording = true
     } catch {
+      releaseStream()
+      state.recording = false
       showToast('未获取到麦克风权限，请在浏览器设置中允许麦克风')
     }
   }
@@ -51,6 +68,7 @@ export function useVoiceRecorder(key) {
     try {
       if (rec && rec.state === 'recording') rec.stop()
     } catch {}
+    releaseStream()
   }
 
   onBeforeUnmount(() => {

@@ -123,6 +123,7 @@ export function getMp3CacheSize() {
 function stopActiveMp3() {
   if (!activeAudio) return
   try {
+    activeAudio.onerror = null
     activeAudio.pause()
     activeAudio.currentTime = 0
   } catch {}
@@ -154,7 +155,10 @@ function playMp3(url, onFail) {
   stopSpeaking()
   activeAudio = audio
 
+  let failed = false
   const markFail = () => {
+    if (failed) return
+    failed = true
     audio.onerror = null
     entry.failedAt = Date.now()
     if (activeAudio === audio) activeAudio = null
@@ -164,7 +168,13 @@ function playMp3(url, onFail) {
   try {
     audio.currentTime = 0
     const p = audio.play()
-    if (p && typeof p.catch === 'function') p.catch(markFail)
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (!failed) audio.onerror = null
+      }).catch(markFail)
+    } else if (p && typeof p.catch === 'function') {
+      p.catch(markFail)
+    }
   } catch {
     markFail()
   }

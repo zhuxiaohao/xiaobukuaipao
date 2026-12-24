@@ -47,6 +47,15 @@
               {{ dictationBadge }}
             </span>
             <button
+              v-if="hasDictationWords && !dictationWrongOnly"
+              type="button"
+              class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
+              :class="dictationMode === 'word' ? 'border-sky-500 bg-sky-500 text-white' : 'border-sky-300 bg-sky-50 text-sky-800'"
+              @click="toggleDictationMode"
+            >
+              {{ dictationMode === 'word' ? '📖 词语听写' : '✏️ 单字听写' }}
+            </button>
+            <button
               class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
               :class="dictationWrongOnly ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-300 bg-amber-50 text-amber-800'"
               @click="toggleDictationWrongOnly"
@@ -530,12 +539,25 @@ const currentUnitLabel = computed(() => selectedUnit.value?.title || gradeLabel.
 
 const wrongSnapshot = ref([])
 const dictationWrongOnly = ref(false)
+const dictationMode = ref('char') // char | word
 const dictationPageIdx = ref(0)
+const unitWordsList = computed(() => {
+  if (selectedUnit.value) return selectedUnit.value.words || []
+  return [...new Set(chineseUnits.value.flatMap((u) => u.words || []))]
+})
+const hasDictationWords = computed(() => unitWordsList.value.length > 0)
 const dictationPool = computed(() => {
   if (dictationWrongOnly.value) return wrongSnapshot.value
+  if (dictationMode.value === 'word' && hasDictationWords.value) return unitWordsList.value
   if (selectedUnit.value) return selectedUnit.value.chars
   return chineseUnits.value.flatMap((u) => u.chars)
 })
+
+function toggleDictationMode() {
+  dictationMode.value = dictationMode.value === 'char' ? 'word' : 'char'
+  dictationPageIdx.value = 0
+  resetDictationProgress()
+}
 const dictationPages = computed(() => Math.max(1, Math.ceil(dictationPool.value.length / DICTATION_GROUP_SIZE)))
 const dictationWords = computed(() => {
   const page = Math.min(dictationPageIdx.value, dictationPages.value - 1)

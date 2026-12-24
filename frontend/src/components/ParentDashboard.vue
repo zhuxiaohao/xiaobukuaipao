@@ -265,6 +265,14 @@
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button class="btn-bounce bg-sky-500 text-white font-bold px-4 py-2 rounded-xl text-sm" @click="saveSettings">💾 保存设置</button>
+          <button
+            type="button"
+            data-testid="parent-test-eyelock"
+            class="btn-bounce bg-stone-100 text-stone-700 border border-stone-200 font-bold px-3 py-2 rounded-xl text-sm"
+            @click="onTestEyeLock"
+          >
+            🔒 立即测试护眼锁屏
+          </button>
           <button class="btn-bounce bg-emerald-100 text-emerald-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(10)">+10 星星</button>
           <button class="btn-bounce bg-rose-100 text-rose-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(-5)">-5 星星</button>
           <button class="btn-bounce bg-amber-100 text-amber-800 font-bold px-3 py-2 rounded-xl text-sm" @click="onArchiveMastered">🧹 归档已掌握错题</button>
@@ -404,17 +412,22 @@ const pendingRedeems = computed(() =>
 const mathPaperRows = computed(() => {
   const m = store.profile?.mathPaperMastery || {}
   const defs = [
-    ...PAPER_UNITS.map((u) => ({ id: u.id, icon: u.icon, title: `一上·第${u.unit}单元·${u.title}` })),
-    ...PAPER_MODES.map((p) => ({ id: p.id, icon: p.icon, title: `一上·${p.title}` })),
+    ...PAPER_UNITS.map((u) => ({ key: `g1_s1::${u.id}`, icon: u.icon, title: `一上·第${u.unit}单元·${u.title}` })),
+    ...PAPER_MODES.map((p) => ({ key: `g1_s1::${p.id}`, icon: p.icon, title: `一上·${p.title}` })),
     ...ALL_PAPER_TERMS.filter((t) => t.id !== 'g1_s1').flatMap((t) => [
-      ...getHigherTermUnits(t.id).map((u) => ({ id: u.id, icon: u.icon, title: `${t.label}·${u.title}` })),
-      ...getHigherTermModes(t.id).map((p) => ({ id: p.id, icon: p.icon, title: `${t.label}·${p.title}` })),
+      ...getHigherTermUnits(t.id).map((u) => ({ key: `${t.id}::${u.id}`, icon: u.icon, title: `${t.label}·${u.title}` })),
+      ...getHigherTermModes(t.id).map((p) => ({ key: `${t.id}::${p.id}`, icon: p.icon, title: `${t.label}·${p.title}` })),
     ]),
   ]
   return defs
-    .filter((d) => m[d.id]?.attempts > 0)
-    .map((d) => ({ ...d, ...m[d.id] }))
+    .filter((d) => m[d.key]?.attempts > 0)
+    .map((d) => ({ id: d.key, ...d, ...m[d.key] }))
 })
+
+function onTestEyeLock() {
+  if (typeof ui.triggerHardLock === 'function') ui.triggerHardLock()
+  else openEyeLock()
+}
 
 function onApproveRedeem(id) {
   if (approveRedeem(id)) showToast('✅ 已确认兑现')
@@ -423,7 +436,7 @@ function onApproveRedeem(id) {
 function onRejectRedeem(id) {
   if (rejectRedeem(id, '家长驳回退星')) showToast('↩️ 已驳回并退回星星（已写反向流水）')
 }
-import { ui, showToast, showModal } from '../store/ui.js'
+import { ui, showToast, showModal, openEyeLock } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
 import { calcStreak } from '../utils/game.js'
 import { PAPER_UNITS, PAPER_MODES } from '../utils/mathPaper.js'

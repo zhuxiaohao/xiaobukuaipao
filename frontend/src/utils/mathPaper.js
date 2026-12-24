@@ -129,14 +129,19 @@ export function hasHiddenBaseCube(grid) {
   return false
 }
 
-/** 规范化比较答案槽位数组 */
+/** 规范化比较答案槽位数组（含全角符号替换与小数/负数数值等价归一化） */
 function normalizeToken(val) {
-  const s = String(val ?? '').trim()
+  let s = String(val ?? '').trim()
   if (s === '＞') return '>'
   if (s === '＜') return '<'
   if (s === '＝') return '='
   if (s === '＋') return '+'
   if (s === '－' || s === '−') return '-'
+  s = s.replaceAll('－', '-').replaceAll('−', '-').replaceAll('＋', '+').replaceAll('。', '.')
+  if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(s)) {
+    const n = Number(s)
+    if (Number.isFinite(n)) return Object.is(n, -0) || n === 0 ? '0' : String(n)
+  }
   return s
 }
 

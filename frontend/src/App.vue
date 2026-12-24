@@ -18,7 +18,7 @@
 
       <!-- 右侧主容器（顶部状态栏 + 滚动内容区） -->
       <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
-        <AppHeader :eye-formatted="eyeFormatted" :eye-running="eyeRunning" @toggle-eye="toggleEye" @hard-lock="triggerHardLock" />
+        <AppHeader :eye-formatted="eyeFormatted" :eye-running="eyeRunning" @toggle-eye="toggleEye" />
 
         <main
           id="main-content"
@@ -106,6 +106,7 @@ function triggerHardLock() {
   openEyeLock()
   speak('小朋友，眼睛累啦，休息一下吧！')
 }
+ui.triggerHardLock = triggerHardLock
 
 function onEyeUnlocked() {
   resetEyeTimer()

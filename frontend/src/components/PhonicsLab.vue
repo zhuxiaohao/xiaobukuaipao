@@ -1,8 +1,8 @@
 <template>
   <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
-    <!-- 模式切换 -->
+    <!-- 模式切换 + 词族难度切换 -->
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
@@ -19,6 +19,18 @@
         >
           🎯 听音拼词
         </button>
+        <div class="flex bg-indigo-50 p-1 rounded-xl border border-indigo-100 gap-1">
+          <button
+            v-for="lv in PHONICS_LEVELS"
+            :key="lv.id"
+            type="button"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition"
+            :class="phonicsLevel === lv.id ? 'bg-indigo-500 text-white shadow-2xs' : 'text-indigo-700'"
+            @click="switchPhonicsLevel(lv.id)"
+          >
+            {{ lv.label }}
+          </button>
+        </div>
       </div>
       <div v-if="mode === 'quiz'" class="text-xs font-extrabold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full">
         已拼对 {{ wins }} 词 · 每词 +2⭐
@@ -160,8 +172,54 @@ import { ref, computed } from 'vue'
 import { recordStat, rewardStars } from '../store/app.js'
 import { speak, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 
-const ONSETS = ['b', 'c', 'd', 'f', 'h', 'j', 'l', 'm', 'n', 'p', 'r', 's', 't', 'w']
-const RIMES = ['at', 'an', 'ap', 'ag', 'ad', 'en', 'et', 'ig', 'in', 'ip', 'og', 'op', 'ot', 'ug', 'un', 'ut']
+const PHONICS_LEVELS = [
+  { id: 'cvc', label: 'L1 短元音' },
+  { id: 'cvce', label: 'L2 Magic E' },
+  { id: 'digraph', label: 'L3 字母组合' },
+]
+
+const ONSETS_BY_LEVEL = {
+  cvc: ['b', 'c', 'd', 'f', 'h', 'j', 'l', 'm', 'n', 'p', 'r', 's', 't', 'w'],
+  cvce: ['b', 'c', 'd', 'f', 'g', 'h', 'k', 'l', 'm', 'n', 'p', 'r', 's', 't'],
+  digraph: ['sh', 'ch', 'th', 'b', 'f', 'm', 's', 'c', 'p', 't'],
+}
+const RIMES_BY_LEVEL = {
+  cvc: ['at', 'an', 'ap', 'ag', 'ad', 'en', 'et', 'ig', 'in', 'ip', 'og', 'op', 'ot', 'ug', 'un', 'ut'],
+  cvce: ['ake', 'ame', 'ate', 'ike', 'ine', 'ite', 'oke', 'one', 'ope', 'ube', 'ute'],
+  digraph: ['ip', 'op', 'in', 'eep', 'eet', 'oon', 'ook', 'ar', 'ark'],
+}
+
+const phonicsLevel = ref('cvc')
+const ONSETS = computed(() => ONSETS_BY_LEVEL[phonicsLevel.value] || ONSETS_BY_LEVEL.cvc)
+const RIMES = computed(() => RIMES_BY_LEVEL[phonicsLevel.value] || RIMES_BY_LEVEL.cvc)
+
+const WORD_ENTRIES_CVCE = [
+  { o: 'c', r: 'ake', emoji: '🎂', cn: '蛋糕' }, { o: 'l', r: 'ake', emoji: '🏞️', cn: '湖泊' },
+  { o: 'm', r: 'ake', emoji: '🔨', cn: '制作' }, { o: 'b', r: 'ake', emoji: '🥐', cn: '烘焙' },
+  { o: 'n', r: 'ame', emoji: '🏷️', cn: '名字' }, { o: 'g', r: 'ame', emoji: '🎮', cn: '游戏' },
+  { o: 's', r: 'ame', emoji: '🟰', cn: '相同的' }, { o: 'c', r: 'ame', emoji: '🚶', cn: '来(过去式)' },
+  { o: 'g', r: 'ate', emoji: '🚪', cn: '大门' }, { o: 'l', r: 'ate', emoji: '⏰', cn: '迟到' },
+  { o: 'd', r: 'ate', emoji: '📅', cn: '日期' }, { o: 'b', r: 'ike', emoji: '🚲', cn: '自行车' },
+  { o: 'l', r: 'ike', emoji: '❤️', cn: '喜欢' }, { o: 'h', r: 'ike', emoji: '🥾', cn: '徒步' },
+  { o: 'f', r: 'ine', emoji: '👍', cn: '好的' }, { o: 'l', r: 'ine', emoji: '📏', cn: '线条' },
+  { o: 'n', r: 'ine', emoji: '9️⃣', cn: '九' }, { o: 'p', r: 'ine', emoji: '🌲', cn: '松树' },
+  { o: 'k', r: 'ite', emoji: '🪁', cn: '风筝' }, { o: 'b', r: 'ite', emoji: '🦷', cn: '咬' },
+  { o: 'j', r: 'oke', emoji: '😄', cn: '笑话' }, { o: 'p', r: 'oke', emoji: '👉', cn: '戳' },
+  { o: 'b', r: 'one', emoji: '🦴', cn: '骨头' }, { o: 'c', r: 'one', emoji: '🍦', cn: '圆锥体' },
+  { o: 'h', r: 'ope', emoji: '🌟', cn: '希望' }, { o: 'r', r: 'ope', emoji: '🪢', cn: '绳子' },
+  { o: 'c', r: 'ube', emoji: '🧊', cn: '立方体' }, { o: 't', r: 'ube', emoji: '🧪', cn: '管子' },
+  { o: 'c', r: 'ute', emoji: '🥰', cn: '可爱的' }, { o: 'm', r: 'ute', emoji: '🔇', cn: '静音' },
+]
+
+const WORD_ENTRIES_DIGRAPH = [
+  { o: 'sh', r: 'ip', emoji: '🚢', cn: '大船' }, { o: 'sh', r: 'op', emoji: '🏪', cn: '商店' },
+  { o: 'sh', r: 'eep', emoji: '🐑', cn: '绵羊' }, { o: 'ch', r: 'in', emoji: '🙂', cn: '下巴' },
+  { o: 'ch', r: 'op', emoji: '🔪', cn: '切' }, { o: 'th', r: 'in', emoji: '📏', cn: '瘦的' },
+  { o: 'f', r: 'eet', emoji: '🦶', cn: '双脚' }, { o: 'm', r: 'eet', emoji: '🤝', cn: '遇见' },
+  { o: 'm', r: 'oon', emoji: '🌙', cn: '月亮' }, { o: 's', r: 'oon', emoji: '⏳', cn: '很快' },
+  { o: 'b', r: 'ook', emoji: '📘', cn: '书本' }, { o: 'c', r: 'ook', emoji: '🍳', cn: '做饭' },
+  { o: 'c', r: 'ar', emoji: '🚗', cn: '小汽车' }, { o: 'p', r: 'ark', emoji: '🌳', cn: '公园' },
+]
 
 const WORD_ENTRIES = [
   // -at
@@ -247,7 +305,19 @@ const WORD_ENTRIES = [
   { o: 'h', r: 'ut', emoji: '🛖', cn: '小屋' },
 ]
 
-const WORD_MAP = Object.fromEntries(WORD_ENTRIES.map((e) => [`${e.o}${e.r}`, e]))
+const ALL_WORD_ENTRIES = computed(() =>
+  phonicsLevel.value === 'cvce' ? WORD_ENTRIES_CVCE : phonicsLevel.value === 'digraph' ? WORD_ENTRIES_DIGRAPH : WORD_ENTRIES,
+)
+const WORD_MAP = Object.fromEntries([...WORD_ENTRIES, ...WORD_ENTRIES_CVCE, ...WORD_ENTRIES_DIGRAPH].map((e) => [`${e.o}${e.r}`, e]))
+
+function switchPhonicsLevel(lv) {
+  phonicsLevel.value = lv
+  const list = ALL_WORD_ENTRIES.value
+  onset.value = list[0].o
+  rime.value = list[0].r
+  feedback.value = ''
+  if (mode.value === 'quiz') nextQuiz()
+}
 
 const mode = ref('free') // free | quiz
 const onset = ref('c')
@@ -291,7 +361,8 @@ function pickRime(r) {
 }
 
 function randomWord() {
-  const e = WORD_ENTRIES[Math.floor(Math.random() * WORD_ENTRIES.length)]
+  const list = ALL_WORD_ENTRIES.value
+  const e = list[Math.floor(Math.random() * list.length)]
   onset.value = e.o
   rime.value = e.r
   playClickSfx()
@@ -305,7 +376,8 @@ function switchMode(next) {
 }
 
 function nextQuiz() {
-  target.value = WORD_ENTRIES[Math.floor(Math.random() * WORD_ENTRIES.length)]
+  const list = ALL_WORD_ENTRIES.value
+  target.value = list[Math.floor(Math.random() * list.length)]
   feedback.value = ''
   playTarget()
 }

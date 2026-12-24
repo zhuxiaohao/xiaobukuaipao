@@ -10,7 +10,7 @@
  * - 写字表：题好好「二年级上册·写字表（2024 修订版，250 字）」按课排列，
  *   交叉核对百度文库「2025 年二上语文课后写字表」。注意网上仍有 2017 旧版（第 4 课玲玲的画）混传，未采用。
  * - 英语：人教新起点 2A 六单元词表（教习网 2026 版 Unit 1 My family … Unit 6 Happy Holidays）。
- * - 古诗：沿用 frontend/src/data/poemCatalog.js 的 g2_s1 六首（梅花/登鹳雀楼/望庐山瀑布/小儿垂钓/敕勒歌/夜宿山寺）。
+ * - 古诗：沿用 scripts/data/poemCatalog.js 的 g2_s1 六首（梅花/登鹳雀楼/望庐山瀑布/小儿垂钓/敕勒歌/夜宿山寺）。
  */
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

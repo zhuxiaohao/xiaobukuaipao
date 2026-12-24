@@ -783,7 +783,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     state.updatedAt = new Date().toISOString()
     invalidateHash()
     persist()
-    onAudit({ action: 'pipeline-publish', summary: `发布内容包：${pack.title}（${TERM_LABELS[pack.termId] || pack.termId}）` })
+    onAudit({ action: 'pipeline-publish', summary: `发布内容包：${pack.title}（${termMeta(pack.termId, getTerms()[pack.termId]).label || pack.termId}）` })
     return pack
   }
 

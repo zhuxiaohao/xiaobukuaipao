@@ -17,3 +17,6 @@ doc
 .env
 .env.*
 *.log
+codebase.md
+frontend-core*.md
+*.zip

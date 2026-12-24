@@ -143,7 +143,7 @@
             <div class="text-5xl">{{ quiz.correct >= 4 ? '🏆' : '🎉' }}</div>
             <h4 class="text-2xl font-extrabold text-stone-800">答对 {{ quiz.correct }} / {{ quiz.items.length }} 题！</h4>
             <div class="text-sm font-extrabold text-violet-700">
-              {{ quiz.reward > 0 ? `奖励 +${quiz.reward}⭐` : '再多练练就能拿星星哦！' }}
+              {{ quiz.reward > 0 ? `奖励 +${quiz.reward}⭐` : quiz.limitReached ? '今日该主题奖励已领满，练习真认真！' : '再多练练就能拿星星哦！' }}
               <span v-if="quiz.droppedCandy"> · 掉落 1 颗 🍬 英语糖果</span>
             </div>
             <button
@@ -163,7 +163,7 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } from '../data/englishBank.js'
-import { store, recordStat, rewardStars, rewardPetFromActivity, todayStr } from '../store/app.js'
+import { store, recordStat, rewardStars, rewardPetFromActivity, todayStr, ensureDailyExtra, addWrongQuestion, saveProfile } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 
@@ -260,6 +260,15 @@ function answerQuiz(opt) {
     playCorrectSound()
   } else {
     playWrongSound()
+    const item = qz.items[qz.idx]
+    const target = item.target
+    addWrongQuestion({
+      type: '英语单词',
+      subject: 'english',
+      prompt: `"${target.word}" 的意思是？`,
+      answer: `${target.emoji} ${target.cn}`,
+      options: item.options.map((o) => `${o.emoji} ${o.cn}`),
+    })
   }
   clearTimeout(quizTimer)
   quizTimer = setTimeout(() => {
@@ -268,24 +277,22 @@ function answerQuiz(opt) {
       qz.done = true
       // 防刷：0 分不给星星与糖果；每个主题每日最多领 2 次奖励
       const today = todayStr()
-      const p = store.profile
-      if (p) {
-        if (!p.dailyExtra) p.dailyExtra = { date: today }
-        if (p.dailyExtra.date !== today) p.dailyExtra = { date: today, monsters: 0, practice: false }
-        if (!p.dailyExtra.engVocabCounts) p.dailyExtra.engVocabCounts = {}
-      }
-      const used = Number(p?.dailyExtra?.engVocabCounts?.[activeCat.value]) || 0
+      const extra = ensureDailyExtra(store.profile)
+      const used = Number(extra?.engVocabCounts?.[activeCat.value]) || 0
       const stars = qz.correct > 0 && used < 2 ? qz.correct : 0
       qz.reward = stars
+      qz.limitReached = qz.correct > 0 && used >= 2
       qz.droppedCandy = false
       if (stars > 0) {
         const attemptNo = used + 1
-        if (p?.dailyExtra?.engVocabCounts) p.dailyExtra.engVocabCounts[activeCat.value] = attemptNo
+        if (extra?.engVocabCounts) extra.engVocabCounts[activeCat.value] = attemptNo
+        saveProfile()
         rewardStars(stars, 'english', {
           refKey: `eng_vocab_quiz:${activeCat.value}:${today}:${attemptNo}`,
           reason: `英语单词图卡小测（${qz.correct}/${qz.items.length}）`,
           skillTrack: 'english',
           skipPetExp: true,
+          skipFoodDrop: true,
         })
         if (qz.correct >= 3) {
           qz.droppedCandy = true
