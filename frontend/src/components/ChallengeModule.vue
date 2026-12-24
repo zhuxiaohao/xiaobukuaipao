@@ -247,6 +247,22 @@
           >
             🔊 听一听
           </button>
+          <div
+            v-if="currentQ.visual && parametricVisualComponents[currentQ.visual.component]"
+            class="mt-3 w-full max-w-lg"
+          >
+            <component
+              :is="parametricVisualComponents[currentQ.visual.component]"
+              :props-data="currentQ.visual.props"
+            />
+          </div>
+          <span
+            v-if="currentQ.difficultyLabel"
+            class="mt-2 inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border"
+            :class="currentQ.difficulty === 3 ? 'bg-rose-50 border-rose-200 text-rose-600' : currentQ.difficulty === 2 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'"
+          >
+            {{ currentQ.difficultyLabel }}
+          </span>
         </div>
 
         <!-- 选项 -->
@@ -296,6 +312,15 @@
           :class="feedbackClass"
         >
           {{ feedbackText }}
+        </div>
+        <div
+          v-if="answered && (currentQ.methodTip || currentQ.steps?.length)"
+          class="mt-2 bg-amber-50 border border-amber-200 rounded-2xl px-3 py-2 text-left text-xs text-stone-700 space-y-1"
+        >
+          <div v-if="currentQ.methodTip" class="font-bold text-amber-800">💡 {{ currentQ.methodTip }}</div>
+          <ol v-if="currentQ.steps?.length" class="list-decimal list-inside text-stone-600">
+            <li v-for="(s, i) in currentQ.steps" :key="i">{{ s }}</li>
+          </ol>
         </div>
       </div>
     </template>
@@ -385,6 +410,7 @@ import { ui, showToast, launchConfetti, switchTab } from '../store/ui.js'
 import { playCorrectSound, playComboSound, playWrongSound, playCelebrateSound, speak, stopSpeaking } from '../utils/audio.js'
 import { petInfo } from '../utils/game.js'
 import { getTextbookToc } from '../data/textbookToc.js'
+import { parametricVisualComponents } from './math-paper/visualRegistry.js'
 import { loadTermPoems } from '../data/poems/builtin.js'
 import {
   buildChallengeSubjects,
@@ -872,12 +898,14 @@ function choose(opt) {
     wrongList.value.push({ prompt: q.wrongPrompt || q.prompt, answer: q.answer })
     playWrongSound()
     recordStat(subj, false)
+    const extraNotes = [q.methodTip && `思路锦囊：${q.methodTip}`, q.steps?.length && `分步解析：${q.steps.map((s, i) => `${i + 1}. ${s}`).join(' ')}`].filter(Boolean)
     addWrongQuestion({
       type: q.type || '闯关错题',
       subject: subj,
       prompt: q.wrongPrompt || q.prompt,
       answer: q.answer,
       options: q.options,
+      ...(extraNotes.length ? { explanation: extraNotes.join('；') } : {}),
     })
   }
 }

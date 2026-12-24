@@ -3,7 +3,7 @@
 // DAG 层级：最底层（不依赖任何其他 store/* 模块）
 // =========================================================================
 import { reactive, computed } from 'vue'
-import { DEFAULT_CURRICULUM, DEFAULT_SHOP_ITEMS, GRADE_LABELS, buildTermOptions, getTermMeta } from '../data/curriculum.js'
+import { DEFAULT_CURRICULUM, EMPTY_CURRICULUM, DEFAULT_SHOP_ITEMS, GRADE_LABELS, buildTermOptions, getTermMeta } from '../data/curriculum.js'
 import * as pb from '../api/pb.js'
 import { mergeCurriculumWithOverlay, normalizeCustomCurriculumMap } from './profileUtils.js'
 import { getAudioBaseUrl } from '../utils/audio.js'
@@ -243,7 +243,7 @@ export const isCloudMode = computed(() => store.session?.mode === 'pocketbase')
 
 export const curriculum = computed(() => {
   const term = activeTerm.value
-  const base = store.remoteTerms?.[term] || DEFAULT_CURRICULUM[term] || DEFAULT_CURRICULUM.g1_s1
+  const base = store.remoteTerms?.[term] || DEFAULT_CURRICULUM[term] || EMPTY_CURRICULUM
   const custom = store.profile?.customCurriculum?.[term]
   return mergeCurriculumWithOverlay(base, custom)
 })

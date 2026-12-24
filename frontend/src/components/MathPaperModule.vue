@@ -11,12 +11,12 @@
             <div class="text-xs font-extrabold text-indigo-600">人教版小学数学（1~6 年级全册）· 平板触控专属</div>
             <h3 class="text-lg sm:text-xl font-extrabold text-indigo-950 mt-0.5">📝 交互试卷 · {{ currentTermLabel }}</h3>
             <p class="text-xs font-bold text-stone-500 mt-1">
-              {{ selectedTerm === 'g1_s1' ? '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' : '按人教版真实单元出题 · 分步解析 · 内置大按键键盘支持小数与负数' }}
+              {{ hasTermEngine(selectedTerm) ? '按人教版真实单元参数化出题 · 难度梯队 · 分步解析 · 内置大按键键盘支持小数与负数' : '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' }}
             </p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button
-              v-if="selectedTerm === 'g1_s1'"
+              v-if="!hasTermEngine(selectedTerm)"
               type="button"
               class="btn-bounce px-3 py-2 rounded-xl text-xs font-extrabold border-2"
               :class="showRuby ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
@@ -39,6 +39,22 @@
           >
             {{ t.label }}
           </button>
+        </div>
+
+        <!-- 单元专项题量档位（仅参数化引擎学期生效） -->
+        <div v-if="hasTermEngine(selectedTerm)" class="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-100">
+          <span class="text-[11px] font-extrabold text-indigo-700">单元题量：</span>
+          <button
+            v-for="p in PAPER_SIZE_PRESETS"
+            :key="p.id"
+            type="button"
+            class="btn-bounce px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+            :class="paperSizePreset === p.id ? 'bg-amber-400 text-amber-950 border-amber-500' : 'bg-white text-stone-500 border-stone-200 hover:border-amber-300'"
+            @click="paperSizePreset = p.id"
+          >
+            {{ p.label }}
+          </button>
+          <span class="text-[10px] font-bold text-stone-400">期中 16 题 · 期末 24 题自动组卷</span>
         </div>
       </div>
 
@@ -180,9 +196,17 @@
             🔊
           </button>
           <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 text-[11px] font-extrabold text-indigo-500">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-extrabold text-indigo-500">
               <span>第 {{ currentIndex + 1 }} / {{ questions.length }} 题</span>
               <span class="bg-indigo-50 px-2 py-0.5 rounded-full">第{{ currentQ.unit }}单元</span>
+              <span
+                v-if="currentQ.difficulty"
+                class="px-2 py-0.5 rounded-full"
+                :class="difficultyBadgeClass(currentQ.difficulty)"
+              >
+                {{ difficultyLabel(currentQ.difficulty) }}
+              </span>
+              <span v-if="currentQ.section" class="text-stone-400">{{ currentQ.section }}</span>
             </div>
             <h4 class="text-lg sm:text-xl font-extrabold text-stone-800 mt-1">
               <RubyText v-if="showRuby" :text="currentQ.title" />
@@ -191,28 +215,18 @@
           </div>
         </div>
 
-        <!-- 参数化图形展示区 -->
+        <!-- 参数化图形展示区（新引擎组件走 propsData 协议，旧组件保持 v-bind 兼容） -->
         <div v-if="currentQ.visual" class="bg-[#FAF6ED] border-2 border-amber-100 rounded-2xl p-3 sm:p-4">
-          <BraceEquationSVG
-            v-if="currentQ.visual.component === 'BraceEquationSVG'"
-            v-bind="currentQ.visual.props"
+          <component
+            v-if="parametricVisualComponents[currentQ.visual.component]"
+            :is="parametricVisualComponents[currentQ.visual.component]"
+            :props-data="currentQ.visual.props"
           />
-          <ClockSVG
-            v-else-if="currentQ.visual.component === 'ClockSVG'"
+          <component
+            v-else-if="legacyVisualComponents[currentQ.visual.component]"
+            :is="legacyVisualComponents[currentQ.visual.component]"
             v-bind="currentQ.visual.props"
-          />
-          <CounterSVG
-            v-else-if="currentQ.visual.component === 'CounterSVG'"
-            v-bind="currentQ.visual.props"
-          />
-          <NumberBondSVG
-            v-else-if="currentQ.visual.component === 'NumberBondSVG'"
-            v-bind="currentQ.visual.props"
-            :slot-values="getCurrentSlots()"
-          />
-          <IsometricCubesSVG
-            v-else-if="currentQ.visual.component === 'IsometricCubesSVG'"
-            v-bind="currentQ.visual.props"
+            :slot-values="currentQ.visual.component === 'NumberBondSVG' ? getCurrentSlots() : undefined"
           />
           <SceneVisuals
             v-else
@@ -224,7 +238,41 @@
         <!-- ==================== 交互区（按 kind 切换） ==================== -->
         <!-- 1. 槽位填空（内置大键盘输入，绝不唤起系统软键盘） -->
         <div v-if="currentQ.interaction.kind === 'slots'" class="space-y-4">
-          <div class="flex flex-wrap items-center justify-center gap-2.5">
+          <!-- 分数上下排布槽位 -->
+          <div
+            v-if="isFractionLayout"
+            class="flex items-center justify-center gap-3"
+          >
+            <div class="flex flex-col items-center gap-1">
+              <span v-if="currentQ.interaction.slotLabels?.[0]" class="text-[11px] font-bold text-stone-500">
+                {{ currentQ.interaction.slotLabels[0] }}
+              </span>
+              <button
+                type="button"
+                class="btn-bounce min-w-[76px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
+                :class="slotBtnClass(0)"
+                @click="activeSlotIdx = 0"
+              >
+                {{ getCurrentSlots()[0] || '?' }}
+              </button>
+              <div class="w-20 h-1 bg-stone-700 rounded-full my-0.5"></div>
+              <button
+                type="button"
+                class="btn-bounce min-w-[76px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
+                :class="slotBtnClass(1)"
+                @click="activeSlotIdx = 1"
+              >
+                {{ getCurrentSlots()[1] || '?' }}
+              </button>
+              <span v-if="currentQ.interaction.slotLabels?.[1]" class="text-[11px] font-bold text-stone-500">
+                {{ currentQ.interaction.slotLabels[1] }}
+              </span>
+            </div>
+            <span v-if="currentQ.interaction.unitSuffix" class="text-lg font-extrabold text-stone-500">
+              （{{ currentQ.interaction.unitSuffix }}）
+            </span>
+          </div>
+          <div v-else class="flex flex-wrap items-center justify-center gap-2.5">
             <template v-for="(slot, sIdx) in currentQ.interaction.slots" :key="slot.id">
               <span
                 v-if="slot.fixedValue !== undefined"
@@ -239,11 +287,7 @@
                 <button
                   type="button"
                   class="btn-bounce min-w-[60px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
-                  :class="
-                    activeSlotIdx === sIdx
-                      ? 'bg-amber-100 border-amber-500 text-amber-900 scale-105 shadow-sm'
-                      : 'bg-sky-50 border-sky-300 text-sky-900'
-                  "
+                  :class="slotBtnClass(sIdx)"
                   @click="activeSlotIdx = sIdx"
                 >
                   {{ getCurrentSlots()[sIdx] || (slot.placeholder || '?') }}
@@ -262,6 +306,7 @@
             @clear="onKeypadClear"
             @next-slot="focusNextSlot"
           />
+
         </div>
 
         <!-- 2. 大圆角选择题 -->
@@ -359,6 +404,20 @@
             @update:tens="setCounterVal($event, getCounterVal()[1])"
             @update:ones="setCounterVal(getCounterVal()[0], $event)"
           />
+        </div>
+
+        <!-- 「难点突破」折叠锦囊（纯文本插值，不剧透套路） -->
+        <div v-if="currentQ.methodTip" class="max-w-md mx-auto">
+          <button
+            type="button"
+            class="btn-bounce w-full px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-xs font-extrabold text-amber-800"
+            @click="showMethodTip = !showMethodTip"
+          >
+            {{ showMethodTip ? '💡 收起思路锦囊' : '💡 难点突破（看思路）' }}
+          </button>
+          <div v-if="showMethodTip" class="mt-2 px-4 py-3 rounded-2xl bg-amber-50/70 border-2 border-amber-100 text-xs font-bold text-amber-900 leading-relaxed">
+            {{ currentQ.methodTip }}
+          </div>
         </div>
 
         <!-- 上一题 / 下一题 -->
@@ -482,6 +541,9 @@
           <div class="text-xs font-bold text-stone-600 bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 leading-relaxed">
             💡 {{ r.q.explanation }}
           </div>
+          <ol v-if="r.q.steps?.length" class="list-decimal list-inside space-y-1 text-xs font-bold text-indigo-800 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
+            <li v-for="(step, sIdx) in r.q.steps" :key="sIdx">{{ step }}</li>
+          </ol>
         </div>
       </div>
     </template>
@@ -492,12 +554,9 @@
 import { ref, reactive, computed, watch } from 'vue'
 import SpriteDefs from './math-paper/SpriteDefs.vue'
 import RubyText from './math-paper/RubyText.vue'
-import ClockSVG from './math-paper/ClockSVG.vue'
-import BraceEquationSVG from './math-paper/BraceEquationSVG.vue'
 import CounterSVG from './math-paper/CounterSVG.vue'
-import NumberBondSVG from './math-paper/NumberBondSVG.vue'
-import IsometricCubesSVG from './math-paper/IsometricCubesSVG.vue'
 import SceneVisuals from './math-paper/SceneVisuals.vue'
+import { parametricVisualComponents, legacyVisualComponents } from './math-paper/visualRegistry.js'
 import MathKeypad from './math-paper/MathKeypad.vue'
 import MatchPairsBoard from './math-paper/MatchPairsBoard.vue'
 import {
@@ -512,6 +571,7 @@ import {
 } from '../utils/mathPaper.js'
 import {
   ALL_PAPER_TERMS,
+  hasTermEngine,
   getHigherTermUnits,
   getHigherTermModes,
   generateHigherPaper,
@@ -542,13 +602,34 @@ watch(
 )
 const showRuby = ref(true)
 const currentModeId = ref('u1')
+const showMethodTip = ref(false)
+const paperSizePreset = ref('standard')
+const PAPER_SIZE_PRESETS = [
+  { id: 'quick', label: '精简 6 题' },
+  { id: 'standard', label: '标准 10 题' },
+  { id: 'challenge', label: '冲A 15 题' },
+]
+
+function difficultyLabel(d) {
+  return d === 3 ? '🔥 冲A' : d === 2 ? '⭐ 变式' : '🌱 基础'
+}
+function difficultyBadgeClass(d) {
+  if (d === 3) return 'bg-rose-50 text-rose-700'
+  if (d === 2) return 'bg-amber-50 text-amber-700'
+  return 'bg-emerald-50 text-emerald-700'
+}
+function slotBtnClass(sIdx) {
+  return activeSlotIdx.value === sIdx
+    ? 'bg-amber-100 border-amber-500 text-amber-900 scale-105 shadow-sm'
+    : 'bg-sky-50 border-sky-300 text-sky-900'
+}
 
 const currentTermLabel = computed(() => ALL_PAPER_TERMS.find((t) => t.id === selectedTerm.value)?.label || '一年级上')
 const activeUnits = computed(() =>
-  selectedTerm.value === 'g1_s1' ? PAPER_UNITS : getHigherTermUnits(selectedTerm.value),
+  hasTermEngine(selectedTerm.value) ? getHigherTermUnits(selectedTerm.value) : PAPER_UNITS,
 )
 const activeModes = computed(() =>
-  selectedTerm.value === 'g1_s1' ? PAPER_MODES : getHigherTermModes(selectedTerm.value),
+  hasTermEngine(selectedTerm.value) ? getHigherTermModes(selectedTerm.value) : PAPER_MODES,
 )
 const paperTitle = ref('')
 const paperAttemptId = ref('')
@@ -563,6 +644,9 @@ const onlyWrongReview = ref(false)
 const isRetryWrongMode = ref(false)
 
 const currentQ = computed(() => questions.value[currentIndex.value] || null)
+const isFractionLayout = computed(() =>
+  currentQ.value?.interaction?.slotLayout === 'fraction' && (currentQ.value.interaction.slots?.length || 0) >= 2,
+)
 
 const paperMistakeCount = computed(() =>
   (store.profile?.wrongQuestions || []).filter((q) => q.subject === 'math').length,
@@ -627,9 +711,9 @@ function focusFirstEditableSlot(q) {
 
 function startPaper(modeId) {
   playClickSfx()
-  const paper = selectedTerm.value === 'g1_s1'
-    ? generatePaper(modeId)
-    : generateHigherPaper(selectedTerm.value, modeId)
+  const paper = hasTermEngine(selectedTerm.value)
+    ? generateHigherPaper(selectedTerm.value, modeId, { preset: paperSizePreset.value })
+    : generatePaper(modeId)
   currentModeId.value = modeId
   isRetryWrongMode.value = false
   paperTitle.value = paper.title
@@ -638,6 +722,7 @@ function startPaper(modeId) {
   for (const k of Object.keys(answers)) delete answers[k]
   for (const q of paper.questions) initQuestionAnswer(q)
   currentIndex.value = 0
+  showMethodTip.value = false
   focusFirstEditableSlot(paper.questions[0])
   phase.value = 'quiz'
 }
@@ -651,6 +736,7 @@ function retryWrongOnly() {
   for (const k of Object.keys(answers)) delete answers[k]
   for (const q of list) initQuestionAnswer(q)
   currentIndex.value = 0
+  showMethodTip.value = false
   focusFirstEditableSlot(list[0])
   phase.value = 'quiz'
 }
@@ -658,6 +744,7 @@ function retryWrongOnly() {
 function goTo(idx) {
   if (idx < 0 || idx >= questions.value.length) return
   currentIndex.value = idx
+  showMethodTip.value = false
   focusFirstEditableSlot(questions.value[idx])
 }
 
@@ -712,14 +799,19 @@ function onKeypadInput(ch) {
     activeSlotIdx.value = idx
   }
   const slot = slots[idx]
-  if (['+', '-', '>', '<', '='].includes(ch) && q.interaction.keyboardType !== 'decimal') {
+  const kt = q.interaction.keyboardType || 'digits'
+  if (['+', '-', '>', '<', '='].includes(ch) && !['decimal', 'fraction', 'time'].includes(kt)) {
     arr[idx] = ch
-  } else if (q.interaction.keyboardType === 'decimal') {
+  } else if (['decimal', 'fraction', 'time'].includes(kt)) {
     const cur = String(arr[idx] || '')
     if (ch === '-') {
       arr[idx] = cur.startsWith('-') ? cur.slice(1) : `-${cur}`
-    } else if (ch === '.') {
+    } else if (ch === '.' && kt === 'decimal') {
       arr[idx] = cur.includes('.') ? cur : `${cur || '0'}.`
+    } else if (ch === '/' && kt === 'fraction') {
+      arr[idx] = cur.includes('/') ? cur : `${cur || '0'}/`
+    } else if (ch === ':' && kt === 'time') {
+      arr[idx] = cur.includes(':') ? cur : `${cur || '0'}:`
     } else {
       arr[idx] = cur.length >= 8 ? ch : cur + ch
     }
@@ -733,7 +825,7 @@ function onKeypadInput(ch) {
   playClickSfx()
 
   // 自动跳转下一个空位（仅当填了运算符或比大小）
-  if (q.interaction.keyboardType !== 'decimal' && (slot.slotType === 'operator' || ['+', '-', '>', '<', '='].includes(ch))) {
+  if (!['decimal', 'fraction', 'time'].includes(q.interaction.keyboardType) && (slot.slotType === 'operator' || ['+', '-', '>', '<', '='].includes(ch))) {
     const nextIdx = slots.findIndex((s, i) => i > idx && s.fixedValue === undefined)
     if (nextIdx >= 0) activeSlotIdx.value = nextIdx
   }

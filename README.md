@@ -33,7 +33,7 @@ npx repomix --style markdown --output codebase.md --ignore "backend/audio/**,**/
 | 英语岛 | 听音选图（防瞎蒙锁定 + 中文提示开关）；自然拼读 + 跟读录音回放 |
 | 成长宝库 | 错题怪兽（答对 +4⭐ 消灭）；**错题「🗣️ 讲思路」录音（+3⭐，家长后台可回放、可导出/导入备份迁移）**；积分商城（兑换 + 记录） |
 | 专注时刻 | 5/10/15/20/30 分钟专注计时（切后台不漂移）+ 结束复盘「今天学会了什么」（写复盘 +5⭐ / 跳过 +3⭐） |
-| 综合学习中心 | `StudyHub`（学科入口聚合）、`ExploreModule`（探索馆）、`GrowthCenter`（成长中心）、`MathPaperModule` / `MathInteractive` / `MathBrainModule`（数学互动卷与思维训练）、`PinyinLab` / `PhonicsLab` / `ChineseFunModule`（拼读与趣味语文）、`EnglishDialogModule` / `EnglishVocabBank`（情景对话与词库）、全年级 116 首古诗 |
+| 综合学习中心 | `StudyHub`（学科入口聚合）、`ExploreModule`（探索馆）、`GrowthCenter`（成长中心）、`MathPaperModule` / `MathInteractive` / `MathBrainModule`（数学互动卷与思维训练）、`PinyinLab` / `PhonicsLab` / `ChineseFunModule`（拼读与趣味语文）、`EnglishDialogModule` / `EnglishVocabBank`（情景对话与词库）、全年级 116 首古诗；其中 `MathPaperModule` 与 `ChallengeModule`（闯关乐园 · 数学关卡）均已接入 **参数化数学出题引擎**（`frontend/src/utils/math-engine/`，人教版 2024/2025 审定 1~6 年级上下册全 12 学期 319 个原创模板、8 个全自绘 SVG 组件、单元/期中/期末卷与 6/10/15 题档位、难度徽章、思路锦囊与分步解析、同卷零重复指纹，闯关地图 190 个数学关卡，方案见 `doc/闯关乐园参数化引擎接入与题库统计方案.md`，`npm run test:math` 覆盖 63,800 题次模糊校验） |
 | 家长后台 | 乘法锁；学情看板（7 天打卡、各科正确率、薄弱点标签）；去 JSON 化极简题库录入；自定义商城；护眼时长；服务器配置；JSON 备份/恢复；退出登录 |
 | 数据管理后台 | 独立 Web 后台（`/admin/`，默认密码 `admin123`）：学段题库编辑（语文单元/古诗/英语词汇/拼读）、重复项校验、保存即发布、音频覆盖率与一键生成、导入导出、恢复初始版本、操作日志 |
 | 全局体验 | 账号登录/注册/游客体验；年级学期切换（g1_s1 / g1_s2 / g2_s1）；护眼倒计时硬锁屏；一键静音；三科打卡气泡；离线/同步状态徽章；PWA 离线缓存 |

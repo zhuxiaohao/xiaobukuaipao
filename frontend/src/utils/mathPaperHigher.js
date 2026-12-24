@@ -3,7 +3,22 @@
 // - 100% 原创自制题库 + 参数化随机出题（零版权风险、零外链依赖）
 // - 每个单元内置 2~3 种不同题型变体（计算、概念辨析、逆向填空、生活应用题）
 // - 生成一套试卷时优先覆盖不同变体，保证每次练习丰富不单调
+// - 下册已注册学期自动路由至参数化引擎；设 USE_PARAMETRIC_ENGINE = false 可一键回滚
 // =========================================================================
+import {
+  hasTermEngine,
+  getEngineUnits,
+  getEngineModes,
+  generateEnginePaper,
+} from './math-engine/index.js'
+
+/** 一键回滚开关：false 时回退旧版题库，不影响掌握度与错题本 */
+export const USE_PARAMETRIC_ENGINE = true
+export { hasTermEngine }
+
+function useEngine(termId) {
+  return USE_PARAMETRIC_ENGINE && hasTermEngine(termId)
+}
 
 export const ALL_PAPER_TERMS = [
   { id: 'g1_s1', label: '一年级上', grade: 1, sem: 1 },
@@ -896,10 +911,12 @@ export const HIGHER_TERM_CONFIGS = {
 }
 
 export function getHigherTermUnits(termId) {
+  if (useEngine(termId)) return getEngineUnits(termId)
   return HIGHER_TERM_CONFIGS[termId]?.units || []
 }
 
 export function getHigherTermModes(termId) {
+  if (useEngine(termId)) return getEngineModes(termId)
   const cfg = HIGHER_TERM_CONFIGS[termId]
   if (!cfg) return []
   const midUnits = cfg.units.slice(0, Math.ceil(cfg.units.length / 2)).map((u) => u.unit)
@@ -910,7 +927,11 @@ export function getHigherTermModes(termId) {
   ]
 }
 
-export function generateHigherPaper(termId, modeId, rng = Math.random) {
+export function generateHigherPaper(termId, modeId, options = Math.random) {
+  if (useEngine(termId)) {
+    return generateEnginePaper(termId, modeId, options)
+  }
+  const rng = typeof options === 'function' ? options : Math.random
   const cfg = HIGHER_TERM_CONFIGS[termId]
   if (!cfg) return { modeId, title: '数学练习', questions: [] }
 

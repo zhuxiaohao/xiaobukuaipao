@@ -2,7 +2,9 @@
 // 闯关小游戏：纯函数（教材目录 → 关卡，关卡 → 题目）
 // - 不依赖 Vue / store，可直接用 node 做数据校验
 // - 关卡结构完全由 textbookToc 决定；curriculum 只提供出题素材
+// - 数学关卡优先由参数化引擎出题（engineChallengeAdapter），未映射时回退 MATH_GENS
 // =========================================================================
+import { buildEngineChallengeQuestions } from './engineChallengeAdapter.js'
 
 // -------------------------------------------------------------------------
 // 基础工具
@@ -219,8 +221,11 @@ export function buildChallengeSubjects(cur, toc, termId) {
     itemId: ch.id,
     subject: 'math',
     title: ch.title,
+    subtitle: ch.subtitle || '',
     kind: ch.kind || 'math_game',
     groupTitle: ch.group || '',
+    templateIds: Array.isArray(ch.templateIds) ? ch.templateIds : undefined,
+    termId,
     playable: true,
     placeholder: false,
   }))
@@ -314,7 +319,7 @@ export function buildLevelQuestions(level, cur) {
     case 'chinese':
       return level.kind === 'pinyin' ? buildPinyinQuestions(level) : buildChineseQuestions(level)
     case 'math':
-      return buildMathQuestions(level)
+      return buildEngineChallengeQuestions(level, level.termId) || buildMathQuestions(level)
     case 'english':
       return buildEnglishQuestions(level, cur)
     case 'poem':

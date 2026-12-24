@@ -365,7 +365,7 @@ npm run dev:admin     # 管理后台 5174
 
 | 现象 | 处理 |
 | --- | --- |
-| 启动日志提示「正在使用默认密码 admin123」 | 设置 `XIAOBU_ADMIN_PASSWORD` 后重启 |
+| 启动日志提示「正在使用默认密码 admin123 c39054e28f4c1b21」 | 设置 `XIAOBU_ADMIN_PASSWORD` 后重启 |
 | `docker compose up` 后访问域名证书失败 | 检查域名 A 记录、80/443 是否放行；Caddy 日志 `docker compose logs caddy` |
 | 8787 端口被占用 | 修改 `docker-compose.yml` 的端口映射或 `.env` 中的 `PORT`（同时改反代目标） |
 | 每日一练日期不对 / 凌晨才生成 | 确认 `TZ=Asia/Shanghai` 已生效：`docker compose exec backend date` |

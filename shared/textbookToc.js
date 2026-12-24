@@ -11,7 +11,9 @@
 //   英语：unit 单元 | revision 复习关（from 列出混合的单元 id）
 // =========================================================================
 
-export const TEXTBOOK_TOC = {
+import { ENGINE_CHALLENGE_TOC } from './engineChallengeToc.js'
+
+const BASE_TEXTBOOK_TOC = {
   g1_s1: {
     chinese: {
       groups: [
@@ -436,6 +438,9 @@ export const TEXTBOOK_TOC = {
     },
   },
 }
+
+// 合并参数化引擎关卡目录（g2_s2 ~ g6_s2），与人工核对的旧 3 册目录保持同一接口
+export const TEXTBOOK_TOC = { ...BASE_TEXTBOOK_TOC, ...ENGINE_CHALLENGE_TOC }
 
 export function getTextbookToc(termId) {
   return TEXTBOOK_TOC[termId] || null

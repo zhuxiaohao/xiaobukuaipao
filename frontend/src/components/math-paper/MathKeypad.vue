@@ -25,6 +25,40 @@
       </button>
     </div>
 
+    <div v-else-if="keyboardType === 'fraction'" class="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        class="btn-bounce h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 text-2xl font-extrabold text-amber-900"
+        @click="$emit('input', '/')"
+      >
+        / 分数线
+      </button>
+      <button
+        type="button"
+        class="btn-bounce h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 text-2xl font-extrabold text-amber-900"
+        @click="$emit('input', '-')"
+      >
+        − 负号
+      </button>
+    </div>
+
+    <div v-else-if="keyboardType === 'time'" class="grid grid-cols-2 gap-2.5">
+      <button
+        type="button"
+        class="btn-bounce h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 text-2xl font-extrabold text-amber-900"
+        @click="$emit('input', ':')"
+      >
+        : 时/分
+      </button>
+      <button
+        type="button"
+        class="btn-bounce h-14 rounded-2xl bg-amber-100 border-2 border-amber-300 text-2xl font-extrabold text-amber-900"
+        @click="$emit('input', '-')"
+      >
+        − 负号
+      </button>
+    </div>
+
     <div v-else-if="keyboardType === 'decimal'" class="grid grid-cols-2 gap-2.5">
       <button
         type="button"
@@ -84,7 +118,7 @@
 
 <script setup>
 defineProps({
-  keyboardType: { type: String, default: 'digits' }, // digits | compare | math_full | decimal
+  keyboardType: { type: String, default: 'digits' }, // digits | compare | math_full | decimal | fraction | time
 })
 defineEmits(['input', 'backspace', 'clear', 'next-slot'])
 </script>

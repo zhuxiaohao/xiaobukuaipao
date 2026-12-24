@@ -1232,19 +1232,53 @@ export function gradeQuestion(question, userVal) {
 
   if (kind === 'slots') {
     const slots = question.interaction.slots || []
+    const mode = question.answer?.matchMode || 'exact'
     const actual = slots.map((s, idx) => {
       if (s.fixedValue !== undefined) return normalizeToken(s.fixedValue)
       return normalizeToken(Array.isArray(userVal) ? userVal[idx] : '')
     })
+    const editableOnly = slots
+      .map((s, idx) => (s.fixedValue !== undefined ? null : actual[idx]))
+      .filter((v) => v !== null)
+
     return validSets.some((set) => {
-      if (set.length === actual.length) {
-        return set.every((v, i) => normalizeToken(v) === actual[i])
+      const cand = set.length === actual.length ? actual : editableOnly
+      if (cand.length !== set.length) return false
+      const target = set.map(normalizeToken)
+      if (mode === 'numeric') {
+        const tol = question.answer?.tolerance ?? 1e-6
+        return target.every((v, i) => {
+          const a = Number(v)
+          const b = Number(cand[i])
+          return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol
+        })
       }
-      // 兼容只存了可填槽位答案的写法
-      const editableOnly = slots
-        .map((s, idx) => (s.fixedValue !== undefined ? null : actual[idx]))
-        .filter((v) => v !== null)
-      return set.length === editableOnly.length && set.every((v, i) => normalizeToken(v) === editableOnly[i])
+      if (mode === 'fraction_equiv') {
+        const parse = (arr) => {
+          if (arr.length === 2) return [Number(arr[0]), Number(arr[1])]
+          const m = /^\s*(-?\d+)\s*\/\s*(-?\d+)\s*$/.exec(String(arr[0] ?? ''))
+          return m ? [Number(m[1]), Number(m[2])] : null
+        }
+        const tn = parse(target)
+        const an = parse(cand)
+        if (!tn || !an || tn[1] <= 0 || an[1] <= 0) return false
+        if (!Number.isInteger(tn[0]) || !Number.isInteger(tn[1]) || !Number.isInteger(an[0]) || !Number.isInteger(an[1])) return false
+        if (question.answer?.requireReduced) {
+          const g = (x, y) => {
+            x = Math.abs(x); y = Math.abs(y)
+            while (y) { const t = x % y; x = y; y = t }
+            return x || 1
+          }
+          if (g(an[0], an[1]) !== 1) return false
+        }
+        return tn[0] * an[1] === an[0] * tn[1]
+      }
+      if (mode === 'unordered_set') {
+        const a = cand.slice().sort()
+        const b = target.slice().sort()
+        return a.length === b.length && a.every((v, i) => v === b[i])
+      }
+      return target.every((v, i) => v === cand[i])
     })
   }
 
@@ -1268,8 +1302,13 @@ export function formatUserAnswer(question, userVal) {
   }
   if (kind === 'slots') {
     const arr = Array.isArray(userVal) ? userVal : []
-    const text = arr.map((v) => (v === '' || v === undefined ? '□' : v)).join(' ')
-    return text.trim() || '未作答'
+    const inter = question.interaction || {}
+    const vals = arr.map((v) => (v === '' || v === undefined || v === null ? '□' : String(v)))
+    if (inter.slotLayout === 'fraction' && vals.length >= 2) return `${vals[0]}/${vals[1]}`
+    if (inter.slotLabels?.length) {
+      return vals.map((v, i) => (inter.slotLabels[i] ? `${inter.slotLabels[i]} ${v}` : v)).join(' · ')
+    }
+    return vals.join(' ').trim() || '未作答'
   }
   if (kind === 'counter_build') {
     const arr = Array.isArray(userVal) ? userVal : [0, 0]
@@ -1316,6 +1355,13 @@ export function formatCorrectAnswer(question) {
     }
     return `从左数第 ${idx + 1} 颗`
   }
+  if (kind === 'slots') {
+    const inter = question.interaction || {}
+    if (inter.slotLayout === 'fraction' && first.length >= 2) return `${first[0]}/${first[1]}`
+    if (inter.slotLabels?.length) {
+      return first.map((v, i) => (inter.slotLabels[i] ? `${inter.slotLabels[i]} ${v}` : v)).join(' · ')
+    }
+  }
   return first.join(' ')
 }
 
@@ -1328,12 +1374,20 @@ export function toWrongQuestionEntry(q) {
   const answer = formatCorrectAnswer(q)
   const prompt = (q?.ttsText && q.ttsText.length > (q.title || '').length ? q.ttsText : q?.title) || '数学互动卷错题'
   const kind = q?.interaction?.kind
+  let explanation = q?.explanation || ''
+  const extraNotes = []
+  if (q?.methodTip) extraNotes.push(`思路锦囊：${q.methodTip}`)
+  if (Array.isArray(q?.steps) && q.steps.length) {
+    extraNotes.push(`分步解析：${q.steps.map((s, i) => `${i + 1}. ${s}`).join(' ')}`)
+  }
+  if (extraNotes.length) explanation = `${explanation}\n${extraNotes.join('\n')}`.trim()
+
   const base = {
     type: '数学互动卷',
     subject: 'math',
     prompt,
     answer,
-    explanation: q?.explanation || '',
+    explanation,
   }
 
   if (kind === 'choice' && Array.isArray(q.interaction?.options) && q.interaction.options.length >= 2) {
