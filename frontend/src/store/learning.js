@@ -1,0 +1,145 @@
+// =========================================================================
+// store/learning.js —— 学习统计、闯关结果、知识探索、互动卷与错题记录
+// DAG 层级：依赖 store/state.js、store/sync.js、store/ledger.js、store/gamification.js
+// =========================================================================
+import { playCelebrateSound } from '../utils/audio.js'
+import { levelReward } from '../utils/challenge.js'
+import { showToast, launchConfetti } from './ui.js'
+import { store, todayStr } from './state.js'
+import { saveProfile } from './sync.js'
+import { rewardStars } from './ledger.js'
+import { checkBadges } from './gamification.js'
+
+export function recordStat(subject, isRight) {
+  const p = store.profile
+  if (!p) return
+  if (!p.stats) p.stats = {}
+  if (!p.stats[subject]) p.stats[subject] = { right: 0, total: 0 }
+  p.stats[subject].total++
+  if (isRight) p.stats[subject].right++
+
+  const today = todayStr()
+  if (!p.dailyRecords) p.dailyRecords = {}
+  if (!p.dailyRecords[today]) p.dailyRecords[today] = {}
+  const day = p.dailyRecords[today]
+  if (!day[subject]) day[subject] = { correct_count: 0, wrong_count: 0 }
+  if (isRight) day[subject].correct_count++
+  else day[subject].wrong_count++
+  const dates = Object.keys(p.dailyRecords).sort()
+  while (dates.length > 14) delete p.dailyRecords[dates.shift()]
+
+  checkBadges()
+  saveProfile()
+}
+
+export function recordChallengeResult(levelKey, { stars = 0, correct = 0, total = 0 } = {}) {
+  const p = store.profile
+  if (!p || !levelKey) return { stars: 0, gainedStars: 0, improved: false }
+  if (!p.challengeProgress || typeof p.challengeProgress !== 'object') p.challengeProgress = {}
+  const prev = p.challengeProgress[levelKey] || { stars: 0, best: 0, total: 0, attempts: 0, clearedAt: '' }
+  const prevStars = Math.max(0, Math.min(3, Number(prev.stars) || 0))
+  const nextStars = Math.max(prevStars, Math.max(0, Math.min(3, Number(stars) || 0)))
+  const gained = levelReward(nextStars) - levelReward(prevStars)
+  p.challengeProgress[levelKey] = {
+    stars: nextStars,
+    best: Math.max(Number(prev.best) || 0, Number(correct) || 0),
+    total: Math.max(Number(prev.total) || 0, Number(total) || 0),
+    attempts: (Number(prev.attempts) || 0) + 1,
+    clearedAt: nextStars >= 1 ? prev.clearedAt || todayStr() : prev.clearedAt || '',
+  }
+  if (gained > 0) {
+    const parts = String(levelKey).split('::')
+    const rawSubj = parts[0] === 'extra_poem' ? 'poem' : parts[1] || ''
+    const skillTrack = rawSubj === 'math' ? 'math' : rawSubj === 'english' ? 'english' : 'language'
+    const subjLabel = rawSubj === 'math' ? '数学' : rawSubj === 'english' ? '英语' : rawSubj === 'poem' ? '古诗' : '语文'
+    const itemName = parts[2] || ''
+    rewardStars(gained, null, {
+      refKey: `challenge:${levelKey}:${nextStars}`,
+      reason: `课程冒险${subjLabel}关${itemName ? `·${itemName}` : ''}（${nextStars}★）`,
+      skillTrack,
+    })
+  } else {
+    checkBadges()
+    saveProfile()
+  }
+  return { stars: nextStars, gainedStars: gained > 0 ? gained : 0, improved: nextStars > prevStars }
+}
+
+export function completeExploreItem(item) {
+  const p = store.profile
+  if (!p || !item?.id) return { ok: false, duplicate: false }
+  const refKey = `explore:${item.id}`
+  if (!Array.isArray(p.exploreDone)) p.exploreDone = []
+  const alreadyDone = p.exploreDone.includes(item.id)
+  if (!alreadyDone) p.exploreDone.push(item.id)
+  const reward = Number(item.rewardStars) || 3
+  const granted = rewardStars(reward, null, {
+    refKey,
+    reason: `知识探索：${item.title}`,
+    skillTrack: item.skillTrack || 'science',
+  })
+  if (granted) {
+    playCelebrateSound()
+    launchConfetti()
+    showToast(`🧭 探索完成！获得 +${reward}⭐`)
+  }
+  saveProfile()
+  return { ok: true, duplicate: alreadyDone || !granted, reward: granted ? reward : 0 }
+}
+
+export function toggleExploreFavorite(itemId) {
+  const p = store.profile
+  if (!p || !itemId) return false
+  if (!Array.isArray(p.exploreFavorites)) p.exploreFavorites = []
+  const idx = p.exploreFavorites.indexOf(itemId)
+  if (idx >= 0) {
+    p.exploreFavorites.splice(idx, 1)
+    saveProfile()
+    return false
+  }
+  p.exploreFavorites.push(itemId)
+  saveProfile()
+  return true
+}
+
+export function recordMathPaperResult(modeId, pct, stars = 0, totalQuestions = 0) {
+  const p = store.profile
+  if (!p || !modeId) return
+  if (!p.mathPaperMastery || typeof p.mathPaperMastery !== 'object') p.mathPaperMastery = {}
+  const prev = p.mathPaperMastery[modeId] || { bestPct: 0, bestStars: 0, attempts: 0, lastAt: '' }
+  p.mathPaperMastery[modeId] = {
+    bestPct: Math.max(Number(prev.bestPct) || 0, Math.max(0, Math.min(100, Number(pct) || 0))),
+    bestStars: Math.max(Number(prev.bestStars) || 0, Math.max(0, Math.min(3, Number(stars) || 0))),
+    attempts: (Number(prev.attempts) || 0) + 1,
+    lastPct: Math.max(0, Math.min(100, Number(pct) || 0)),
+    lastTotal: Number(totalQuestions) || 0,
+    lastAt: new Date().toISOString(),
+  }
+  saveProfile()
+}
+
+export function addWrongQuestion(item) {
+  const p = store.profile
+  if (!p) return
+  if (!p.wrongQuestions) p.wrongQuestions = []
+  const today = todayStr()
+  const type = item.type || '错题'
+  const subject = item.subject || (type.includes('数学') ? 'math' : type.includes('英语') ? 'english' : 'chinese')
+  const existing = p.wrongQuestions.find((q) => q.prompt === item.prompt && q.answer === item.answer)
+  if (existing) {
+    existing.wrongCount = (existing.wrongCount || 1) + 1
+    existing.lastWrongAt = today
+    existing.review = { stage: 0, interval: 0, dueDate: today, mastered: false }
+    saveProfile()
+    return
+  }
+  p.wrongQuestions.unshift({
+    id: Date.now() + Math.random(),
+    createdAt: today,
+    wrongCount: 1,
+    ...item,
+    subject,
+    review: { stage: 0, interval: 0, dueDate: today, mastered: false },
+  })
+  saveProfile()
+}

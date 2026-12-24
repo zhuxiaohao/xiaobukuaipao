@@ -1,0 +1,320 @@
+<template>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+    <div class="bg-white border-4 border-rose-200 rounded-3xl p-5 shadow-sm space-y-4">
+      <!-- 单元选择 -->
+      <div v-if="unitFilterOptions.length > 2" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button
+          v-for="u in unitFilterOptions"
+          :key="u.id"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          :class="selectedUnitId === u.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
+          @click="selectDictationUnit(u.id)"
+        >
+          {{ u.short }}
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center justify-between">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-extrabold text-rose-700 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-200">
+            {{ dictationBadge }}
+          </span>
+          <button
+            v-if="hasDictationWords && !dictationWrongOnly"
+            type="button"
+            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
+            :class="dictationMode === 'word' ? 'border-sky-500 bg-sky-500 text-white' : 'border-sky-300 bg-sky-50 text-sky-800'"
+            @click="toggleDictationMode"
+          >
+            {{ dictationMode === 'word' ? '📖 词语听写' : '✏️ 单字听写' }}
+          </button>
+          <button
+            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
+            :class="dictationWrongOnly ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-300 bg-amber-50 text-amber-800'"
+            @click="toggleDictationWrongOnly"
+          >
+            🎯 只听写错词
+          </button>
+        </div>
+        <div class="flex items-center gap-1 text-xs font-bold text-stone-600">
+          <button
+            v-for="s in [3, 5, 8]"
+            :key="s"
+            class="px-2 py-1 rounded-lg border"
+            :class="dictationIntervalSec === s ? 'border-rose-500 bg-rose-500 text-white' : 'border-rose-200 bg-white text-rose-700'"
+            @click="dictationIntervalSec = s"
+          >
+            {{ s }}秒
+          </button>
+        </div>
+      </div>
+
+      <div v-if="dictationPages > 1" class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-stone-600">
+        <button
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40"
+          :disabled="dictationPageIdx === 0"
+          @click="changeDictationPage(-1)"
+        >
+          ⬅️ 上一组
+        </button>
+        <span>第 {{ dictationPageIdx + 1 }} / {{ dictationPages }} 组（每组 {{ DICTATION_GROUP_SIZE }} 个）</span>
+        <button
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40"
+          :disabled="dictationPageIdx >= dictationPages - 1"
+          @click="changeDictationPage(1)"
+        >
+          下一组 ➡️
+        </button>
+      </div>
+
+      <div class="bg-orange-50/80 border-2 border-orange-200 rounded-2xl p-5 text-center">
+        <div class="text-sm font-bold text-orange-600">{{ dictationProgressText }}</div>
+        <div class="text-6xl my-3">{{ dictationPlaying ? '🔊' : '🎧' }}</div>
+        <div class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2">
+        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm" @click="stepDictationWord(-1)">
+          ⬅️ 上词
+        </button>
+        <button
+          class="col-span-2 btn-bounce bg-rose-500 text-white font-extrabold py-3 rounded-2xl shadow-sm text-base"
+          @click="toggleDictationPlay"
+        >
+          {{ dictationPlaying ? '⏸️ 暂停' : '▶️ 开始报' }}
+        </button>
+        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm" @click="stepDictationWord(1)">
+          下词 ➡️
+        </button>
+      </div>
+    </div>
+
+    <!-- 右侧：纸面自查批改卡片 -->
+    <div class="bg-white border-4 border-orange-200 rounded-3xl p-5 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-extrabold text-stone-800 text-sm">📝 纸面自查批改（点错自动入错题怪兽）</h4>
+        <button
+          class="text-xs font-bold bg-rose-50 text-rose-600 px-3 py-1 rounded-xl border border-rose-200"
+          @click="showAnswers = !showAnswers"
+        >
+          {{ showAnswers ? '🙈 隐藏答案' : '👁️ 显示答案' }}
+        </button>
+      </div>
+
+      <div v-show="showAnswers" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+        <div
+          v-for="(w, i) in dictationWords"
+          :key="w + '-' + i"
+          class="flex items-center justify-between bg-rose-50/70 border border-rose-200 px-3 py-2 rounded-2xl"
+        >
+          <button class="font-extrabold text-stone-800 text-base" @click="speak(w, 'zh-CN', 0.8, `dict_${w}`)">
+            {{ i + 1 }}. {{ w }} 🔊
+          </button>
+          <div class="flex gap-1.5">
+            <template v-if="!marked[w]">
+              <button
+                class="btn-bounce bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl"
+                @click="markDictationWord(w, true)"
+              >
+                ✅ 对了
+              </button>
+              <button
+                class="btn-bounce bg-rose-100 text-rose-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl"
+                @click="markDictationWord(w, false)"
+              >
+                ❌ 错了
+              </button>
+            </template>
+            <span v-else-if="marked[w] === 'right'" class="text-xs font-extrabold text-emerald-600">✅ 已掌握</span>
+            <span v-else class="text-xs font-extrabold text-rose-500">👾 已入错题</span>
+          </div>
+        </div>
+      </div>
+      <div v-show="!showAnswers" class="py-10 text-center text-stone-400 text-xs font-bold">
+        听写完成后，点击右上角“显示答案”逐词核对 ✅ / ❌
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, computed, onBeforeUnmount, onDeactivated } from 'vue'
+import { pinyin } from 'pinyin-pro'
+import { curriculum, store, gradeLabel, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
+import { buildChineseUnits } from '../../data/curriculum.js'
+import { showToast } from '../../store/ui.js'
+import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
+
+const DICTATION_GROUP_SIZE = 10
+const chineseUnits = computed(() => buildChineseUnits(curriculum.value, gradeLabel.value))
+const selectedUnitId = ref('all')
+const unitFilterOptions = computed(() => [
+  { id: 'all', short: '全部' },
+  ...chineseUnits.value.map((u) => ({ id: u.id, short: u.title.split('·')[0].trim() })),
+])
+const selectedUnit = computed(() => chineseUnits.value.find((u) => u.id === selectedUnitId.value) || null)
+const currentUnitLabel = computed(() => selectedUnit.value?.title || gradeLabel.value)
+
+const wrongSnapshot = ref([])
+const dictationWrongOnly = ref(false)
+const dictationMode = ref('char')
+const dictationPageIdx = ref(0)
+const unitWordsList = computed(() => {
+  if (selectedUnit.value) return selectedUnit.value.words || []
+  return [...new Set(chineseUnits.value.flatMap((u) => u.words || []))]
+})
+const hasDictationWords = computed(() => unitWordsList.value.length > 0)
+const dictationPool = computed(() => {
+  if (dictationWrongOnly.value) return wrongSnapshot.value
+  if (dictationMode.value === 'word' && hasDictationWords.value) return unitWordsList.value
+  if (selectedUnit.value) return selectedUnit.value.chars
+  return chineseUnits.value.flatMap((u) => u.chars)
+})
+const dictationPages = computed(() => Math.max(1, Math.ceil(dictationPool.value.length / DICTATION_GROUP_SIZE)))
+const dictationWords = computed(() => {
+  const page = Math.min(dictationPageIdx.value, dictationPages.value - 1)
+  return dictationPool.value.slice(page * DICTATION_GROUP_SIZE, (page + 1) * DICTATION_GROUP_SIZE)
+})
+const dictationIdx = ref(0)
+const dictationIntervalSec = ref(5)
+const dictationPlaying = ref(false)
+const dictationHint = ref('点击“开始报”，孩子在纸上写完后在右侧自查')
+const showAnswers = ref(false)
+const marked = reactive({})
+let dictationTimer = null
+
+const dictationBadge = computed(() =>
+  dictationWrongOnly.value
+    ? `错词本 (${dictationPool.value.length}个)`
+    : `${currentUnitLabel.value} (${dictationPool.value.length}${dictationMode.value === 'word' && hasDictationWords.value ? '词' : '字'})`,
+)
+
+const dictationProgressText = computed(() => {
+  const total = dictationWords.value.length
+  if (!total) return '暂无可听写内容'
+  const scope = dictationWrongOnly.value ? '错词本 · ' : selectedUnit.value ? '' : `${currentUnitLabel.value} · `
+  const group = dictationPages.value > 1 ? `第 ${dictationPageIdx.value + 1} 组 · ` : ''
+  return `${scope}${group}第 ${Math.min(dictationIdx.value + 1, total)} / ${total} 个`
+})
+
+function resetDictationProgress() {
+  stopDictationPlay()
+  dictationIdx.value = 0
+  Object.keys(marked).forEach((k) => delete marked[k])
+}
+
+function toggleDictationMode() {
+  dictationMode.value = dictationMode.value === 'char' ? 'word' : 'char'
+  dictationPageIdx.value = 0
+  resetDictationProgress()
+}
+
+function selectDictationUnit(id) {
+  selectedUnitId.value = id
+  dictationWrongOnly.value = false
+  dictationPageIdx.value = 0
+  resetDictationProgress()
+}
+
+function changeDictationPage(step) {
+  const next = dictationPageIdx.value + step
+  if (next < 0 || next >= dictationPages.value) return
+  dictationPageIdx.value = next
+  resetDictationProgress()
+}
+
+function toggleDictationWrongOnly() {
+  if (!dictationWrongOnly.value && (!store.profile.wrongDictationWords || !store.profile.wrongDictationWords.length)) {
+    showToast('目前还没有听写错词，先正常听写吧！')
+    return
+  }
+  dictationWrongOnly.value = !dictationWrongOnly.value
+  if (dictationWrongOnly.value) wrongSnapshot.value = [...store.profile.wrongDictationWords]
+  dictationPageIdx.value = 0
+  resetDictationProgress()
+}
+
+function speakCurrentDictationWord() {
+  const w = dictationWords.value[dictationIdx.value]
+  if (!w) return
+  dictationHint.value = `正在播报第 ${dictationIdx.value + 1} 个词...`
+  speak(`${w}，${w}`, 'zh-CN', 0.8, `dict_${w}`)
+}
+
+function stopDictationPlay() {
+  dictationPlaying.value = false
+  clearTimeout(dictationTimer)
+}
+
+function scheduleNextDictation() {
+  clearTimeout(dictationTimer)
+  dictationTimer = setTimeout(() => {
+    if (!dictationPlaying.value) return
+    dictationIdx.value++
+    if (dictationIdx.value >= dictationWords.value.length) {
+      stopDictationPlay()
+      playCelebrateSound()
+      dictationHint.value = '🎉 全部报完啦！请在右侧核对答案！'
+      rewardStars(2, 'chinese')
+      showToast('听写完成！奖励 +2⭐')
+    } else {
+      speakCurrentDictationWord()
+      scheduleNextDictation()
+    }
+  }, dictationIntervalSec.value * 1000 + 1800)
+}
+
+function toggleDictationPlay() {
+  if (!dictationWords.value.length) return
+  if (dictationPlaying.value) {
+    stopDictationPlay()
+    return
+  }
+  if (dictationIdx.value >= dictationWords.value.length) dictationIdx.value = 0
+  dictationPlaying.value = true
+  showToast('🎧 开始报听写啦！')
+  speakCurrentDictationWord()
+  scheduleNextDictation()
+}
+
+function stepDictationWord(d) {
+  const len = dictationWords.value.length
+  if (!len) return
+  dictationIdx.value = Math.max(0, Math.min(len - 1, dictationIdx.value + d))
+  speakCurrentDictationWord()
+}
+
+function markDictationWord(word, isRight) {
+  recordStat('chinese', isRight)
+  if (isRight) {
+    playCorrectSound()
+    store.profile.wrongDictationWords = (store.profile.wrongDictationWords || []).filter((w) => w !== word)
+    marked[word] = 'right'
+    saveProfile()
+  } else {
+    playWrongSound()
+    if (!store.profile.wrongDictationWords) store.profile.wrongDictationWords = []
+    if (!store.profile.wrongDictationWords.includes(word)) store.profile.wrongDictationWords.push(word)
+    const pool = [...new Set(curriculum.value.dictation || [])].filter((w) => w && w !== word)
+    const distractors = pool.sort(() => Math.random() - 0.5).slice(0, 3)
+    const opts = [word, ...distractors].sort(() => Math.random() - 0.5)
+    let py = word
+    try {
+      py = pinyin(word, { toneType: 'symbol' })
+    } catch {}
+    addWrongQuestion({
+      type: '语文听写',
+      subject: 'chinese',
+      prompt: `听音/看拼音“${py}”选字词`,
+      audioText: word,
+      answer: word,
+      options: opts,
+    })
+    saveProfile()
+    marked[word] = 'wrong'
+  }
+}
+
+onDeactivated(stopDictationPlay)
+onBeforeUnmount(stopDictationPlay)
+</script>
