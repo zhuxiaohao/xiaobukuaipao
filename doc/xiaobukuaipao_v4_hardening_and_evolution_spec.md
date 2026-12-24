@@ -14,7 +14,9 @@
 | **Task 4：自动备份与轮转脚本** | ✅ 已完成 | `deploy/backup.sh`、`DEPLOY.md` | 支持 `backend/data` 打包、SQLite 热备份回退、SHA-256 与 14 天清理，已补 crontab 文档 |
 | **Task 5：公共日期与随机工具收口** | ✅ 已完成 | `shared/date-rng.mjs`、`frontend/src/store/state.js`、`frontend/src/utils/game.js`、`frontend/src/utils/daily.js`、`backend/server/lib/content-pipeline.mjs`、`scripts/test_frontend_logic.mjs` | 4 处重复实现收口至 `shared/date-rng.mjs`，新增单元测试通过 |
 | **Task 6：PWA 温和更新提示** | ✅ 已完成 | `frontend/vite.config.js`、`frontend/src/App.vue` | 改为 `registerType: 'prompt'` + `virtual:pwa-register` 底部非阻塞更新横幅 |
-| **方向 1–3（V4 长期演进）** | ⏳ 待排期 | — | 属于后续可选产品演进方向，本次未改动 |
+| **方向 1：混合学习印刷工坊** | ✅ 已完成 | `frontend/src/components/PrintWorksheetModal.vue`、`frontend/src/components/ParentDashboard.vue` | 支持田字格听写空白纸、到期错题重练卷（含答案页）、固定种子口算 50 题速算纸 |
+| **方向 2：数学自由教具箱** | ✅ 已完成 | `frontend/src/components/math/MathSandbox.vue`、`frontend/src/components/MathModule.vue` | 复用 `ClockSVG`/`CounterSVG`/`NumberBondSVG`/`FractionBarSVG`/`AreaGridSVG`/`VerticalCalcBoard` 无计时自由演示 |
+| **方向 3：周末成长信箱与诊断面板** | ⏭️ 暂不实施 | — | 按用户要求本次跳过 |
 
 ---
 

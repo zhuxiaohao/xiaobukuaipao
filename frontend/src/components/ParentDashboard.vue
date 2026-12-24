@@ -134,6 +134,9 @@
           <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
+            <button type="button" class="no-print btn-bounce bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printStudioOpen = true">
+              📄 印刷工坊
+            </button>
             <button type="button" class="no-print btn-bounce bg-violet-50 border border-violet-200 text-violet-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printWeeklyReport">
               🖨️ 打印周报
             </button>
@@ -420,6 +423,7 @@ Star=星星"
         <div v-if="precacheStatus && !precacheBusy" class="text-[11px] font-bold text-sky-700">{{ precacheStatus }}</div>
       </div>
     </div>
+    <PrintWorksheetModal :open="printStudioOpen" @close="printStudioOpen = false" />
   </section>
 </template>
 
@@ -480,6 +484,7 @@ function onRejectRedeem(id) {
 import { ui, showToast, showModal, openEyeLock } from '../store/ui.js'
 import { playWrongSound, precacheTermAudio } from '../utils/audio.js'
 import { buildRadarScores } from '../utils/masteryEngine.js'
+import PrintWorksheetModal from './PrintWorksheetModal.vue'
 import { calcStreak } from '../utils/game.js'
 import { PAPER_UNITS, PAPER_MODES } from '../utils/mathPaper.js'
 import { ALL_PAPER_TERMS, getHigherTermUnits, getHigherTermModes } from '../utils/mathPaperHigher.js'
@@ -651,6 +656,7 @@ watch(
 const form = reactive({ nickname: '', gradeTerm: 'g1_s1', eyeLimitMin: 15, pbUrl: '', audioUrl: '' })
 const precacheBusy = ref(false)
 const precacheStatus = ref('')
+const printStudioOpen = ref(false)
 
 const radarData = computed(() => buildRadarScores(store.profile))
 const RADAR_CX = 110

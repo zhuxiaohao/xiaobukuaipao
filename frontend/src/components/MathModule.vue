@@ -54,11 +54,13 @@ const SUB_COMPONENTS = {
   interactive: defineAsyncComponent(() => import('./MathInteractive.vue')),
   brain: defineAsyncComponent(() => import('./MathBrainModule.vue')),
   paper: defineAsyncComponent(() => import('./MathPaperModule.vue')),
+  sandbox: defineAsyncComponent(() => import('./math/MathSandbox.vue')),
 }
 
 const playTabs = [
   { id: 'paper', label: '📝 互动卷' },
   { id: 'interactive', label: '🍎 玩算理' },
+  { id: 'sandbox', label: '🧰 教具箱' },
   { id: 'brain', label: '🧠 思维拓展' },
   { id: 'market', label: '🏪 小店' },
   { id: 'clock', label: '⏰ 钟表' },
