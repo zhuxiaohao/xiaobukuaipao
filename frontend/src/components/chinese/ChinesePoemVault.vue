@@ -190,26 +190,54 @@ async function selectPoemTerm(termId) {
 }
 
 const poem = computed(() => poems.value[currentPoemIdx.value] || null)
-const poemNotesGetter = ref(null)
-let poemNotesPromise = null
-function ensurePoemNotesLoaded() {
-  if (poemNotesGetter.value) return
-  if (!poemNotesPromise) {
-    poemNotesPromise = import('../../data/poemNotes.js')
-      .then((mod) => {
-        poemNotesGetter.value = mod.getPoemNote
-      })
-      .catch(() => {})
-  }
+const poemNoteSlices = import.meta.glob('../../data/poem-notes/*.json')
+const loadedNoteSlices = ref({})
+const loadingSliceIds = new Set()
+
+function normalizePoemKey(title) {
+  return String(title || '').replace(/[《》（）()]/g, '').trim()
 }
+
+function activeNoteSliceId() {
+  return poemTermFilter.value === 'current' ? 'g1_s1' : poemTermFilter.value
+}
+
+function ensurePoemNotesLoaded(sliceId) {
+  if (!sliceId || loadedNoteSlices.value[sliceId] || loadingSliceIds.has(sliceId)) return
+  const key = `../../data/poem-notes/${sliceId}.json`
+  const loader = poemNoteSlices[key]
+  if (!loader) return
+  loadingSliceIds.add(sliceId)
+  loader()
+    .then((mod) => {
+      loadedNoteSlices.value = {
+        ...loadedNoteSlices.value,
+        [sliceId]: mod.default || mod,
+      }
+    })
+    .catch(() => {})
+    .finally(() => loadingSliceIds.delete(sliceId))
+}
+
 const poemNote = computed(() => {
   const title = poem.value?.title
   if (!title) return null
-  if (!poemNotesGetter.value) {
-    ensurePoemNotesLoaded()
+  const norm = normalizePoemKey(title)
+  const sliceId = activeNoteSliceId()
+  if (!loadedNoteSlices.value[sliceId]) {
+    ensurePoemNotesLoaded(sliceId)
+    // 也尝试扫描已加载的切片
+    for (const slice of Object.values(loadedNoteSlices.value)) {
+      if (slice?.[norm]) return slice[norm]
+    }
     return null
   }
-  return poemNotesGetter.value(title)
+  const hit = loadedNoteSlices.value[sliceId]?.[norm]
+  if (hit) return hit
+  for (const slice of Object.values(loadedNoteSlices.value)) {
+    if (slice?.[norm]) return slice[norm]
+  }
+  return null
 })
 const poemNoteOpen = ref(false)
 const poemRetellOpen = ref(false)

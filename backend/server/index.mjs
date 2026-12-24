@@ -11,7 +11,7 @@
  */
 import http from 'node:http'
 import crypto from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -68,6 +68,9 @@ export function createAppServer(options = {}) {
   const BACKEND_DIR = options.backendDir || DEFAULT_BACKEND_DIR
   const DATA_DIR = options.dataDir || path.join(BACKEND_DIR, 'data')
   const DATA_FILE = path.join(DATA_DIR, 'curriculum.json')
+  const SNAPSHOTS_DIR = path.join(DATA_DIR, 'snapshots')
+  const MAX_SNAPSHOTS = 10
+  const SNAPSHOT_NAME_RE = /^rev_\d+_\d+\.json$/
   const SEED_FILE = options.seedFile || path.join(BACKEND_DIR, 'data', 'seed.json')
   const AUDIT_FILE = path.join(DATA_DIR, 'audit.jsonl')
   const AUDIO_DIR = options.audioDir || path.join(BACKEND_DIR, 'audio')
@@ -175,8 +178,51 @@ export function createAppServer(options = {}) {
     }
   }
 
-  function persistState() {
+  function listSnapshots() {
+    if (!existsSync(SNAPSHOTS_DIR)) return []
+    const files = readdirSync(SNAPSHOTS_DIR)
+      .filter((f) => SNAPSHOT_NAME_RE.test(f))
+      .map((filename) => {
+        const full = path.join(SNAPSHOTS_DIR, filename)
+        const st = statSync(full)
+        const m = /^rev_(\d+)_(\d+)\.json$/.exec(filename)
+        return {
+          filename,
+          revision: m ? Number(m[1]) : 0,
+          savedAt: m ? new Date(Number(m[2])).toISOString() : st.mtime.toISOString(),
+          sizeBytes: st.size,
+          _ts: m ? Number(m[2]) : st.mtimeMs,
+        }
+      })
+      .sort((a, b) => b._ts - a._ts)
+      .map(({ _ts, ...rest }) => rest)
+    return files
+  }
+
+  function snapshotBeforeWrite() {
+    if (!existsSync(DATA_FILE)) return
+    try {
+      mkdirSync(SNAPSHOTS_DIR, { recursive: true })
+      const raw = readFileSync(DATA_FILE, 'utf8')
+      let rev = state.revision
+      try {
+        const parsed = JSON.parse(raw)
+        if (Number(parsed?.revision) > 0) rev = Number(parsed.revision)
+      } catch {}
+      const filename = `rev_${rev}_${Date.now()}.json`
+      writeFileSync(path.join(SNAPSHOTS_DIR, filename), raw, 'utf8')
+      const all = listSnapshots()
+      for (const old of all.slice(MAX_SNAPSHOTS)) {
+        try { unlinkSync(path.join(SNAPSHOTS_DIR, old.filename)) } catch {}
+      }
+    } catch (err) {
+      console.error('[warn] 创建题库快照失败：', err.message)
+    }
+  }
+
+  function persistState({ skipSnapshot = false } = {}) {
     mkdirSync(DATA_DIR, { recursive: true })
+    if (!skipSnapshot) snapshotBeforeWrite()
     const tmp = `${DATA_FILE}.tmp`
     writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
     renameSync(tmp, DATA_FILE)
@@ -551,6 +597,61 @@ export function createAppServer(options = {}) {
     if (pathname === '/manage-api/admin/audit' && method === 'GET') {
       const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50))
       return sendJson(req, res, 200, { items: audit.read(limit) })
+    }
+
+    if (pathname === '/manage-api/admin/snapshots' && method === 'GET') {
+      return sendJson(req, res, 200, { items: listSnapshots() })
+    }
+
+    if (pathname === '/manage-api/admin/snapshots/restore' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const filename = String(body?.filename || '').trim()
+      if (!SNAPSHOT_NAME_RE.test(filename)) {
+        return sendJson(req, res, 400, { error: '非法的快照文件名' })
+      }
+      const fullPath = path.resolve(SNAPSHOTS_DIR, filename)
+      if (!isInside(SNAPSHOTS_DIR, fullPath) || !existsSync(fullPath)) {
+        return sendJson(req, res, 404, { error: '快照文件不存在' })
+      }
+      let snap
+      try {
+        snap = JSON.parse(readFileSync(fullPath, 'utf8'))
+      } catch {
+        return sendJson(req, res, 422, { error: '快照文件损坏，无法解析' })
+      }
+      if (!snap || typeof snap !== 'object' || !snap.terms || typeof snap.terms !== 'object') {
+        return sendJson(req, res, 422, { error: '快照格式不正确' })
+      }
+      const ids = sortTermIds(snap.terms)
+      if (!ids.length) return sendJson(req, res, 422, { error: '快照中没有学段数据' })
+      const errors = []
+      const nextTerms = {}
+      for (const id of ids) {
+        const result = validateTerm(snap.terms[id], { existing: state.terms[id] || snap.terms[id] })
+        if (!result.ok) {
+          result.errors.forEach((msg) => errors.push(`[${id}] ${msg}`))
+          continue
+        }
+        nextTerms[id] = normalizeTermForStorage(id, result.term, { ...(state.terms[id] || {}), ...snap.terms[id] })
+      }
+      if (errors.length) {
+        return sendJson(req, res, 422, { error: '快照校验未通过，现有数据未改动', errors: errors.slice(0, 40) })
+      }
+      state.terms = nextTerms
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      persistState()
+      audit.append({ action: 'restore', summary: `回滚至快照 ${filename}（rev.${snap.revision ?? '?'} → rev.${state.revision}）` })
+      return sendJson(req, res, 200, {
+        ok: true,
+        ...buildAdminCurriculum(),
+        message: `已回滚至快照 ${filename}（当前 rev.${state.revision}）`,
+      })
     }
 
     if (pathname === '/manage-api/admin/audio/status' && method === 'GET') {

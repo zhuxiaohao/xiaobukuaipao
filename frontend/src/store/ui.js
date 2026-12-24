@@ -3,8 +3,27 @@
 // =========================================================================
 import { reactive } from 'vue'
 
+const THEME_KEY = 'xiaobu_eye_theme'
+const VALID_THEMES = ['default', 'green', 'dark']
+function loadInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY)
+    if (saved && VALID_THEMES.includes(saved)) return saved
+  } catch {}
+  return 'default'
+}
+function applyTheme(t) {
+  if (typeof document !== 'undefined') {
+    document.documentElement.dataset.theme = t === 'default' ? '' : t
+  }
+}
+
+const initialTheme = loadInitialTheme()
+applyTheme(initialTheme)
+
 export const ui = reactive({
   tab: 'today',
+  theme: initialTheme,
   sub: {
     today: 'hub',
     study: 'math',
@@ -95,6 +114,22 @@ export function openEyeLock() {
   const a = Math.floor(Math.random() * 4) + 6
   const b = Math.floor(Math.random() * 4) + 6
   ui.eyeLock = { visible: true, a, b, answer: a * b }
+}
+
+export function setTheme(theme) {
+  const next = VALID_THEMES.includes(theme) ? theme : 'default'
+  ui.theme = next
+  applyTheme(next)
+  try {
+    localStorage.setItem(THEME_KEY, next)
+  } catch {}
+  return next
+}
+
+export function cycleTheme() {
+  const idx = VALID_THEMES.indexOf(ui.theme)
+  const next = VALID_THEMES[(idx + 1) % VALID_THEMES.length]
+  return setTheme(next)
 }
 
 export function closeEyeLock() {

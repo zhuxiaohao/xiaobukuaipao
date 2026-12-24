@@ -4,19 +4,25 @@
 // =========================================================================
 import { playCelebrateSound } from '../utils/audio.js'
 import { levelReward } from '../utils/challenge.js'
+import { updateMasteryEntry } from '../utils/masteryEngine.js'
 import { showToast, launchConfetti } from './ui.js'
 import { store, todayStr } from './state.js'
 import { saveProfile } from './sync.js'
 import { rewardStars } from './ledger.js'
 import { checkBadges } from './gamification.js'
 
-export function recordStat(subject, isRight) {
+export function recordStat(subject, isRight, knowledgeKey = null) {
   const p = store.profile
   if (!p) return
   if (!p.stats) p.stats = {}
   if (!p.stats[subject]) p.stats[subject] = { right: 0, total: 0 }
   p.stats[subject].total++
   if (isRight) p.stats[subject].right++
+
+  if (knowledgeKey) {
+    if (!p.masteryMap || typeof p.masteryMap !== 'object') p.masteryMap = {}
+    p.masteryMap[knowledgeKey] = updateMasteryEntry(p.masteryMap[knowledgeKey], isRight)
+  }
 
   const today = todayStr()
   if (!p.dailyRecords) p.dailyRecords = {}

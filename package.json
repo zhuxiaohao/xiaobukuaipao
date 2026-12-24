@@ -20,6 +20,7 @@
     "check:data": "node scripts/check_data.mjs",
     "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs",
     "test:smoke": "node scripts/smoke_test.mjs",
+    "typecheck": "tsc --noEmit -p jsconfig.json",
     "deploy": "python scripts/deploy_remote.py",
     "publish": "python scripts/publish.py",
     "pipeline": "python scripts/pipeline_deploy.py",

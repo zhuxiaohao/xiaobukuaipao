@@ -16,12 +16,12 @@ npx repomix --style markdown --output codebase.md --ignore "backend/audio/**,**/
 
 - **学生端前台**：https://xbkp.21weixiao.com/
 - **数据管理后台**：https://xbkp.21weixiao.com/admin/
-  - 登录密码：`c39054e28f4c1b21`（对应服务器 `/opt/otherProject/xiaobukuaipao/.env` 中的 `XIAOBU_ADMIN_PASSWORD`）
+  - 登录密码：通过服务器 `/opt/otherProject/xiaobukuaipao/.env` 中的 `XIAOBU_ADMIN_PASSWORD` 环境变量配置（请勿将明文密码提交到仓库）
 - **健康检查 API**：https://xbkp.21weixiao.com/manage-api/health
 - **PocketBase 后台（启用云端模式时生效）**：https://xbkp.21weixiao.com/_/
 - **修改密码后重启命令**：`docker-compose up -d --no-build --force-recreate backend`
 
-> 提示：若后续将本仓库推送到公共代码托管平台，请先移除此处明文密码。
+> 提示：生产环境务必使用强随机密码并通过 `.env` 注入 `XIAOBU_ADMIN_PASSWORD`，禁止使用默认密码或将密码写入文档。
 
 ## 功能清单（核心能力全部保留）
 
@@ -33,6 +33,7 @@ npx repomix --style markdown --output codebase.md --ignore "backend/audio/**,**/
 | 英语岛 | 听音选图（防瞎蒙锁定 + 中文提示开关）；自然拼读 + 跟读录音回放 |
 | 成长宝库 | 错题怪兽（答对 +4⭐ 消灭）；**错题「🗣️ 讲思路」录音（+3⭐，家长后台可回放、可导出/导入备份迁移）**；积分商城（兑换 + 记录） |
 | 专注时刻 | 5/10/15/20/30 分钟专注计时（切后台不漂移）+ 结束复盘「今天学会了什么」（写复盘 +5⭐ / 跳过 +3⭐） |
+| 综合学习中心 | `StudyHub`（学科入口聚合）、`ExploreModule`（探索馆）、`GrowthCenter`（成长中心）、`MathPaperModule` / `MathInteractive` / `MathBrainModule`（数学互动卷与思维训练）、`PinyinLab` / `PhonicsLab` / `ChineseFunModule`（拼读与趣味语文）、`EnglishDialogModule` / `EnglishVocabBank`（情景对话与词库）、全年级 116 首古诗 |
 | 家长后台 | 乘法锁；学情看板（7 天打卡、各科正确率、薄弱点标签）；去 JSON 化极简题库录入；自定义商城；护眼时长；服务器配置；JSON 备份/恢复；退出登录 |
 | 数据管理后台 | 独立 Web 后台（`/admin/`，默认密码 `admin123`）：学段题库编辑（语文单元/古诗/英语词汇/拼读）、重复项校验、保存即发布、音频覆盖率与一键生成、导入导出、恢复初始版本、操作日志 |
 | 全局体验 | 账号登录/注册/游客体验；年级学期切换（g1_s1 / g1_s2 / g2_s1）；护眼倒计时硬锁屏；一键静音；三科打卡气泡；离线/同步状态徽章；PWA 离线缓存 |

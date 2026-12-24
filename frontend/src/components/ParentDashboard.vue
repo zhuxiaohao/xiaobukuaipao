@@ -99,13 +99,45 @@
             </div>
           </div>
         </div>
+        <!-- 五维学习能力雷达图（纯 SVG） -->
+        <div class="bg-stone-50/70 rounded-2xl p-3 border border-stone-200 flex flex-col sm:flex-row items-center gap-4">
+          <svg viewBox="0 0 220 200" class="w-44 h-40 shrink-0" aria-label="五维学习雷达图">
+            <polygon v-for="lvl in [1, 0.66, 0.33]" :key="lvl" :points="radarPolygonPoints(lvl)" fill="none" stroke="#e5e7eb" stroke-width="1" />
+            <line v-for="(pt, idx) in radarAxes" :key="idx" x1="110" y1="100" :x2="pt.x" :y2="pt.y" stroke="#e5e7eb" stroke-width="1" />
+            <polygon :points="radarValuePoints" fill="rgba(139, 92, 246, 0.22)" stroke="#7c3aed" stroke-width="2" />
+            <text
+              v-for="(lbl, idx) in radarLabels"
+              :key="idx"
+              :x="lbl.x"
+              :y="lbl.y"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              font-size="10"
+              font-weight="700"
+              fill="#57534e"
+            >
+              {{ lbl.label }}
+            </text>
+          </svg>
+          <div class="flex-1 w-full grid grid-cols-2 sm:grid-cols-1 gap-1.5 text-xs">
+            <div v-for="item in radarData" :key="item.key" class="flex items-center justify-between gap-2 bg-white border border-stone-100 rounded-lg px-2.5 py-1">
+              <span class="font-bold text-stone-600">{{ item.label }}</span>
+              <span class="font-extrabold text-violet-700 tabular-nums">{{ item.score }} 分</span>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- 1.5 本周学习报告 -->
       <div class="bg-white border-2 border-violet-200 rounded-2xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
-          <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
+            <button type="button" class="no-print btn-bounce bg-violet-50 border border-violet-200 text-violet-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printWeeklyReport">
+              🖨️ 打印周报
+            </button>
+          </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3">
@@ -370,6 +402,13 @@ Star=星星"
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
           <button class="btn-bounce bg-stone-700 text-white font-bold px-4 py-2 rounded-xl text-xs" @click="saveServer">💾 保存服务器配置</button>
+          <button
+            class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 font-bold px-3.5 py-2 rounded-xl text-xs disabled:opacity-60"
+            :disabled="precacheBusy"
+            @click="startPrecacheAudio"
+          >
+            {{ precacheBusy ? `⏳ ${precacheStatus}` : '📥 预下载本学期离线语音' }}
+          </button>
           <button class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-3.5 py-2 rounded-xl text-xs" @click="copyBackup">
             📋 复制档案备份
           </button>
@@ -378,6 +417,7 @@ Star=星星"
           </button>
           <button class="btn-bounce bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs ml-auto" @click="logout">🚪 退出登录</button>
         </div>
+        <div v-if="precacheStatus && !precacheBusy" class="text-[11px] font-bold text-sky-700">{{ precacheStatus }}</div>
       </div>
     </div>
   </section>
@@ -388,6 +428,7 @@ import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { GRADE_LABELS } from '../data/curriculum.js'
 import {
   store,
+  curriculum,
   termOptions,
   gradeLabel,
   localDateStr,
@@ -437,7 +478,8 @@ function onRejectRedeem(id) {
   if (rejectRedeem(id, '家长驳回退星')) showToast('↩️ 已驳回并退回星星（已写反向流水）')
 }
 import { ui, showToast, showModal, openEyeLock } from '../store/ui.js'
-import { playWrongSound } from '../utils/audio.js'
+import { playWrongSound, precacheTermAudio } from '../utils/audio.js'
+import { buildRadarScores } from '../utils/masteryEngine.js'
 import { calcStreak } from '../utils/game.js'
 import { PAPER_UNITS, PAPER_MODES } from '../utils/mathPaper.js'
 import { ALL_PAPER_TERMS, getHigherTermUnits, getHigherTermModes } from '../utils/mathPaperHigher.js'
@@ -595,6 +637,62 @@ watch(
 // 家长面板表单
 // =========================================================================
 const form = reactive({ nickname: '', gradeTerm: 'g1_s1', eyeLimitMin: 15, pbUrl: '', audioUrl: '' })
+const precacheBusy = ref(false)
+const precacheStatus = ref('')
+
+const radarData = computed(() => buildRadarScores(store.profile))
+const RADAR_CX = 110
+const RADAR_CY = 100
+const RADAR_R = 64
+function radarVertex(idx, ratio) {
+  const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / 5
+  return {
+    x: RADAR_CX + Math.cos(angle) * RADAR_R * ratio,
+    y: RADAR_CY + Math.sin(angle) * RADAR_R * ratio,
+  }
+}
+const radarAxes = computed(() => [0, 1, 2, 3, 4].map((i) => radarVertex(i, 1)))
+function radarPolygonPoints(ratio) {
+  return [0, 1, 2, 3, 4].map((i) => {
+    const p = radarVertex(i, ratio)
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+  }).join(' ')
+}
+const radarValuePoints = computed(() =>
+  radarData.value.map((item, i) => {
+    const p = radarVertex(i, Math.max(0.08, (item.score || 0) / 100))
+    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+  }).join(' '),
+)
+const radarLabels = computed(() =>
+  radarData.value.map((item, i) => {
+    const p = radarVertex(i, 1.32)
+    return { x: p.x.toFixed(1), y: p.y.toFixed(1), label: item.label }
+  }),
+)
+function printWeeklyReport() {
+  window.print()
+}
+
+async function startPrecacheAudio() {
+  if (precacheBusy.value) return
+  precacheBusy.value = true
+  precacheStatus.value = '正在统计音频列表...'
+  try {
+    const res = await precacheTermAudio(curriculum.value, ({ processed, total }) => {
+      precacheStatus.value = `已缓存 ${processed} / ${total} 条`
+    })
+    precacheStatus.value = res.total
+      ? `✅ 预缓存完成：成功 ${res.done} / ${res.total} 条${res.failed ? `（${res.failed} 条缺失）` : ''}`
+      : '未配置音频地址或本学期无音频词条'
+    showToast(precacheStatus.value)
+  } catch (err) {
+    precacheStatus.value = `预下载失败：${err.message || '网络异常'}`
+    showToast(precacheStatus.value)
+  } finally {
+    precacheBusy.value = false
+  }
+}
 const quickDictation = ref('')
 const quickEnglish = ref('')
 const newShopName = ref('')

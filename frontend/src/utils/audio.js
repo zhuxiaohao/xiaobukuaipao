@@ -214,3 +214,56 @@ export function speak(text, lang = 'zh-CN', rate = 0.85, audioKey = null) {
   }
   fallbackTTS(text, lang, rate)
 }
+
+/** 根据学段题库数据收集所有应预缓存的音频 URL（去重） */
+export function collectTermAudioUrls(termData) {
+  if (!termData || !audioBaseUrl) return []
+  const keys = new Set()
+  for (const w of termData.dictation || []) if (w) keys.add(`dict_${w}`)
+  for (const c of termData.hanzi || []) if (c) keys.add(`hz_${c}`)
+  for (const u of termData.chineseUnits || []) {
+    for (const l of u.lessons || []) {
+      for (const c of l.chars || []) if (c) keys.add(`hz_${c}`)
+      for (const w of l.words || []) if (w) keys.add(`dict_${w}`)
+    }
+  }
+  for (const p of termData.poems || []) if (p?.title) keys.add(`poem_${p.title}`)
+  for (const e of termData.english || []) if (e?.word) keys.add(`en_${String(e.word).toLowerCase()}`)
+  for (const u of termData.englishUnits || []) {
+    for (const e of u.words || []) if (e?.word) keys.add(`en_${String(e.word).toLowerCase()}`)
+  }
+  for (const ph of termData.phonics || []) {
+    if (ph?.word) keys.add(`en_${String(ph.word).toLowerCase()}`)
+    for (const ch of ph?.letters || []) if (ch) keys.add(`ph_${String(ch).toLowerCase()}`)
+  }
+  return [...keys].map((k) => resolveMp3Url(k)).filter(Boolean)
+}
+
+/** 并发池预下载当前学段 MP3 触发 SW CacheFirst 缓存，返回 { done, failed, total } */
+export async function precacheTermAudio(termData, onProgress = null, { concurrency = 4 } = {}) {
+  const urls = collectTermAudioUrls(termData)
+  const total = urls.length
+  if (!total) return { done: 0, failed: 0, total: 0 }
+  let done = 0
+  let failed = 0
+  let cursor = 0
+  const worker = async () => {
+    while (cursor < total) {
+      const idx = cursor++
+      const url = urls[idx]
+      try {
+        const res = await fetch(url, { cache: 'force-cache' })
+        if (res.ok) done++
+        else failed++
+      } catch {
+        failed++
+      }
+      if (typeof onProgress === 'function') {
+        onProgress({ done, failed, processed: done + failed, total })
+      }
+    }
+  }
+  const pool = Array.from({ length: Math.min(concurrency, total) }, () => worker())
+  await Promise.all(pool)
+  return { done, failed, total }
+}

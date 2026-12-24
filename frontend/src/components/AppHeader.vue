@@ -115,6 +115,15 @@
         <div v-for="s in subjects" :key="s.k" :class="bubbleClass(s)">{{ s.label }}</div>
       </div>
 
+      <!-- 护眼主题切换 -->
+      <button
+        class="btn-bounce w-8 h-8 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-sm shrink-0"
+        :title="themeTitle"
+        @click="onCycleTheme"
+      >
+        {{ themeIcon }}
+      </button>
+
       <!-- 一键静音开关 -->
       <button
         class="btn-bounce w-8 h-8 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-sm shrink-0"
@@ -153,7 +162,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm } from '../store/app.js'
-import { ui, switchTab, showToast } from '../store/ui.js'
+import { ui, switchTab, showToast, cycleTheme } from '../store/ui.js'
 import { audioState, toggleMute } from '../utils/audio.js'
 
 const AVATARS = ['🦁', '🐰', '🐼', '🦊', '🐯', '🦄']
@@ -225,6 +234,13 @@ const syncBadgeClass = computed(() => {
 function requestGradeSwitch() {
   switchTab('parent')
   if (!ui.parentUnlocked) showToast('请先解锁家长后台切换年级学期')
+}
+
+const themeIcon = computed(() => (ui.theme === 'green' ? '🌿' : ui.theme === 'dark' ? '🌙' : '📜'))
+const themeTitle = computed(() => (ui.theme === 'green' ? '护眼绿纸（点击切换）' : ui.theme === 'dark' ? '夜间暖暗（点击切换）' : '默认米白纸（点击切换）'))
+function onCycleTheme() {
+  const next = cycleTheme()
+  showToast(next === 'green' ? '🌿 已切换为淡绿护眼纸' : next === 'dark' ? '🌙 已切换为夜间暖暗纸' : '📜 已切换为默认米白纸')
 }
 
 function onToggleMute() {

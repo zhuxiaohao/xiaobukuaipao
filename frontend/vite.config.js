@@ -94,7 +94,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'xiaobu-audio-v1',
-              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 60 },
               cacheableResponse: { statuses: [0, 200] }
             }
           },
@@ -104,7 +104,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'xiaobu-hanzi-data-v1',
-              expiration: { maxEntries: 500, maxAgeSeconds: 60 * 60 * 24 * 180 },
+              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 180 },
               cacheableResponse: { statuses: [0, 200] }
             }
           }

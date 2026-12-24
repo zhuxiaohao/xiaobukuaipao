@@ -11,7 +11,13 @@ export function useCanvasScratchpad({
 } = {}) {
   const canvasRef = ref(null)
   const strokes = ref(0)
+  const penOnly = ref(false)
   let drawing = false
+  let activePointerId = null
+
+  function setPenOnly(val) {
+    penOnly.value = !!val
+  }
 
   function getPos(e, c) {
     const rect = c.getBoundingClientRect()
@@ -24,7 +30,15 @@ export function useCanvasScratchpad({
   function onPointerDown(e) {
     const c = canvasRef.value
     if (!c) return
+    // 自动检测手写笔后开启防误触：忽略大面积手掌触控或伴随的 touch 事件
+    if (e.pointerType === 'pen' && !penOnly.value) {
+      penOnly.value = true
+    }
+    if (penOnly.value && e.pointerType === 'touch') return
+    if (e.width && e.width > 28 && e.pointerType === 'touch') return
+
     drawing = true
+    activePointerId = e.pointerId
     strokes.value += 1
     if (typeof onStrokeStart === 'function') onStrokeStart(strokes.value)
     try {
@@ -42,6 +56,7 @@ export function useCanvasScratchpad({
 
   function onPointerMove(e) {
     if (!drawing || !canvasRef.value) return
+    if (activePointerId !== null && e.pointerId !== activePointerId) return
     const c = canvasRef.value
     const ctx = c.getContext('2d')
     const { x, y } = getPos(e, c)
@@ -49,8 +64,10 @@ export function useCanvasScratchpad({
     ctx.stroke()
   }
 
-  function onPointerUp() {
+  function onPointerUp(e) {
+    if (activePointerId !== null && e?.pointerId !== undefined && e.pointerId !== activePointerId) return
     drawing = false
+    activePointerId = null
   }
 
   function clear() {
@@ -64,6 +81,8 @@ export function useCanvasScratchpad({
   return {
     canvasRef,
     strokes,
+    penOnly,
+    setPenOnly,
     onPointerDown,
     onPointerMove,
     onPointerUp,

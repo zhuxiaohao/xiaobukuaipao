@@ -12,14 +12,43 @@ body,
   height: 100dvh;
 }
 
+:root {
+  --xb-bg: #faf6ed;
+  --xb-fg: #4a3f35;
+}
+
+html[data-theme='green'] {
+  --xb-bg: #eef5ec;
+  --xb-fg: #2b3d2b;
+}
+
+html[data-theme='dark'] {
+  --xb-bg: #1e1b18;
+  --xb-fg: #ede6dc;
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background-color: #faf6ed; /* 温暖护眼纸质米黄色 */
-  color: #4a3f35;
+  background-color: var(--xb-bg); /* 温暖护眼纸质米黄色 */
+  color: var(--xb-fg);
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   overscroll-behavior-y: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
 }
 
 input,

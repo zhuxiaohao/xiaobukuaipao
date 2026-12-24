@@ -79,6 +79,38 @@
       </section>
     </div>
 
+    <!-- 历史版本快照 -->
+    <section class="card overflow-hidden">
+      <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
+        <div>
+          <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">⏪ 历史版本快照</h2>
+          <p class="text-xs text-stone-400 mt-0.5">每次保存/导入/回滚自动归档旧版，最多保留最近 10 个快照</p>
+        </div>
+        <button type="button" class="btn-ghost !py-1.5 !text-xs" :disabled="loadingSnapshots" @click="loadSnapshots()">
+          <span v-if="loadingSnapshots" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
+          刷新
+        </button>
+      </div>
+      <div v-if="snapshots.length" class="max-h-72 overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
+        <div v-for="snap in snapshots" :key="snap.filename" class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+          <div class="min-w-0">
+            <div class="font-bold text-stone-700 font-mono text-xs truncate">rev.{{ snap.revision }} · {{ snap.filename }}</div>
+            <div class="text-[11px] text-stone-400 mt-0.5">{{ fmtDateTime(snap.savedAt) }} · {{ (snap.sizeBytes / 1024).toFixed(1) }} KB</div>
+          </div>
+          <button
+            type="button"
+            class="btn-ghost !py-1 !px-2.5 !text-xs shrink-0"
+            :disabled="!!restoringSnap"
+            @click="restoreSnapshot(snap)"
+          >
+            <span v-if="restoringSnap === snap.filename" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
+            {{ restoringSnap === snap.filename ? '回滚中...' : '回滚至此版本' }}
+          </button>
+        </div>
+      </div>
+      <div v-else class="px-5 py-8 text-center text-sm text-stone-400">{{ loadingSnapshots ? '加载中...' : '暂无历史快照（保存题库后自动生成）' }}</div>
+    </section>
+
     <!-- 恢复初始版本 -->
     <section class="card p-5">
       <div class="flex items-start gap-3">
@@ -158,6 +190,37 @@ const pendingImport = ref(null)
 const importBusy = ref(false)
 const importErrors = ref([])
 const resetting = ref('')
+const snapshots = ref([])
+const loadingSnapshots = ref(false)
+const restoringSnap = ref('')
+
+async function loadSnapshots() {
+  loadingSnapshots.value = true
+  try {
+    const res = await api('/admin/snapshots')
+    snapshots.value = res?.items || []
+  } catch (err) {
+    if (err.status !== 401) notify(err.message || '加载快照列表失败', 'error')
+  } finally {
+    loadingSnapshots.value = false
+  }
+}
+
+async function restoreSnapshot(snap) {
+  if (restoringSnap.value) return
+  if (!window.confirm(`确定回滚到快照 rev.${snap.revision}（${snap.filename}）吗？\n当前版本也会自动备份为新快照。`)) return
+  restoringSnap.value = snap.filename
+  try {
+    const res = await api('/admin/snapshots/restore', { method: 'POST', body: { filename: snap.filename } })
+    notify(res.message || '已回滚至所选快照', 'success')
+    emit('changed', { type: 'restore', filename: snap.filename })
+    await Promise.all([loadAudit(), loadSnapshots()])
+  } catch (err) {
+    if (err.status !== 401) notify(err.message || '回滚失败', 'error')
+  } finally {
+    restoringSnap.value = ''
+  }
+}
 
 async function loadAudit() {
   loadingAudit.value = true
@@ -257,6 +320,7 @@ async function confirmImport() {
     notify(res.message || '导入成功，全部学段已更新', 'success')
     emit('changed', { type: 'import' })
     await loadAudit()
+    await loadSnapshots()
   } catch (err) {
     if (err.status === 422) {
       importErrors.value = err.data?.errors?.length ? err.data.errors : [err.message]
@@ -281,7 +345,7 @@ async function resetTerm(termId) {
     const res = await api('/admin/reset', { method: 'POST', body: termId ? { termId } : {} })
     notify(res.message || '已恢复初始版本', 'success')
     emit('changed', { type: 'reset', termId })
-    await loadAudit()
+    await Promise.all([loadAudit(), loadSnapshots()])
   } catch (err) {
     if (err.status !== 401) notify(err.message || '恢复失败', 'error')
   } finally {
@@ -289,5 +353,8 @@ async function resetTerm(termId) {
   }
 }
 
-onMounted(loadAudit)
+onMounted(() => {
+  loadAudit()
+  loadSnapshots()
+})
 </script>

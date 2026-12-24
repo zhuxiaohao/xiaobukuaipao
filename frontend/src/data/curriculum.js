@@ -53,6 +53,24 @@ export const DEFAULT_CURRICULUM = {
   g2_s1: buildTermFromUnits(G2_S1_DATA),
 }
 
+const builtinTermCache = new Map()
+const builtinTermLoaders = {
+  g1_s1: () => import('./terms/g1_s1.js').then((m) => m.G1_S1_DATA),
+  g1_s2: () => import('./terms/g1_s2.js').then((m) => m.G1_S2_DATA),
+  g2_s1: () => import('./terms/g2_s1.js').then((m) => m.G2_S1_DATA),
+}
+
+/** 按学段异步加载内置题库（带内存缓存，便于后续扩展至高年级按需分包） */
+export async function loadBuiltinTerm(termId) {
+  if (builtinTermCache.has(termId)) return builtinTermCache.get(termId)
+  const loader = builtinTermLoaders[termId]
+  if (!loader) return DEFAULT_CURRICULUM[termId] || null
+  const raw = await loader()
+  const built = buildTermFromUnits(raw)
+  builtinTermCache.set(termId, built)
+  return built
+}
+
 // 合并 poem-viz 课标必背诗词（仅并入当前已定义的学段；高年级等后台新增学段后再启用）
 for (const [termId, extraPoems] of Object.entries(BUILTIN_POEM_CATALOG)) {
   const term = DEFAULT_CURRICULUM[termId]

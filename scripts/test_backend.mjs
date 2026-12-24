@@ -50,6 +50,9 @@ test('公开接口支持 ETag/304、Gzip 压缩与安全响应头', async () => 
     assert.equal(res1.status, 200)
     assert.equal(res1.headers.get('x-frame-options'), 'SAMEORIGIN')
     assert.equal(res1.headers.get('x-content-type-options'), 'nosniff')
+    assert.equal(res1.headers.get('referrer-policy'), 'strict-origin-when-cross-origin')
+    assert.equal(res1.headers.get('permissions-policy'), 'camera=(), geolocation=(), microphone=(self)')
+    assert.equal(res1.headers.get('content-encoding'), 'gzip')
     const etag = res1.headers.get('etag')
     assert.ok(etag, '应返回 ETag')
 
@@ -58,6 +61,60 @@ test('公开接口支持 ETag/304、Gzip 压缩与安全响应头', async () => 
       headers: { 'If-None-Match': etag },
     })
     assert.equal(res304.status, 304)
+  } finally {
+    await ctx.close()
+  }
+})
+
+test('快照与回滚：修改题库自动生成快照，支持列表查询与一键回滚', async () => {
+  const ctx = await startTestServer()
+  try {
+    const token = await login(ctx.baseUrl)
+    const getRes = await fetch(`${ctx.baseUrl}/manage-api/admin/curriculum`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const original = await getRes.json()
+    const origG1 = original.terms.g1_s1
+    const origPoemCount = origG1.poems.length
+
+    const modified = structuredClone(origG1)
+    modified.poems.push({
+      title: '快照测试诗',
+      author: '测试作者',
+      lines: ['测试第一句，', '测试第二句。'],
+    })
+    const putRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms/g1_s1`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(modified),
+    })
+    assert.equal(putRes.status, 200)
+
+    const snapListRes = await fetch(`${ctx.baseUrl}/manage-api/admin/snapshots`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    assert.equal(snapListRes.status, 200)
+    const { items } = await snapListRes.json()
+    assert.ok(items.length >= 1, '保存后应自动生成至少一个快照')
+    const target = items[0]
+
+    // 路径穿越拦截
+    const badRes = await fetch(`${ctx.baseUrl}/manage-api/admin/snapshots/restore`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ filename: '../curriculum.json' }),
+    })
+    assert.equal(badRes.status, 400)
+
+    // 正常回滚
+    const restoreRes = await fetch(`${ctx.baseUrl}/manage-api/admin/snapshots/restore`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ filename: target.filename }),
+    })
+    assert.equal(restoreRes.status, 200)
+    const restored = await restoreRes.json()
+    assert.equal(restored.terms.g1_s1.poems.length, origPoemCount, '回滚后古诗数量应恢复')
   } finally {
     await ctx.close()
   }

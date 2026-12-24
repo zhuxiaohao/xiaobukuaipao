@@ -12,6 +12,21 @@ const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)',
+}
+
+function compressBuffer(rawBuf, acceptEnc) {
+  if (rawBuf.length < GZIP_THRESHOLD) return { body: rawBuf, encoding: null }
+  if (/\bbr\b/i.test(acceptEnc)) {
+    return {
+      body: zlib.brotliCompressSync(rawBuf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }),
+      encoding: 'br',
+    }
+  }
+  if (/\bgzip\b/i.test(acceptEnc)) {
+    return { body: zlib.gzipSync(rawBuf), encoding: 'gzip' }
+  }
+  return { body: rawBuf, encoding: null }
 }
 
 export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = null, cacheControl = 'no-store' } = {}) {
@@ -32,15 +47,14 @@ export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = 
 
   const rawBuf = Buffer.from(JSON.stringify(payload), 'utf8')
   const acceptEnc = String(req.headers['accept-encoding'] || '')
-  const useGzip = rawBuf.length >= GZIP_THRESHOLD && /\bgzip\b/i.test(acceptEnc)
-  const body = useGzip ? zlib.gzipSync(rawBuf) : rawBuf
+  const { body, encoding } = compressBuffer(rawBuf, acceptEnc)
 
   const headers = {
     ...BASE_SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': body.length,
     'Cache-Control': cacheControl,
-    ...(useGzip ? { 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' } : {}),
+    ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
     ...extraHeaders,
   }
   res.writeHead(status, headers)
@@ -144,12 +158,15 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
 
   if (transformHtml) {
     const html = transformHtml(readFileSync(file, 'utf8'))
-    const body = Buffer.from(html, 'utf8')
+    const rawBuf = Buffer.from(html, 'utf8')
+    const acceptEnc = String(req.headers['accept-encoding'] || '')
+    const { body, encoding } = compressBuffer(rawBuf, acceptEnc)
     res.writeHead(200, {
       ...BASE_SECURITY_HEADERS,
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Length': body.length,
       'Cache-Control': cacheControl,
+      ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
     })
     res.end(req.method === 'HEAD' ? undefined : body)
     return true

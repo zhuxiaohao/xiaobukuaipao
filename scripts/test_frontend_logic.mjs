@@ -449,3 +449,36 @@ test('mathBrainGen 10 类无限算法出题器：200 次压力测试无 NaN/负�
     }
   }
 })
+
+test('masteryEngine 统一掌握度引擎：时间衰减、薄弱点加权与五维雷达得分', async () => {
+  const {
+    computeMasteryScore,
+    updateMasteryEntry,
+    getWeakKnowledgeKeys,
+    pickWeightedWeakKeys,
+    buildRadarScores,
+  } = await import('../frontend/src/utils/masteryEngine.js')
+
+  const now = Date.now()
+  let entry = updateMasteryEntry(null, true, now)
+  entry = updateMasteryEntry(entry, true, now)
+  assert.ok(entry.score >= 80, `连对2次分数应 >= 80，实际: ${entry.score}`)
+
+  const stale = { ...entry, lastAt: new Date(now - 20 * 24 * 60 * 60 * 1000).toISOString() }
+  assert.ok(computeMasteryScore(stale, now) < entry.score, '超过7天未复习分数应衰减')
+
+  const map = {
+    'math:make10': { right: 1, wrong: 4, streak: 0, lastAt: new Date(now).toISOString(), score: 14 },
+    'english:u1': { right: 5, wrong: 0, streak: 5, lastAt: new Date(now).toISOString(), score: 100 },
+  }
+  const weak = getWeakKnowledgeKeys(map, 60)
+  assert.equal(weak.length, 1)
+  assert.equal(weak[0].key, 'math:make10')
+
+  const picked = pickWeightedWeakKeys(map, 2, () => 0.1)
+  assert.deepEqual(picked, ['math:make10'])
+
+  const radar = buildRadarScores({ stats: { math: { right: 8, total: 10 } }, masteryMap: map })
+  assert.equal(radar.length, 5)
+  assert.ok(radar.every((r) => r.score >= 0 && r.score <= 100))
+})
