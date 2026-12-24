@@ -105,7 +105,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, saveProfile, rewardStars, todayStr } from '../store/app.js'
 import { showToast } from '../store/ui.js'
 import { playCelebrateSound } from '../utils/audio.js'
@@ -240,6 +240,17 @@ watch(
   () => [store.profile?.childId, store.profile?.gradeTerm],
   () => resetTimer(),
 )
+
+onActivated(() => {
+  if (running.value && !timer) {
+    tick()
+    timer = setInterval(tick, 250)
+  }
+})
+
+onDeactivated(() => {
+  clearTimer()
+})
 
 onBeforeUnmount(() => {
   clearTimer()

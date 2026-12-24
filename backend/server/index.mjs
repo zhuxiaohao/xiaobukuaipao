@@ -687,6 +687,14 @@ export function createAppServer(options = {}) {
       return sendJson(req, res, 200, { job: audioJobs.jobDetail() })
     }
 
+    if (pathname === '/manage-api/admin/audio/cancel' && method === 'POST') {
+      const resCancel = audioJobs.cancelJob()
+      if (!resCancel.ok) {
+        return sendJson(req, res, 409, { error: resCancel.error, job: resCancel.job })
+      }
+      return sendJson(req, res, 200, { ok: true, job: resCancel.job })
+    }
+
     // ---- 内容流水线 ----
     if (pathname === '/manage-api/admin/pipeline' && method === 'GET') {
       return sendJson(req, res, 200, {

@@ -513,8 +513,20 @@ async function playRetellClip(r) {
     }
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
-    audio.onended = () => URL.revokeObjectURL(url)
-    await audio.play()
+    let revoked = false
+    const revoke = () => {
+      if (revoked) return
+      revoked = true
+      URL.revokeObjectURL(url)
+    }
+    audio.onended = revoke
+    audio.onerror = revoke
+    try {
+      await audio.play()
+    } catch {
+      revoke()
+      showToast('播放失败，请检查浏览器是否支持')
+    }
   } catch {
     showToast('播放失败，请检查浏览器是否支持')
   }

@@ -297,11 +297,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { buildEnglishUnits } from '../data/curriculum.js'
 import { ui, switchSubTab } from '../store/ui.js'
-import { speak, playCorrectSound, playComboSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playComboSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { launchConfetti } from '../store/ui.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import PhonicsLab from './PhonicsLab.vue'
@@ -642,9 +642,13 @@ watch(curriculum, () => resetAll())
 
 onMounted(() => resetAll())
 
-onBeforeUnmount(() => {
+function cleanupTimersAndAudio() {
   clearTimeout(engNextTimer)
   clearTimeout(matchTimer)
   clearTimeout(spellTimer)
-})
+  try { stopSpeaking() } catch {}
+}
+
+onDeactivated(cleanupTimersAndAudio)
+onBeforeUnmount(cleanupTimersAndAudio)
 </script>

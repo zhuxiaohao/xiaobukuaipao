@@ -3,25 +3,60 @@
 // =========================================================================
 import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 
 import { AUDIO_KIND_LABELS, expectedAudioEntries } from '../lib/term-format.mjs'
 
-export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = () => {} }) {
+const DEFAULT_JOB_TIMEOUT_MS = 15 * 60 * 1000
+
+export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = () => {}, jobTimeoutMs = null }) {
   let manifestCache = null
   let audioJob = null
   let activeChild = null
+  let jobTimer = null
+  let killTimer = null
 
-  function readManifest() {
+  function effectiveTimeoutMs() {
+    const raw = jobTimeoutMs ?? Number(process.env.XIAOBU_AUDIO_JOB_TIMEOUT_MS || 0)
+    return raw > 0 ? raw : DEFAULT_JOB_TIMEOUT_MS
+  }
+
+  function clearJobTimers() {
+    if (jobTimer) {
+      clearTimeout(jobTimer)
+      jobTimer = null
+    }
+    if (killTimer) {
+      clearTimeout(killTimer)
+      killTimer = null
+    }
+  }
+
+  function terminateActiveChild(child) {
+    if (!child || child.killed) return
+    try {
+      child.kill('SIGTERM')
+    } catch {}
+    killTimer = setTimeout(() => {
+      if (!child.killed) {
+        try {
+          child.kill('SIGKILL')
+        } catch {}
+      }
+    }, 5000)
+    killTimer.unref?.()
+  }
+
+  async function readManifest() {
     const file = path.join(audioDir, 'manifest.json')
     try {
-      if (!existsSync(file)) return null
-      const mtimeMs = statSync(file).mtimeMs
-      if (manifestCache && manifestCache.mtimeMs === mtimeMs) return manifestCache.data
-      const data = JSON.parse(readFileSync(file, 'utf8'))
-      manifestCache = { mtimeMs, data }
+      const st = await fs.stat(file)
+      if (!st.isFile()) return null
+      if (manifestCache && manifestCache.mtimeMs === st.mtimeMs) return manifestCache.data
+      const data = JSON.parse(await fs.readFile(file, 'utf8'))
+      manifestCache = { mtimeMs: st.mtimeMs, data }
       return data
     } catch {
       return null
@@ -50,7 +85,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
   /** 异步一次扫描音频目录，消除 N 次同步 statSync 阻塞事件循环 */
   async function buildStatus() {
     const expected = expectedAudioEntries(getTerms())
-    const manifest = readManifest()
+    const manifest = await readManifest()
     const manifestFiles = manifest?.files || {}
     const missing = []
     const stale = []
@@ -163,12 +198,26 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
 
     activeChild = child
+    const timeoutMs = effectiveTimeoutMs()
+    clearJobTimers()
+    jobTimer = setTimeout(() => {
+      if (!audioJob || audioJob.status !== 'running') return
+      audioJob.status = 'failed'
+      audioJob.exitCode = -2
+      audioJob.finishedAt = new Date().toISOString()
+      push(`[timeout] 音频生成超过 ${Math.round(timeoutMs / 1000)} 秒，已自动终止`)
+      terminateActiveChild(child)
+      onAudit({ action: 'audio-generate', ok: false, summary: `音频生成超时终止（>${Math.round(timeoutMs / 1000)}s）` })
+    }, timeoutMs)
+    jobTimer.unref?.()
+
     child.stdout.setEncoding('utf8')
     child.stderr.setEncoding('utf8')
     child.stdout.on('data', push)
     child.stderr.on('data', (chunk) => push(`[stderr] ${chunk}`))
 
     child.on('error', (err) => {
+      clearJobTimers()
       if (activeChild === child) activeChild = null
       if (audioJob.status !== 'running') return
       audioJob.status = 'failed'
@@ -179,6 +228,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     })
 
     child.on('close', (code) => {
+      clearJobTimers()
       if (activeChild === child) activeChild = null
       if (audioJob.status !== 'running') return
       audioJob.exitCode = code
@@ -194,7 +244,24 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     return { job: jobSummary() }
   }
 
+  function cancelJob() {
+    if (!audioJob || audioJob.status !== 'running') {
+      return { ok: false, error: '当前没有正在运行的音频生成任务', job: jobSummary() }
+    }
+    const child = activeChild
+    audioJob.status = 'failed'
+    audioJob.exitCode = -3
+    audioJob.finishedAt = new Date().toISOString()
+    audioJob.lines.push('[cancelled] 管理员已手动停止任务')
+    clearJobTimers()
+    activeChild = null
+    terminateActiveChild(child)
+    onAudit({ action: 'audio-cancel', ok: true, summary: `手动停止音频生成任务 #${audioJob.id}` })
+    return { ok: true, job: jobSummary() }
+  }
+
   function shutdown() {
+    clearJobTimers()
     if (activeChild && !activeChild.killed) {
       try {
         activeChild.kill('SIGTERM')
@@ -202,5 +269,5 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
   }
 
-  return { buildStatus, startJob, jobSummary, jobDetail, shutdown }
+  return { buildStatus, startJob, cancelJob, jobSummary, jobDetail, shutdown }
 }

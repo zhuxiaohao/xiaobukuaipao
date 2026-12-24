@@ -284,7 +284,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { ref, computed, onDeactivated, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { store, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated } from '../store/app.js'
 import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
 import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
@@ -404,6 +404,11 @@ async function saveRetell() {
     showToast('录音保存失败：' + (e?.message || '请检查浏览器存储设置'))
   }
 }
+
+onDeactivated(() => {
+  stopRetellStream()
+  clearInterval(retellTimer)
+})
 
 onBeforeUnmount(() => {
   stopRetellStream()

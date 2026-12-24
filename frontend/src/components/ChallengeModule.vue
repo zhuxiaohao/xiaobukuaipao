@@ -370,7 +370,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import {
   store,
   curriculum,
@@ -382,7 +382,7 @@ import {
   rewardPetFromActivity,
 } from '../store/app.js'
 import { ui, showToast, launchConfetti, switchTab } from '../store/ui.js'
-import { playCorrectSound, playComboSound, playWrongSound, playCelebrateSound, speak } from '../utils/audio.js'
+import { playCorrectSound, playComboSound, playWrongSound, playCelebrateSound, speak, stopSpeaking } from '../utils/audio.js'
 import { petInfo } from '../utils/game.js'
 import { getTextbookToc } from '../data/textbookToc.js'
 import { loadTermPoems } from '../data/poems/builtin.js'
@@ -988,6 +988,11 @@ watch(
     }
   },
 )
+
+onDeactivated(() => {
+  clearAdvance()
+  try { stopSpeaking() } catch {}
+})
 
 onBeforeUnmount(() => {
   clearAdvance()

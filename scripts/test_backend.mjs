@@ -176,6 +176,13 @@ test('反代限流按 X-Forwarded-For 隔离 IP，且无状态 HMAC Token 跨重
     const audioData = await audioRes.json()
     assert.ok(audioData.total > 0)
 
+    // 无运行中音频任务时调用 cancel 返回 409
+    const cancelRes = await fetch(`${ctx.baseUrl}/manage-api/admin/audio/cancel`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    assert.equal(cancelRes.status, 409)
+
     const auditRes = await fetch(`${ctx.baseUrl}/manage-api/admin/audit`, {
       headers: { Authorization: `Bearer ${token}` },
     })

@@ -1,7 +1,7 @@
 // =========================================================================
 // 跟读录音回放（MediaRecorder），每个场景（古诗 / 自然拼读）独立实例
 // =========================================================================
-import { reactive, onBeforeUnmount } from 'vue'
+import { reactive, onBeforeUnmount, onDeactivated } from 'vue'
 import { showToast } from '../store/ui.js'
 
 function pickSupportedAudioMimeType() {
@@ -70,6 +70,10 @@ export function useVoiceRecorder(key) {
     } catch {}
     releaseStream()
   }
+
+  onDeactivated(() => {
+    stop()
+  })
 
   onBeforeUnmount(() => {
     stop()
