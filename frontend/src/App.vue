@@ -33,6 +33,16 @@
   </div>
 
   <!-- 全屏护眼硬锁屏 / 通用弹窗 / 小步龙进化庆典 / 顶部 Toast -->
+  <div
+    v-if="needRefresh"
+    class="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-extrabold"
+  >
+    <span>✨ 发现新版本，做完当前题可点此升级</span>
+    <button type="button" class="bg-white text-amber-700 px-3 py-1 rounded-xl font-extrabold" @click="applyPwaUpdate">
+      立即刷新
+    </button>
+    <button type="button" class="opacity-80 hover:opacity-100" @click="needRefresh = false">稍后</button>
+  </div>
   <EyeLockModal @unlocked="onEyeUnlocked" />
   <AppModal />
   <EvolutionCelebrationModal />
@@ -41,6 +51,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { registerSW } from 'virtual:pwa-register'
 import AuthView from './components/AuthView.vue'
 import OnboardingView from './components/OnboardingView.vue'
 import AppNav from './components/AppNav.vue'
@@ -51,9 +62,26 @@ import AppModal from './components/AppModal.vue'
 import EvolutionCelebrationModal from './components/pet/EvolutionCelebrationModal.vue'
 import ToastHost from './components/ToastHost.vue'
 
-import { store, initStore } from './store/app.js'
+import { store, initStore, checkDayRollover, todayStr } from './store/app.js'
 import { ui, openEyeLock, showToast } from './store/ui.js'
 import { speak, stopSpeaking, unlockAudio } from './utils/audio.js'
+
+// PWA 温和更新提示：避免做题中途静默刷新丢失状态
+const needRefresh = ref(false)
+let updateSW = null
+try {
+  updateSW = registerSW({
+    onNeedRefresh() {
+      needRefresh.value = true
+    },
+  })
+} catch {}
+
+function applyPwaUpdate() {
+  needRefresh.value = false
+  if (typeof updateSW === 'function') updateSW(true)
+  else window.location.reload()
+}
 
 // 首屏仅静态加载 DailyHub，其余重型模块按需异步加载，配合 KeepAlive 兼顾首屏速度与切换状态
 const TAB_COMPONENTS = {
@@ -80,11 +108,60 @@ const view = computed(() => {
 })
 
 // =========================================================================
-// 护眼倒计时与硬锁屏
+// 护眼倒计时与硬锁屏（按 childId 持久化，防刷新/切后台绕过）
 // =========================================================================
 const eyeSecondsLeft = ref(15 * 60)
 const eyeRunning = ref(false)
+const eyeLocked = ref(false)
 let eyeTimer = null
+let lastTickMs = Date.now()
+
+function eyeStorageKey() {
+  return `xiaobu_v2_eye_${store.profile?.childId || 'default'}`
+}
+
+function defaultEyeSec() {
+  return Math.max(1, Number(store.profile?.eyeLimitMin || 15)) * 60
+}
+
+function persistEyeState() {
+  try {
+    localStorage.setItem(eyeStorageKey(), JSON.stringify({
+      date: todayStr(),
+      remainingSec: Math.max(0, Math.floor(eyeSecondsLeft.value)),
+      locked: !!eyeLocked.value,
+      lastActiveAt: Date.now(),
+    }))
+  } catch {}
+}
+
+function restoreEyeState() {
+  const def = defaultEyeSec()
+  const today = todayStr()
+  try {
+    const raw = localStorage.getItem(eyeStorageKey())
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed.date === today) {
+        eyeSecondsLeft.value = Math.min(def, Math.max(0, Number(parsed.remainingSec ?? def)))
+        eyeLocked.value = !!parsed.locked || eyeSecondsLeft.value === 0
+        lastTickMs = Date.now()
+        if (eyeLocked.value) {
+          eyeRunning.value = false
+          openEyeLock()
+        } else {
+          eyeRunning.value = true
+        }
+        return
+      }
+    }
+  } catch {}
+  eyeSecondsLeft.value = def
+  eyeLocked.value = false
+  eyeRunning.value = true
+  lastTickMs = Date.now()
+  persistEyeState()
+}
 
 const eyeFormatted = computed(() => {
   const m = String(Math.floor(eyeSecondsLeft.value / 60)).padStart(2, '0')
@@ -93,16 +170,26 @@ const eyeFormatted = computed(() => {
 })
 
 function resetEyeTimer() {
-  eyeSecondsLeft.value = (store.profile?.eyeLimitMin || 15) * 60
+  eyeSecondsLeft.value = defaultEyeSec()
+  eyeLocked.value = false
   eyeRunning.value = true
+  lastTickMs = Date.now()
+  persistEyeState()
 }
 
 function toggleEye() {
-  eyeRunning.value = !eyeRunning.value
+  if (eyeLocked.value) {
+    openEyeLock()
+    return
+  }
+  showToast('👀 护眼计时中，如需调整时长请到家长后台')
 }
 
 function triggerHardLock() {
   eyeRunning.value = false
+  eyeLocked.value = true
+  eyeSecondsLeft.value = 0
+  persistEyeState()
   openEyeLock()
   speak('小朋友，眼睛累啦，休息一下吧！')
 }
@@ -113,14 +200,66 @@ function onEyeUnlocked() {
   showToast('已解锁并续时')
 }
 
+function syncEyeTick() {
+  const now = Date.now()
+  if (view.value !== 'app' || !eyeRunning.value || eyeLocked.value || ui.eyeLock.visible) {
+    lastTickMs = now
+    return
+  }
+  if (document.visibilityState !== 'visible') {
+    lastTickMs = now
+    return
+  }
+  const deltaSec = Math.floor((now - lastTickMs) / 1000)
+  if (deltaSec <= 0) return
+  lastTickMs += deltaSec * 1000
+  eyeSecondsLeft.value = Math.max(0, eyeSecondsLeft.value - deltaSec)
+  if (eyeSecondsLeft.value === 0) {
+    triggerHardLock()
+  } else if (eyeSecondsLeft.value % 5 === 0) {
+    persistEyeState()
+  }
+}
+
+function onVisibilityChange() {
+  if (document.visibilityState === 'hidden') {
+    persistEyeState()
+    lastTickMs = Date.now()
+    return
+  }
+  lastTickMs = Date.now()
+  if (view.value === 'app') {
+    if (checkDayRollover()) {
+      resetEyeTimer()
+    } else if (eyeLocked.value && !ui.eyeLock.visible) {
+      openEyeLock()
+    }
+  }
+}
+
+function onWindowFocus() {
+  if (view.value === 'app' && checkDayRollover()) {
+    resetEyeTimer()
+  }
+}
+
 watch(view, (v) => {
   if (v === 'app') {
-    resetEyeTimer()
+    checkDayRollover()
+    restoreEyeState()
   } else {
     eyeRunning.value = false
     stopSpeaking()
   }
 })
+
+// 切换孩子档案时切换对应的护眼状态
+watch(
+  () => store.profile?.childId,
+  () => {
+    if (view.value === 'app') restoreEyeState()
+  },
+)
 
 // 切换功能模块时立即停止上一个模块的朗读/音频
 watch(() => ui.tab, () => {
@@ -138,17 +277,16 @@ function onFirstGesture() {
 onMounted(() => {
   initStore()
   window.addEventListener('pointerdown', onFirstGesture)
-  eyeTimer = setInterval(() => {
-    if (view.value !== 'app' || !eyeRunning.value || ui.eyeLock.visible) return
-    if (eyeSecondsLeft.value > 0) {
-      eyeSecondsLeft.value--
-      if (eyeSecondsLeft.value === 0) triggerHardLock()
-    }
-  }, 1000)
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  window.addEventListener('focus', onWindowFocus)
+  eyeTimer = setInterval(syncEyeTick, 1000)
 })
 
 onBeforeUnmount(() => {
+  persistEyeState()
   clearInterval(eyeTimer)
   window.removeEventListener('pointerdown', onFirstGesture)
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  window.removeEventListener('focus', onWindowFocus)
 })
 </script>

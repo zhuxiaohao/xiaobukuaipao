@@ -8,17 +8,13 @@ import * as pb from '../api/pb.js'
 import { mergeCurriculumWithOverlay, normalizeCustomCurriculumMap } from './profileUtils.js'
 import { getAudioBaseUrl } from '../utils/audio.js'
 import { normalizePetState } from '../utils/petEngine.js'
+import { localDateStr } from '../../../shared/date-rng.mjs'
+
+export { localDateStr }
 
 // -------------------------------------------------------------------------
-// 日期工具（使用本地时区 YYYY-MM-DD，避免 UTC 跨日偏移）
+// 日期工具（使用共享 localDateStr，避免 UTC 跨日偏移）
 // -------------------------------------------------------------------------
-export function localDateStr(d = new Date()) {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
-
 export function todayStr() {
   return localDateStr()
 }

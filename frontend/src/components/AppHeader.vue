@@ -133,11 +133,11 @@
         {{ audioState.muted ? '🔇' : '🔊' }}
       </button>
 
-      <!-- 护眼倒计时（测试锁屏按钮已收拢至家长后台，防误触） -->
+      <!-- 护眼倒计时（不可由孩子直接暂停，防绕过） -->
       <div class="flex items-center gap-1 bg-emerald-50 border-2 border-emerald-200 px-2.5 py-1 rounded-full shrink-0">
         <button
           class="flex items-center gap-1 text-emerald-700 font-bold text-xs sm:text-sm btn-bounce"
-          title="暂停/继续护眼计时"
+          title="护眼计时中（调整请前往家长后台）"
           @click="$emit('toggle-eye')"
         >
           <span>{{ eyeRunning ? '👀' : '⏸️' }}</span>

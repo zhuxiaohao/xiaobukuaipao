@@ -208,6 +208,28 @@ export async function refreshPacks({ silent = true } = {}) {
   return store.packs
 }
 
+/** 跨日自动翻篇：检测到日期变化时重置今日任务与额外进度，并刷新当日内容包 */
+export function checkDayRollover(nowDate = todayStr()) {
+  const p = store.profile
+  if (!p) return false
+  if (p.lastDate === nowDate) return false
+  p.lastDate = nowDate
+  p.dailyTasks = { math: 0, chinese: 0, english: 0 }
+  p.dailyExtra = {
+    date: nowDate,
+    monsters: 0,
+    practice: false,
+    mathPaperFruits: 0,
+    engVocabCounts: {},
+  }
+  p.claimedQuests = { date: nowDate, ids: [] }
+  if (!Array.isArray(p.historyDates)) p.historyDates = []
+  if (!p.historyDates.includes(nowDate)) p.historyDates.push(nowDate)
+  saveProfile(true)
+  refreshPacks({ silent: true })
+  return true
+}
+
 // 切换年级学期时自动刷新该学段的内容包
 watch(activeTerm, () => {
   if (store.session) refreshPacks({ silent: true })

@@ -3,12 +3,8 @@
 // 纯函数，不依赖 Vue / store，便于在任意模块复用
 // =========================================================================
 
-export function gameDateStr(d = new Date()) {
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
+import { localDateStr as gameDateStr } from '../../../shared/date-rng.mjs'
+export { gameDateStr }
 
 /** 连续学习天数：从今天（或昨天，若今天还没学）往前数连续打卡的日期 */
 export function calcStreak(historyDates = [], today = gameDateStr()) {

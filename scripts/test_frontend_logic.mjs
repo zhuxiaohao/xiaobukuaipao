@@ -482,3 +482,18 @@ test('masteryEngine 统一掌握度引擎：时间衰减、薄弱点加权与五
   assert.equal(radar.length, 5)
   assert.ok(radar.every((r) => r.score >= 0 && r.score <= 100))
 })
+
+test('shared/date-rng 公共日期与确定性随机工具', async () => {
+  const { localDateStr, hashSeed, mulberry32, shuffle, randInt, pickN } = await import('../shared/date-rng.mjs')
+  assert.equal(localDateStr(new Date(2026, 11, 24)), '2026-12-24')
+  const r1 = mulberry32(hashSeed('xiaobu-2026-12-24'))
+  const r2 = mulberry32(hashSeed('xiaobu-2026-12-24'))
+  assert.equal(r1(), r2(), '相同种子应生成相同随机序列')
+  const arr = [1, 2, 3, 4, 5]
+  const s = shuffle(arr, r1)
+  assert.equal(s.length, 5)
+  assert.deepEqual([...s].sort(), arr)
+  assert.equal(pickN(arr, r2, 3).length, 3)
+  const v = randInt(r2, 2, 9)
+  assert.ok(v >= 2 && v <= 9)
+})

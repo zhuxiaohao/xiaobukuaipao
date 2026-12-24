@@ -4,15 +4,23 @@ After=network.target
 
 [Service]
 Type=simple
+# 建议使用专用非 root 用户运行：useradd -r -s /sbin/nologin xiaobu
+User=xiaobu
+Group=xiaobu
 # 按实际部署目录修改
 WorkingDirectory=/opt/xiaobukuaipao
-# .env 提供 XIAOBU_ADMIN_PASSWORD（下面 Environment 固定 HOST/PORT/TZ，优先级高于 .env）
+# .env 提供 XIAOBU_ADMIN_PASSWORD 等配置
 EnvironmentFile=-/opt/xiaobukuaipao/.env
 Environment=NODE_ENV=production
-Environment=HOST=0.0.0.0
+Environment=TRUST_PROXY=1
+Environment=HOST=127.0.0.1
 Environment=PORT=8787
 Environment=TZ=Asia/Shanghai
 Environment=XIAOBU_PYTHON=python3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/xiaobukuaipao/backend/data /opt/xiaobukuaipao/backend/audio
 ExecStart=/usr/bin/node backend/server/index.mjs
 Restart=always
 RestartSec=3

@@ -26,6 +26,7 @@ export {
   loadRemoteCurriculum,
   checkContentSync,
   refreshPacks,
+  checkDayRollover,
 } from './sync.js'
 
 export {

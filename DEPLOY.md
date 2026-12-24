@@ -282,12 +282,25 @@ XIAOBU_PYTHON=python3
 ### 3. 注册 systemd 服务
 
 ```bash
+# 创建非 root 专用运行用户并授权数据/音频目录
+useradd -r -s /sbin/nologin xiaobu || true
+chown -R xiaobu:xiaobu /opt/xiaobukuaipao/backend/data /opt/xiaobukuaipao/backend/audio
+
 cp deploy/xiaobu-backend.service /etc/systemd/system/
-# 如部署目录不是 /opt/xiaobukuaipao，先修改 unit 里的 WorkingDirectory / EnvironmentFile
+# 如部署目录不是 /opt/xiaobukuaipao，先修改 unit 里的 WorkingDirectory / EnvironmentFile / ReadWritePaths
 systemctl daemon-reload
 systemctl enable --now xiaobu-backend
 systemctl status xiaobu-backend
 journalctl -u xiaobu-backend -f
+```
+
+### 定时自动备份（推荐）
+
+使用仓库自带的 `deploy/backup.sh` 每日自动备份 `backend/data/` 与 `pb_data/data.db`（自动清理超过 14 天的旧备份并生成 SHA-256 校验）：
+
+```bash
+# 添加到 root crontab（每天凌晨 3:00 执行）
+0 3 * * * APP_DIR=/opt/xiaobukuaipao RETENTION_DAYS=14 bash /opt/xiaobukuaipao/deploy/backup.sh >> /var/log/xiaobu-backup.log 2>&1
 ```
 
 ### 4. 反向代理 + HTTPS
