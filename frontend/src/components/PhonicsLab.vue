@@ -168,9 +168,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onDeactivated } from 'vue'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
 import { recordStat, rewardStars } from '../store/app.js'
-import { speak, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 
 const PHONICS_LEVELS = [
   { id: 'cvc', label: 'L1 短元音' },
@@ -388,6 +389,12 @@ function playTarget() {
   speak(w, 'en-US', 0.82, `en_${w}`)
 }
 
+const { setTimeoutSafe } = useManagedTimers()
+
+onDeactivated(() => {
+  stopSpeaking()
+})
+
 function checkQuiz() {
   if (!target.value) return
   const ok = onset.value === target.value.o && rime.value === target.value.r
@@ -398,7 +405,7 @@ function checkQuiz() {
     rewardStars(2, 'english')
     feedback.value = `🎉 拼对啦！${target.value.o}${target.value.r} = ${target.value.cn} (+2⭐)`
     feedbackCls.value = 'text-emerald-600'
-    setTimeout(() => {
+    setTimeoutSafe(() => {
       if (mode.value === 'quiz') nextQuiz()
     }, 1050)
   } else {

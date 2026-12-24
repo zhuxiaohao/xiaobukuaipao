@@ -527,7 +527,8 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
 import { store, recordStat, rewardStars } from '../store/app.js'
 import { ui } from '../store/ui.js'
 import { petInfo } from '../utils/game.js'
@@ -719,7 +720,7 @@ function answerBalance(sign) {
     recordStat('math', false)
     feedbackText.value = '💡 看看左边还是右边沉下去啦'
     feedbackCls.value = 'text-rose-500'
-    setTimeout(() => {
+    setTimeoutSafe(() => {
       if (wrongOption.value === sign) wrongOption.value = null
     }, 600)
   }
@@ -806,7 +807,7 @@ function addMulRow() {
   say(`${mulBuiltRows.value} 个 ${mul.value.cols} 是 ${curTotal}`)
   if (mulBuiltRows.value >= mul.value.rows) {
     stage.value = 'step2'
-    setTimeout(() => speakCurrentPrompt(), 900)
+    setTimeoutSafe(() => speakCurrentPrompt(), 900)
   }
 }
 
@@ -844,7 +845,7 @@ function answerStep(opt) {
     feedbackText.value = '💡 再数一数左边的魔法框/气球哦'
     feedbackCls.value = 'text-rose-500'
     say('再仔细数一数左边的画面哦')
-    setTimeout(() => {
+    setTimeoutSafe(() => {
       if (wrongOption.value === opt) wrongOption.value = null
     }, 600)
   }
@@ -867,8 +868,17 @@ onMounted(() => {
   replayScene()
 })
 
+const { setTimeoutSafe, clearAll: clearManagedTimers } = useManagedTimers()
+
+onDeactivated(() => {
+  clearTimeout(voiceTimer)
+  clearManagedTimers()
+  stopSpeaking()
+})
+
 onBeforeUnmount(() => {
   clearTimeout(voiceTimer)
+  clearManagedTimers()
   stopSpeaking()
 })
 </script>

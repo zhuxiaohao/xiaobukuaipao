@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""两段式发布：本机改代码 -> 构建机(10.1.7.65)打包 -> 线上(120.27.157.65)上线。
+"""两段式发布：本机改代码 -> 构建机打包 -> 线上上线。
 
 流程：
   1. sync    : 本机源码 + 后台题库 curriculum.json + 音频增量 -> 构建机 /opt/otherProject
@@ -22,7 +22,7 @@
 
 配置：
   .deploy.pipeline.json  —— 构建机（10.1.7.65）配置
-  .deploy.json           —— 线上（120.27.157.65）配置，remoteDir 为 /opt/otherProject
+  .deploy.json           —— 线上服务器配置（已 gitignore）
 """
 
 import argparse
@@ -275,9 +275,14 @@ def ship_image(build, prod):
     try:
         ssh_key = build.get("sshKeyOnBuild", "/root/.ssh/xiaobu_build")
         image = build.get("image", "xiaobu-backend:2.0")
+        trust_new_host = os.environ.get("XIAOBU_TRUST_NEW_HOST") == "1"
+        trust_step = (
+            f'grep -q " {prod["host"]} " /root/.ssh/known_hosts 2>/dev/null || (ssh-keyscan -H {prod["host"]} >> /root/.ssh/known_hosts 2>/dev/null && echo "[ssh] 已写入新主机指纹，请人工核对")'
+            if trust_new_host
+            else f'grep -q " {prod["host"]} " /root/.ssh/known_hosts 2>/dev/null || (echo "[ssh] known_hosts 缺少 {prod["host"]} 指纹；如需首次信任请设置 XIAOBU_TRUST_NEW_HOST=1" >&2; exit 1)'
+        )
         script = f"""set -e
-# 确保 known_hosts 有线上主机记录
-grep -q " {prod['host']} " /root/.ssh/known_hosts 2>/dev/null || ssh-keyscan -H {prod['host']} >> /root/.ssh/known_hosts 2>/dev/null || true
+{trust_step}
 echo "== 镜像传输（构建机 -> 线上，docker save | gzip | ssh | docker load） =="
 docker save {image} | gzip -1 | ssh -i {ssh_key} -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 {prod['user']}@{prod['host']} 'gunzip | docker load' 2>&1 | tail -5
 docker inspect -f 'BUILD_IMAGE_ID={{{{.Id}}}}' {image}

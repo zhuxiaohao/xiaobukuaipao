@@ -449,7 +449,13 @@ function redeemShopItem(item) {
   showModal({
     emoji: item.emoji || '🎁',
     title: '确认兑换奖励？',
-    bodyHtml: `确定花 <b>${item.cost} ⭐</b> 兑换“<b>${item.name}</b>”吗？`,
+    bodyParts: [
+      { text: '确定花 ' },
+      { text: `${item.cost} ⭐`, bold: true },
+      { text: ' 兑换“' },
+      { text: String(item.name || ''), bold: true },
+      { text: '”吗？' },
+    ],
     buttons: [
       { text: '取消', cls: 'bg-stone-200 text-stone-700' },
       {

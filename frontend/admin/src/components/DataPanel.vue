@@ -168,13 +168,24 @@
       </div>
       <div v-else class="px-5 py-10 text-center text-sm text-stone-400">{{ loadingAudit ? '加载中...' : '暂无操作记录' }}</div>
     </section>
+
+    <ConfirmDialog
+      :open="confirmState.open"
+      :title="confirmState.title"
+      :message="confirmState.message"
+      :confirm-text="confirmState.confirmText"
+      :danger="confirmState.danger"
+      @confirm="runConfirmAction"
+      @cancel="confirmState.open = false"
+    />
   </div>
 </template>
 
 <script setup>
-import { inject, onMounted, ref } from 'vue'
+import { inject, onMounted, reactive, ref } from 'vue'
 import { api, downloadExport } from '../api.js'
 import { AUDIT_ACTION, fmtDateTime } from '../utils.js'
+import ConfirmDialog from './ConfirmDialog.vue'
 
 const props = defineProps({
   data: { type: Object, required: true },
@@ -193,6 +204,30 @@ const resetting = ref('')
 const snapshots = ref([])
 const loadingSnapshots = ref(false)
 const restoringSnap = ref('')
+const confirmState = reactive({
+  open: false,
+  title: '',
+  message: '',
+  confirmText: '确认',
+  danger: false,
+  action: null,
+})
+
+function askConfirm({ title, message, confirmText = '确认', danger = false, action }) {
+  confirmState.title = title
+  confirmState.message = message
+  confirmState.confirmText = confirmText
+  confirmState.danger = danger
+  confirmState.action = action
+  confirmState.open = true
+}
+
+function runConfirmAction() {
+  const fn = confirmState.action
+  confirmState.open = false
+  confirmState.action = null
+  if (typeof fn === 'function') fn()
+}
 
 async function loadSnapshots() {
   loadingSnapshots.value = true
@@ -206,20 +241,27 @@ async function loadSnapshots() {
   }
 }
 
-async function restoreSnapshot(snap) {
+function restoreSnapshot(snap) {
   if (restoringSnap.value) return
-  if (!window.confirm(`确定回滚到快照 rev.${snap.revision}（${snap.filename}）吗？\n当前版本也会自动备份为新快照。`)) return
-  restoringSnap.value = snap.filename
-  try {
-    const res = await api('/admin/snapshots/restore', { method: 'POST', body: { filename: snap.filename } })
-    notify(res.message || '已回滚至所选快照', 'success')
-    emit('changed', { type: 'restore', filename: snap.filename })
-    await Promise.all([loadAudit(), loadSnapshots()])
-  } catch (err) {
-    if (err.status !== 401) notify(err.message || '回滚失败', 'error')
-  } finally {
-    restoringSnap.value = ''
-  }
+  askConfirm({
+    title: '确认回滚快照？',
+    message: `确定回滚到快照 rev.${snap.revision}（${snap.filename}）吗？\n当前版本也会自动备份为新快照。`,
+    confirmText: '确认回滚',
+    danger: false,
+    action: async () => {
+      restoringSnap.value = snap.filename
+      try {
+        const res = await api('/admin/snapshots/restore', { method: 'POST', body: { filename: snap.filename } })
+        notify(res.message || '已回滚至所选快照', 'success')
+        emit('changed', { type: 'restore', filename: snap.filename })
+        await Promise.all([loadAudit(), loadSnapshots()])
+      } catch (err) {
+        if (err.status !== 401) notify(err.message || '回滚失败', 'error')
+      } finally {
+        restoringSnap.value = ''
+      }
+    },
+  })
 }
 
 async function loadAudit() {
@@ -333,24 +375,31 @@ async function confirmImport() {
   }
 }
 
-async function resetTerm(termId) {
+function resetTerm(termId) {
   if (resetting.value) return
   const label = termId ? props.data.terms[termId]?.label || termId : '全部学段'
   const message = termId
     ? `确定将「${label}」恢复为内置初始版本吗？\n当前该学段的修改会被覆盖且无法撤销。`
     : '确定将全部学段恢复为内置初始版本吗？\n当前所有修改都会被覆盖且无法撤销。'
-  if (!window.confirm(message)) return
-  resetting.value = termId || 'all'
-  try {
-    const res = await api('/admin/reset', { method: 'POST', body: termId ? { termId } : {} })
-    notify(res.message || '已恢复初始版本', 'success')
-    emit('changed', { type: 'reset', termId })
-    await Promise.all([loadAudit(), loadSnapshots()])
-  } catch (err) {
-    if (err.status !== 401) notify(err.message || '恢复失败', 'error')
-  } finally {
-    resetting.value = ''
-  }
+  askConfirm({
+    title: '恢复初始版本',
+    message,
+    confirmText: '确认恢复初始版本',
+    danger: true,
+    action: async () => {
+      resetting.value = termId || 'all'
+      try {
+        const res = await api('/admin/reset', { method: 'POST', body: termId ? { termId } : {} })
+        notify(res.message || '已恢复初始版本', 'success')
+        emit('changed', { type: 'reset', termId })
+        await Promise.all([loadAudit(), loadSnapshots()])
+      } catch (err) {
+        if (err.status !== 401) notify(err.message || '恢复失败', 'error')
+      } finally {
+        resetting.value = ''
+      }
+    },
+  })
 }
 
 onMounted(() => {

@@ -579,7 +579,11 @@ function removeRetellClip(r) {
   showModal({
     emoji: '🗑️',
     title: '删除这条讲题录音？',
-    bodyHtml: `“<b>${r.prompt || '这道题'}</b>”的录音将被永久删除。`,
+    bodyParts: [
+      { text: '“' },
+      { text: String(r.prompt || '这道题'), bold: true },
+      { text: '”的录音将被永久删除。' },
+    ],
     buttons: [
       { text: '取消', cls: 'bg-stone-200 text-stone-700' },
       {
@@ -952,16 +956,15 @@ function openRestore() {
   showModal({
     emoji: '🔄',
     title: '恢复学习档案',
-    bodyHtml: `<textarea id="restore-json-input" rows="4" class="w-full border-2 border-stone-200 rounded-xl p-2 text-xs font-mono" placeholder="粘贴备份的档案 JSON..."></textarea>`,
+    textarea: { placeholder: '粘贴备份的档案 JSON...', value: '' },
     buttons: [
       { text: '取消', cls: 'bg-stone-200 text-stone-700' },
       {
         text: '确认恢复',
         cls: 'bg-emerald-500 text-white',
-        onClick: () => {
+        onClick: (rawText) => {
           try {
-            const el = document.getElementById('restore-json-input')
-            const data = JSON.parse(el ? el.value : '')
+            const data = JSON.parse(rawText || '')
             if (!restoreProfile(data)) throw new Error('invalid')
             populate()
             showToast('🎉 学习档案恢复成功！')

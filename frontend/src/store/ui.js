@@ -35,7 +35,7 @@ export const ui = reactive({
   },
   parentUnlocked: false,
   toast: { visible: false, msg: '' },
-  modal: { visible: false, emoji: '🎉', title: '', bodyHtml: '', buttons: [] },
+  modal: { visible: false, emoji: '🎉', title: '', bodyText: '', bodyParts: [], textarea: null, buttons: [] },
   eyeLock: { visible: false, a: 8, b: 7, answer: 56 },
 })
 
@@ -53,12 +53,14 @@ export function showToast(msg) {
 }
 
 // -------------------------------------------------------------------------
-// 通用弹窗（bodyHtml 支持富文本；按钮可携带 onClick 回调）
+// 通用弹窗（纯文本 / bodyParts 分段渲染 / 可选 textarea，禁用 v-html 防 XSS 与吞字）
 // -------------------------------------------------------------------------
-export function showModal({ emoji = '🎉', title = '', bodyHtml = '', buttons = [] }) {
+export function showModal({ emoji = '🎉', title = '', bodyText = '', bodyParts = [], textarea = null, buttons = [] }) {
   ui.modal.emoji = emoji
   ui.modal.title = title
-  ui.modal.bodyHtml = bodyHtml
+  ui.modal.bodyText = bodyText
+  ui.modal.bodyParts = Array.isArray(bodyParts) ? bodyParts : []
+  ui.modal.textarea = textarea ? { placeholder: textarea.placeholder || '', value: textarea.value || '' } : null
   ui.modal.buttons = buttons
   ui.modal.visible = true
 }

@@ -161,7 +161,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onBeforeUnmount } from 'vue'
+import { ref, computed, onDeactivated, onBeforeUnmount } from 'vue'
 import { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } from '../data/englishBank.js'
 import { store, recordStat, rewardStars, rewardPetFromActivity, todayStr, ensureDailyExtra, addWrongQuestion, saveProfile } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
@@ -319,6 +319,11 @@ function answerQuiz(opt) {
     }
   }, 700)
 }
+
+onDeactivated(() => {
+  clearTimeout(playTimer)
+  clearTimeout(quizTimer)
+})
 
 onBeforeUnmount(() => {
   clearTimeout(playTimer)

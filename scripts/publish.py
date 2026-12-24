@@ -5,22 +5,23 @@
 
 默认流程（两段式，本地不打包）：
   1. node --check 关键源码语法（秒级，纯静态检查）
-  2. 本机源码 + 后台题库 + 音频增量 -> 构建机 10.1.7.65:/opt/otherProject/xiaobukuaipao
+  2. 本机源码 + 后台题库 + 音频增量 -> 构建机（配置来自 .deploy.pipeline.json）
   3. 构建机 docker build 打包镜像
-  4. 镜像 save|gzip|ssh -> 线上 120.27.157.65 docker load
-  5. 构建机 rsync 源码/题库/音频 -> 线上 /opt/otherProject/xiaobukuaipao
+  4. 镜像 save|gzip|ssh -> 线上服务器（配置来自 .deploy.json）docker load
+  5. 构建机 rsync 源码/题库/音频 -> 线上目录
   6. 线上 docker-compose 切换容器 + 线上验证
 
 可选：
-  --skip-smoke        跳过静态校验后的全部本地检查（等价于不跑冒烟；默认也不在本地打包）
-  --local-build       额外在本地 build + 冒烟（旧行为；本地 C 盘紧张，一般不用）
-  --direct            旧直连方式：本机直接同步到线上并在线上构建（不走构建机）
+  --skip-smoke        跳过静态校验后的全部本地检查
+  --local-build       额外在本地 build + 冒烟
+  --direct            旧直连方式：本机直接同步到线上并在线上构建
   --skip-audio        音频没变时跳过增量上传
   --verify-only       只做线上验证
 
 注：本机 C 盘空间紧张，TMP/TEMP 指到项目内 .workbuddy/tmp。
 """
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -36,11 +37,28 @@ env["TMP"] = env["TEMP"] = str(TMP)
 env["npm_config_cache"] = str(ROOT / ".workbuddy" / "npm-cache")
 
 
-def run(cmd, cwd=ROOT, check=True):
-    print(f"\n$ {cmd}", flush=True)
-    r = subprocess.run(cmd, cwd=cwd, env=env, shell=True)
+def load_deploy_url():
+    if os.environ.get("XIAOBU_DEPLOY_URL"):
+        return os.environ["XIAOBU_DEPLOY_URL"]
+    cfg_path = ROOT / ".deploy.json"
+    if cfg_path.exists():
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if cfg.get("publicUrl"):
+                return str(cfg["publicUrl"])
+            if cfg.get("domain"):
+                return f"https://{cfg['domain']}/"
+        except Exception:
+            pass
+    return "线上服务"
+
+
+def run(args, cwd=ROOT, check=True):
+    shown = " ".join(args)
+    print(f"\n$ {shown}", flush=True)
+    r = subprocess.run(args, cwd=cwd, env=env, shell=False)
     if check and r.returncode != 0:
-        sys.exit(f"步骤失败（exit={r.returncode}）：{cmd}")
+        sys.exit(f"步骤失败（exit={r.returncode}）：{shown}")
     return r.returncode
 
 
@@ -53,17 +71,17 @@ def node_check():
         "frontend/src/data/terms/g2_s1.js",
         "scripts/smoke_test.mjs",
     ]:
-        run(f'node --check "{f}"')
+        run(["node", "--check", f])
 
 
 def local_build_and_smoke():
     print("\n[本地] 构建前端 + 管理后台", flush=True)
-    run("node node_modules/vite/bin/vite.js build --config frontend/vite.config.js")
-    run("node node_modules/vite/bin/vite.js build --config frontend/admin/vite.config.js")
+    run(["node", "node_modules/vite/bin/vite.js", "build", "--config", "frontend/vite.config.js"])
+    run(["node", "node_modules/vite/bin/vite.js", "build", "--config", "frontend/admin/vite.config.js"])
     print("\n启动本地 preview(4173)...", flush=True)
     preview = subprocess.Popen(
-        "node node_modules/vite/bin/vite.js preview --config frontend/vite.config.js --port 4173 --strictPort",
-        cwd=ROOT, env=env, shell=True,
+        ["node", "node_modules/vite/bin/vite.js", "preview", "--config", "frontend/vite.config.js", "--port", "4173", "--strictPort"],
+        cwd=ROOT, env=env, shell=False,
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     try:
@@ -76,7 +94,7 @@ def local_build_and_smoke():
                 time.sleep(1)
         else:
             raise RuntimeError("preview 未就绪")
-        run("node scripts/smoke_test.mjs")
+        run(["node", "scripts/smoke_test.mjs"])
     finally:
         preview.terminate()
         try:
@@ -102,17 +120,17 @@ def main():
 
     if args.direct:
         print("\n[2/4] 直连发布（本机 → 线上构建）", flush=True)
-        run(f'"{sys.executable}" scripts/deploy_remote.py')
+        run([sys.executable, "scripts/deploy_remote.py"])
     else:
         print("\n[2/4] 两段式发布（本机跳板 → 构建机打包 → 线上）", flush=True)
-        cmd = f'"{sys.executable}" scripts/pipeline_deploy.py'
+        cmd = [sys.executable, "scripts/pipeline_deploy.py"]
         if args.skip_audio:
-            cmd += " --skip-audio"
+            cmd.append("--skip-audio")
         if args.verify_only:
-            cmd += " --verify-only"
+            cmd.append("--verify-only")
         run(cmd)
 
-    print("\n[完成] 线上已生效：https://xbkp.21weixiao.com/", flush=True)
+    print(f"\n[完成] 线上已生效：{load_deploy_url()}", flush=True)
 
 
 if __name__ == "__main__":

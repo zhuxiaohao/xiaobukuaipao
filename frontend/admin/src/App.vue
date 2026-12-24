@@ -276,8 +276,17 @@ function onUnauthorized() {
   resetAuthState('登录已过期，请重新登录')
 }
 
+const hasUnsavedChanges = computed(() => Object.values(dirtyMap.value).some(Boolean))
+
+function onBeforeUnload(e) {
+  if (!hasUnsavedChanges.value) return
+  e.preventDefault()
+  e.returnValue = ''
+}
+
 onMounted(async () => {
   window.addEventListener('xiaobu-admin-unauthorized', onUnauthorized)
+  window.addEventListener('beforeunload', onBeforeUnload)
   if (getToken()) {
     try {
       await fetchCurriculum()
@@ -296,6 +305,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('xiaobu-admin-unauthorized', onUnauthorized)
+  window.removeEventListener('beforeunload', onBeforeUnload)
 })
 
 async function onLoginSuccess({ passwordIsDefault: isDefault } = {}) {

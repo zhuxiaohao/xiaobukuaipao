@@ -223,9 +223,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onDeactivated } from 'vue'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
 import { recordStat, rewardStars } from '../store/app.js'
-import { speak, playClickSfx, playCorrectSound, playWrongSound, playMagicMergeSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playClickSfx, playCorrectSound, playWrongSound, playMagicMergeSound } from '../utils/audio.js'
 
 const INITIALS = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h']
 const FINALS = ['a', 'o', 'e', 'i', 'u', 'ai', 'ei', 'ui', 'ao', 'ou', 'iu']
@@ -357,6 +358,12 @@ function playTarget() {
   speak(target.value.ch, 'zh-CN', 0.85, `hz_${target.value.ch}`)
 }
 
+const { setTimeoutSafe } = useManagedTimers()
+
+onDeactivated(() => {
+  stopSpeaking()
+})
+
 function checkChallenge() {
   if (!target.value) return
   const ok =
@@ -370,7 +377,7 @@ function checkChallenge() {
     rewardStars(2, 'chinese')
     challengeFeedback.value = `🎉 拼对啦！${target.value.ch} = ${target.value.syllable} (+2⭐)`
     challengeFeedbackCls.value = 'text-emerald-600'
-    setTimeout(() => {
+    setTimeoutSafe(() => {
       if (mode.value === 'challenge') nextChallenge()
     }, 1050)
   } else {
