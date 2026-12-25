@@ -50,7 +50,7 @@
 | T5 | 英语 6 大核心页面平板横屏工作台重构 | `EnglishModule.vue`、`EnglishVocabBank.vue`、`PhonicsLab.vue`、`PhonicsQuiz.vue` | 解除拼词/拼读 `max-w-xl` 窄条限制，改为横屏左右双栏一屏作答；词卡网格适配平板 3/4/5 列 | 已完成 | `6ba23c5`；1024×768 听音 `bottom=609`、拼词 `bottom=615`/`width=888`；820×1180 图卡 `3 列`；1280×800 图卡 `5 列`、拼词卡宽 `896px` |
 | T6 | 乐园首页、课程冒险与家长端平板精修 | `DailyHub.vue`、`ChallengeModule.vue`、`ParentDashboard.vue`、`AppModal.vue`、`EyeLockModal.vue`、`EnglishVocabBank.vue` 弹窗 | 弹窗 `max-h-[92dvh] flex flex-col overflow-hidden`；数字输入补 `inputmode="numeric"`；关卡网格 `md:grid-cols-3 lg:grid-cols-4` | 已完成 | `6ba23c5`；保留 `DailyHub.vue` 7 快捷卡 `sm:grid-cols-2 lg:grid-cols-4`；跳过 `ParentDashboard.vue:369` 昵称框，仅给 `L379` 护眼时长、解锁框与 `EyeLockModal` 加 `inputmode="numeric"` |
 | T7 | Playwright 平板 4 视口自动化巡检脚本 | `scripts/verify_tablet_layout.mjs`、`package.json`（`test:tablet`） | 覆盖 768×1024 / 820×1180 / 1024×768 / 1280×800 四视口，零横向溢出、零挤压、零首屏截断 | 已完成 | `6ba23c5`；`npm run test` 39/39 通过；`vite build` 2.06s 通过；`check:bundle` `index-DycbQp8v.js` `raw=174.95 kB / gzip=58.45 kB` 通过；`npm run test:tablet` 24/24 通过；`test_responsive_pills.mjs` 15/15 通过 |
-| 部署 | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 经用户确认后执行 `python scripts/publish.py --skip-audio` 并核查健康检查/日志/接口 | 未完成（待用户确认） | 已在部署前暂停并汇报改动、数据库/配置影响（均无）与回滚方案；确认前不执行线上发布 |
+| 部署 | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 执行 `python scripts/publish.py --skip-audio` 并核查健康检查/日志/接口 | 已完成 | `6ba23c5` 已上线；镜像 `sha256:09c6180314bd6f219064fb95aa901c69a7599fc321129f5a5e24e5e820e115d9`；容器 `Up 30 seconds (healthy)`；首页/后台/`/manage-api/*` 均 200；音频抽检 16/16 为 200 |
 
 ---
 
@@ -256,4 +256,8 @@ npm run test:tablet
   - `npm run check:bundle`：主入口 `index-DycbQp8v.js raw=174.95 kB / gzip=58.45 kB`，5 个数据分包独立拆分（退出码 0）。
   - `npm run test:tablet`：4 平板视口 **24/24 断言通过**，0 跳过、0 控制台错误、0 pageerror。
   - `node scripts/test_responsive_pills.mjs`：**15/15 断言通过**，0 控制台错误、0 pageerror。
-- **线上部署状态**：未执行（等待用户确认后执行 `python scripts/publish.py --skip-audio` 并做健康检查、日志与核心接口核验）。
+- **线上部署状态**：已完成（`python scripts/publish.py --skip-audio`，耗时 56s，生效地址 `https://xbkp.21weixiao.com/`）
+  - 线上运行镜像：`sha256:09c6180314bd6f219064fb95aa901c69a7599fc321129f5a5e24e5e820e115d9`（与构建机一致；上一版回滚镜像 `sha256:02023f1538c968b624579cdffd89e997b796115bb8199a14021bbd7d3cb52019`）
+  - 资源与同步：`assets/index-CjHCSLJM.js`（200）、`assets/index-CgId1_bQ.css`（200）、音频 1827 个 MP3（抽检 16/16 均 200）
+  - 接口与容器核验：容器 `xiaobu-backend` 状态 `Up 30 seconds (healthy)`；`/`（200）、`/admin/`（200）、`/manage-api/health`（200，`{"ok":true,"service":"xiaobu-admin","revision":4,...}`）、`/manage-api/sync/manifest`（200）、`/manage-api/curriculum`（200）、`/manage-api/packs`（200）
+  - 日志附加发现（既有非本次改动问题）：`[warn] 写入 packs.json 失败： EACCES: permission denied, open '/app/backend/data/packs.json.tmp'`（宿主机挂载目录权限告警，未影响本次前端上线与接口 200）
