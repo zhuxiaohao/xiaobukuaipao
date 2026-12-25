@@ -427,7 +427,7 @@ if docker ps -a --format '{{{{.Names}}}}' | grep -qx {cname}; then
 fi
 
 cd {remote_dir}
-chown -R 1000:1000 {remote_dir}/backend/data 2>/dev/null || true
+chown -R 1000:1000 {remote_dir}/backend/data {remote_dir}/backend/audio 2>/dev/null || true
 echo "== 线上启动新容器（--no-build，使用刚传输的镜像） =="
 if ! {compose} up -d --no-build --force-recreate {service} > /tmp/xiaobu-up.log 2>&1; then
   tail -12 /tmp/xiaobu-up.log
