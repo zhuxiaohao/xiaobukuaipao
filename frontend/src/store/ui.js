@@ -28,7 +28,7 @@ export const ui = reactive({
     today: 'hub',
     study: 'math',
     math: 'calc',
-    mathTopic: 'make10',
+    mathTopic: '',
     chinese: 'dictation',
     english: 'listen',
     vault: 'monsters',

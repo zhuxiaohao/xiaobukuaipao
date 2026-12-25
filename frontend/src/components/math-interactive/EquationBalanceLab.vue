@@ -1,0 +1,228 @@
+<template>
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- 左物理天平舞台 (7 cols) -->
+    <div class="lg:col-span-7 bg-gradient-to-b from-violet-50 via-white to-sky-50/40 border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="bg-white border-2 border-violet-200 rounded-2xl px-4 py-1.5 text-xl sm:text-2xl font-extrabold text-violet-950 font-mono">
+          {{ liveEquation }}
+        </span>
+        <span class="text-xs font-extrabold px-3 py-1 rounded-full border" :class="tiltDeg !== 0 ? 'bg-rose-100 text-rose-700 border-rose-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'">
+          {{ tiltDeg !== 0 ? '⚠️ 天平歪啦！' : '⚖️ 天平保持平衡' }}
+        </span>
+      </div>
+
+      <!-- SVG 物理天平 -->
+      <div class="bg-white border-2 border-violet-100 rounded-2xl p-2 sm:p-3">
+        <svg viewBox="0 0 380 170" class="w-full max-w-[460px] mx-auto block overflow-visible" aria-label="神秘礼盒方程天平">
+          <rect x="135" y="148" width="110" height="14" rx="7" fill="#D6D3D1" stroke="#78716C" stroke-width="2" />
+          <rect x="183" y="54" width="14" height="96" rx="5" fill="#A8A29E" stroke="#57534E" stroke-width="2" />
+          <circle cx="190" cy="54" r="10" fill="#8B5CF6" stroke="#5B21B6" stroke-width="2.5" />
+
+          <g :style="{ transform: `rotate(${tiltDeg}deg)`, transformOrigin: '190px 54px', transition: 'transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)' }">
+            <rect x="52" y="49" width="276" height="10" rx="5" fill="#C4B5FD" stroke="#6D28D9" stroke-width="2" />
+            <!-- 左托盘 -->
+            <line x1="88" y1="59" x2="88" y2="112" stroke="#78716C" stroke-width="2.5" />
+            <path d="M 32 112 Q 88 128 144 112 Z" fill="#DDD6FE" stroke="#6D28D9" stroke-width="2" />
+            <text x="88" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#4C1D95">
+              {{ leftBoxes }}×📦 {{ leftWeights > 0 ? `+ ${leftWeights}` : '' }}
+            </text>
+            <!-- 右托盘 -->
+            <line x1="292" y1="59" x2="292" y2="112" stroke="#78716C" stroke-width="2.5" />
+            <path d="M 236 112 Q 292 128 348 112 Z" fill="#BAE6FD" stroke="#0284C7" stroke-width="2" />
+            <text x="292" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#0369A1">
+              {{ rightWeights }} kg
+            </text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 等式性质操作按钮 -->
+      <div class="flex flex-wrap justify-center gap-2">
+        <button
+          v-if="leftWeights > 0"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[48px] px-4 py-2 rounded-2xl bg-violet-500 text-white font-extrabold text-xs sm:text-sm shadow-xs"
+          @click="subtractOneBoth"
+        >
+          ➖ 两边同时减 1
+        </button>
+        <button
+          v-if="leftWeights > 1"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[48px] px-4 py-2 rounded-2xl bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-xs"
+          @click="subtractAllConst"
+        >
+          ➖ 两边同时减 {{ leftWeights }}
+        </button>
+        <button
+          v-if="leftWeights === 0 && leftBoxes > 1"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow-xs"
+          @click="divideBoth"
+        >
+          ➗ 两边同时平均分成 {{ leftBoxes }} 份
+        </button>
+        <button
+          v-if="leftWeights > 0"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[48px] px-3 py-2 rounded-2xl bg-rose-50 text-rose-700 border-2 border-rose-200 font-extrabold text-xs"
+          @click="tiltDemo"
+        >
+          只减左边试试？
+        </button>
+      </div>
+    </div>
+
+    <!-- 右互动问答区 (5 cols) -->
+    <div class="lg:col-span-5 bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="text-sm font-extrabold text-violet-900">
+        {{ stage === 'step1' ? '第 1 步：保持平衡化简方程' : stage === 'step2' ? '第 2 步：打开神秘礼盒，x = ?' : '🎉 解方程通关！' }}
+      </div>
+
+      <div v-if="stage === 'step1'" class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-4 text-center space-y-2">
+        <div class="text-4xl">📦</div>
+        <div class="text-sm font-extrabold text-violet-900">
+          想办法让左盘只留下 <b>1 个神秘礼盒 x</b>，并时刻保持天平平衡！
+        </div>
+        <div class="text-xs font-bold text-stone-500">原方程：<span class="font-mono">{{ q.equation }}</span></div>
+      </div>
+
+      <div v-else-if="stage === 'step2'" class="grid grid-cols-2 gap-3">
+        <button
+          v-for="opt in q.options"
+          :key="opt"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[56px] rounded-2xl border-2 text-2xl font-extrabold font-mono"
+          :class="wrongOpt === opt ? 'bg-rose-100 border-rose-400 text-rose-700 animate-shake' : 'bg-violet-50 border-violet-200 text-violet-900 hover:bg-violet-100'"
+          @click="answer(opt)"
+        >
+          x = {{ opt }}
+        </button>
+      </div>
+
+      <div v-else class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-5 text-center space-y-3">
+        <div class="text-5xl">🎁</div>
+        <div class="text-lg font-extrabold text-emerald-800 font-mono">x = {{ q.x }}</div>
+        <div class="text-xs font-bold text-emerald-700">代回检验：{{ q.k }}×{{ q.x }}{{ q.b ? ` + ${q.b}` : '' }} = {{ q.c }} ✓</div>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-violet-500 to-sky-500 text-white font-extrabold text-sm shadow-sm"
+          @click="resetQuestion"
+        >
+          🚀 再解一道新方程
+        </button>
+      </div>
+
+      <div class="min-h-[24px] text-center text-sm font-extrabold" :class="feedbackCls">{{ feedbackText }}</div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, watch } from 'vue'
+import { generateEquationQuestion } from './labGenerators.js'
+import { playClickSfx, playMagicMergeSound, playWrongSound } from '../../utils/audio.js'
+
+const props = defineProps({
+  gradeNum: { type: Number, default: 5 },
+  autoVoice: { type: Boolean, default: true },
+  replayKey: { type: Number, default: 0 },
+})
+const emit = defineEmits(['update-teacher', 'complete', 'wrong'])
+
+const q = ref(generateEquationQuestion(props.gradeNum))
+const leftBoxes = ref(q.value.k)
+const leftWeights = ref(q.value.b)
+const rightWeights = ref(q.value.c)
+const tiltDeg = ref(0)
+const stage = ref('step1')
+const wrongOpt = ref(null)
+const feedbackText = ref('')
+const feedbackCls = ref('')
+
+const liveEquation = computed(() => {
+  const lhs = leftBoxes.value === 1 ? 'x' : `${leftBoxes.value}x`
+  const extra = leftWeights.value > 0 ? ` + ${leftWeights.value}` : ''
+  return `${lhs}${extra} = ${rightWeights.value}`
+})
+
+function resetQuestion() {
+  q.value = generateEquationQuestion(props.gradeNum)
+  leftBoxes.value = q.value.k
+  leftWeights.value = q.value.b
+  rightWeights.value = q.value.c
+  tiltDeg.value = 0
+  stage.value = q.value.k === 1 && q.value.b === 0 ? 'step2' : 'step1'
+  wrongOpt.value = null
+  feedbackText.value = ''
+  emit('update-teacher', `方程是 ${q.value.equation}。要让左边只留下一个神秘礼盒 x，记住两边要同时操作保持平衡哦！`)
+}
+
+function checkSolvedStep() {
+  if (leftBoxes.value === 1 && leftWeights.value === 0) {
+    playMagicMergeSound()
+    stage.value = 'step2'
+    feedbackText.value = `✨ 化简完成！现在只剩 1 个礼盒，选出 x 的值吧！`
+    feedbackCls.value = 'text-emerald-600'
+    emit('update-teacher', `太棒了！左边只剩一个神秘礼盒，右边是 ${rightWeights.value}，礼盒里藏着几呢？`)
+  }
+}
+
+function subtractOneBoth() {
+  if (leftWeights.value <= 0) return
+  playClickSfx()
+  tiltDeg.value = 0
+  leftWeights.value--
+  rightWeights.value--
+  checkSolvedStep()
+}
+
+function subtractAllConst() {
+  if (leftWeights.value <= 0) return
+  playMagicMergeSound()
+  tiltDeg.value = 0
+  const d = leftWeights.value
+  leftWeights.value = 0
+  rightWeights.value -= d
+  checkSolvedStep()
+}
+
+function divideBoth() {
+  if (leftWeights.value > 0 || leftBoxes.value <= 1) return
+  playMagicMergeSound()
+  tiltDeg.value = 0
+  const k = leftBoxes.value
+  leftBoxes.value = 1
+  rightWeights.value = rightWeights.value / k
+  checkSolvedStep()
+}
+
+function tiltDemo() {
+  playWrongSound()
+  tiltDeg.value = 12
+  feedbackText.value = '⚠️ 天平歪了！要两边同时拿走一样重的东西哦！'
+  feedbackCls.value = 'text-rose-500'
+  emit('update-teacher', '天平歪了！只拿走一边会不平衡，要两边同时拿走一样重的东西哦！')
+  setTimeout(() => { tiltDeg.value = 0 }, 950)
+}
+
+function answer(opt) {
+  if (stage.value !== 'step2') return
+  if (opt === q.value.x) {
+    stage.value = 'done'
+    feedbackText.value = `🎉 打开礼盒！x = ${q.value.x} (+3⭐)`
+    feedbackCls.value = 'text-emerald-600'
+    emit('update-teacher', `解出来啦！x 等于 ${q.value.x}，等式两边完全相等！`)
+    emit('complete', { stars: 3, knowledgeKey: 'math_eq_balance' })
+  } else {
+    wrongOpt.value = opt
+    feedbackText.value = '💡 看看右盘剩下的数字砝码是多少哦'
+    feedbackCls.value = 'text-rose-500'
+    emit('wrong', { knowledgeKey: 'math_eq_balance', question: q.value.equation, answer: q.value.x })
+    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+  }
+}
+
+watch(() => props.replayKey, () => resetQuestion())
+watch(() => props.gradeNum, () => resetQuestion(), { immediate: true })
+</script>

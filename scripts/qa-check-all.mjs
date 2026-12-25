@@ -11,6 +11,16 @@ import { fileURLToPath } from 'node:url'
 import { BADGES, getBadgeProgress } from '../frontend/src/utils/game.js'
 import { buildLearningDiagnosis } from '../frontend/src/utils/learningDiagnosis.js'
 import { BRAIN_CATEGORIES, generateBrainQuestion } from '../frontend/src/utils/mathBrainGen.js'
+import { sortTopicsForGrade, MATH_INTERACTIVE_TOPICS } from '../frontend/src/components/math-interactive/topicsConfig.js'
+import {
+  generateNumberBondQuestion,
+  generateFrogLineQuestion,
+  generateBundleSticksQuestion,
+  generateCookieDivisionQuestion,
+  generatePizzaFractionQuestion,
+  generateGeometryCutQuestion,
+  generateEquationQuestion,
+} from '../frontend/src/components/math-interactive/labGenerators.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -179,6 +189,39 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (t4TouchHits.length) errs.push(`T4 目标文件小按钮缺失热区类: ${t4TouchHits.join(', ')}`)
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / T4 目标文件全达标（存量紧凑按钮待专项清理: ${legacyTouchWarnings} 处）`
+})
+
+// 8. 玩算理 7 大新互动实验室生成器与年级排序压力测试（7 × 200 = 1400 题）
+runGate('8/8', '玩算理 7 大新互动实验室压力测试', () => {
+  assert.equal(MATH_INTERACTIVE_TOPICS.length, 11, '玩法总数应为 11')
+  assert.equal(sortTopicsForGrade(1)[0].id, 'bond', '1 年级首位推荐应为彩珠分合机')
+  assert.equal(sortTopicsForGrade(6)[0].id, 'eq_balance', '6 年级首位推荐应为神秘礼盒方程')
+  for (let i = 0; i < 200; i++) {
+    const g = (i % 6) + 1
+    const b = generateNumberBondQuestion(g)
+    assert.ok(b.total >= 5 && b.total <= 10 && b.targetLeft + b.targetRight === b.total && b.targetRight > 0 && b.options.includes(b.targetRight))
+
+    const f = generateFrogLineQuestion(g)
+    assert.ok(f.ans >= f.min && f.ans <= f.max && f.options.includes(f.ans) && f.step > 0)
+
+    const s = generateBundleSticksQuestion(g)
+    assert.ok(s.ans > 0 && s.options.includes(s.ans) && (s.mode === 'add' ? s.a + s.b === s.ans : s.a - s.b === s.ans))
+
+    const c = generateCookieDivisionQuestion(g)
+    assert.ok(c.remainder >= 0 && c.remainder < c.divisor && c.divisor * c.quotient + c.remainder === c.total && c.qOptions.includes(c.quotient))
+
+    const p = generatePizzaFractionQuestion(g)
+    if (p.mode === 'equiv') assert.equal(p.left.n * p.targetDen, p.targetNum * p.left.d)
+    else if (p.mode === 'compare') assert.ok(['>', '<', '='].includes(p.sign))
+    else assert.ok(p.sumNum > 0 && p.sumNum <= p.commonD && p.options.includes(`${p.sumNum}/${p.commonD}`))
+
+    const geo = generateGeometryCutQuestion(g)
+    assert.ok(geo.area > 0 && Number.isInteger(geo.area) && geo.options.includes(geo.area))
+
+    const eq = generateEquationQuestion(g)
+    assert.ok(eq.x > 0 && Number.isInteger(eq.x) && eq.k * eq.x + eq.b === eq.c && eq.options.includes(eq.x))
+  }
+  return '11 玩法排序正确，7 类 × 200 题 = 1400 题零异常'
 })
 
 const passed = results.filter((r) => r.ok).length
