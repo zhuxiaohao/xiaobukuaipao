@@ -982,7 +982,7 @@ export const G5_S2_DATA = {
         {
           "word": "desk",
           "cn": "课桌",
-          "emoji": "🪑"
+          "emoji": "🛋️"
         },
         {
           "word": "turn",

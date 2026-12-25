@@ -1034,7 +1034,7 @@ export const G3_S1_DATA = {
         {
           "word": "pink",
           "cn": "粉色",
-          "emoji": "🩷"
+          "emoji": "🌸"
         },
         {
           "word": "brown",

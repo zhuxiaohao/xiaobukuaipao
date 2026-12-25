@@ -44,14 +44,22 @@ for (const tid of ALL_TERMS) {
   }
 }
 
+const unsafeEmojiRe = /[\u{1F7F0}\u{1FA70}-\u{1FAFF}]/u
 for (const id of curTermIds) {
   const term = cur.terms[id]
   const res = validateTerm(term, { existing: term })
   assert.equal(res.ok, true, `curriculum.json 学段 ${id} 校验失败：${res.errors.join('；')}`)
 
+  for (const u of term.englishUnits || []) {
+    for (const w of u.words || []) {
+      assert.ok(!unsafeEmojiRe.test(String(w.emoji || '')), `学段 ${id} 英语词 ${w.word} 含高版本不兼容 Emoji: ${w.emoji}`)
+    }
+  }
+
   for (const p of term.phonics || []) {
     const joined = (p.letters || []).join('').toLowerCase()
     assert.equal(joined, String(p.word || '').toLowerCase(), `学段 ${id} phonics 拼写不一致: ${p.word} vs ${joined}`)
+    assert.ok(!unsafeEmojiRe.test(String(p.emoji || '')), `学段 ${id} phonics ${p.word} 含高版本不兼容 Emoji: ${p.emoji}`)
   }
 
   assert.ok(seed.terms?.[id], `seed.json 缺少学段 ${id}`)
@@ -112,17 +120,25 @@ assert.ok(PHONICS_BANK.length >= 120, `自然拼读词库应 >= 120，实际 ${P
 for (const p of PHONICS_BANK) {
   assert.ok(p.stage && p.word && Array.isArray(p.letters) && p.letters.length >= 2, `自然拼读词条非法: ${JSON.stringify(p)}`)
   assert.equal(p.letters.join('').toLowerCase(), p.word.toLowerCase(), `自然拼读拼写不一致: ${p.word}`)
+  assert.ok(!unsafeEmojiRe.test(String(p.emoji || '')), `phonicsBank ${p.word} 含高版本不兼容 Emoji: ${p.emoji}`)
 }
 console.log(`✅ [check:data] phonicsBank: ${PHONICS_BANK.length} 词校验通过`)
 
 const { DIALOG_SCENES, DIALOG_SENTENCES, DIALOG_PAIRS } = await import('../frontend/src/data/englishDialogBank.js')
 assert.ok(DIALOG_SCENES.length >= 12, `英语情景场景应 >= 12，实际 ${DIALOG_SCENES.length}`)
 let sentenceCount = 0
+let pairCount = 0
 for (const s of DIALOG_SCENES) {
   const list = DIALOG_SENTENCES[s.id] || []
   assert.ok(list.length >= 10, `场景 ${s.id} 句型应 >= 10，实际 ${list.length}`)
+  for (const item of list) {
+    assert.ok(!unsafeEmojiRe.test(String(item.emoji || '')), `dialog ${s.id} 含高版本不兼容 Emoji: ${item.emoji}`)
+  }
   sentenceCount += list.length
+  const pairs = DIALOG_PAIRS[s.id] || []
+  assert.ok(pairs.length >= 6, `场景 ${s.id} 对话应 >= 6 组，实际 ${pairs.length}`)
+  pairCount += pairs.length
 }
 assert.ok(sentenceCount >= 140, `英语日常句型总数应 >= 140，实际 ${sentenceCount}`)
-assert.ok(Object.keys(DIALOG_PAIRS).length >= 5, '应包含多组 A/B 情景对话')
-console.log(`✅ [check:data] englishDialogBank: ${DIALOG_SCENES.length} 场景 / ${sentenceCount} 句校验通过`)
+assert.ok(pairCount >= 80, `英语情景对话总数应 >= 80，实际 ${pairCount}`)
+console.log(`✅ [check:data] englishDialogBank: ${DIALOG_SCENES.length} 场景 / ${sentenceCount} 句 / ${pairCount} 组对话校验通过`)

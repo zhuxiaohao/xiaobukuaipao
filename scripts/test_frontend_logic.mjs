@@ -491,6 +491,84 @@ test('家长端薄弱点诊断引擎 buildLearningDiagnosis', async () => {
   assert.equal(rep.consolidationPack.totalCount, 7)
 })
 
+test('英语游戏统一词池 englishGamePool、84+ 情景对话与全词库安全 Emoji 门禁', async () => {
+  const { buildGameWordPool, pickListenQuestion, pickMatchPairs } = await import('../frontend/src/utils/englishGamePool.js')
+  const { ENGLISH_VOCAB_BANK } = await import('../frontend/src/data/englishBank.js')
+  const { PHONICS_BANK } = await import('../frontend/src/data/phonicsBank.js')
+  const { DIALOG_SCENES, DIALOG_SENTENCES, DIALOG_PAIRS } = await import('../frontend/src/data/englishDialogBank.js')
+  const { readFileSync } = await import('node:fs')
+
+  const termUnits = [
+    {
+      id: 'u1',
+      title: 'Unit 1',
+      words: [
+        { word: 'is', cn: '是', emoji: '✨' },
+        { word: 'are', cn: '是', emoji: '✨' },
+        { word: 'apple', cn: '苹果', emoji: '🍎' },
+        { word: 'banana', cn: '香蕉', emoji: '🍌' },
+        { word: 'cat', cn: '猫', emoji: '🐱' },
+        { word: 'dog', cn: '狗', emoji: '🐶' },
+        { word: 'bird', cn: '小鸟', emoji: '🐦' },
+      ],
+    },
+  ]
+  const masteryMap = {
+    apple: { stage: 1, bookmarked: true, right: 0, wrong: 1, lastReview: '2026-12-20', nextReview: '2026-12-20' },
+    sweater: { stage: 1, bookmarked: false, right: 1, wrong: 0, lastReview: '2026-12-20', nextReview: '2026-12-25' },
+  }
+
+  // 4 种词源切换 + 抽象虚词过滤
+  const listenTermPool = buildGameWordPool({ source: 'term', termUnits, vocabBank: ENGLISH_VOCAB_BANK, masteryMap, todayStr: '2026-12-25', mode: 'listen' })
+  assert.ok(!listenTermPool.some((w) => w.word === 'is' || w.word === 'are'), '听音选图应优先过滤抽象虚词 is/are')
+  const bankPool = buildGameWordPool({ source: 'bank', catId: 'food', level: 1, termUnits, vocabBank: ENGLISH_VOCAB_BANK, masteryMap, todayStr: '2026-12-25', mode: 'listen' })
+  assert.ok(bankPool.length >= 10, '主题库 food L1 应有充足词条')
+  const bmPool = buildGameWordPool({ source: 'bookmarked', termUnits, vocabBank: ENGLISH_VOCAB_BANK, masteryMap, todayStr: '2026-12-25', mode: 'match' })
+  assert.deepEqual(bmPool.map((w) => w.word), ['apple'])
+  const duePool = buildGameWordPool({ source: 'due', termUnits, vocabBank: ENGLISH_VOCAB_BANK, masteryMap, todayStr: '2026-12-25', mode: 'match' })
+  assert.equal(duePool.length, 2)
+
+  // pickListenQuestion 4 选项 word / emoji / cn 零重复
+  for (let i = 0; i < 30; i++) {
+    const q = pickListenQuestion(bankPool, ENGLISH_VOCAB_BANK, [])
+    assert.ok(q && q.options.length === 4)
+    assert.equal(new Set(q.options.map((o) => o.word.toLowerCase())).size, 4, '选项 word 不可重复')
+    assert.equal(new Set(q.options.map((o) => o.cn)).size, 4, '选项 cn 不可重复')
+    assert.equal(new Set(q.options.map((o) => o.emoji)).size, 4, '选项 emoji 不可重复')
+  }
+
+  // pickMatchPairs(pool, 8)
+  const pairs8 = pickMatchPairs(ENGLISH_VOCAB_BANK, 8)
+  assert.equal(pairs8.length, 8)
+  assert.equal(new Set(pairs8.map((p) => p.word.toLowerCase())).size, 8)
+  assert.equal(new Set(pairs8.map((p) => p.cn)).size, 8)
+
+  // DIALOG_PAIRS >= 80，每场景 >= 6 组
+  let totalPairs = 0
+  for (const s of DIALOG_SCENES) {
+    const ps = DIALOG_PAIRS[s.id] || []
+    assert.ok(ps.length >= 6, `场景 ${s.id} 对话应 >= 6 组，实际 ${ps.length}`)
+    totalPairs += ps.length
+  }
+  assert.ok(totalPairs >= 80, `总对话数应 >= 80，实际 ${totalPairs}`)
+
+  // 全词库安全 Emoji 门禁（零 U+1F7F0 及 >= U+1FA70）
+  const unsafeRe = /[\u{1F7F0}\u{1FA70}-\u{1FAFF}]/u
+  for (const w of ENGLISH_VOCAB_BANK) assert.ok(!unsafeRe.test(String(w.emoji || '')), `图卡含高版本 Emoji: ${w.word} ${w.emoji}`)
+  for (const p of PHONICS_BANK) assert.ok(!unsafeRe.test(String(p.emoji || '')), `拼读含高版本 Emoji: ${p.word} ${p.emoji}`)
+  for (const list of Object.values(DIALOG_SENTENCES)) {
+    for (const s of list) assert.ok(!unsafeRe.test(String(s.emoji || '')), `句型含高版本 Emoji: ${s.en} ${s.emoji}`)
+  }
+  const cur = JSON.parse(readFileSync('backend/data/curriculum.json', 'utf8'))
+  for (const [tid, term] of Object.entries(cur.terms || {})) {
+    for (const u of term.englishUnits || []) {
+      for (const w of u.words || []) {
+        assert.ok(!unsafeRe.test(String(w.emoji || '')), `curriculum.json ${tid} 含高版本 Emoji: ${w.word} ${w.emoji}`)
+      }
+    }
+  }
+})
+
 test('P0/P1 回归：toWrongQuestionEntry、pet 跨多阶不漏中间阶段、daily 无泄题与变式', async () => {
   const { generatePaper, toWrongQuestionEntry } = await import('../frontend/src/utils/mathPaper.js')
   const { normalizePetState, applyExpGain } = await import('../frontend/src/utils/petEngine.js')

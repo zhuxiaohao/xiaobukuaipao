@@ -769,7 +769,7 @@ export const G6_S1_DATA = {
         {
           "word": "helmet",
           "cn": "头盔",
-          "emoji": "🪖"
+          "emoji": "⛑️"
         },
         {
           "word": "traffic",
@@ -1043,7 +1043,7 @@ export const G6_S1_DATA = {
         {
           "word": "pull",
           "cn": "拉出",
-          "emoji": "🫷"
+          "emoji": "✋"
         }
       ]
     }

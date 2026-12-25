@@ -36,6 +36,7 @@ const levelCounts = new Map([[1, 0], [2, 0], [3, 0]])
 const seenCatWord = new Set()
 const uniqueWords = new Set()
 const wordRe = /^[A-Za-z0-9'\- ]+$/
+const unsafeEmojiRe = /[\u{1F7F0}\u{1FA70}-\u{1FAFF}]/u
 const errors = []
 
 for (const w of ENGLISH_VOCAB_BANK) {
@@ -54,6 +55,7 @@ for (const w of ENGLISH_VOCAB_BANK) {
   const ipa = String(w.ipa || '')
   if (!ipa.startsWith('/') || !ipa.endsWith('/')) errors.push(`音标格式错误(${ipa}): ${label}`)
   if (/[A-Za-z]/.test(String(w.exCn || ''))) errors.push(`中文例句含英文字母(${w.exCn}): ${label}`)
+  if (unsafeEmojiRe.test(String(w.emoji || ''))) errors.push(`包含高版本不兼容 Emoji(${w.emoji}): ${label}`)
 
   const normWord = word.trim().toLowerCase()
   const catWordKey = `${w.cat}::${normWord}`

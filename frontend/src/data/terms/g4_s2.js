@@ -994,7 +994,7 @@ export const G4_S2_DATA = {
         {
           "word": "green beans",
           "cn": "四季豆",
-          "emoji": "🫘"
+          "emoji": "🥗"
         },
         {
           "word": "horse",
@@ -1080,7 +1080,7 @@ export const G4_S2_DATA = {
         {
           "word": "shorts",
           "cn": "短裤",
-          "emoji": "🩳"
+          "emoji": "👖"
         },
         {
           "word": "jacket",

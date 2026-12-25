@@ -890,7 +890,7 @@ export const G3_S2_DATA = {
         {
           "word": "thin",
           "cn": "瘦的",
-          "emoji": "🪶"
+          "emoji": "🍃"
         }
       ]
     },
@@ -957,12 +957,12 @@ export const G3_S2_DATA = {
         {
           "word": "desk",
           "cn": "课桌",
-          "emoji": "🪑"
+          "emoji": "🛋️"
         },
         {
           "word": "chair",
           "cn": "椅子",
-          "emoji": "🪑"
+          "emoji": "🛋️"
         },
         {
           "word": "box",

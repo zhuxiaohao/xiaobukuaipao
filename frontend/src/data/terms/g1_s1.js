@@ -1291,7 +1291,7 @@ export const G1_S1_DATA = {
         {
           "word": "is",
           "cn": "是",
-          "emoji": "🟰"
+          "emoji": "✨"
         },
         {
           "word": "my",
@@ -1408,7 +1408,7 @@ export const G1_S1_DATA = {
         {
           "word": "are",
           "cn": "是",
-          "emoji": "🟰"
+          "emoji": "✨"
         },
         {
           "word": "there",
@@ -1568,7 +1568,7 @@ export const G1_S1_DATA = {
         "i",
         "t"
       ],
-      "emoji": "🪑",
+      "emoji": "🛋️",
       "cn": "坐下"
     },
     {

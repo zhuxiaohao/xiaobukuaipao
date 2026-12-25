@@ -976,7 +976,7 @@ export const G2_S2_DATA = {
         {
           "word": "fly a kite",
           "cn": "放风筝",
-          "emoji": "🪁"
+          "emoji": "🎏"
         },
         {
           "word": "ride a bike",
@@ -1001,7 +1001,7 @@ export const G2_S2_DATA = {
         {
           "word": "skip rope",
           "cn": "跳绳",
-          "emoji": "🪢"
+          "emoji": "🏃"
         },
         {
           "word": "roller skate",

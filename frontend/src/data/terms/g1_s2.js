@@ -1500,7 +1500,7 @@ export const G1_S2_DATA = {
         {
           "word": "desk",
           "cn": "书桌，写字台",
-          "emoji": "🪑"
+          "emoji": "🛋️"
         },
         {
           "word": "blackboard",
@@ -1587,7 +1587,7 @@ export const G1_S2_DATA = {
         {
           "word": "doll",
           "cn": "玩偶，玩具娃娃",
-          "emoji": "🪆"
+          "emoji": "🧸"
         },
         {
           "word": "train",
@@ -1740,12 +1740,12 @@ export const G1_S2_DATA = {
         {
           "word": "shorts",
           "cn": "短裤",
-          "emoji": "🩳"
+          "emoji": "👖"
         },
         {
           "word": "your",
           "cn": "你的；你们的",
-          "emoji": "🫵"
+          "emoji": "👉"
         }
       ]
     }

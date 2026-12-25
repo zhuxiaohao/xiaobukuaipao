@@ -500,7 +500,7 @@ export const G6_S2_DATA = {
         {
           "word": "thinner",
           "cn": "更瘦的",
-          "emoji": "🪶"
+          "emoji": "🍃"
         },
         {
           "word": "heavier",
@@ -647,7 +647,7 @@ export const G6_S2_DATA = {
         {
           "word": "hurt",
           "cn": "受伤了",
-          "emoji": "🩹"
+          "emoji": "🏥"
         },
         {
           "word": "ate",

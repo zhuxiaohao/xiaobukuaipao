@@ -807,7 +807,7 @@ export const G5_S1_DATA = {
         {
           "word": "shy",
           "cn": "害羞的",
-          "emoji": "🫣"
+          "emoji": "😳"
         },
         {
           "word": "robot",
@@ -1031,7 +1031,7 @@ export const G5_S1_DATA = {
         {
           "word": "plant",
           "cn": "植物",
-          "emoji": "🪴"
+          "emoji": "🌱"
         },
         {
           "word": "bottle",

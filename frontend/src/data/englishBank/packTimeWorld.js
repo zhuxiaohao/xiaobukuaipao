@@ -23,7 +23,7 @@ export const PACK_TIME_WORLD = [
   { cat: 'nature', level: 2, pos: 'n.', word: 'forest', ipa: '/ˈfɒr.ɪst/', cn: '森林', emoji: '🌲', ex: 'Many animals live in forests.', exCn: '许多动物住在森林里。' },
   { cat: 'nature', level: 1, pos: 'n.', word: 'grass', ipa: '/ɡrɑːs/', cn: '草地', emoji: '🌿', ex: 'Do not step on grass.', exCn: '请不要踩踏草地哦。' },
   { cat: 'nature', level: 2, pos: 'n.', word: 'leaf', ipa: '/liːf/', cn: '树叶', emoji: '🍃', ex: 'A green leaf floats down.', exCn: '一片绿叶飘落下来。' },
-  { cat: 'nature', level: 2, pos: 'n.', word: 'stone', ipa: '/stəʊn/', cn: '石头', emoji: '🪨', ex: 'She collects smooth river stones.', exCn: '她收集光滑的鹅卵石。' },
+  { cat: 'nature', level: 2, pos: 'n.', word: 'stone', ipa: '/stəʊn/', cn: '石头', emoji: '⛰️', ex: 'She collects smooth river stones.', exCn: '她收集光滑的鹅卵石。' },
   { cat: 'nature', level: 2, pos: 'n.', word: 'sand', ipa: '/sænd/', cn: '沙子', emoji: '🏖️', ex: 'Build castles in soft sand.', exCn: '在软沙里堆砌小城堡。' },
   { cat: 'nature', level: 2, pos: 'n.', word: 'hill', ipa: '/hɪl/', cn: '小山', emoji: '⛰️', ex: 'Flowers cover that green hill.', exCn: '鲜花开满了绿色小山。' },
   { cat: 'nature', level: 1, pos: 'n.', word: 'fire', ipa: '/faɪər/', cn: '火', emoji: '🔥', ex: 'Stay far away from fire.', exCn: '一定要远离危险的火源。' },
@@ -102,7 +102,7 @@ export const PACK_TIME_WORLD = [
   { cat: 'jobs', level: 3, pos: 'n.', word: 'vet', ipa: '/vet/', cn: '兽医', emoji: '🐾', ex: 'The vet heals sick puppies.', exCn: '兽医医治生病的小狗。' },
   { cat: 'jobs', level: 3, pos: 'n.', word: 'coach', ipa: '/kəʊtʃ/', cn: '教练', emoji: '📣', ex: 'Our coach teaches football skills.', exCn: '我们的教练教踢球技巧。' },
   { cat: 'jobs', level: 3, pos: 'n.', word: 'actor', ipa: '/ˈæk.tər/', cn: '演员', emoji: '🎭', ex: 'The actor smiles on stage.', exCn: '演员在舞台上露出笑容。' },
-  { cat: 'jobs', level: 3, pos: 'n.', word: 'soldier', ipa: '/ˈsəʊl.dʒər/', cn: '军人', emoji: '🪖', ex: 'The brave soldier guards borders.', exCn: '勇敢的军人保卫着边疆。' },
+  { cat: 'jobs', level: 3, pos: 'n.', word: 'soldier', ipa: '/ˈsəʊl.dʒər/', cn: '军人', emoji: '⛑️', ex: 'The brave soldier guards borders.', exCn: '勇敢的军人保卫着边疆。' },
 
   // ---- 城市场所 places (28) ----
   { cat: 'places', level: 2, pos: 'n.', word: 'city', ipa: '/ˈsɪt.i/', cn: '城市', emoji: '🏙️', ex: 'Beijing is a big city.', exCn: '北京是一座大城市。' },

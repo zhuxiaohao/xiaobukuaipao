@@ -786,7 +786,7 @@ export const G4_S1_DATA = {
         {
           "word": "window",
           "cn": "窗户",
-          "emoji": "🪟"
+          "emoji": "🏠"
         },
         {
           "word": "light",
@@ -806,7 +806,7 @@ export const G4_S1_DATA = {
         {
           "word": "floor",
           "cn": "地板",
-          "emoji": "🪵"
+          "emoji": "🌲"
         },
         {
           "word": "wall",
@@ -816,7 +816,7 @@ export const G4_S1_DATA = {
         {
           "word": "fan",
           "cn": "风扇",
-          "emoji": "🪭"
+          "emoji": "💨"
         },
         {
           "word": "clean",
@@ -994,7 +994,7 @@ export const G4_S1_DATA = {
         {
           "word": "table",
           "cn": "桌子",
-          "emoji": "🪑"
+          "emoji": "🛋️"
         },
         {
           "word": "sofa",
