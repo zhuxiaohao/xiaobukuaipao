@@ -18,23 +18,25 @@
       </div>
 
       <!-- 3 模式切换 -->
-      <ScrollPillBar
-        :active-key="mode"
-        fade-from-class="from-indigo-50"
-        track-class="flex bg-indigo-50 p-1 rounded-2xl gap-1"
-      >
-        <button
-          v-for="m in MODES"
-          :key="m.id"
-          :data-pill-active="mode === m.id ? 'true' : undefined"
-          type="button"
-          class="btn-bounce flex-1 min-w-[96px] py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition"
-          :class="mode === m.id ? 'bg-white text-indigo-700 shadow-2xs' : 'text-indigo-700/70'"
-          @click="switchMode(m.id)"
+      <div class="bg-indigo-50 p-1 rounded-2xl">
+        <ScrollPillBar
+          :active-key="mode"
+          fade-from-class="from-indigo-50"
+          track-class="flex gap-1"
         >
-          {{ m.label }}
-        </button>
-      </ScrollPillBar>
+          <button
+            v-for="m in MODES"
+            :key="m.id"
+            :data-pill-active="mode === m.id ? 'true' : undefined"
+            type="button"
+            class="btn-bounce flex-auto shrink-0 py-2 px-3 rounded-xl text-xs font-extrabold whitespace-nowrap transition"
+            :class="mode === m.id ? 'bg-white text-indigo-700 shadow-2xs' : 'text-indigo-700/70'"
+            @click="switchMode(m.id)"
+          >
+            {{ m.label }}
+          </button>
+        </ScrollPillBar>
+      </div>
 
       <!-- 场景筛选 -->
       <ScrollPillBar

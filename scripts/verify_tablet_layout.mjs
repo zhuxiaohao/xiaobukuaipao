@@ -84,6 +84,12 @@ function checkNoOverflowAndNoSqueeze(expectedSingleCol) {
   const docOverflow = document.documentElement.scrollWidth - window.innerWidth
   const problems = []
   if (docOverflow > 1.5) problems.push(`横向溢出 ${docOverflow.toFixed(1)}px`)
+  for (const btn of document.querySelectorAll('.overflow-x-auto.no-scrollbar button')) {
+    if (btn.offsetParent === null) continue
+    if (btn.scrollWidth > btn.clientWidth + 1.5) {
+      problems.push(`胶囊文字溢出按钮「${btn.textContent?.trim()}」scrollW=${btn.scrollWidth} > clientW=${btn.clientWidth}`)
+    }
+  }
   if (expectedSingleCol) {
     const grids = [...document.querySelectorAll('main .grid.grid-cols-1.lg\\:grid-cols-2')]
     for (const g of grids) {

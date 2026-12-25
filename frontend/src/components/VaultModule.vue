@@ -8,7 +8,7 @@
       >
         <button
           :data-pill-active="ui.sub.vault === 'monsters' ? 'true' : undefined"
-          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
           :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
           @click="switchSubTab('vault', 'monsters')"
         >
@@ -16,7 +16,7 @@
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'shop' ? 'true' : undefined"
-          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
           :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
           @click="switchSubTab('vault', 'shop')"
         >
@@ -24,7 +24,7 @@
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'ledger' ? 'true' : undefined"
-          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
           :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
           @click="switchSubTab('vault', 'ledger')"
         >
@@ -32,7 +32,7 @@
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'focus' ? 'true' : undefined"
-          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
           :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
           @click="switchSubTab('vault', 'focus')"
         >

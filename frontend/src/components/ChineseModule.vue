@@ -12,7 +12,7 @@
           :key="step.key"
           type="button"
           :data-pill-active="isStepActive(step) ? 'true' : undefined"
-          class="btn-bounce flex-1 min-w-[60px] py-2 px-2 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
+          class="btn-bounce flex-auto shrink-0 whitespace-nowrap py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
           :class="
             isStepActive(step)
               ? 'bg-rose-500 text-white shadow-sm'
