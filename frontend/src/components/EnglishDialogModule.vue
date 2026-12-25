@@ -17,8 +17,56 @@
         </button>
       </div>
 
+      <!-- 数据源切换：本学期单元句型 / 12 大生活情景 -->
+      <div v-if="textbookSentenceUnits.length" class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition"
+          :class="dialogSource === 'textbook' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'"
+          @click="dialogSource = 'textbook'"
+        >
+          📘 本学期单元句型（{{ textbookSentenceCount }} 句）
+        </button>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition"
+          :class="dialogSource === 'scenes' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'"
+          @click="dialogSource = 'scenes'"
+        >
+          💬 12 大生活情景
+        </button>
+      </div>
+
+      <!-- 本学期单元核心句型速练 -->
+      <div v-if="dialogSource === 'textbook' && textbookSentenceUnits.length" class="space-y-3 pt-1">
+        <div v-for="u in textbookSentenceUnits" :key="u.id" class="bg-emerald-50/60 border-2 border-emerald-200 rounded-2xl p-3.5 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-900">📘 {{ u.title }}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div
+              v-for="(s, si) in u.keySentences"
+              :key="si"
+              class="bg-white border border-emerald-100 rounded-xl p-3 flex items-start justify-between gap-2"
+            >
+              <div class="min-w-0 space-y-0.5">
+                <div class="text-xs sm:text-sm font-extrabold text-stone-800 break-words">{{ s.en }}</div>
+                <div v-show="showCn" class="text-xs font-bold text-stone-500">{{ s.cn }}</div>
+                <div v-if="s.pattern" class="text-[10px] font-bold text-emerald-700">句型：{{ s.pattern }}</div>
+              </div>
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-sm shrink-0"
+                title="朗读句型"
+                @click="speak(s.en, 'en-US', 0.85)"
+              >
+                🔊
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 3 模式切换 -->
-      <div class="bg-indigo-50 p-1 rounded-2xl">
+      <div v-if="dialogSource === 'scenes'" class="bg-indigo-50 p-1 rounded-2xl">
         <ScrollPillBar
           :active-key="mode"
           fade-from-class="from-indigo-50"
@@ -40,6 +88,7 @@
 
       <!-- 场景筛选 -->
       <ScrollPillBar
+        v-if="dialogSource === 'scenes'"
         :active-key="activeScene"
         fade-from-class="from-white"
         :show-chevron-hint="true"
@@ -70,7 +119,7 @@
     </div>
 
     <!-- ==================== 模式 1：情景跟读 ==================== -->
-    <template v-if="mode === 'read'">
+    <template v-if="dialogSource === 'scenes' && mode === 'read'">
       <div v-if="currentPairs.length" class="space-y-2.5">
         <div class="text-xs font-extrabold text-indigo-800 px-1">🎭 情景小对话（一键连播，或扮演 B 角跟读录音）</div>
         <div
@@ -184,7 +233,7 @@
     </template>
 
     <!-- ==================== 模式 2：连词成句 ==================== -->
-    <div v-else-if="mode === 'scramble' && scrambleQ" class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-else-if="dialogSource === 'scenes' && mode === 'scramble' && scrambleQ" class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
         <span class="text-indigo-600">🧩 按顺序点击词块拼出整句 (+2⭐)</span>
         <span class="text-emerald-700">已过关 {{ scrambleWins }} 句</span>
@@ -246,7 +295,7 @@
     </div>
 
     <!-- ==================== 模式 3：情景问答测验 ==================== -->
-    <div v-else-if="mode === 'quiz' && pairQ" class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-else-if="dialogSource === 'scenes' && mode === 'quiz' && pairQ" class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
         <span class="text-violet-600">🎭 听上句，选出最合适的应答句 (+2⭐)</span>
         <span class="text-emerald-700">已答对 {{ quizWins }} 题</span>
@@ -291,7 +340,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
-import { store, recordStat, rewardStars } from '../store/app.js'
+import { store, curriculum, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
@@ -307,6 +356,13 @@ const SENTENCES = ref({})
 const PAIRS = ref({})
 const mode = ref('read')
 const activeScene = ref('greet')
+const dialogSource = ref('scenes')
+const textbookSentenceUnits = computed(() =>
+  (curriculum.value?.englishUnits || []).filter((u) => Array.isArray(u.keySentences) && u.keySentences.length),
+)
+const textbookSentenceCount = computed(() =>
+  textbookSentenceUnits.value.reduce((s, u) => s + u.keySentences.length, 0),
+)
 const showAllPairs = ref(false)
 const showCn = ref(true)
 const rec = useVoiceRecorder('en_dialog')

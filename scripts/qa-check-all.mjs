@@ -320,6 +320,46 @@ await runAsyncGate('9/9', '语数英三科标准套卷压力测试', async () =>
   return `12 学期 × 3 科 × 期中/期末 = ${checked} 套卷满分严格 100 分、确定性/变种与旧存档兼容全通过`
 })
 
+// 10. g2_s2 ~ g6_s2 教材充实与前后端同步一致性门禁
+await runAsyncGate('10/10', '12学期教材同步与二下至六下增量字段校验', async () => {
+  const termFiles = readdirSync(path.join(ROOT, 'frontend/src/data/terms')).filter((f) => /^g[1-6]_s[12]\.js$/.test(f))
+  assert.equal(termFiles.length, 12, `frontend/src/data/terms 学段文件数应为 12，实际 ${termFiles.length}`)
+
+  const seed = JSON.parse(readFileSync(path.join(ROOT, 'backend/data/seed.json'), 'utf8')).terms
+  const cur = JSON.parse(readFileSync(path.join(ROOT, 'backend/data/curriculum.json'), 'utf8')).terms
+  assert.equal(Object.keys(seed).length, 12, 'seed.json 学段数应为 12')
+  assert.equal(Object.keys(cur).length, 12, 'curriculum.json 学段数应为 12')
+
+  for (const tid of ALL_12_TERMS) {
+    assert.ok((seed[tid]?.poems || []).length >= 6, `seed.json/${tid} 古诗数少于 6`)
+    assert.ok((cur[tid]?.poems || []).length >= 6, `curriculum.json/${tid} 古诗数少于 6`)
+  }
+
+  let totRec = 0
+  let totGarden = 0
+  let totSent = 0
+  for (const tid of ALL_12_TERMS.slice(3)) {
+    for (const u of seed[tid].chineseUnits || []) {
+      totGarden += (u.garden || []).length
+      for (const l of u.lessons || []) {
+        const writeSet = new Set(l.chars || [])
+        for (const ch of l.recognizeChars || []) {
+          assert.ok(/^[\u4e00-\u9fa5]$/.test(ch), `${tid}/${l.title} 非单汉字 ${ch}`)
+          assert.ok(!writeSet.has(ch), `${tid}/${l.title} 识字表与写字表重复 ${ch}`)
+          totRec++
+        }
+      }
+    }
+    for (const eu of seed[tid].englishUnits || []) {
+      totSent += (eu.keySentences || []).length
+    }
+  }
+  assert.ok(totRec >= 1640, `recognizeChars 合计不足 1640（实际 ${totRec}）`)
+  assert.ok(totGarden >= 158, `garden 合计不足 158（实际 ${totGarden}）`)
+  assert.ok(totSent >= 240, `keySentences 合计不足 240（实际 ${totSent}）`)
+  return `三处均 12 学期 / seed 古诗全>=6 / 二类字 ${totRec} / 园地 ${totGarden} / 核心句型 ${totSent}`
+})
+
 const passed = results.filter((r) => r.ok).length
 console.log(`\n[qa] 总结：${passed} / ${results.length} 项通过`)
 if (passed !== results.length) {

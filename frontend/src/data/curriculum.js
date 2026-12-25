@@ -58,12 +58,14 @@ export const EMPTY_CURRICULUM = {
 /** 把按单元组织的新版题库展开成旧的扁平字段，供现有模块与备份兼容 */
 function buildTermFromUnits(term) {
   const hanzi = term.chineseUnits.flatMap((u) => u.lessons.flatMap((l) => l.chars))
+  const recognizeHanzi = [...new Set(term.chineseUnits.flatMap((u) => u.lessons.flatMap((l) => l.recognizeChars || [])))]
   const english = term.englishUnits.flatMap((u) => u.words)
   return {
     chineseUnits: term.chineseUnits,
     englishUnits: term.englishUnits,
     dictation: [...hanzi],
     hanzi,
+    recognizeHanzi,
     poems: term.poems,
     english,
     phonics: term.phonics,
@@ -129,12 +131,15 @@ export function buildChineseUnits(cur, fallbackTitle = '本学期') {
     const lessons = (u.lessons || []).map((l) => ({
       title: l.title,
       chars: [...(l.chars || [])],
+      recognizeChars: Array.isArray(l.recognizeChars) ? [...l.recognizeChars] : [],
       words: Array.isArray(l.words) ? [...l.words] : [],
     }))
     const chars = lessons.flatMap((l) => l.chars)
+    const recognizeChars = [...new Set(lessons.flatMap((l) => l.recognizeChars))]
     const words = [...new Set(lessons.flatMap((l) => l.words))]
+    const garden = Array.isArray(u.garden) ? u.garden.map((g) => ({ ...g })) : []
     chars.forEach((c) => listed.add(c))
-    units.push({ id: u.id, title: u.title, lessons, chars, words })
+    units.push({ id: u.id, title: u.title, lessons, chars, recognizeChars, words, garden })
   }
 
   const extra = (cur?.dictation || []).filter((w) => !listed.has(w))
@@ -169,8 +174,9 @@ export function buildEnglishUnits(cur, fallbackTitle = '全部词汇') {
 
   for (const u of cur?.englishUnits || []) {
     const words = (u.words || []).map((w) => ({ ...w }))
+    const keySentences = Array.isArray(u.keySentences) ? u.keySentences.map((s) => ({ ...s })) : []
     words.forEach((w) => listed.add(w.word))
-    units.push({ id: u.id, title: u.title, words })
+    units.push({ id: u.id, title: u.title, words, keySentences })
   }
 
   const extra = (cur?.english || []).filter((w) => !listed.has(w.word))

@@ -362,13 +362,51 @@ watch(
   { immediate: true },
 )
 
+function mergeChineseUnitsFallback(remoteUnits, builtinUnits) {
+  if (!Array.isArray(remoteUnits) || !remoteUnits.length) return builtinUnits || []
+  const bMap = new Map((builtinUnits || []).map((u) => [u.id, u]))
+  return remoteUnits.map((u) => {
+    const bu = bMap.get(u.id)
+    if (!bu) return u
+    const lessons = (u.lessons || []).map((l) => {
+      if (Array.isArray(l.recognizeChars) && l.recognizeChars.length) return l
+      const bl = (bu.lessons || []).find((x) => x.title === l.title)
+      return bl?.recognizeChars?.length ? { ...l, recognizeChars: bl.recognizeChars } : l
+    })
+    return {
+      ...u,
+      lessons,
+      garden: Array.isArray(u.garden) && u.garden.length ? u.garden : (bu.garden || []),
+    }
+  })
+}
+
+function mergeEnglishUnitsFallback(remoteUnits, builtinUnits) {
+  if (!Array.isArray(remoteUnits) || !remoteUnits.length) return builtinUnits || []
+  const bMap = new Map((builtinUnits || []).map((u) => [u.id, u]))
+  return remoteUnits.map((u) => {
+    const bu = bMap.get(u.id)
+    if (!bu) return u
+    return {
+      ...u,
+      keySentences: Array.isArray(u.keySentences) && u.keySentences.length ? u.keySentences : (bu.keySentences || []),
+    }
+  })
+}
+
 export const curriculum = computed(() => {
   const term = activeTerm.value
   const remote = store.remoteTerms?.[term]
   const builtin = store.builtinTerms[term] || DEFAULT_CURRICULUM[term]
-  let base = remote || builtin || EMPTY_CURRICULUM
-  if (remote && (!Array.isArray(remote.poems) || !remote.poems.length) && builtin?.poems?.length) {
-    base = { ...remote, poems: builtin.poems }
+  let base = builtin || EMPTY_CURRICULUM
+  if (remote) {
+    base = {
+      ...base,
+      ...remote,
+      chineseUnits: remote.chineseUnits?.length ? mergeChineseUnitsFallback(remote.chineseUnits, builtin?.chineseUnits) : (builtin?.chineseUnits || []),
+      englishUnits: remote.englishUnits?.length ? mergeEnglishUnitsFallback(remote.englishUnits, builtin?.englishUnits) : (builtin?.englishUnits || []),
+      poems: remote.poems?.length ? remote.poems : (builtin?.poems || []),
+    }
   }
   const custom = store.profile?.customCurriculum?.[term]
   return mergeCurriculumWithOverlay(base, custom)

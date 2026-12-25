@@ -27,6 +27,7 @@ import { validateTerm } from './lib/validate.mjs'
 import { createContentPipeline } from './lib/content-pipeline.mjs'
 import { createExploreStore } from './lib/explore-store.mjs'
 import { createPapersStore } from './lib/papers-store.mjs'
+import { migrateCurriculumFile } from './migrate-terms.mjs'
 import { getSeasonalSpotlight } from './lib/seasonal-explore.mjs'
 import { isInside, readJsonBody, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
 import { createAuthService } from './middleware/auth.mjs'
@@ -157,6 +158,11 @@ export function createAppServer(options = {}) {
   }
 
   let state = loadCurriculum()
+  const STANDARD_12_TERMS = ['g1_s1', 'g1_s2', 'g2_s1', 'g2_s2', 'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2', 'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2']
+  const missingTerms = STANDARD_12_TERMS.filter((id) => !state.terms[id])
+  if (missingTerms.length) {
+    console.warn(`[warn] 检测到缺失 ${missingTerms.length} 个内置学段（${missingTerms.join(', ')}），可执行 node backend/server/migrate-terms.mjs 或在后台总览页点击一键补全`)
+  }
 
   const pipeline = createContentPipeline({
     dataFile: path.join(DATA_DIR, 'packs.json'),
@@ -471,6 +477,29 @@ export function createAppServer(options = {}) {
 
     if (pathname === '/manage-api/admin/curriculum' && method === 'GET') {
       return sendJson(req, res, 200, buildAdminCurriculum())
+    }
+
+    if (pathname === '/manage-api/admin/terms/sync-builtin' && method === 'POST') {
+      try {
+        const resMig = migrateCurriculumFile({
+          dataDir: DATA_DIR,
+          seedFile: SEED_FILE,
+          dryRun: false,
+          onAudit: (entry) => audit.append(entry),
+        })
+        if (resMig.mutated) {
+          state = loadCurriculum()
+        }
+        return sendJson(req, res, 200, {
+          ok: true,
+          mutated: resMig.mutated,
+          changes: resMig.changes,
+          ...buildAdminCurriculum(),
+          message: resMig.mutated ? `已无损补齐 ${resMig.changes.length} 个学段与增量教材字段` : '全部 12 学期教材与增量字段已齐全',
+        })
+      } catch (err) {
+        return sendJson(req, res, 500, { error: err?.message || '同步内置教材失败' })
+      }
     }
 
     if (pathname === '/manage-api/admin/terms' && method === 'POST') {

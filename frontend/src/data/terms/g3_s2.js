@@ -41,6 +41,20 @@ export const G3_S2_DATA = {
             "河豚",
             "阴山",
             "黄鹂"
+          ],
+          "recognizeChars": [
+            "化",
+            "子",
+            "苇",
+            "小",
+            "花",
+            "舟",
+            "少",
+            "迟",
+            "日",
+            "江",
+            "山",
+            "泥"
           ]
         },
         {
@@ -76,6 +90,20 @@ export const G3_S2_DATA = {
             "剪刀",
             "翅膀",
             "伶俐"
+          ],
+          "recognizeChars": [
+            "伶",
+            "俐",
+            "翼",
+            "漾",
+            "闲",
+            "散",
+            "杆",
+            "成",
+            "吹",
+            "赶",
+            "拢",
+            "状"
           ]
         },
         {
@@ -111,7 +139,38 @@ export const G3_S2_DATA = {
             "雪白",
             "衣裳",
             "翩翩"
+          ],
+          "recognizeChars": [
+            "挨",
+            "翩",
+            "花",
+            "莲",
+            "饱",
+            "破",
+            "风",
+            "停",
+            "清",
+            "香",
+            "碧",
+            "绿"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "忆江南（唐·白居易）：江南好，风景旧曾谙。日出江花红胜火，春来江水绿如蓝。能不忆江南？",
+          "note": "描绘明媚绚烂的江南春色。"
+        },
+        {
+          "type": "idiom",
+          "text": "伶俐可爱、翩翩起舞、光彩夺目、烂漫无比",
+          "note": "描写生灵动态与外形的优美词语。"
+        },
+        {
+          "type": "quote",
+          "text": "一身乌黑的羽毛，一对轻快有力的翅膀，凑成了那样可爱的活泼的小燕子。",
+          "note": "抓外形特征写小动物的范例。"
         }
       ]
     },
@@ -149,6 +208,20 @@ export const G3_S2_DATA = {
             "偶然",
             "收获",
             "荒废"
+          ],
+          "recognizeChars": [
+            "冀",
+            "兔",
+            "国",
+            "田",
+            "碰",
+            "脖",
+            "子",
+            "放",
+            "中",
+            "野",
+            "折",
+            "断"
           ]
         },
         {
@@ -184,6 +257,20 @@ export const G3_S2_DATA = {
             "朴素",
             "美观",
             "羞耻"
+          ],
+          "recognizeChars": [
+            "陶",
+            "罐",
+            "恼",
+            "灰",
+            "起",
+            "亮",
+            "古",
+            "铁",
+            "慢",
+            "怒",
+            "流",
+            "逝"
           ]
         },
         {
@@ -218,7 +305,38 @@ export const G3_S2_DATA = {
             "凶猛",
             "灰心",
             "机灵"
+          ],
+          "recognizeChars": [
+            "称",
+            "不",
+            "禁",
+            "皱",
+            "怨",
+            "逼",
+            "撒",
+            "挣",
+            "梅",
+            "花",
+            "池",
+            "倒"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "idiom",
+          "text": "邯郸学步、滥竽充数、掩耳盗铃、自相矛盾",
+          "note": "出自中国古代寓言故事的成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "刻舟求剑、画蛇添足、杞人忧天、井底之蛙",
+          "note": "告诫人们理性思考、莫犯糊涂的成语。"
+        },
+        {
+          "type": "quote",
+          "text": "尺有所短，寸有所长。",
+          "note": "每个人都有自己的优点和不足。"
         }
       ]
     },
@@ -258,6 +376,20 @@ export const G3_S2_DATA = {
             "清明",
             "重阳",
             "茱萸"
+          ],
+          "recognizeChars": [
+            "屠",
+            "瞳",
+            "扶",
+            "爆",
+            "竹",
+            "望",
+            "灵",
+            "问",
+            "家",
+            "为",
+            "童",
+            "长"
           ]
         },
         {
@@ -293,6 +425,20 @@ export const G3_S2_DATA = {
             "普及",
             "经验",
             "朝鲜"
+          ],
+          "recognizeChars": [
+            "创",
+            "携",
+            "蔡",
+            "伦",
+            "累",
+            "切",
+            "便",
+            "朝",
+            "鲜",
+            "技",
+            "大",
+            "记"
           ]
         },
         {
@@ -329,7 +475,38 @@ export const G3_S2_DATA = {
             "创举",
             "雕刻",
             "戏水"
+          ],
+          "recognizeChars": [
+            "拱",
+            "济",
+            "砌",
+            "横",
+            "坚",
+            "爪",
+            "州",
+            "河",
+            "北",
+            "城",
+            "石",
+            "而"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "idiom",
+          "text": "文房四宝：笔墨纸砚",
+          "note": "中国传统书写与绘画的四件宝物。"
+        },
+        {
+          "type": "idiom",
+          "text": "雅人四好：琴棋书画",
+          "note": "古代文人常修习的四项高雅技艺。"
+        },
+        {
+          "type": "idiom",
+          "text": "中医四诊：望闻问切",
+          "note": "传统中医诊断疾病的四种基本方法。"
         }
       ]
     },
@@ -370,6 +547,20 @@ export const G3_S2_DATA = {
             "淡雅",
             "吻合",
             "辨认"
+          ],
+          "recognizeChars": [
+            "燥",
+            "灼",
+            "适",
+            "雅",
+            "吻",
+            "部",
+            "命",
+            "烈",
+            "显",
+            "虫",
+            "成",
+            "争"
           ]
         },
         {
@@ -405,7 +596,38 @@ export const G3_S2_DATA = {
             "超常",
             "记忆",
             "本能"
+          ],
+          "recognizeChars": [
+            "概",
+            "逆",
+            "超",
+            "认",
+            "力",
+            "过",
+            "包",
+            "实",
+            "差",
+            "沿",
+            "生",
+            "试"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "滁州西涧（唐·韦应物）：独怜幽草涧边生，上有黄鹂深树鸣。春潮带雨晚来急，野渡无人舟自横。",
+          "note": "营造幽静灵动的暮春山涧意境。"
+        },
+        {
+          "type": "quote",
+          "text": "细心观察、大胆假设、反复验证，是科学发现的三把钥匙。",
+          "note": "法布尔观察蜜蜂带给我们的启示。"
+        },
+        {
+          "type": "idiom",
+          "text": "争奇斗艳、芬芳迷人、含笑一现、欣然怒放",
+          "note": "描写鲜花盛开的四字词语。"
         }
       ]
     },
@@ -445,6 +667,20 @@ export const G3_S2_DATA = {
             "拜访",
             "穿梭",
             "尴尬"
+          ],
+          "recognizeChars": [
+            "吁",
+            "流",
+            "一",
+            "楼",
+            "声",
+            "法",
+            "思",
+            "星",
+            "空",
+            "浩",
+            "瀚",
+            "倒"
           ]
         },
         {
@@ -480,7 +716,38 @@ export const G3_S2_DATA = {
             "花生",
             "牛奶",
             "馋嘴"
+          ],
+          "recognizeChars": [
+            "希",
+            "痒",
+            "鳄",
+            "香",
+            "醋",
+            "形",
+            "头",
+            "麻",
+            "望",
+            "弯",
+            "腰",
+            "背"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "想象力比知识更重要。——爱因斯坦",
+          "note": "激发大胆奇特的儿童想象力。"
+        },
+        {
+          "type": "idiom",
+          "text": "奇思妙想、天马行空、千变万化、不可思议",
+          "note": "形容想象丰富的成语。"
+        },
+        {
+          "type": "quote",
+          "text": "在想象的世界里，没有什么是不可能的。",
+          "note": "鼓励打开思维的翅膀自由表达。"
         }
       ]
     },
@@ -520,6 +787,20 @@ export const G3_S2_DATA = {
             "松林",
             "斗笠",
             "欢笑"
+          ],
+          "recognizeChars": [
+            "芦",
+            "水",
+            "绿",
+            "竹",
+            "起",
+            "裂",
+            "动",
+            "花",
+            "清",
+            "垂",
+            "柳",
+            "梳"
           ]
         },
         {
@@ -555,6 +836,20 @@ export const G3_S2_DATA = {
             "折磨",
             "监督",
             "央求"
+          ],
+          "recognizeChars": [
+            "剃",
+            "执",
+            "否",
+            "弟",
+            "小",
+            "脸",
+            "发",
+            "走",
+            "责",
+            "人",
+            "劲",
+            "出"
           ]
         },
         {
@@ -591,7 +886,38 @@ export const G3_S2_DATA = {
             "轻清",
             "脆丽",
             "颤巍"
+          ],
+          "recognizeChars": [
+            "薄",
+            "颤",
+            "巍",
+            "山",
+            "巅",
+            "肥",
+            "走",
+            "下",
+            "小",
+            "闲",
+            "仿",
+            "佛"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "见善则迁，有过则改。——《周易》",
+          "note": "看到好的品行就学习，有了错误就改正。"
+        },
+        {
+          "type": "quote",
+          "text": "过而不改，是谓过矣。——《论语》",
+          "note": "犯了错不改正，才是真正的过错。"
+        },
+        {
+          "type": "quote",
+          "text": "人谁无过？过而能改，善莫大焉。——《左传》",
+          "note": "知错能改是最难得的品质。"
         }
       ]
     },
@@ -632,6 +958,20 @@ export const G3_S2_DATA = {
             "余晖",
             "群星",
             "奇迹"
+          ],
+          "recognizeChars": [
+            "雕",
+            "辉",
+            "现",
+            "变",
+            "人",
+            "圆",
+            "乘",
+            "凉",
+            "光",
+            "利",
+            "奇",
+            "妙"
           ]
         },
         {
@@ -665,6 +1005,18 @@ export const G3_S2_DATA = {
             "私语",
             "蕴藏",
             "丰富"
+          ],
+          "recognizeChars": [
+            "窃",
+            "私",
+            "警",
+            "肌",
+            "章",
+            "胞",
+            "达",
+            "煤",
+            "储",
+            "属"
           ]
         },
         {
@@ -699,7 +1051,38 @@ export const G3_S2_DATA = {
             "惚惚",
             "紫檀",
             "葡萄"
+          ],
+          "recognizeChars": [
+            "檀",
+            "喂",
+            "盈",
+            "彤",
+            "跪",
+            "模",
+            "静",
+            "须",
+            "子",
+            "烂",
+            "马",
+            "一"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "idiom",
+          "text": "兵来将挡，水来土掩。",
+          "note": "根据具体情况采取相应办法。"
+        },
+        {
+          "type": "idiom",
+          "text": "不入虎穴，焉得虎子。",
+          "note": "不冒一定风险，难取得重大收获。"
+        },
+        {
+          "type": "idiom",
+          "text": "眼见为实，耳听为虚。",
+          "note": "亲眼看到的才可靠，不可轻信传言。"
         }
       ]
     },
@@ -740,6 +1123,20 @@ export const G3_S2_DATA = {
             "感动",
             "恼怒",
             "服务"
+          ],
+          "recognizeChars": [
+            "缝",
+            "箱",
+            "歪",
+            "承",
+            "袖",
+            "泄",
+            "子",
+            "一",
+            "物",
+            "得",
+            "袄",
+            "奖"
           ]
         },
         {
@@ -776,7 +1173,38 @@ export const G3_S2_DATA = {
             "吓唬",
             "拼命",
             "翻山"
+          ],
+          "recognizeChars": [
+            "脊",
+            "颠",
+            "旋",
+            "纵",
+            "痒",
+            "婆",
+            "雨",
+            "养",
+            "肥",
+            "毛",
+            "盗",
+            "恶"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "大林寺桃花（唐·白居易）：人间四月芳菲尽，山寺桃花始盛开。长恨春归无觅处，不知转入此中来。",
+          "note": "写山上气温较低、桃花晚开的奇妙景象。"
+        },
+        {
+          "type": "idiom",
+          "text": "善罢甘休、大吃一惊、走南闯北、翻山越岭",
+          "note": "讲故事时生动传神的成语。"
+        },
+        {
+          "type": "quote",
+          "text": "近朱者赤，近墨者黑。",
+          "note": "环境对人的成长有着重要影响。"
         }
       ]
     }
@@ -836,6 +1264,38 @@ export const G3_S2_DATA = {
           "cn": "新的",
           "emoji": "🆕"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "Where are you from?",
+          "cn": "你来自哪里？",
+          "pattern": "Where are you from?",
+          "role": "qa"
+        },
+        {
+          "en": "I am from China.",
+          "cn": "我来自中国。",
+          "pattern": "I am from ...",
+          "role": "qa"
+        },
+        {
+          "en": "Welcome back to school!",
+          "cn": "欢迎回到学校！",
+          "pattern": "Welcome back to ...!",
+          "role": "greeting"
+        },
+        {
+          "en": "We have two new friends today.",
+          "cn": "我们今天有两位新朋友。",
+          "pattern": "We have ...",
+          "role": "describe"
+        },
+        {
+          "en": "He is a clever student.",
+          "cn": "他是个聪明的学生。",
+          "pattern": "He is a ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -891,6 +1351,38 @@ export const G3_S2_DATA = {
           "word": "thin",
           "cn": "瘦的",
           "emoji": "🍃"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "Who is that woman?",
+          "cn": "那位女士是谁？",
+          "pattern": "Who is that ...?",
+          "role": "qa"
+        },
+        {
+          "en": "She is my mother.",
+          "cn": "她是我的妈妈。",
+          "pattern": "She is my ...",
+          "role": "qa"
+        },
+        {
+          "en": "Is he your father? — Yes, he is.",
+          "cn": "他是你的爸爸吗？——是的。",
+          "pattern": "Is he your ...?",
+          "role": "qa"
+        },
+        {
+          "en": "My family loves reading together.",
+          "cn": "我的家人喜欢一起读书。",
+          "pattern": "My family ...",
+          "role": "describe"
+        },
+        {
+          "en": "Let us take a family photo.",
+          "cn": "我们拍张全家福吧。",
+          "pattern": "Let us ...",
+          "role": "request"
         }
       ]
     },
@@ -948,6 +1440,38 @@ export const G3_S2_DATA = {
           "cn": "尾巴",
           "emoji": "🐕"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "Look at that giraffe!",
+          "cn": "看那只长颈鹿！",
+          "pattern": "Look at that ...!",
+          "role": "describe"
+        },
+        {
+          "en": "It is so tall!",
+          "cn": "它真高呀！",
+          "pattern": "It is so ...!",
+          "role": "describe"
+        },
+        {
+          "en": "It has a long nose and big ears.",
+          "cn": "它有长鼻子和大耳朵。",
+          "pattern": "It has ...",
+          "role": "describe"
+        },
+        {
+          "en": "Come here, children! Look at the panda.",
+          "cn": "孩子们过来！看大熊猫。",
+          "pattern": "Come here, ...!",
+          "role": "request"
+        },
+        {
+          "en": "Do not feed the animals at the zoo.",
+          "cn": "在动物园不要给动物喂食。",
+          "pattern": "Do not ...",
+          "role": "request"
+        }
       ]
     },
     {
@@ -1003,6 +1527,38 @@ export const G3_S2_DATA = {
           "word": "on",
           "cn": "在上面",
           "emoji": "⬆️"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "Where is my pencil box?",
+          "cn": "我的铅笔盒在哪里？",
+          "pattern": "Where is my ...?",
+          "role": "qa"
+        },
+        {
+          "en": "It is in your desk.",
+          "cn": "它在你的课桌里。",
+          "pattern": "It is in/on/under ...",
+          "role": "qa"
+        },
+        {
+          "en": "Is it under the chair? — No, it is not.",
+          "cn": "它在椅子下面吗？——不，不在。",
+          "pattern": "Is it under ...?",
+          "role": "qa"
+        },
+        {
+          "en": "Silly me! Thanks!",
+          "cn": "我真糊涂！谢谢！",
+          "pattern": "Silly me!",
+          "role": "greeting"
+        },
+        {
+          "en": "Put your cap on your head.",
+          "cn": "把帽子戴在头上。",
+          "pattern": "Put ... on ...",
+          "role": "request"
         }
       ]
     },
@@ -1060,6 +1616,38 @@ export const G3_S2_DATA = {
           "cn": "甜的",
           "emoji": "🍯"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "Honey, let us buy some fruit.",
+          "cn": "宝贝，我们买点水果吧。",
+          "pattern": "Let us buy ...",
+          "role": "request"
+        },
+        {
+          "en": "Do you like pears? — Yes, I do.",
+          "cn": "你喜欢梨吗？——是的，我喜欢。",
+          "pattern": "Do you like ...?",
+          "role": "qa"
+        },
+        {
+          "en": "I do not like watermelons.",
+          "cn": "我不喜欢西瓜。",
+          "pattern": "I do not like ...",
+          "role": "describe"
+        },
+        {
+          "en": "Have some grapes. — Thank you!",
+          "cn": "吃点葡萄吧。——谢谢！",
+          "pattern": "Have some ...",
+          "role": "request"
+        },
+        {
+          "en": "Me neither! I like strawberries best.",
+          "cn": "我也不喜欢！我最喜欢草莓。",
+          "pattern": "Me neither!",
+          "role": "qa"
+        }
       ]
     },
     {
@@ -1115,6 +1703,38 @@ export const G3_S2_DATA = {
           "word": "twenty",
           "cn": "二十",
           "emoji": "🔢"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "How many kites do you see?",
+          "cn": "你看见多少只风筝？",
+          "pattern": "How many ... do you see?",
+          "role": "qa"
+        },
+        {
+          "en": "I see twelve kites in the sky.",
+          "cn": "我看见天上有十二只风筝。",
+          "pattern": "I see ...",
+          "role": "qa"
+        },
+        {
+          "en": "The black one is a bird!",
+          "cn": "黑色的那只是一只小鸟！",
+          "pattern": "The ... one is ...",
+          "role": "describe"
+        },
+        {
+          "en": "Open it and see!",
+          "cn": "打开看看吧！",
+          "pattern": "Open it and see!",
+          "role": "request"
+        },
+        {
+          "en": "Ten and eight makes eighteen.",
+          "cn": "十加八等于十八。",
+          "pattern": "... and ... makes ...",
+          "role": "describe"
         }
       ]
     }

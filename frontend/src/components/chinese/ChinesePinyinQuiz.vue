@@ -21,7 +21,20 @@
 
     <PinyinLab v-if="pinyinView === 'lab'" />
 
-    <div v-show="pinyinView === 'quiz'" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
+    <div v-show="pinyinView === 'quiz'" class="space-y-3">
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <button
+          v-for="src in CHAR_SOURCES"
+          :key="src.id"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition"
+          :class="charSource === src.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
+          @click="setCharSource(src.id)"
+        >
+          {{ src.label }}
+        </button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
       <div class="bg-white border-4 border-pink-200 rounded-3xl p-6 text-center shadow-sm">
         <div class="text-xs font-bold text-pink-500 mb-2">听声音选汉字 (+2⭐ · 错超过1次不给星)</div>
         <button
@@ -43,6 +56,7 @@
           {{ opt }}
         </button>
       </div>
+      </div>
     </div>
   </div>
 </template>
@@ -59,14 +73,37 @@ defineProps({
 })
 defineEmits(['update:view'])
 
+const CHAR_SOURCES = [
+  { id: 'write', label: '✍️ 写字表（会写）' },
+  { id: 'recognize', label: '👀 识字表（会认）' },
+  { id: 'all', label: '📚 全部生字' },
+]
+const charSource = ref('write')
 const chineseUnits = computed(() => buildChineseUnits(curriculum.value, gradeLabel.value))
-const allHanziChars = computed(() => [...new Set(curriculum.value.hanzi || [])])
+const writeCharsList = computed(() => [...new Set(curriculum.value.hanzi || [])])
+const recognizeCharsList = computed(() => [...new Set(chineseUnits.value.flatMap((u) => u.recognizeChars || []))])
+const allHanziChars = computed(() => {
+  if (charSource.value === 'recognize' && recognizeCharsList.value.length) return recognizeCharsList.value
+  if (charSource.value === 'all') return [...new Set([...writeCharsList.value, ...recognizeCharsList.value])]
+  return writeCharsList.value
+})
+function setCharSource(id) {
+  charSource.value = id
+  nextPinyinQuestion()
+}
 const hanziUnits = computed(() =>
   chineseUnits.value
-    .map((u) => ({
-      id: u.id,
-      chars: [...new Set(u.chars.filter((ch) => Array.from(ch).length === 1 && /[\u4e00-\u9fa5]/.test(ch)))],
-    }))
+    .map((u) => {
+      const pool = charSource.value === 'recognize'
+        ? (u.recognizeChars || [])
+        : charSource.value === 'all'
+          ? [...(u.chars || []), ...(u.recognizeChars || [])]
+          : (u.chars || [])
+      return {
+        id: u.id,
+        chars: [...new Set(pool.filter((ch) => Array.from(ch).length === 1 && /[\u4e00-\u9fa5]/.test(ch)))],
+      }
+    })
     .filter((u) => u.chars.length),
 )
 
@@ -83,7 +120,7 @@ function nextPinyinQuestion() {
   pinyinFeedback.cls = ''
   pinyinWrongCount.value = 0
   pinyinLocked.value = false
-  const bank = curriculum.value.pinyin || []
+  const bank = charSource.value === 'write' ? (curriculum.value.pinyin || []) : []
   if (bank.length) {
     pinyinQ.value = bank[Math.floor(Math.random() * bank.length)]
     pinyinOptions.value = [...(pinyinQ.value.options || [])].sort(() => Math.random() - 0.5)

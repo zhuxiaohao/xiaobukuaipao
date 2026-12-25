@@ -156,6 +156,32 @@
       </div>
     </div>
 
+    <!-- 本学期单元核心句型速览（教材同步模式） -->
+    <div
+      v-if="activeSource === 'current_term' && termSentenceUnits.length"
+      class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3 space-y-2"
+    >
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-emerald-900">📘 本学期单元核心句型速览</span>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[36px] px-3 py-1 rounded-xl bg-white border border-emerald-200 text-emerald-700 text-[11px] font-extrabold"
+          @click="showTermSentences = !showTermSentences"
+        >
+          {{ showTermSentences ? '收起' : '展开速览' }}
+        </button>
+      </div>
+      <div v-if="showTermSentences" class="space-y-2">
+        <div v-for="u in termSentenceUnits" :key="u.id" class="bg-white border border-emerald-100 rounded-xl p-2.5 space-y-1">
+          <div class="text-[11px] font-extrabold text-emerald-800">{{ u.title }}</div>
+          <div v-for="(s, si) in u.keySentences" :key="si" class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-stone-700 min-w-0 break-words">{{ s.en }} <span class="text-stone-400">({{ s.cn }})</span></span>
+            <button type="button" class="tablet-touch-btn min-w-[36px] min-h-[36px] rounded-lg bg-emerald-50 text-emerald-700 shrink-0" @click="speak(s.en, 'en-US', 0.85)">🔊</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- 异步加载骨架态 -->
     <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
       <div
@@ -367,6 +393,7 @@ import { normalizeVocabKey, normalizeVocabRecord, isVocabDue, getVocabSrsSummary
 import {
   store,
   activeTerm,
+  curriculum,
   recordStat,
   rewardStars,
   rewardPetFromActivity,
@@ -383,6 +410,10 @@ import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const PAGE_SIZE = 24
+const showTermSentences = ref(false)
+const termSentenceUnits = computed(() =>
+  (curriculum.value?.englishUnits || []).filter((u) => Array.isArray(u.keySentences) && u.keySentences.length),
+)
 let cachedBankPromise = null
 function loadBankChunk() {
   if (!cachedBankPromise) {

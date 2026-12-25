@@ -95,12 +95,60 @@
         </div>
       </div>
     </div>
+
+    <!-- 语文园地 · 日积月累（当前学期单元积累） -->
+    <div v-if="gardenUnits.length" class="bg-white border-4 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h4 class="text-base sm:text-lg font-extrabold text-emerald-900">🌱 语文园地 · 日积月累</h4>
+          <p class="text-xs text-stone-500 mt-0.5">当前学期共 {{ gardenTotal }} 条名言、古诗与成语积累，点击可朗读或展开释义</p>
+        </div>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-xl border-2 text-xs font-extrabold"
+          :class="gardenExpanded ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+          @click="gardenExpanded = !gardenExpanded"
+        >
+          {{ gardenExpanded ? '收起积累卡' : '展开全部' }}
+        </button>
+      </div>
+      <div v-if="gardenExpanded" class="space-y-3">
+        <div v-for="u in gardenUnits" :key="u.id" class="bg-emerald-50/50 border border-emerald-100 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-800">{{ u.title }}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div v-for="(g, gi) in u.garden" :key="gi" class="bg-white border border-emerald-100 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-xs sm:text-sm font-bold text-stone-800 leading-relaxed">{{ g.text }}</span>
+                <button
+                  type="button"
+                  class="btn-bounce tablet-touch-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-sm shrink-0"
+                  title="朗读"
+                  @click="speak(g.text, 'zh-CN', 0.85)"
+                >
+                  🔊
+                </button>
+              </div>
+              <div v-if="g.note" class="text-[11px] font-bold text-stone-500 leading-snug">
+                <button
+                  type="button"
+                  class="text-emerald-700 hover:underline mr-1"
+                  @click="toggleGardenNote(`${u.id}_${gi}`)"
+                >
+                  {{ openNotes[`${u.id}_${gi}`] ? '隐藏释义' : '查看释义' }}
+                </button>
+                <span v-if="openNotes[`${u.id}_${gi}`]">{{ g.note }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </template>
 
 <script setup>
-import { ref, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
+import { ref, computed, reactive, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
@@ -119,6 +167,15 @@ const GRADE_FILTERS = [
   { id: '1-2', label: '1-2年级' },
   { id: '3-6', label: '3-6年级' },
 ]
+const gardenExpanded = ref(false)
+const openNotes = reactive({})
+const gardenUnits = computed(() =>
+  (curriculum.value?.chineseUnits || []).filter((u) => Array.isArray(u.garden) && u.garden.length),
+)
+const gardenTotal = computed(() => gardenUnits.value.reduce((s, u) => s + u.garden.length, 0))
+function toggleGardenNote(key) {
+  openNotes[key] = !openNotes[key]
+}
 
 let bankData = []
 const totalCount = ref(0)

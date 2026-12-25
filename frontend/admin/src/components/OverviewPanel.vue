@@ -46,6 +46,24 @@
       </div>
     </section>
 
+    <!-- 缺学段一键补全提示 -->
+    <section
+      v-if="data.order.length < 12"
+      class="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3"
+    >
+      <div class="text-sm font-bold text-amber-900">
+        ✨ 检测到当前仅 {{ data.order.length }} / 12 个标准学段，可一键无损补齐其余内置学段、古诗、识字表、日积月累与核心句型（保留已有修改）。
+      </div>
+      <button
+        type="button"
+        class="btn-primary admin-touch-btn min-h-[44px]"
+        :disabled="syncingBuiltin"
+        @click="syncBuiltinTerms"
+      >
+        {{ syncingBuiltin ? '补全中...' : '📥 一键补全内置 12 学期教材数据' }}
+      </button>
+    </section>
+
     <!-- 全局指标 -->
     <section class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
       <div v-for="card in metricCards" :key="card.label" class="card p-4 flex items-center gap-3">
@@ -154,7 +172,21 @@ const audio = ref(null)
 const loadingSide = ref(false)
 const showCreate = ref(false)
 const creating = ref(false)
+const syncingBuiltin = ref(false)
 const newTerm = reactive({ id: '', label: '' })
+
+async function syncBuiltinTerms() {
+  syncingBuiltin.value = true
+  try {
+    const res = await api('/admin/terms/sync-builtin', { method: 'POST' })
+    notify(res.message || '已同步内置教材')
+    emit('created', '')
+  } catch (err) {
+    notify(err?.message || '同步失败', 'error')
+  } finally {
+    syncingBuiltin.value = false
+  }
+}
 
 async function createTerm() {
   if (!/^[a-zA-Z0-9_]{2,32}$/.test(newTerm.id)) {

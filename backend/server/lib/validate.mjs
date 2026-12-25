@@ -158,9 +158,33 @@ export function validateTerm(raw, { existing } = {}) {
         }
         chars.push(ch)
       })
-      if (chars.length) lessons.push({ title: ltitle, chars })
+      const writeSet = new Set(chars)
+      const recognizeChars = Array.isArray(l.recognizeChars)
+        ? [...new Set(l.recognizeChars.map((c) => String(c ?? '').trim()).filter((c) => CJK_RE.test(c) && !writeSet.has(c)))]
+        : undefined
+      const words = Array.isArray(l.words)
+        ? l.words.map((w) => String(w ?? '').trim()).filter(Boolean)
+        : undefined
+      if (chars.length) {
+        const lessonObj = { title: ltitle, chars }
+        if (recognizeChars?.length) lessonObj.recognizeChars = recognizeChars
+        if (words?.length) lessonObj.words = words
+        lessons.push(lessonObj)
+      }
     })
-    chineseUnits.push({ id: uid, title, lessons })
+    const garden = Array.isArray(u.garden)
+      ? u.garden
+          .filter((g) => g && typeof g === 'object' && String(g.text ?? '').trim())
+          .slice(0, 20)
+          .map((g) => ({
+            type: ['quote', 'poem', 'idiom'].includes(g.type) ? g.type : 'quote',
+            text: String(g.text).trim().slice(0, 240),
+            note: String(g.note ?? '').trim().slice(0, 240),
+          }))
+      : undefined
+    const unitObj = { id: uid, title, lessons }
+    if (garden?.length) unitObj.garden = garden
+    chineseUnits.push(unitObj)
   })
   if (charLoc.size > 1000) errors.push('单学期语文生字不能超过 1000 个')
 
@@ -272,7 +296,20 @@ export function validateTerm(raw, { existing } = {}) {
         }
       }
     })
-    englishUnits.push({ id: uid, title, words })
+    const keySentences = Array.isArray(u.keySentences)
+      ? u.keySentences
+          .filter((s) => s && typeof s === 'object' && String(s.en ?? '').trim())
+          .slice(0, 20)
+          .map((s) => ({
+            en: String(s.en).trim().slice(0, 200),
+            cn: String(s.cn ?? '').trim().slice(0, 160),
+            pattern: String(s.pattern ?? '').trim().slice(0, 120),
+            ...(s.role ? { role: String(s.role).trim().slice(0, 24) } : {}),
+          }))
+      : undefined
+    const enUnitObj = { id: uid, title, words }
+    if (keySentences?.length) enUnitObj.keySentences = keySentences
+    englishUnits.push(enUnitObj)
   })
   if (totalEnglishWords > 1000) errors.push('单学期英语单词不能超过 1000 个')
 

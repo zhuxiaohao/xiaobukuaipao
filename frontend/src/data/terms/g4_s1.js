@@ -43,6 +43,20 @@ export const G4_S1_DATA = {
             "余波",
             "奇观",
             "人山"
+          ],
+          "recognizeChars": [
+            "盐",
+            "屹",
+            "昂",
+            "鼎",
+            "沸",
+            "贯",
+            "浩",
+            "观",
+            "说",
+            "大",
+            "宽",
+            "望"
           ]
         },
         {
@@ -81,7 +95,38 @@ export const G4_S1_DATA = {
             "传说",
             "满意",
             "招待"
+          ],
+          "recognizeChars": [
+            "穗",
+            "镀",
+            "烁",
+            "洗",
+            "手",
+            "满",
+            "风",
+            "跳",
+            "谷",
+            "成",
+            "柔",
+            "和"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "鹿柴（唐·王维）：空山不见人，但闻人语响。返景入深林，复照青苔上。",
+          "note": "以有声衬无声，描绘空灵幽静的山林暮景。"
+        },
+        {
+          "type": "idiom",
+          "text": "人声鼎沸、锣鼓喧天、震耳欲聋、响彻云霄",
+          "note": "形容声音极大的四字成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "低声细语、窃窃私语、鸦雀无声、悄无声息",
+          "note": "形容声音极小或安静的成语。"
         }
       ]
     },
@@ -124,6 +169,20 @@ export const G4_S1_DATA = {
             "光彩",
             "虚弱",
             "洋溢"
+          ],
+          "recognizeChars": [
+            "荚",
+            "预",
+            "揭",
+            "苔",
+            "囚",
+            "框",
+            "溢",
+            "豆",
+            "照",
+            "怕",
+            "玩",
+            "具"
           ]
         },
         {
@@ -162,6 +221,20 @@ export const G4_S1_DATA = {
             "模仿",
             "障碍",
             "灵巧"
+          ],
+          "recognizeChars": [
+            "蝙",
+            "蝠",
+            "启",
+            "锐",
+            "铛",
+            "障",
+            "荧",
+            "屏",
+            "子",
+            "学",
+            "七",
+            "八"
           ]
         },
         {
@@ -199,7 +272,38 @@ export const G4_S1_DATA = {
             "善良",
             "依赖",
             "幻想"
+          ],
+          "recognizeChars": [
+            "获",
+            "赖",
+            "潜",
+            "索",
+            "舶",
+            "兰",
+            "呼",
+            "术",
+            "度",
+            "过",
+            "万",
+            "能"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "好问则裕，自用则小。——《尚书》",
+          "note": "勤学好问会越来越渊博，自以为是会越来越狭隘。"
+        },
+        {
+          "type": "quote",
+          "text": "博学之，审问之，慎思之，明辨之，笃行之。——《礼记》",
+          "note": "学习与求知要经历广泛学习、追问、思考、明辨与实践。"
+        },
+        {
+          "type": "quote",
+          "text": "人非生而知之者，孰能无惑？——韩愈",
+          "note": "没有人天生什么都懂，有疑问要积极求教。"
         }
       ]
     },
@@ -241,6 +345,20 @@ export const G4_S1_DATA = {
             "瑟瑟",
             "残阳",
             "梅雪"
+          ],
+          "recognizeChars": [
+            "瑟",
+            "骚",
+            "阁",
+            "江",
+            "诵",
+            "壁",
+            "面",
+            "山",
+            "故",
+            "投",
+            "浪",
+            "必"
           ]
         },
         {
@@ -277,6 +395,20 @@ export const G4_S1_DATA = {
             "弯曲",
             "触角",
             "休想"
+          ],
+          "recognizeChars": [
+            "蜗",
+            "曲",
+            "老",
+            "场",
+            "据",
+            "绿",
+            "匀",
+            "重",
+            "空",
+            "草",
+            "叶",
+            "枯"
           ]
         },
         {
@@ -314,7 +446,38 @@ export const G4_S1_DATA = {
             "随遇",
             "而安",
             "倾斜"
+          ],
+          "recognizeChars": [
+            "隐",
+            "毫",
+            "掘",
+            "搜",
+            "倾",
+            "骤",
+            "置",
+            "抛",
+            "住",
+            "重",
+            "优",
+            "洞"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "立了秋，把扇丢。",
+          "note": "立秋之后天气逐渐转凉。"
+        },
+        {
+          "type": "quote",
+          "text": "八月暖，九月温，十月还有小阳春。",
+          "note": "民间流传的秋季物候谚语。"
+        },
+        {
+          "type": "quote",
+          "text": "一场秋雨一场寒，十场秋雨要穿棉。",
+          "note": "秋雨次数增多，气温一次比一次冷。"
         }
       ]
     },
@@ -358,6 +521,20 @@ export const G4_S1_DATA = {
             "滋润",
             "微光",
             "创造"
+          ],
+          "recognizeChars": [
+            "肢",
+            "躯",
+            "眼",
+            "身",
+            "头",
+            "开",
+            "慢",
+            "浑",
+            "一",
+            "支",
+            "精",
+            "疲"
           ]
         },
         {
@@ -386,6 +563,20 @@ export const G4_S1_DATA = {
             "不懈",
             "意志",
             "勇气"
+          ],
+          "recognizeChars": [
+            "湮",
+            "微",
+            "炎",
+            "子",
+            "水",
+            "回",
+            "石",
+            "填",
+            "海",
+            "神",
+            "话",
+            "少"
           ]
         },
         {
@@ -424,7 +615,38 @@ export const G4_S1_DATA = {
             "驱寒",
             "取暖",
             "饶恕"
+          ],
+          "recognizeChars": [
+            "斯",
+            "盗",
+            "驰",
+            "恕",
+            "押",
+            "脏",
+            "获",
+            "猛",
+            "敬",
+            "铁",
+            "住",
+            "受"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "嫦娥（唐·李商隐）：云母屏风烛影深，长河渐落晓星沉。嫦娥应悔偷灵药，碧海青天夜夜心。",
+          "note": "借神话故事抒发寂寥思念之情。"
+        },
+        {
+          "type": "idiom",
+          "text": "腾云驾雾、上天入地、神机妙算、各显神通",
+          "note": "充满神话色彩的四字成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "三头六臂、神通广大、未卜先知、刀枪不入",
+          "note": "形容神话人物本领非凡的成语。"
         }
       ]
     },
@@ -467,6 +689,20 @@ export const G4_S1_DATA = {
             "嘶哑",
             "安然",
             "无恙"
+          ],
+          "recognizeChars": [
+            "拯",
+            "嘶",
+            "哑",
+            "到",
+            "发",
+            "无",
+            "鸟",
+            "牙",
+            "身",
+            "斗",
+            "大",
+            "力"
           ]
         },
         {
@@ -500,7 +736,38 @@ export const G4_S1_DATA = {
             "汲取",
             "居然",
             "白发"
+          ],
+          "recognizeChars": [
+            "石",
+            "铁",
+            "发",
+            "登",
+            "子",
+            "鱼",
+            "纪",
+            "笑",
+            "奋",
+            "力",
+            "鼓",
+            "舞"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "观察事物要把事情的起因、经过、结果写清楚。",
+          "note": "叙事写作的核心方法。"
+        },
+        {
+          "type": "idiom",
+          "text": "无可奈何、呆若木鸡、奋不顾身、峰回路转",
+          "note": "刻画处境与精神的四字成语。"
+        },
+        {
+          "type": "quote",
+          "text": "写事情不仅要写看到的，还要写听到的和想到的。",
+          "note": "让文章画面生动丰满。"
         }
       ]
     },
@@ -544,6 +811,20 @@ export const G4_S1_DATA = {
             "凭着",
             "掐住",
             "欺负"
+          ],
+          "recognizeChars": [
+            "谓",
+            "拳",
+            "吁",
+            "襟",
+            "膊",
+            "瓶",
+            "怖",
+            "欺",
+            "抚",
+            "至",
+            "下",
+            "背"
           ]
         },
         {
@@ -580,6 +861,19 @@ export const G4_S1_DATA = {
             "哄堂",
             "大笑",
             "尴尬"
+          ],
+          "recognizeChars": [
+            "囊",
+            "露",
+            "羡",
+            "角",
+            "殷",
+            "豁",
+            "撇",
+            "啊",
+            "霉",
+            "哄",
+            "拙"
           ]
         },
         {
@@ -617,7 +911,38 @@ export const G4_S1_DATA = {
             "挑衅",
             "辉煌",
             "彻底"
+          ],
+          "recognizeChars": [
+            "钉",
+            "兵",
+            "彻",
+            "誉",
+            "顽",
+            "是",
+            "情",
+            "失",
+            "然",
+            "其",
+            "懊",
+            "气"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "尺有所短，寸有所长。",
+          "note": "各有所长，也各有短处。"
+        },
+        {
+          "type": "quote",
+          "text": "机不可失，时不再来。",
+          "note": "抓住难得的好机会，不要错过。"
+        },
+        {
+          "type": "quote",
+          "text": "差之毫厘，谬以千里。",
+          "note": "开始时差一点点，结果可能相差很远。"
         }
       ]
     },
@@ -656,6 +981,20 @@ export const G4_S1_DATA = {
             "美酒",
             "鬼雄",
             "千古"
+          ],
+          "recognizeChars": [
+            "将",
+            "鬼",
+            "卧",
+            "出",
+            "朝",
+            "战",
+            "歌",
+            "促",
+            "豪",
+            "然",
+            "英",
+            "羽"
           ]
         },
         {
@@ -691,7 +1030,38 @@ export const G4_S1_DATA = {
             "疑惑",
             "非凡",
             "鼓舞"
+          ],
+          "recognizeChars": [
+            "崛",
+            "范",
+            "魏",
+            "淮",
+            "惑",
+            "惩",
+            "疑",
+            "严",
+            "兴",
+            "称",
+            "果",
+            "是"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "别董大（唐·高适）：千里黄云白日曛，北风吹雁雪纷纷。莫愁前路无知己，天下谁人不识君？",
+          "note": "豪迈自信地勉励友人踏上新征程。"
+        },
+        {
+          "type": "idiom",
+          "text": "志存高远、精忠报国、大义凛然、英勇无畏",
+          "note": "赞美崇高品格与家国情怀的成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "视死如归、铁面无私、秉公执法、刚正不阿",
+          "note": "形容英雄气概与公正品德的成语。"
         }
       ]
     },
@@ -725,6 +1095,20 @@ export const G4_S1_DATA = {
             "判断",
             "故事",
             "道理"
+          ],
+          "recognizeChars": [
+            "折",
+            "王",
+            "品",
+            "位",
+            "争",
+            "一",
+            "观",
+            "察",
+            "思",
+            "考",
+            "苦",
+            "李"
           ]
         },
         {
@@ -763,7 +1147,38 @@ export const G4_S1_DATA = {
             "收成",
             "提心",
             "吊胆"
+          ],
+          "recognizeChars": [
+            "巫",
+            "绅",
+            "吊",
+            "磕",
+            "凿",
+            "西",
+            "门",
+            "遣",
+            "妻",
+            "没",
+            "迫",
+            "漂"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "idiom",
+          "text": "眉清目秀、亭亭玉立、明眸皓齿、文质彬彬",
+          "note": "描写人物外貌与气质的成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "相貌堂堂、威风凛凛、膀大腰圆、鹤发童颜",
+          "note": "刻画不同年龄人物神采的成语。"
+        },
+        {
+          "type": "quote",
+          "text": "历史是一面镜子，能照见智慧与担当。",
+          "note": "读历史人物故事汲取成长力量。"
         }
       ]
     }
@@ -828,6 +1243,38 @@ export const G4_S1_DATA = {
           "cn": "帮助",
           "emoji": "🤝"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "We have a new classroom.",
+          "cn": "我们有一间新教室。",
+          "pattern": "We have a ...",
+          "role": "describe"
+        },
+        {
+          "en": "Where is the picture? — It is near the window.",
+          "cn": "画在哪里？——它在窗户旁边。",
+          "pattern": "It is near ...",
+          "role": "qa"
+        },
+        {
+          "en": "Let me clean the teacher desk.",
+          "cn": "让我来擦讲台吧。",
+          "pattern": "Let me ...",
+          "role": "request"
+        },
+        {
+          "en": "Let us clean the classroom together!",
+          "cn": "我们一起打扫教室吧！",
+          "pattern": "Let us ...",
+          "role": "request"
+        },
+        {
+          "en": "The door is orange and the walls are white.",
+          "cn": "门是橙色的，墙是白色的。",
+          "pattern": "The ... is/are ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -888,6 +1335,38 @@ export const G4_S1_DATA = {
           "word": "lost",
           "cn": "丢失的",
           "emoji": "❓"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "What is in your schoolbag?",
+          "cn": "你的书包里有什么？",
+          "pattern": "What is in your ...?",
+          "role": "qa"
+        },
+        {
+          "en": "An English book, a maths book and three storybooks.",
+          "cn": "一本英语书、一本数学书和三本故事书。",
+          "pattern": "A ..., a ... and ...",
+          "role": "qa"
+        },
+        {
+          "en": "What colour is your notebook?",
+          "cn": "你的笔记本是什么颜色的？",
+          "pattern": "What colour is ...?",
+          "role": "qa"
+        },
+        {
+          "en": "I lost my keys this morning.",
+          "cn": "我今天早上丢了钥匙。",
+          "pattern": "I lost my ...",
+          "role": "describe"
+        },
+        {
+          "en": "Here it is! Thank you so much!",
+          "cn": "在这里呢！太谢谢你了！",
+          "pattern": "Here it is!",
+          "role": "greeting"
         }
       ]
     },
@@ -950,6 +1429,38 @@ export const G4_S1_DATA = {
           "cn": "高的",
           "emoji": "🦒"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "I have a good friend.",
+          "cn": "我有一个好朋友。",
+          "pattern": "I have a ...",
+          "role": "describe"
+        },
+        {
+          "en": "He is tall and strong.",
+          "cn": "他又高又强壮。",
+          "pattern": "He is ... and ...",
+          "role": "describe"
+        },
+        {
+          "en": "She has long hair and blue glasses.",
+          "cn": "她留着长头发，戴着蓝眼镜。",
+          "pattern": "She has ...",
+          "role": "describe"
+        },
+        {
+          "en": "Who is he? — His name is Zhang Peng.",
+          "cn": "他是谁？——他叫张鹏。",
+          "pattern": "His name is ...",
+          "role": "qa"
+        },
+        {
+          "en": "She is quiet and friendly.",
+          "cn": "她既文静又友好。",
+          "pattern": "She is ... and ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -1010,6 +1521,38 @@ export const G4_S1_DATA = {
           "word": "find",
           "cn": "找到",
           "emoji": "🔎"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "Is she in the living room?",
+          "cn": "她在客厅里吗？",
+          "pattern": "Is she in the ...?",
+          "role": "qa"
+        },
+        {
+          "en": "No, she is not. She is in the study.",
+          "cn": "不，她不在。她在书房里。",
+          "pattern": "She is in the ...",
+          "role": "qa"
+        },
+        {
+          "en": "Where are the keys?",
+          "cn": "钥匙在哪里？",
+          "pattern": "Where are the ...?",
+          "role": "qa"
+        },
+        {
+          "en": "Are they on the table? — Yes, they are.",
+          "cn": "它们在桌子上吗？——是的。",
+          "pattern": "Are they on ...?",
+          "role": "qa"
+        },
+        {
+          "en": "Go to the kitchen and have a snack.",
+          "cn": "去厨房吃点零食吧。",
+          "pattern": "Go to the ...",
+          "role": "request"
         }
       ]
     },
@@ -1072,6 +1615,38 @@ export const G4_S1_DATA = {
           "cn": "盘子",
           "emoji": "🍽️"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "What would you like for dinner?",
+          "cn": "你晚饭想吃什么？",
+          "pattern": "What would you like?",
+          "role": "qa"
+        },
+        {
+          "en": "I would like some soup and bread, please.",
+          "cn": "我想喝点汤、吃点面包。",
+          "pattern": "I would like ...",
+          "role": "qa"
+        },
+        {
+          "en": "Dinner is ready! Help yourself.",
+          "cn": "晚饭好了！请随便吃。",
+          "pattern": "Help yourself.",
+          "role": "greeting"
+        },
+        {
+          "en": "Would you like a knife and fork?",
+          "cn": "你要刀和叉吗？",
+          "pattern": "Would you like ...?",
+          "role": "qa"
+        },
+        {
+          "en": "No, thanks. I can use chopsticks.",
+          "cn": "不了，谢谢，我会用筷子。",
+          "pattern": "I can use ...",
+          "role": "qa"
+        }
       ]
     },
     {
@@ -1132,6 +1707,38 @@ export const G4_S1_DATA = {
           "word": "people",
           "cn": "人们",
           "emoji": "👥"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "How many people are there in your family?",
+          "cn": "你家有几口人？",
+          "pattern": "How many people are there ...?",
+          "role": "qa"
+        },
+        {
+          "en": "There are six people in my family.",
+          "cn": "我家有六口人。",
+          "pattern": "There are ...",
+          "role": "qa"
+        },
+        {
+          "en": "What is your father job?",
+          "cn": "你爸爸做什么工作？",
+          "pattern": "What is your ... job?",
+          "role": "qa"
+        },
+        {
+          "en": "He is a football player.",
+          "cn": "他是一名足球运动员。",
+          "pattern": "He is a ...",
+          "role": "qa"
+        },
+        {
+          "en": "My aunt is a helpful nurse.",
+          "cn": "我的阿姨是一位乐于助人的护士。",
+          "pattern": "My ... is a ...",
+          "role": "describe"
         }
       ]
     }

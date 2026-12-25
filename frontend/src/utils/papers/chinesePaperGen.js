@@ -126,11 +126,30 @@ function buildPinyinCharSection(termData, grade, rnd, count, seedKey) {
   return out.slice(0, count)
 }
 
-function buildFunSection(grade, rnd, count, seedKey) {
+function buildFunSection(grade, rnd, count, seedKey, termData = null) {
   const band = grade <= 2 ? '1-2' : '3-6'
   const preferred = CHINESE_FUN_BANK.filter((q) => ['antonym', 'synonym', 'idiom', 'riddle', 'measure'].includes(q.cat) && (q.grade === band || !q.grade))
   const pool = preferred.length >= count ? preferred : CHINESE_FUN_BANK
-  return shuffle(pool, rnd).slice(0, count).map((q, idx) => {
+  const out = []
+  const gardenQuotes = (termData?.chineseUnits || [])
+    .flatMap((u) => (u.garden || []).filter((g) => g?.text && g?.note && (g.type === 'quote' || g.type === 'idiom')))
+  if (gardenQuotes.length >= 2 && count >= 4) {
+    const picked = shuffle(gardenQuotes, rnd)[0]
+    const ans = picked.text.slice(0, 60)
+    const opts = pickUniqueOptions(ans, gardenQuotes.map((g) => g.text.slice(0, 60)), rnd, Math.min(4, gardenQuotes.length))
+    if (opts.length >= 2) {
+      out.push({
+        id: `${seedKey}_gd_1`,
+        section: '二、趣味语文与成语积累',
+        type: 'choice',
+        prompt: `【日积月累】与“${picked.note}”意思最匹配的是？`,
+        options: opts,
+        answer: opts.indexOf(ans),
+        explain: `${picked.text} —— ${picked.note}`,
+      })
+    }
+  }
+  const rest = shuffle(pool, rnd).slice(0, Math.max(0, count - out.length)).map((q, idx) => {
     const opts = Array.isArray(q.options) && q.options.includes(q.answer) ? shuffle(q.options.slice(0, 4), rnd) : pickUniqueOptions(q.answer, q.options || [], rnd, 4)
     return {
       id: `${seedKey}_fun_${idx + 1}`,
@@ -142,6 +161,7 @@ function buildFunSection(grade, rnd, count, seedKey) {
       explain: q.explain || `正确答案是「${q.answer}」。`,
     }
   })
+  return [...out, ...rest]
 }
 
 function buildPoemSection(poems, rnd, count, seedKey) {
@@ -294,7 +314,7 @@ export async function generateChinesePaper(paper, attemptSeed = 'std', deps = {}
     sections.push({ key: 'pinyin', title: '一、拼音与字词辨析', targetTotal: 20, qs, pts })
   }
   if (filter.includes('fun')) {
-    const qs = buildFunSection(grade, rnd, isFull4 ? 5 : 4, seedKey)
+    const qs = buildFunSection(grade, rnd, isFull4 ? 5 : 4, seedKey, termData)
     const pts = isFull4 ? [5, 5, 5, 5, 5] : []
     sections.push({ key: 'fun', title: '二、趣味语文与成语积累', targetTotal: 25, qs, pts })
   }

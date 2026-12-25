@@ -44,6 +44,20 @@ export const G6_S2_DATA = {
             "恰好",
             "热闹",
             "团圆"
+          ],
+          "recognizeChars": [
+            "筝",
+            "腊",
+            "米",
+            "子",
+            "位",
+            "搅",
+            "眼",
+            "元",
+            "放",
+            "小",
+            "祝",
+            "花"
           ]
         },
         {
@@ -80,6 +94,20 @@ export const G6_S2_DATA = {
             "甜美",
             "沸腾",
             "期盼"
+          ],
+          "recognizeChars": [
+            "嘟",
+            "囔",
+            "八",
+            "稀",
+            "油",
+            "吞",
+            "汤",
+            "拌",
+            "浓",
+            "红",
+            "煮",
+            "色"
           ]
         },
         {
@@ -110,7 +138,38 @@ export const G6_S2_DATA = {
             "思念",
             "团圆",
             "抒情"
+          ],
+          "recognizeChars": [
+            "素",
+            "擢",
+            "皎",
+            "府",
+            "文",
+            "哭",
+            "满",
+            "息",
+            "寒",
+            "食",
+            "迢",
+            "牵"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "长歌行（汉乐府）：百川东到海，何时复西归？少壮不努力，老大徒伤悲！",
+          "note": "以江水东流不复返劝勉少年趁早奋进。"
+        },
+        {
+          "type": "idiom",
+          "text": "万象更新、张灯结彩、悬灯结彩、截然不同",
+          "note": "描绘各地欢度春节热闹景象的成语。"
+        },
+        {
+          "type": "idiom",
+          "text": "能歌善舞、朴实敦厚、行善积德、随心所欲",
+          "note": "介绍传统民俗特色的四字词语。"
         }
       ]
     },
@@ -152,7 +211,38 @@ export const G6_S2_DATA = {
             "荒岛",
             "勇敢",
             "乐观"
+          ],
+          "recognizeChars": [
+            "栅",
+            "恐",
+            "凉",
+            "寂",
+            "会",
+            "倒",
+            "书",
+            "天",
+            "缺",
+            "制",
+            "款",
+            "除"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "读书须用意，一字值千金。",
+          "note": "读书要专心致志、细细品味。"
+        },
+        {
+          "type": "quote",
+          "text": "莫道君行早，更有早行人。",
+          "note": "总有比自己更勤奋、走得更前的人。"
+        },
+        {
+          "type": "quote",
+          "text": "听君一席话，胜读十年书。",
+          "note": "有见地的话语能带来极大启发。"
         }
       ]
     },
@@ -186,6 +276,20 @@ export const G6_S2_DATA = {
             "感悟",
             "散文",
             "优美"
+          ],
+          "recognizeChars": [
+            "涔",
+            "潸",
+            "伶",
+            "俐",
+            "隐",
+            "移",
+            "发",
+            "匆",
+            "确",
+            "乎",
+            "赤",
+            "裸"
           ]
         },
         {
@@ -221,7 +325,38 @@ export const G6_S2_DATA = {
             "光线",
             "焦急",
             "惆怅"
+          ],
+          "recognizeChars": [
+            "惆",
+            "怅",
+            "明",
+            "块",
+            "蚂",
+            "念",
+            "倒",
+            "痛",
+            "搁",
+            "眼",
+            "放",
+            "惊"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "在默默里算着，八千多日子已经从我手中溜去。——朱自清《匆匆》",
+          "note": "引发对时间悄然流逝的珍惜与反思。"
+        },
+        {
+          "type": "idiom",
+          "text": "泪潸潸、头涔涔、念念叨叨、空空落落",
+          "note": "细腻抒发真情实感的叠词积累。"
+        },
+        {
+          "type": "quote",
+          "text": "融情于景、融情于事，让文章打动人心。",
+          "note": "真情流露单元的习作要领。"
         }
       ]
     },
@@ -254,6 +389,20 @@ export const G6_S2_DATA = {
             "精神",
             "流传",
             "赞颂"
+          ],
+          "recognizeChars": [
+            "烈",
+            "浑",
+            "闲",
+            "若",
+            "马",
+            "千",
+            "开",
+            "烧",
+            "竹",
+            "石",
+            "灰",
+            "吟"
           ]
         },
         {
@@ -289,6 +438,20 @@ export const G6_S2_DATA = {
             "冷静",
             "坚定",
             "信仰"
+          ],
+          "recognizeChars": [
+            "筏",
+            "幼",
+            "躲",
+            "严",
+            "偏",
+            "眼",
+            "恶",
+            "酷",
+            "声",
+            "捆",
+            "咬",
+            "长"
           ]
         },
         {
@@ -322,7 +485,38 @@ export const G6_S2_DATA = {
             "奉献",
             "光明",
             "伟大"
+          ],
+          "recognizeChars": [
+            "鸿",
+            "底",
+            "徙",
+            "山",
+            "压",
+            "目",
+            "牲",
+            "事",
+            "安",
+            "利",
+            "益",
+            "团"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "有意栽花花不发，无心插柳柳成荫。",
+          "note": "有时刻意追求未果，不经意间反有收获。"
+        },
+        {
+          "type": "quote",
+          "text": "良药苦口利于病，忠言逆耳利于行。",
+          "note": "诚恳的批评虽不顺耳，却能助人改正。"
+        },
+        {
+          "type": "quote",
+          "text": "书到用时方恨少，事非经过不知难。",
+          "note": "平时多读书多实践，用时才不窘迫。"
         }
       ]
     },
@@ -355,6 +549,20 @@ export const G6_S2_DATA = {
             "实事",
             "求是",
             "求知"
+          ],
+          "recognizeChars": [
+            "奕",
+            "鸿",
+            "鹄",
+            "沧",
+            "凉",
+            "助",
+            "全",
+            "争",
+            "学",
+            "弈",
+            "两",
+            "小"
           ]
         },
         {
@@ -390,6 +598,20 @@ export const G6_S2_DATA = {
             "探索",
             "锲而",
             "不舍"
+          ],
+          "recognizeChars": [
+            "锲",
+            "领",
+            "习",
+            "花",
+            "食",
+            "飞",
+            "索",
+            "出",
+            "段",
+            "真",
+            "理",
+            "诞"
           ]
         },
         {
@@ -420,7 +642,38 @@ export const G6_S2_DATA = {
             "神秘",
             "探索",
             "想象"
+          ],
+          "recognizeChars": [
+            "蝎",
+            "钵",
+            "清",
+            "阻",
+            "璃",
+            "厌",
+            "恐",
+            "好",
+            "奇",
+            "观",
+            "察",
+            "猜"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "穷则变，变则通，通则久。——《周易》",
+          "note": "遇困境要积极求变创新，才能行稳致远。"
+        },
+        {
+          "type": "quote",
+          "text": "苟日新，日日新，又日新。——《礼记》",
+          "note": "每天都要不断更新进步。"
+        },
+        {
+          "type": "quote",
+          "text": "青，取之于蓝，而青于蓝。——《荀子》",
+          "note": "学生可以超越老师，后辈能够胜过前辈。"
         }
       ]
     },
@@ -462,7 +715,38 @@ export const G6_S2_DATA = {
             "理想",
             "奋斗",
             "启航"
+          ],
+          "recognizeChars": [
+            "挚",
+            "涯",
+            "藏",
+            "母",
+            "校",
+            "师",
+            "生",
+            "同",
+            "窗",
+            "成",
+            "长",
+            "回"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "卜算子·送鲍浩然之浙东（宋·王观）：水是眼波横，山是眉峰聚。欲问行人去那边？眉眼盈盈处。",
+          "note": "送别诗句清丽动人，寄托美好祝愿。"
+        },
+        {
+          "type": "poem",
+          "text": "早春呈水部张十八员外（唐·韩愈）：天街小雨润如酥，草色遥看近却无。最是一年春好处，绝胜烟柳满皇都。",
+          "note": "如画描绘早春细雨与朦胧草色。"
+        },
+        {
+          "type": "idiom",
+          "text": "桃李满天下、寸草春晖、依依惜别、前程似锦",
+          "note": "毕业离别表达感恩与祝福的成语。"
         }
       ]
     }
@@ -542,6 +826,44 @@ export const G6_S2_DATA = {
           "cn": "影子",
           "emoji": "👥"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "How tall are you? — I am 1.65 metres.",
+          "cn": "你多高？——我身高一米六五。",
+          "pattern": "How tall are you?",
+          "role": "qa"
+        },
+        {
+          "en": "You are taller than both of us together.",
+          "cn": "你比我们俩加起来还高。",
+          "pattern": "...er than ...",
+          "role": "describe"
+        },
+        {
+          "en": "How heavy are you? — I am 48 kilograms.",
+          "cn": "你多重？——我四十八千克。",
+          "pattern": "How heavy are you?",
+          "role": "qa"
+        },
+        {
+          "en": "What size are your shoes? — Size 7.",
+          "cn": "你穿多大码的鞋？——七码。",
+          "pattern": "What size are your shoes?",
+          "role": "qa"
+        },
+        {
+          "en": "My shadow grows longer when the sun gets lower.",
+          "cn": "太阳越低，我的影子就越长。",
+          "pattern": "... gets longer/lower.",
+          "role": "describe"
+        },
+        {
+          "en": "Your feet are bigger than mine.",
+          "cn": "你的脚比我的大。",
+          "pattern": "... are bigger than mine.",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -617,6 +939,44 @@ export const G6_S2_DATA = {
           "word": "enjoy",
           "cn": "享受",
           "emoji": "😊"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "How was your weekend? — It was great!",
+          "cn": "你周末过得怎么样？——非常棒！",
+          "pattern": "How was your weekend?",
+          "role": "qa"
+        },
+        {
+          "en": "What did you do last weekend?",
+          "cn": "你上周末做了什么？",
+          "pattern": "What did you do ...?",
+          "role": "qa"
+        },
+        {
+          "en": "I stayed at home and drank tea with my grandma.",
+          "cn": "我待在家里和奶奶喝茶。",
+          "pattern": "I stayed ... and ...",
+          "role": "qa"
+        },
+        {
+          "en": "Did you do anything else?",
+          "cn": "你还做了其他什么吗？",
+          "pattern": "Did you do anything else?",
+          "role": "qa"
+        },
+        {
+          "en": "Yes, I cleaned my room and washed my clothes.",
+          "cn": "是的，我打扫了房间并洗了衣服。",
+          "pattern": "I cleaned ...",
+          "role": "qa"
+        },
+        {
+          "en": "I read a new film magazine yesterday.",
+          "cn": "我昨天看了一本新的电影杂志。",
+          "pattern": "I read ... yesterday.",
+          "role": "describe"
         }
       ]
     },
@@ -694,6 +1054,44 @@ export const G6_S2_DATA = {
           "cn": "乡村",
           "emoji": "🌾"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "Where did you go over your holiday?",
+          "cn": "你假期去哪里了？",
+          "pattern": "Where did you go ...?",
+          "role": "qa"
+        },
+        {
+          "en": "We went to Sanya by plane.",
+          "cn": "我们坐飞机去了三亚。",
+          "pattern": "We went to ... by ...",
+          "role": "qa"
+        },
+        {
+          "en": "What happened? Are you all right?",
+          "cn": "发生什么事了？你还好吗？",
+          "pattern": "What happened?",
+          "role": "qa"
+        },
+        {
+          "en": "I rode a bike and went camping there.",
+          "cn": "我在那里骑了自行车，还去露营了。",
+          "pattern": "I rode ... and went ...",
+          "role": "describe"
+        },
+        {
+          "en": "Did you take lots of pictures? — Yes, I did.",
+          "cn": "你拍了很多照片吗？——是的。",
+          "pattern": "Did you ...?",
+          "role": "qa"
+        },
+        {
+          "en": "We bought gifts and ate fresh food.",
+          "cn": "我们买了礼物，还吃了新鲜美食。",
+          "pattern": "We bought ... and ate ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -769,6 +1167,44 @@ export const G6_S2_DATA = {
           "word": "race",
           "cn": "赛跑",
           "emoji": "🏁"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "There was no library in my old school.",
+          "cn": "我以前的学校没有图书馆。",
+          "pattern": "There was no ...",
+          "role": "describe"
+        },
+        {
+          "en": "There were no computers or Internet in that time.",
+          "cn": "那时候没有电脑也没有互联网。",
+          "pattern": "There were no ...",
+          "role": "describe"
+        },
+        {
+          "en": "Before, I was quiet. Now, I am very active in class.",
+          "cn": "以前我很安静，现在我在课堂上很活跃。",
+          "pattern": "Before, ... Now, ...",
+          "role": "describe"
+        },
+        {
+          "en": "Tell us about your school, please.",
+          "cn": "请给我们讲讲你的学校吧。",
+          "pattern": "Tell us about ...",
+          "role": "request"
+        },
+        {
+          "en": "I could not ride my bike well two years ago.",
+          "cn": "两年前我自行车骑得不好。",
+          "pattern": "I could not ... ago.",
+          "role": "describe"
+        },
+        {
+          "en": "Now I go cycling every day and feel stronger!",
+          "cn": "现在我每天骑车，感觉更强壮了！",
+          "pattern": "Now I go ...",
+          "role": "describe"
         }
       ]
     }

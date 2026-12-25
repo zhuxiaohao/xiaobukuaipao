@@ -36,6 +36,16 @@ export const G2_S2_DATA = {
             "堤岸",
             "纸鸢",
             "早春"
+          ],
+          "recognizeChars": [
+            "莺",
+            "拂",
+            "堤",
+            "柳",
+            "醉",
+            "咏",
+            "裁",
+            "绦"
           ]
         },
         {
@@ -68,6 +78,19 @@ export const G2_S2_DATA = {
             "害羞",
             "遮掩",
             "躲藏"
+          ],
+          "recognizeChars": [
+            "脱",
+            "袄",
+            "遮",
+            "掩",
+            "探",
+            "嫩",
+            "符",
+            "触",
+            "鹊",
+            "杜",
+            "鹃"
           ]
         },
         {
@@ -100,6 +123,17 @@ export const G2_S2_DATA = {
             "颗粒",
             "绚丽",
             "五颜"
+          ],
+          "recognizeChars": [
+            "裹",
+            "寄",
+            "丧",
+            "绚",
+            "烂",
+            "籽",
+            "猬",
+            "懊",
+            "漏"
           ]
         },
         {
@@ -131,7 +165,35 @@ export const G2_S2_DATA = {
             "兴致",
             "勃勃",
             "茁壮"
+          ],
+          "recognizeChars": [
+            "坛",
+            "龄",
+            "扶",
+            "茁",
+            "移",
+            "挥",
+            "填",
+            "挖",
+            "勃"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "赋得古原草送别（节选·唐·白居易）：离离原上草，一岁一枯荣。野火烧不尽，春风吹又生。",
+          "note": "赞美小草顽强坚韧的生命力。"
+        },
+        {
+          "type": "quote",
+          "text": "一年之计在于春，一日之计在于晨。",
+          "note": "提醒我们要珍惜美好的开端，早做规划。"
+        },
+        {
+          "type": "idiom",
+          "text": "万里无云、碧空如洗、兴致勃勃、引人注目",
+          "note": "描写春天天气与心情的四字词语。"
         }
       ]
     },
@@ -169,6 +231,18 @@ export const G2_S2_DATA = {
             "献出",
             "爱心",
             "晶莹"
+          ],
+          "recognizeChars": [
+            "曾",
+            "蒙",
+            "泞",
+            "顺",
+            "迈",
+            "踏",
+            "荆",
+            "棘",
+            "莹",
+            "觅"
           ]
         },
         {
@@ -201,6 +275,19 @@ export const G2_S2_DATA = {
             "特别",
             "也许",
             "甘蔗"
+          ],
+          "recognizeChars": [
+            "糕",
+            "特",
+            "嘛",
+            "蔗",
+            "汁",
+            "熬",
+            "算",
+            "销",
+            "的",
+            "确",
+            "应"
           ]
         },
         {
@@ -233,7 +320,36 @@ export const G2_S2_DATA = {
             "蹦跳",
             "高兴",
             "柳条"
+          ],
+          "recognizeChars": [
+            "郊",
+            "泛",
+            "葱",
+            "软",
+            "毯",
+            "异",
+            "株",
+            "拾",
+            "骑",
+            "跨"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "予人玫瑰，手有余香。",
+          "note": "帮助别人，自己也会收获快乐。"
+        },
+        {
+          "type": "quote",
+          "text": "平时肯帮人，急时有人帮。",
+          "note": "平时真诚助人，遇到困难也会得到援手。"
+        },
+        {
+          "type": "quote",
+          "text": "与其锦上添花，不如雪中送炭。",
+          "note": "在别人最需要的时候伸出援手最为珍贵。"
         }
       ]
     },
@@ -271,6 +387,17 @@ export const G2_S2_DATA = {
             "繁荣",
             "台湾",
             "两岸"
+          ],
+          "recognizeChars": [
+            "涌",
+            "峰",
+            "耸",
+            "隔",
+            "与",
+            "陆",
+            "浓",
+            "繁",
+            "荣"
           ]
         },
         {
@@ -303,6 +430,19 @@ export const G2_S2_DATA = {
             "重阳",
             "龙舟",
             "月饼"
+          ],
+          "recognizeChars": [
+            "传",
+            "宵",
+            "巷",
+            "祭",
+            "堂",
+            "乞",
+            "巧",
+            "郎",
+            "饼",
+            "赏",
+            "菊"
           ]
         },
         {
@@ -335,6 +475,18 @@ export const G2_S2_DATA = {
             "贫穷",
             "赚钱",
             "赠送"
+          ],
+          "recognizeChars": [
+            "类",
+            "漂",
+            "珍",
+            "饰",
+            "品",
+            "随",
+            "易",
+            "损",
+            "赚",
+            "赔"
           ]
         },
         {
@@ -367,7 +519,38 @@ export const G2_S2_DATA = {
             "羊肉",
             "爆炒",
             "粥品"
+          ],
+          "recognizeChars": [
+            "菠",
+            "煎",
+            "腐",
+            "煮",
+            "爆",
+            "炖",
+            "蘑",
+            "菇",
+            "蒸",
+            "饺",
+            "炸",
+            "酱"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "idiom",
+          "text": "子鼠、丑牛、寅虎、卯兔、辰龙、巳蛇",
+          "note": "十二生肖前六位与地支对应。"
+        },
+        {
+          "type": "idiom",
+          "text": "午马、未羊、申猴、酉鸡、戌狗、亥猪",
+          "note": "十二生肖后六位与地支对应。"
+        },
+        {
+          "type": "idiom",
+          "text": "华夏儿女、炎黄子孙、神州大地、巍巍中华",
+          "note": "赞美祖国与中华民族的词语。"
         }
       ]
     },
@@ -405,6 +588,20 @@ export const G2_S2_DATA = {
             "烟囱",
             "太阳",
             "草坪"
+          ],
+          "recognizeChars": [
+            "盒",
+            "聊",
+            "坪",
+            "郁",
+            "囱",
+            "叮",
+            "咛",
+            "色",
+            "美",
+            "林",
+            "开",
+            "果"
           ]
         },
         {
@@ -437,6 +634,16 @@ export const G2_S2_DATA = {
             "山冈",
             "渡口",
             "绿荫"
+          ],
+          "recognizeChars": [
+            "渡",
+            "荫",
+            "蔽",
+            "撑",
+            "拼",
+            "冈",
+            "懂",
+            "案"
           ]
         },
         {
@@ -469,6 +676,18 @@ export const G2_S2_DATA = {
             "魔鬼",
             "赞赏",
             "忘记"
+          ],
+          "recognizeChars": [
+            "堡",
+            "插",
+            "凶",
+            "狠",
+            "攻",
+            "商",
+            "驾",
+            "轰",
+            "驳",
+            "赞"
           ]
         },
         {
@@ -500,7 +719,38 @@ export const G2_S2_DATA = {
             "小虫",
             "大婶",
             "有意思"
+          ],
+          "recognizeChars": [
+            "昏",
+            "泡",
+            "茸",
+            "醒",
+            "晃",
+            "免",
+            "费",
+            "列",
+            "撞",
+            "贪",
+            "脾",
+            "婶"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "失信不立。——《左传》",
+          "note": "不讲信用的人无法在社会立足。"
+        },
+        {
+          "type": "quote",
+          "text": "诚信者，天下之结也。——《管子》",
+          "note": "讲信用是天下人交往与团结的纽带。"
+        },
+        {
+          "type": "quote",
+          "text": "小信成则大信立。——《韩非子》",
+          "note": "从小事讲信用做起，才能建立大的信誉。"
         }
       ]
     },
@@ -537,6 +787,18 @@ export const G2_S2_DATA = {
             "枯死",
             "喘气",
             "拔高"
+          ],
+          "recognizeChars": [
+            "寓",
+            "则",
+            "圈",
+            "叼",
+            "坊",
+            "悔",
+            "此",
+            "焦",
+            "喘",
+            "截"
           ]
         },
         {
@@ -569,6 +831,19 @@ export const G2_S2_DATA = {
             "悦色",
             "教诲",
             "熟悉"
+          ],
+          "recognizeChars": [
+            "室",
+            "靠",
+            "而",
+            "班",
+            "倒",
+            "审",
+            "视",
+            "肃",
+            "晌",
+            "悦",
+            "诲"
           ]
         },
         {
@@ -599,7 +874,37 @@ export const G2_S2_DATA = {
             "老牛",
             "亲切",
             "为难"
+          ],
+          "recognizeChars": [
+            "棚",
+            "驮",
+            "磨",
+            "坊",
+            "挡",
+            "浅",
+            "叹",
+            "唉",
+            "试",
+            "蹄",
+            "既"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "quote",
+          "text": "唯德学，唯才艺，不如人，当自砺。",
+          "note": "选自《弟子规》：品德学问不如人时，要自己鞭策进步。"
+        },
+        {
+          "type": "quote",
+          "text": "若衣服，若饮食，不如人，勿生戚。",
+          "note": "选自《弟子规》：衣食不如别人时，不必攀比忧愁。"
+        },
+        {
+          "type": "idiom",
+          "text": "亡羊补牢、揠苗助长、筋疲力尽、和颜悦色",
+          "note": "蕴含做事道理的寓言成语。"
         }
       ]
     },
@@ -636,6 +941,20 @@ export const G2_S2_DATA = {
             "白鹭",
             "千秋",
             "万里"
+          ],
+          "recognizeChars": [
+            "晓",
+            "慈",
+            "毕",
+            "映",
+            "鹂",
+            "鸣",
+            "泊",
+            "水",
+            "叶",
+            "无",
+            "花",
+            "句"
           ]
         },
         {
@@ -667,6 +986,20 @@ export const G2_S2_DATA = {
             "逃走",
             "越来越",
             "渐渐"
+          ],
+          "recognizeChars": [
+            "蝉",
+            "沉",
+            "乱",
+            "摆",
+            "阵",
+            "彩",
+            "虹",
+            "雨",
+            "云",
+            "下",
+            "窗",
+            "接"
           ]
         },
         {
@@ -698,6 +1031,17 @@ export const G2_S2_DATA = {
             "分辨",
             "慌张",
             "盏灯"
+          ],
+          "recognizeChars": [
+            "慌",
+            "辨",
+            "忠",
+            "实",
+            "盏",
+            "闯",
+            "稠",
+            "稀",
+            "渠"
           ]
         },
         {
@@ -729,7 +1073,35 @@ export const G2_S2_DATA = {
             "密封",
             "睡袋",
             "飘浮"
+          ],
+          "recognizeChars": [
+            "航",
+            "稳",
+            "饮",
+            "稍",
+            "舱",
+            "件",
+            "题",
+            "密",
+            "封"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "悯农（其一·唐·李绅）：春种一粒粟，秋收万颗子。四海无闲田，农夫犹饿死。",
+          "note": "表达对辛勤农夫的深切同情，提醒珍惜粮食。"
+        },
+        {
+          "type": "idiom",
+          "text": "碧波荡漾、万里晴空、层林尽染、繁星闪烁",
+          "note": "描写自然景色的常用四字词语。"
+        },
+        {
+          "type": "quote",
+          "text": "一寸光阴一寸金，寸金难买寸光阴。",
+          "note": "劝勉我们珍惜时间。"
         }
       ]
     },
@@ -766,6 +1138,20 @@ export const G2_S2_DATA = {
             "头痛",
             "心烦",
             "决定"
+          ],
+          "recognizeChars": [
+            "似",
+            "耷",
+            "咦",
+            "竖",
+            "竿",
+            "舞",
+            "烦",
+            "子",
+            "到",
+            "不",
+            "本",
+            "疼"
           ]
         },
         {
@@ -798,6 +1184,20 @@ export const G2_S2_DATA = {
             "编织",
             "工夫",
             "蜈蚣"
+          ],
+          "recognizeChars": [
+            "蹲",
+            "寂",
+            "寞",
+            "罩",
+            "编",
+            "顾",
+            "付",
+            "颈",
+            "袜",
+            "匆",
+            "蜈",
+            "蚣"
           ]
         },
         {
@@ -829,6 +1229,20 @@ export const G2_S2_DATA = {
             "灌木",
             "绿茵",
             "播撒"
+          ],
+          "recognizeChars": [
+            "烂",
+            "牌",
+            "喝",
+            "坑",
+            "挺",
+            "舒",
+            "集",
+            "播",
+            "撒",
+            "茵",
+            "灌",
+            "缺"
           ]
         },
         {
@@ -860,7 +1274,38 @@ export const G2_S2_DATA = {
             "规律",
             "等待",
             "灵巧"
+          ],
+          "recognizeChars": [
+            "昆",
+            "怜",
+            "挪",
+            "仿",
+            "尽",
+            "任",
+            "绒",
+            "规",
+            "律",
+            "待",
+            "挣",
+            "愉"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "二十四节气歌（节选）：春雨惊春清谷天，夏满芒夏暑相连。",
+          "note": "帮助记忆春夏十二个节气的顺序。"
+        },
+        {
+          "type": "poem",
+          "text": "二十四节气歌（节选）：秋处露秋寒霜降，冬雪雪冬小大寒。",
+          "note": "帮助记忆秋冬十二个节气的顺序。"
+        },
+        {
+          "type": "idiom",
+          "text": "生机勃勃、尽心竭力、与世隔绝、笨手笨脚",
+          "note": "描绘事物变化与状态的成语。"
         }
       ]
     },
@@ -898,6 +1343,20 @@ export const G2_S2_DATA = {
             "蔷薇",
             "野兔",
             "逗乐"
+          ],
+          "recognizeChars": [
+            "逗",
+            "蔷",
+            "薇",
+            "逮",
+            "绿",
+            "见",
+            "天",
+            "采",
+            "蛋",
+            "比",
+            "回",
+            "摇"
           ]
         },
         {
@@ -929,6 +1388,17 @@ export const G2_S2_DATA = {
             "神弓",
             "脱离",
             "滋润"
+          ],
+          "recognizeChars": [
+            "射",
+            "熔",
+            "箭",
+            "裂",
+            "窜",
+            "庄",
+            "稼",
+            "滋",
+            "腾"
           ]
         },
         {
@@ -958,7 +1428,38 @@ export const G2_S2_DATA = {
             "智慧",
             "发现",
             "发明"
+          ],
+          "recognizeChars": [
+            "创",
+            "推",
+            "尊",
+            "设",
+            "智",
+            "惠",
+            "皇",
+            "说",
+            "开",
+            "畅",
+            "方",
+            "便"
           ]
+        }
+      ],
+      "garden": [
+        {
+          "type": "poem",
+          "text": "舟夜书所见（清·查慎行）：月黑见渔灯，孤光一点萤。微微风簇浪，散作满河星。",
+          "note": "描写黑夜里渔灯微光随浪散开的奇妙景象。"
+        },
+        {
+          "type": "quote",
+          "text": "读万卷书，行万里路。",
+          "note": "把读书与实践观察结合起来。"
+        },
+        {
+          "type": "idiom",
+          "text": "一望无边、苍苍茫茫、生生不息、万古长青",
+          "note": "赞美大自然悠久与辽阔的词语。"
         }
       ]
     }
@@ -1008,6 +1509,32 @@ export const G2_S2_DATA = {
           "cn": "滑旱冰",
           "emoji": "🛼"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "Can you play football?",
+          "cn": "你会踢足球吗？",
+          "pattern": "Can you ...?",
+          "role": "qa"
+        },
+        {
+          "en": "Yes, I can. / No, I cannot.",
+          "cn": "是的，我会。/ 不，我不会。",
+          "pattern": "Yes, I can.",
+          "role": "qa"
+        },
+        {
+          "en": "Let us fly a kite in the park.",
+          "cn": "我们去公园放风筝吧。",
+          "pattern": "Let us ...",
+          "role": "request"
+        },
+        {
+          "en": "I like riding a bike on Sunday.",
+          "cn": "我喜欢周日骑自行车。",
+          "pattern": "I like doing ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -1053,6 +1580,32 @@ export const G2_S2_DATA = {
           "word": "hot",
           "cn": "热的",
           "emoji": "🔥"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "What is the weather like today?",
+          "cn": "今天天气怎么样？",
+          "pattern": "What is the weather like?",
+          "role": "qa"
+        },
+        {
+          "en": "It is sunny and warm.",
+          "cn": "天气晴朗又温暖。",
+          "pattern": "It is ...",
+          "role": "describe"
+        },
+        {
+          "en": "It is rainy. Take your umbrella.",
+          "cn": "下雨了，带上你的雨伞。",
+          "pattern": "Take your ...",
+          "role": "request"
+        },
+        {
+          "en": "Let us make a snowman on snowy days.",
+          "cn": "下雪天我们一起堆雪人吧。",
+          "pattern": "Let us ...",
+          "role": "request"
         }
       ]
     },
@@ -1100,6 +1653,32 @@ export const G2_S2_DATA = {
           "cn": "季节",
           "emoji": "🗓️"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "What is your favourite season?",
+          "cn": "你最喜欢的季节是什么？",
+          "pattern": "What is your favourite ...?",
+          "role": "qa"
+        },
+        {
+          "en": "I like spring because it is warm.",
+          "cn": "我喜欢春天，因为很暖和。",
+          "pattern": "I like ... because ...",
+          "role": "describe"
+        },
+        {
+          "en": "Autumn is cool and golden.",
+          "cn": "秋天凉爽又金黄。",
+          "pattern": "... is cool.",
+          "role": "describe"
+        },
+        {
+          "en": "We can swim in summer.",
+          "cn": "我们在夏天可以游泳。",
+          "pattern": "We can ... in ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -1145,6 +1724,32 @@ export const G2_S2_DATA = {
           "word": "watch",
           "cn": "手表",
           "emoji": "⌚"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "What time is it now?",
+          "cn": "现在几点了？",
+          "pattern": "What time is it?",
+          "role": "qa"
+        },
+        {
+          "en": "It is eleven thirty.",
+          "cn": "现在十一点半。",
+          "pattern": "It is ...",
+          "role": "qa"
+        },
+        {
+          "en": "It is time to go to bed.",
+          "cn": "该睡觉了。",
+          "pattern": "It is time to ...",
+          "role": "describe"
+        },
+        {
+          "en": "There are twenty pencils in the box.",
+          "cn": "盒子里有二十支铅笔。",
+          "pattern": "There are ...",
+          "role": "describe"
         }
       ]
     },
@@ -1192,6 +1797,32 @@ export const G2_S2_DATA = {
           "cn": "傍晚",
           "emoji": "🌆"
         }
+      ],
+      "keySentences": [
+        {
+          "en": "When do you get up every day?",
+          "cn": "你每天什么时候起床？",
+          "pattern": "When do you ...?",
+          "role": "qa"
+        },
+        {
+          "en": "I get up at seven in the morning.",
+          "cn": "我早上七点起床。",
+          "pattern": "I ... at ...",
+          "role": "qa"
+        },
+        {
+          "en": "I have breakfast before school.",
+          "cn": "我上学前吃早饭。",
+          "pattern": "I have ... before ...",
+          "role": "describe"
+        },
+        {
+          "en": "It is time for lunch!",
+          "cn": "吃午饭的时间到了！",
+          "pattern": "It is time for ...",
+          "role": "describe"
+        }
       ]
     },
     {
@@ -1237,6 +1868,32 @@ export const G2_S2_DATA = {
           "word": "week",
           "cn": "星期",
           "emoji": "📅"
+        }
+      ],
+      "keySentences": [
+        {
+          "en": "What day is it today?",
+          "cn": "今天是星期几？",
+          "pattern": "What day is it?",
+          "role": "qa"
+        },
+        {
+          "en": "Today is Monday.",
+          "cn": "今天是星期一。",
+          "pattern": "Today is ...",
+          "role": "qa"
+        },
+        {
+          "en": "I play chess on Friday.",
+          "cn": "我星期五下棋。",
+          "pattern": "I ... on ...",
+          "role": "describe"
+        },
+        {
+          "en": "Have a nice weekend!",
+          "cn": "祝你周末愉快！",
+          "pattern": "Have a nice ...!",
+          "role": "greeting"
         }
       ]
     }

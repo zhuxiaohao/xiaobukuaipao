@@ -118,6 +118,29 @@
               <button type="button" class="mini-btn" @click="addChars(l, keyOf(ui, li))">添加</button>
             </span>
           </div>
+
+          <!-- 识字表二类字（会认，空格分隔） -->
+          <div class="mt-2 pt-2 border-t border-dashed border-[#EEE4D4] flex flex-wrap items-center gap-2 text-xs">
+            <span class="font-bold text-stone-500 shrink-0">👀 识字表（会认）：</span>
+            <input
+              :value="(l.recognizeChars || []).join(' ')"
+              type="text"
+              placeholder="空格分隔二类会认字，如：坝 坪 戴"
+              class="flex-1 min-w-[180px] rounded-lg border border-[#E7DCC9] bg-white px-2.5 py-1.5 text-xs outline-none focus:border-orange-400"
+              @change="l.recognizeChars = cjkCharsOf($event.target.value)"
+            />
+            <span class="text-[11px] text-stone-400 shrink-0">{{ (l.recognizeChars || []).length }} 字</span>
+          </div>
+        </div>
+
+        <!-- 单元语文园地 · 日积月累 -->
+        <div v-if="Array.isArray(u.garden) && u.garden.length" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-3 space-y-2 text-xs">
+          <div class="font-extrabold text-emerald-800">🌱 单元日积月累（{{ u.garden.length }} 条）</div>
+          <div v-for="(g, gi) in u.garden" :key="gi" class="flex flex-wrap items-center gap-1.5">
+            <input v-model="g.text" type="text" placeholder="名言/古诗/成语" class="flex-1 min-w-[200px] rounded-lg border border-emerald-200 bg-white px-2 py-1 text-xs" />
+            <input v-model="g.note" type="text" placeholder="简短释义" class="w-full sm:w-56 rounded-lg border border-emerald-200 bg-white px-2 py-1 text-xs" />
+            <button type="button" class="mini-btn admin-touch-btn hover:text-rose-600" @click="u.garden.splice(gi, 1)">✕</button>
+          </div>
         </div>
 
         <button

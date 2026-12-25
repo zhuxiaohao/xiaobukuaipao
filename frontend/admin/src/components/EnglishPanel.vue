@@ -116,6 +116,16 @@
             </div>
           </div>
         </div>
+
+        <!-- 单元核心句型（keySentences） -->
+        <div v-if="Array.isArray(u.keySentences) && u.keySentences.length" class="mt-3 rounded-xl border border-indigo-200 bg-indigo-50/40 p-3 space-y-2 text-xs">
+          <div class="font-extrabold text-indigo-800">💬 单元核心句型（{{ u.keySentences.length }} 句）</div>
+          <div v-for="(ks, ki) in u.keySentences" :key="ki" class="grid grid-cols-1 sm:grid-cols-[1.4fr_1fr_auto] gap-1.5 items-center">
+            <input v-model="ks.en" type="text" placeholder="英文句型" class="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xs" />
+            <input v-model="ks.cn" type="text" placeholder="中文翻译" class="rounded-lg border border-indigo-200 bg-white px-2 py-1 text-xs" />
+            <button type="button" class="mini-btn admin-touch-btn hover:text-rose-600" @click="u.keySentences.splice(ki, 1)">✕</button>
+          </div>
+        </div>
       </div>
     </div>
 
