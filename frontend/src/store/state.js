@@ -45,6 +45,7 @@ export function createEmptyProfile(username, overrides = {}) {
     },
     wrongQuestions: [],
     wrongDictationWords: [],
+    dictationSrs: {},
     vocabMastery: {},
     shopItems: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
     redeemHistory: [],
@@ -158,6 +159,9 @@ export function normalizeProfile(base, incoming) {
   }
   merged.wrongQuestions = Array.isArray(incoming?.wrongQuestions) ? incoming.wrongQuestions : []
   merged.wrongDictationWords = Array.isArray(incoming?.wrongDictationWords) ? incoming.wrongDictationWords : []
+  merged.dictationSrs = incoming?.dictationSrs && typeof incoming.dictationSrs === 'object' && !Array.isArray(incoming.dictationSrs)
+    ? incoming.dictationSrs
+    : {}
   const rawVocab = incoming?.vocabMastery && typeof incoming.vocabMastery === 'object' && !Array.isArray(incoming.vocabMastery)
     ? incoming.vocabMastery
     : {}

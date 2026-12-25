@@ -29,6 +29,7 @@
 
       <ParentDiagnosisOverview @open-builder="customBuilderOpen = true" @open-print="openPrintStudio" />
       <ParentCustomCurriculum />
+      <ParentBackupPanel />
       <ParentAccountSettings @logout="logout" />
     </div>
 
@@ -48,11 +49,14 @@ import { ref, reactive, computed, watch, defineAsyncComponent, onMounted } from 
 import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
 import PrintWorksheetModal from './PrintWorksheetModal.vue'
 import { store, handleLogout } from '../store/app.js'
-import { ui, showToast, switchTab } from '../store/ui.js'
+import { ui, showToast, switchTab, showModal } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
+import { downloadBackup, parseBackupPayload, restoreBackupProfile } from '../store/backup.js'
+import { saveProfile } from '../store/app.js'
 
 const ParentDiagnosisOverview = defineAsyncComponent(() => import('./parent/ParentDiagnosisOverview.vue'))
 const ParentCustomCurriculum = defineAsyncComponent(() => import('./parent/ParentCustomCurriculum.vue'))
+const ParentBackupPanel = defineAsyncComponent(() => import('./parent/ParentBackupPanel.vue'))
 const ParentAccountSettings = defineAsyncComponent(() => import('./parent/ParentAccountSettings.vue'))
 
 const customBuilderOpen = ref(false)

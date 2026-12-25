@@ -5,8 +5,22 @@
 // - 登录失败计数自动过期清理与容量上限保护，防内存泄漏
 // =========================================================================
 import crypto from 'node:crypto'
+import net from 'node:net'
+import { isPrivateOrReservedIp } from '../lib/ssrf.mjs'
 
 const MAX_RATE_ENTRIES = 2000
+
+function normalizeIp(raw) {
+  const clean = String(raw || '').trim().replace(/^\[|\]$/g, '')
+  const v4Mapped = clean.toLowerCase().startsWith('::ffff:') ? clean.slice(7) : clean
+  return net.isIP(v4Mapped) ? v4Mapped : ''
+}
+
+/** 仅内网/回环地址可作为可信反向代理；公网直连一律不采信代理头 */
+export function isTrustedProxyAddress(raw) {
+  const ip = normalizeIp(raw)
+  return !!ip && isPrivateOrReservedIp(ip)
+}
 
 function sha256Buf(text) {
   return crypto.createHash('sha256').update(String(text), 'utf8').digest()
@@ -113,16 +127,20 @@ export function createAuthService({
   }
 
   function clientIp(req) {
-    if (trustProxy) {
-      const realIp = String(req.headers['x-real-ip'] || '').trim()
-      if (realIp) return realIp
-      const xff = String(req.headers['x-forwarded-for'] || '').trim()
-      if (xff) {
-        const first = xff.split(',')[0].trim()
-        if (first) return first
+    const remote = normalizeIp(req.socket?.remoteAddress) || 'unknown'
+    if (!trustProxy || !isTrustedProxyAddress(remote)) return remote
+    // 仅当直连来自可信内网/回环反代时采信代理头
+    const realIp = normalizeIp(req.headers['x-real-ip'])
+    if (realIp && !isPrivateOrReservedIp(realIp)) return realIp
+    // X-Forwarded-For 取最右侧的非内网 IP，避免客户端伪造首项绕过限流
+    const xff = String(req.headers['x-forwarded-for'] || '').trim()
+    if (xff) {
+      const chain = xff.split(',').map((s) => normalizeIp(s)).filter(Boolean)
+      for (let i = chain.length - 1; i >= 0; i--) {
+        if (!isPrivateOrReservedIp(chain[i])) return chain[i]
       }
     }
-    return req.socket?.remoteAddress || 'unknown'
+    return remote
   }
 
   function checkLoginRate(ip) {

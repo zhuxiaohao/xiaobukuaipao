@@ -3,10 +3,22 @@
 // =========================================================================
 import { createReadStream, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
+import { promisify } from 'node:util'
 import zlib from 'node:zlib'
 
 const MAX_BODY_BYTES = 4 * 1024 * 1024
 const GZIP_THRESHOLD = 1024
+const ASYNC_COMPRESS_THRESHOLD = 8 * 1024
+const brotliCompressAsync = promisify(zlib.brotliCompress)
+const gzipAsync = promisify(zlib.gzip)
+
+const BROTLI_OPTS = { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }
+
+/** 全链路 X-Request-ID：由 index.mjs 生成或透传，透传至所有响应头 */
+export function requestIdHeaders(req) {
+  const id = req?.requestId
+  return id ? { 'X-Request-ID': id } : {}
+}
 
 const BASE_SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -52,13 +64,10 @@ function htmlSecurityHeaders() {
   return { ...BASE_SECURITY_HEADERS, [csp.name]: csp.value }
 }
 
-function compressBuffer(rawBuf, acceptEnc) {
+function compressBufferSync(rawBuf, acceptEnc) {
   if (rawBuf.length < GZIP_THRESHOLD) return { body: rawBuf, encoding: null }
   if (/\bbr\b/i.test(acceptEnc)) {
-    return {
-      body: zlib.brotliCompressSync(rawBuf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }),
-      encoding: 'br',
-    }
+    return { body: zlib.brotliCompressSync(rawBuf, BROTLI_OPTS), encoding: 'br' }
   }
   if (/\bgzip\b/i.test(acceptEnc)) {
     return { body: zlib.gzipSync(rawBuf), encoding: 'gzip' }
@@ -66,7 +75,19 @@ function compressBuffer(rawBuf, acceptEnc) {
   return { body: rawBuf, encoding: null }
 }
 
-export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = null, cacheControl = 'no-store' } = {}) {
+/** <8KB 同步压缩；>=8KB 大 JSON 走 libuv 线程池异步压缩，避免阻塞主事件循环 */
+export async function compressBufferAsync(rawBuf, acceptEnc) {
+  if (rawBuf.length < ASYNC_COMPRESS_THRESHOLD) return compressBufferSync(rawBuf, acceptEnc)
+  if (/\bbr\b/i.test(acceptEnc)) {
+    return { body: await brotliCompressAsync(rawBuf, BROTLI_OPTS), encoding: 'br' }
+  }
+  if (/\bgzip\b/i.test(acceptEnc)) {
+    return { body: await gzipAsync(rawBuf), encoding: 'gzip' }
+  }
+  return { body: rawBuf, encoding: null }
+}
+
+export async function sendJson(req, res, status, payload, { extraHeaders = {}, etag = null, cacheControl = 'no-store' } = {}) {
   const isAdminApi = String(req?.url || '').startsWith('/manage-api/admin/')
   const effectiveCache = isAdminApi ? 'no-store' : cacheControl
   if (etag && !isAdminApi) {
@@ -75,6 +96,7 @@ export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = 
     if (inm === quoted || inm === `W/${quoted}`) {
       res.writeHead(304, {
         ...BASE_SECURITY_HEADERS,
+        ...requestIdHeaders(req),
         ETag: quoted,
         'Cache-Control': effectiveCache,
         ...extraHeaders,
@@ -86,10 +108,11 @@ export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = 
 
   const rawBuf = Buffer.from(JSON.stringify(payload), 'utf8')
   const acceptEnc = String(req.headers['accept-encoding'] || '')
-  const { body, encoding } = compressBuffer(rawBuf, acceptEnc)
+  const { body, encoding } = await compressBufferAsync(rawBuf, acceptEnc)
 
   const headers = {
     ...BASE_SECURITY_HEADERS,
+    ...requestIdHeaders(req),
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': body.length,
     'Cache-Control': effectiveCache,
@@ -104,6 +127,7 @@ export function sendText(res, status, text, contentType = 'text/plain; charset=u
   const buf = Buffer.from(text, 'utf8')
   res.writeHead(status, {
     ...BASE_SECURITY_HEADERS,
+    ...requestIdHeaders(res.req),
     'Content-Type': contentType,
     'Content-Length': buf.length,
     'Cache-Control': 'no-store',
@@ -199,9 +223,10 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
     const html = transformHtml(readFileSync(file, 'utf8'))
     const rawBuf = Buffer.from(html, 'utf8')
     const acceptEnc = String(req.headers['accept-encoding'] || '')
-    const { body, encoding } = compressBuffer(rawBuf, acceptEnc)
+    const { body, encoding } = compressBufferSync(rawBuf, acceptEnc)
     res.writeHead(200, {
       ...htmlSecurityHeaders(),
+      ...requestIdHeaders(req),
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Length': body.length,
       'Cache-Control': cacheControl,
@@ -214,6 +239,7 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
   const contentType = mimeOf(file)
   const headers = {
     ...(contentType.startsWith('text/html') ? htmlSecurityHeaders() : BASE_SECURITY_HEADERS),
+    ...requestIdHeaders(req),
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Cache-Control': cacheControl,

@@ -37,6 +37,7 @@ const candidates = [
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
+  chromium.executablePath(),
 ].filter(Boolean)
 const executablePath = candidates.find((p) => existsSync(p))
 if (!executablePath) {

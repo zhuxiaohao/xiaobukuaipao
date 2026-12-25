@@ -484,3 +484,209 @@ test('音频状态 stale 判定：同语种备用音色不误报，文案变更�
     rmSync(tmpRoot, { recursive: true, force: true })
   }
 })
+
+test('AI 辅学代理：未配置时仅返回 enabled=false 且不泄露任何密钥', async () => {
+  const ctx = await startTestServer()
+  try {
+    const resStatus = await fetch(`${ctx.baseUrl}/manage-api/ai/status`)
+    assert.equal(resStatus.status, 200)
+    const status = await resStatus.json()
+    assert.deepEqual(status, { enabled: false, remainingToday: 100 })
+    assert.ok(!JSON.stringify(status).includes('apiKey'))
+    const resEval = await fetch(`${ctx.baseUrl}/manage-api/ai/evaluate-retell`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: '1+1=?', transcript: '一个苹果加一个苹果' }),
+    })
+    assert.equal(resEval.status, 200)
+    const data = await resEval.json()
+    assert.equal(data.enabled, false)
+    assert.equal(data.text, '')
+  } finally {
+    await ctx.close()
+  }
+})
+
+test('AI 辅学代理：超长输入 400、超频 429、日配额 429、SSRF 内网地址被拒绝', async () => {
+  let calls = 0
+  const mockEnv = {
+    XIAOBU_AI_ENABLED: '1',
+    XIAOBU_AI_ENDPOINT: 'https://api.example.com/v1/chat/completions',
+    XIAOBU_AI_API_KEY: 'sk-secret-never-expose',
+    XIAOBU_AI_MODEL: 'gpt-4o-mini',
+    XIAOBU_AI_DAILY_LIMIT: '100',
+  }
+  const fetchImpl = async () => {
+    calls++
+    return new Response(JSON.stringify({ choices: [{ message: { content: '做得很好，思路清晰！' } }] }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
+  const ctx = await startTestServer({ ai: { env: mockEnv, fetchImpl } })
+  try {
+    const status = await (await fetch(`${ctx.baseUrl}/manage-api/ai/status`)).json()
+    assert.equal(status.enabled, true)
+    assert.equal(status.remainingToday, 100)
+    assert.ok(!JSON.stringify(status).includes('sk-secret-never-expose'))
+
+    const post = (path, body) => fetch(`${ctx.baseUrl}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+
+    // 超长输入 400
+    const resLong = await post('/manage-api/ai/evaluate-retell', { question: '题目', transcript: '字'.repeat(601) })
+    assert.equal(resLong.status, 400)
+
+    // SSRF 内网地址被拒绝（422），且绝不发起外部请求
+    const ssrfCtx = await startTestServer({
+      ai: {
+        env: { ...mockEnv, XIAOBU_AI_ENDPOINT: 'http://127.0.0.1:9999/v1/chat/completions' },
+        fetchImpl,
+      },
+    })
+    try {
+      const before = calls
+      const resSsrf = await ssrfCtx.baseUrl
+      const ssrfRes = await fetch(`${resSsrf}/manage-api/ai/explain-mistake`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: '1+1=?', userAnswer: '3' }),
+      })
+      assert.equal(ssrfRes.status, 422)
+      assert.equal(calls, before, '内网地址必须被 SSRF 拦截，不得发起 fetch')
+    } finally {
+      await ssrfCtx.close()
+    }
+
+    // 正常调用：返回纯文本点评
+    const resOk = await post('/manage-api/ai/evaluate-retell', { question: '1+1=?', transcript: '1加1等于2' })
+    assert.equal(resOk.status, 200)
+    assert.equal((await resOk.json()).text, '做得很好，思路清晰！')
+    assert.equal(calls, 1)
+
+    // 同 IP 10 次/分钟限流：补 9 次成功 + 第 11 次 429
+    for (let i = 0; i < 9; i++) {
+      const r = await post('/manage-api/ai/explain-mistake', { question: '2+3=?', userAnswer: '5' })
+      assert.equal(r.status, 200)
+    }
+    const resRate = await post('/manage-api/ai/explain-mistake', { question: '2+3=?', userAnswer: '5' })
+    assert.equal(resRate.status, 429)
+    assert.ok(resRate.headers.get('retry-after'))
+
+    // 日配额耗尽（换 IP 绕过分钟限流后仍应 429）
+    const quotaCtx = await startTestServer({ ai: { env: { ...mockEnv, XIAOBU_AI_DAILY_LIMIT: '2' }, fetchImpl } })
+    try {
+      const qPost = (body) => fetch(`${quotaCtx.baseUrl}/manage-api/ai/evaluate-retell`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '203.0.113.11' },
+        body: JSON.stringify(body),
+      })
+      assert.equal((await qPost({ question: '1+1=?', transcript: '2' })).status, 200)
+      assert.equal((await qPost({ question: '1+1=?', transcript: '2' })).status, 200)
+      const resQuota = await qPost({ question: '1+1=?', transcript: '2' })
+      assert.equal(resQuota.status, 429)
+      assert.equal((await (await fetch(`${quotaCtx.baseUrl}/manage-api/ai/status`)).json()).remainingToday, 0)
+    } finally {
+      await quotaCtx.close()
+    }
+  } finally {
+    await ctx.close()
+  }
+})
+
+test('反代 IP 提取：仅信任内网/回环反代，伪造 XFF 首项无法绕过登录锁定', async () => {
+  const { createAuthService, isTrustedProxyAddress } = await import('../backend/server/middleware/auth.mjs')
+  const auth = createAuthService({ adminPassword: 'strong-test-password-2026', trustProxy: true })
+  const fakeReq = (remoteAddress, headers = {}) => ({ socket: { remoteAddress }, headers })
+  assert.equal(isTrustedProxyAddress('127.0.0.1'), true)
+  assert.equal(isTrustedProxyAddress('::ffff:127.0.0.1'), true)
+  assert.equal(isTrustedProxyAddress('10.1.7.65'), true)
+  assert.equal(isTrustedProxyAddress('172.16.0.1'), true)
+  assert.equal(isTrustedProxyAddress('192.168.1.1'), true)
+  assert.equal(isTrustedProxyAddress('120.27.157.65'), false)
+
+  // 伪造首项 + 反代追加真实公网 IP → 取最右侧非内网 IP
+  assert.equal(
+    auth.clientIp(fakeReq('127.0.0.1', { 'x-forwarded-for': '1.1.1.1, 203.0.113.9' })),
+    '203.0.113.9',
+  )
+  assert.equal(
+    auth.clientIp(fakeReq('::ffff:127.0.0.1', { 'x-forwarded-for': '8.8.8.8, 10.0.0.2, 203.0.113.9' })),
+    '203.0.113.9',
+  )
+  assert.equal(
+    auth.clientIp(fakeReq('127.0.0.1', { 'x-real-ip': '203.0.113.20', 'x-forwarded-for': '1.1.1.1' })),
+    '203.0.113.20',
+  )
+  // 公网直连不采信任何代理头
+  assert.equal(
+    auth.clientIp(fakeReq('120.27.157.65', { 'x-real-ip': '203.0.113.20', 'x-forwarded-for': '1.1.1.1' })),
+    '120.27.157.65',
+  )
+  // 全部为伪造内网段时回退到可信直连地址
+  assert.equal(
+    auth.clientIp(fakeReq('127.0.0.1', { 'x-forwarded-for': '192.168.1.9, 10.0.0.8' })),
+    '127.0.0.1',
+  )
+
+  // 端到端登录锁定：每次伪造不同首项，尾项始终为真实客户端 IP
+  const ctx = await startTestServer()
+  try {
+    for (let i = 0; i < 8; i++) {
+      const r = await fetch(`${ctx.baseUrl}/manage-api/admin/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': `${i + 10}.0.0.1, 203.0.113.9` },
+        body: JSON.stringify({ password: 'wrong-password' }),
+      })
+      assert.equal(r.status, 401)
+    }
+    const blocked = await fetch(`${ctx.baseUrl}/manage-api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': '99.99.99.99, 203.0.113.9' },
+      body: JSON.stringify({ password: 'strong-test-password-2026' }),
+    })
+    assert.equal(blocked.status, 429, '伪造首项不得绕过同一真实 IP 的登录失败锁定')
+  } finally {
+    await ctx.close()
+  }
+})
+
+test('全链路 X-Request-ID 透传/生成与大 JSON 异步 Brotli 压缩', async () => {
+  const ctx = await startTestServer()
+  try {
+    const res1 = await fetch(`${ctx.baseUrl}/manage-api/health`, {
+      headers: { 'X-Request-ID': 'trace-fixed-123456', 'Accept-Encoding': 'br' },
+    })
+    assert.equal(res1.status, 200)
+    assert.equal(res1.headers.get('x-request-id'), 'trace-fixed-123456')
+    await res1.json()
+
+    // 使用原生 http.get 避免 fetch/undici 自动解压，直接校验原始 Brotli 字节
+    const http = await import('node:http')
+    const rawRes = await new Promise((resolve, reject) => {
+      http.get(`${ctx.baseUrl}/manage-api/curriculum`, { headers: { 'Accept-Encoding': 'br' } }, (r) => {
+        const chunks = []
+        r.on('data', (c) => chunks.push(c))
+        r.on('end', () => resolve({ status: r.statusCode, headers: r.headers, buf: Buffer.concat(chunks) }))
+        r.on('error', reject)
+      }).on('error', reject)
+    })
+    assert.equal(rawRes.status, 200)
+    assert.ok(rawRes.headers['x-request-id'], '应自动生成 X-Request-ID')
+    assert.match(rawRes.headers['x-request-id'], /^[a-f0-9]{16}$/)
+    assert.equal(rawRes.headers['content-encoding'], 'br')
+    const raw = zlib.brotliDecompressSync(rawRes.buf)
+    const data = JSON.parse(raw.toString('utf8'))
+    assert.ok(data.terms, '大 JSON 异步压缩后内容应完整可解析')
+    assert.ok(raw.length >= 8 * 1024, '该响应应覆盖 >=8KB 异步压缩分支')
+
+    const res3 = await fetch(`${ctx.baseUrl}/audio/not-exists.mp3`)
+    assert.equal(res3.status, 404)
+    assert.ok(res3.headers.get('x-request-id'), '纯文本响应也应带 X-Request-ID')
+  } finally {
+    await ctx.close()
+  }
+})

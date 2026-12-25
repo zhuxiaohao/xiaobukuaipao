@@ -21,6 +21,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Check curriculum data
         run: npm run check:data
 
@@ -41,3 +44,67 @@ jobs:
           test -f frontend/dist/index.html
           test -f frontend/dist/sw.js
           test -f frontend/admin-dist/index.html
+
+  browser-e2e:
+    name: Browser Smoke & Tablet Responsive E2E
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build student & admin apps
+        run: npm run build:all
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        id: pw-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Chromium browser
+        run: npx playwright-core install --with-deps chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+
+      - name: Install Chromium system deps
+        run: npx playwright-core install-deps chromium
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+
+      - name: Start preview server
+        run: |
+          npx vite preview --config frontend/vite.config.js --host 127.0.0.1 --port 4173 --strictPort &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+
+      - name: Smoke E2E
+        run: npm run test:smoke
+
+      - name: Responsive E2E
+        run: npm run test:responsive
+
+      - name: Tablet V2 E2E
+        run: npm run test:tablet:v2
+
+      - name: Upload E2E failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-screenshots
+          path: |
+            **/*.png
+            scripts/*.log
+          retention-days: 7
+          if-no-files-found: ignore

@@ -17,6 +17,28 @@
       <PetStatusCard />
     </div>
 
+    <!-- 跨学科艾宾浩斯统一复习中心：今日必复习 -->
+    <div class="bg-gradient-to-r from-indigo-50 to-violet-50 border-2 border-indigo-200 rounded-3xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="text-base font-extrabold text-indigo-900">⚡ 今日必复习</span>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-indigo-500 text-white">到期 {{ srsDueQueue.length }} 题</span>
+        </div>
+        <p class="text-xs text-stone-500 mt-1">数学错题 · 语文听写错词 · 英语单词，按艾宾浩斯节律三科交替 3 分钟快刷</p>
+      </div>
+      <button
+        v-if="srsDueQueue.length"
+        type="button"
+        class="btn-bounce min-h-[48px] px-5 py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm shrink-0"
+        @click="showSrsRunner = true"
+      >
+        🚀 开始今日复习
+      </button>
+      <div v-else class="shrink-0 px-4 py-2.5 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">
+        ✅ 今日错题已清空
+      </div>
+    </div>
+
     <!-- 顶部新玩法快捷入口 -->
     <div class="bg-white border-2 border-violet-200 rounded-3xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
@@ -379,12 +401,16 @@
         </template>
       </div>
     </div>
+
+    <UnifiedReviewRunner :open="showSrsRunner" :queue="srsDueQueue" @close="showSrsRunner = false" />
   </section>
 </template>
 
 <script setup>
 import { computed, onMounted, onDeactivated, onBeforeUnmount, ref } from 'vue'
 import PetStatusCard from './pet/PetStatusCard.vue'
+import UnifiedReviewRunner from './review/UnifiedReviewRunner.vue'
+import { collectDueReviewQueue } from '../utils/srsEngine.js'
 import {
   store,
   curriculum,
@@ -440,6 +466,8 @@ const weeklyTheme = computed(() => weeklyPack.value?.content?.theme || null)
 
 const wrongTotal = computed(() => (store.profile?.wrongQuestions || []).length)
 const dueCount = computed(() => countDueWrong(store.profile?.wrongQuestions || [], todayStr()))
+const showSrsRunner = ref(false)
+const srsDueQueue = computed(() => collectDueReviewQueue(store.profile, todayStr(), 15))
 const reviewQuestions = computed(() => buildReviewQuestions(store.profile?.wrongQuestions || [], curriculum.value, 5, todayStr()))
 
 const syncStatus = computed(() => {

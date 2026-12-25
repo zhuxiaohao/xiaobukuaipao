@@ -85,6 +85,7 @@ const ownServer = await startLocalServer()
 const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] })
 const failures = []
 const consoleErrors = []
+let offlinePhase = false
 const pageErrors = []
 
 try {
@@ -142,7 +143,7 @@ try {
   console.log('\n▶ 全链路功能 E2E (1280×800)')
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: true })
   const page = await ctx.newPage()
-  page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(`[e2e] ${m.text()}`) })
+  page.on('console', (m) => { if (m.type() === 'error' && !(offlinePhase && /net::ERR_FAILED/.test(m.text()))) consoleErrors.push(`[e2e] ${m.text()}`) })
   page.on('pageerror', (e) => pageErrors.push(`[e2e] ${e.message}`))
 
   // 1. 懒加载 + 分页（12 -> 20）
@@ -281,11 +282,13 @@ try {
   await fetch(`${ownServer.baseUrl}/manage-api/admin/explore/e2e_pinned_test`, { method: 'DELETE', headers: authHeaders })
 
   // 4. 离线降级检查（断网刷新仍可浏览内置 160 篇）
+  offlinePhase = true
   await ctx.setOffline(true)
   await page.waitForTimeout(200)
   const offlineCards = await page.locator('main').innerText().catch(() => '')
   await assertOk(page, 'e2e-offline-usable', offlineCards.includes('知识探索馆'), '离线界面仍正常可交互', failures)
   await ctx.setOffline(false)
+  offlinePhase = false
 
   await ctx.close()
 

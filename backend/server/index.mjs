@@ -8,11 +8,13 @@
  *  - routes/papers-routes.mjs      固定真题试卷库接口
  *  - routes/pipeline-routes.mjs    内容流水线（每日一练 / 每周专题）
  *  - routes/audio-routes.mjs       音频覆盖率与批量生成任务
+ *  - routes/ai-routes.mjs          AI 辅学同源安全代理（SSRF + 频控 + 日配额）
  *  - middleware/auth.mjs           无状态 HMAC-SHA256 会话与登录限流
  *  - services/audit.mjs            审计日志自动轮转（>2MB）+ 内存缓存
  *  - services/audio-jobs.mjs       异步目录扫描 + 子进程管理
  *  - lib/http.mjs                  安全响应头、CSP、ETag/304、Gzip 与 Range 托管
  */
+import crypto from 'node:crypto'
 import http from 'node:http'
 import { appendFileSync, existsSync, mkdirSync, renameSync, statSync } from 'node:fs'
 import path from 'node:path'
@@ -21,7 +23,7 @@ import { fileURLToPath } from 'node:url'
 import { createContentPipeline } from './lib/content-pipeline.mjs'
 import { createExploreStore } from './lib/explore-store.mjs'
 import { createPapersStore } from './lib/papers-store.mjs'
-import { isInside, readJsonBody, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
+import { isInside, readJsonBody, requestIdHeaders, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
 import { createAuthService } from './middleware/auth.mjs'
 import { createAuditService } from './services/audit.mjs'
 import { createAudioJobService } from './services/audio-jobs.mjs'
@@ -30,6 +32,7 @@ import { createExploreRoutes } from './routes/explore-routes.mjs'
 import { createPapersRoutes } from './routes/papers-routes.mjs'
 import { createPipelineRoutes } from './routes/pipeline-routes.mjs'
 import { createAudioRoutes } from './routes/audio-routes.mjs'
+import { createAiRoutes } from './routes/ai-routes.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DEFAULT_BACKEND_DIR = path.resolve(__dirname, '..')
@@ -42,8 +45,8 @@ function injectRemoteFlag(html) {
   return html.replace('<head>', `<head>\n  ${REMOTE_FLAG_SCRIPT}`)
 }
 
-function appendErrorLog(dataDir, label, err) {
-  const line = `[${new Date().toISOString()}] [${label}] ${err?.stack || err?.message || String(err)}\n`
+function appendErrorLog(dataDir, label, err, requestId = '') {
+  const line = `[${new Date().toISOString()}] [${label}]${requestId ? ` [rid=${requestId}]` : ''} ${err?.stack || err?.message || String(err)}\n`
   console.error(line.trimEnd())
   try {
     mkdirSync(dataDir, { recursive: true })
@@ -112,6 +115,33 @@ export function createAppServer(options = {}) {
   const papersRoutes = createPapersRoutes({ papersStore, audit })
   const pipelineRoutes = createPipelineRoutes({ pipeline, getTerms: curriculumRoutes.getTerms, termOrder: curriculumRoutes.termOrder, audit })
   const audioRoutes = createAudioRoutes({ audioJobs })
+  const aiRoutes = createAiRoutes({
+    ...(options.ai || {}),
+    clientIpFromReq: (req) => auth.clientIp(req),
+  })
+
+  // 公开接口轻量滑动窗口限流（120 次/分钟/IP），防异常爬虫或死循环客户端拖垮服务
+  const publicRateWindows = new Map() // ip -> timestamps[]
+  const PUBLIC_RATE_WINDOW_MS = 60 * 1000
+  const PUBLIC_RATE_MAX = 120
+  function checkPublicRate(req) {
+    const now = Date.now()
+    const ip = auth.clientIp(req)
+    let list = publicRateWindows.get(ip)
+    if (!list) {
+      list = []
+      publicRateWindows.set(ip, list)
+    }
+    while (list.length && list[0] <= now - PUBLIC_RATE_WINDOW_MS) list.shift()
+    if (list.length >= PUBLIC_RATE_MAX) {
+      return { blocked: true, retryAfter: Math.max(1, Math.ceil((list[0] + PUBLIC_RATE_WINDOW_MS - now) / 1000)) }
+    }
+    list.push(now)
+    if (publicRateWindows.size > 2000) {
+      publicRateWindows.delete(publicRateWindows.keys().next().value)
+    }
+    return { blocked: false }
+  }
 
   function serveAudio(req, res, pathname) {
     const rel = safeDecode(pathname.slice('/audio/'.length))
@@ -163,6 +193,14 @@ export function createAppServer(options = {}) {
 
   async function handleApi(req, res, pathname, url) {
     const method = req.method || 'GET'
+    if (!pathname.startsWith('/manage-api/admin/')) {
+      const rate = checkPublicRate(req)
+      if (rate.blocked) {
+        return sendJson(req, res, 429, { error: '请求过于频繁，请稍后再试' }, {
+          extraHeaders: { 'Retry-After': String(rate.retryAfter) },
+        })
+      }
+    }
     if (pathname === '/manage-api/health' && method === 'GET') {
       return sendJson(req, res, 200, { ok: true, service: 'xiaobu-admin', revision: curriculumRoutes.getState().revision, time: new Date().toISOString() })
     }
@@ -170,6 +208,7 @@ export function createAppServer(options = {}) {
     if (await pipelineRoutes.handlePublic(req, res, pathname, url)) return
     if (await exploreRoutes.handlePublic(req, res, pathname, url)) return
     if (await papersRoutes.handlePublic(req, res, pathname, url)) return
+    if (await aiRoutes.handlePublic(req, res, pathname)) return
 
     if (pathname === '/manage-api/admin/login' && method === 'POST') {
       const ip = auth.clientIp(req)
@@ -209,6 +248,9 @@ export function createAppServer(options = {}) {
   }
 
   const server = http.createServer(async (req, res) => {
+    const incomingId = String(req.headers['x-request-id'] || '').trim()
+    req.requestId = /^[a-zA-Z0-9_-]{8,64}$/.test(incomingId) ? incomingId : crypto.randomBytes(8).toString('hex')
+    res.setHeader('X-Request-ID', req.requestId)
     try {
       const url = new URL(req.url || '/', 'http://localhost')
       const pathname = safeDecode(url.pathname)
@@ -219,8 +261,8 @@ export function createAppServer(options = {}) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return sendText(res, 405, 'Method Not Allowed')
       return serveApp(req, res, pathname)
     } catch (err) {
-      appendErrorLog(DATA_DIR, 'http', err)
-      if (!res.headersSent) sendJson(req, res, err.status || 500, { error: err.message || '服务器内部错误' })
+      appendErrorLog(DATA_DIR, 'http', err, req.requestId)
+      if (!res.headersSent) await sendJson(req, res, err.status || 500, { error: err.message || '服务器内部错误' })
       else res.end()
     }
   })

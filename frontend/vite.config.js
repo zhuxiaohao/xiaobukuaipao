@@ -146,6 +146,8 @@ export default defineConfig({
     })
   ],
   build: {
+    // 沙箱环境下清理大量历史产物可能超时；本地可设 VITE_EMPTY_OUT_DIR=0 跳过清空，默认仍为 true
+    emptyOutDir: process.env.VITE_EMPTY_OUT_DIR !== '0',
     rollupOptions: {
       output: {
         manualChunks(id) {

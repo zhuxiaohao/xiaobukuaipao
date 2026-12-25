@@ -205,7 +205,12 @@
           <button type="button" class="no-print btn-bounce tablet-touch-btn min-h-[44px] bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-[11px] font-extrabold" @click="emit('open-builder')">🎛️ 自定义组卷</button>
           <button type="button" class="no-print btn-bounce tablet-touch-btn bg-amber-50 border border-amber-200 text-amber-700 px-3.5 py-2 rounded-xl text-[11px] font-bold" @click="emit('open-print', null)">📄 印刷工坊</button>
           <button type="button" class="no-print btn-bounce tablet-touch-btn bg-violet-50 border border-violet-200 text-violet-700 px-3.5 py-2 rounded-xl text-[11px] font-bold" @click="printWeeklyReport">🖨️ 打印周报</button>
+          <button type="button" class="no-print btn-bounce tablet-touch-btn bg-rose-500 text-white px-3.5 py-2 rounded-xl text-[11px] font-extrabold" @click="saveWeeklyPoster">🖼️ 保存周报长图</button>
         </div>
+      </div>
+      <div class="no-print flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-rose-50/60 border border-rose-100 rounded-xl px-3 py-2">
+        <span class="text-[11px] font-bold text-rose-700 shrink-0">💌 家长寄语</span>
+        <input v-model="posterMessage" type="text" maxlength="60" placeholder="写给孩子的本周鼓励（显示在长图底部）" class="flex-1 min-h-[40px] px-3 rounded-lg border border-rose-200 bg-white text-xs font-bold text-stone-700 outline-none focus:border-rose-400">
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3">
@@ -310,6 +315,9 @@ import { calcStreak } from '../../utils/game.js'
 import { PAPER_UNITS, PAPER_MODES } from '../../utils/mathPaper.js'
 import { ALL_PAPER_TERMS, getHigherTermUnits, getHigherTermModes } from '../../utils/mathPaperHigher.js'
 import { listRecordings, getRecordingBlob, deleteRecording, exportRecordingBackup, importRecordingBackup } from '../../utils/recordingStore.js'
+import { downloadWeeklyPoster } from '../../utils/weeklyPoster.js'
+
+const posterMessage = ref('')
 
 const emit = defineEmits(['open-builder', 'open-print'])
 
@@ -355,6 +363,15 @@ function goWeakItemPractice(item) {
 function onApproveRedeem(id) { if (approveRedeem(id)) showToast('✅ 已确认兑现') }
 function onRejectRedeem(id) { if (rejectRedeem(id, '家长驳回退星')) showToast('↩️ 已驳回并退回星星（已写反向流水）') }
 function printWeeklyReport() { window.print() }
+
+async function saveWeeklyPoster() {
+  try {
+    const file = await downloadWeeklyPoster(store.profile, posterMessage.value)
+    showToast(`🖼️ 周报长图已保存：${file}（手机端可长按图片分享至微信）`)
+  } catch (err) {
+    showToast('周报图片生成失败：' + (err?.message || '请稍后重试'))
+  }
+}
 
 const mathPaperRows = computed(() => {
   const m = store.profile?.mathPaperMastery || {}

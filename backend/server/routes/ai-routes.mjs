@@ -1,0 +1,211 @@
+// =========================================================================
+// AI 辅学同源安全代理（消除浏览器 CSP 拦截与平板 localStorage 明文密钥）
+// - 仅在服务端环境变量 XIAOBU_AI_ENABLED=1 时启用，默认完全关闭
+// - 所有外部大模型请求经 SSRF 校验、IP 频控与全局日配额后才转发
+// - 对外仅暴露 enabled / remainingToday，绝不泄露 API Key 与完整 Endpoint
+// =========================================================================
+import { assertSafeFeedUrl } from '../lib/ssrf.mjs'
+import { readJsonBody, sendJson } from '../lib/http.mjs'
+
+const MAX_INPUT_CHARS = 600
+const MAX_OUTPUT_CHARS = 600
+const IP_WINDOW_MS = 60 * 1000
+const IP_MAX_REQUESTS = 10
+const REQUEST_TIMEOUT_MS = 12000
+
+const SYSTEM_PROMPTS = {
+  'evaluate-retell': '你是一位温柔鼓励的小学老师，用简短友好的中文点评孩子的讲题思路，最多两句话。不要直接给出答案，不要使用 Markdown 标记。',
+  'explain-mistake': '你是一位耐心的小学老师，用3步以内简单易懂的中文引导孩子自己找出答案，不要直接批评，不要使用 Markdown 标记。',
+}
+
+function todayKey(nowMs) {
+  return new Date(nowMs).toISOString().slice(0, 10)
+}
+
+function extractText(data) {
+  if (typeof data === 'string') return data
+  const content = data?.choices?.[0]?.message?.content
+    ?? data?.choices?.[0]?.text
+    ?? data?.text
+    ?? data?.response
+    ?? data?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('')
+  if (typeof content !== 'string') return ''
+  return content
+    .replace(/```[\s\S]*?```/g, '')
+    .replace(/[*`#>_~]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_OUTPUT_CHARS)
+}
+
+export function createAiRoutes({
+  env = process.env,
+  fetchImpl = globalThis.fetch,
+  clientIpFromReq = null,
+  now = () => Date.now(),
+} = {}) {
+  // ip -> { count, resetAt }
+  const ipWindows = new Map()
+  // YYYY-MM-DD -> usedCount
+  const dailyUsage = new Map()
+  let validatedEndpoint = { url: '', at: 0 }
+
+  function config() {
+    const enabled = String(env.XIAOBU_AI_ENABLED || '') === '1'
+    const endpoint = String(env.XIAOBU_AI_ENDPOINT || '').trim()
+    const apiKey = String(env.XIAOBU_AI_API_KEY || '').trim()
+    const model = String(env.XIAOBU_AI_MODEL || '').trim()
+    const dailyLimit = Math.max(1, Number(env.XIAOBU_AI_DAILY_LIMIT) || 100)
+    return { enabled, endpoint, apiKey, model, dailyLimit }
+  }
+
+  function usedToday() {
+    return dailyUsage.get(todayKey(now())) || 0
+  }
+
+  function status() {
+    const cfg = config()
+    return {
+      enabled: cfg.enabled && !!cfg.endpoint,
+      remainingToday: Math.max(0, cfg.dailyLimit - usedToday()),
+    }
+  }
+
+  function checkIpRate(ip) {
+    const ts = now()
+    const rec = ipWindows.get(ip)
+    if (!rec || rec.resetAt <= ts) {
+      ipWindows.delete(ip)
+      ipWindows.set(ip, { count: 1, resetAt: ts + IP_WINDOW_MS })
+      return { ok: true }
+    }
+    if (rec.count >= IP_MAX_REQUESTS) {
+      return { ok: false, retryAfter: Math.ceil((rec.resetAt - ts) / 1000) }
+    }
+    rec.count++
+    // 容量保护，防止恶意 IP 刷爆内存
+    if (ipWindows.size > 2000) {
+      const oldest = ipWindows.keys().next().value
+      ipWindows.delete(oldest)
+    }
+    return { ok: true }
+  }
+
+  async function resolveSafeEndpoint(url) {
+    const ts = now()
+    if (validatedEndpoint.url === url && ts - validatedEndpoint.at < 60 * 1000) {
+      return validatedEndpoint.url
+    }
+    const safe = await assertSafeFeedUrl(url)
+    validatedEndpoint = { url: safe, at: ts }
+    return safe
+  }
+
+  async function forward(cfg, userPrompt, systemPrompt) {
+    const safeUrl = await resolveSafeEndpoint(cfg.endpoint)
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS)
+    let sent = false
+    try {
+      const res = await fetchImpl(safeUrl, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: {
+          'Content-Type': 'application/json',
+          ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {}),
+        },
+        body: JSON.stringify({
+          ...(cfg.model ? { model: cfg.model } : {}),
+          temperature: 0.7,
+          max_tokens: 300,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        }),
+      })
+      sent = true
+      if (!res.ok) return { text: '', sent }
+      return { text: extractText(await res.json()), sent }
+    } catch {
+      return { text: '', sent }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  function validateInput(pathname, body) {
+    const question = String(body?.question || '').trim()
+    const second = pathname === '/manage-api/ai/evaluate-retell'
+      ? String(body?.transcript || '').trim()
+      : String(body?.userAnswer || '').trim()
+    if (!second || (pathname === '/manage-api/ai/explain-mistake' && !question)
+      || question.length > MAX_INPUT_CHARS || second.length > MAX_INPUT_CHARS) {
+      return null
+    }
+    return { question, second }
+  }
+
+  async function handlePublic(req, res, pathname, clientIp) {
+    if (!pathname.startsWith('/manage-api/ai/')) return false
+    const method = req.method || 'GET'
+    if (pathname === '/manage-api/ai/status' && method === 'GET') {
+      return sendJson(req, res, 200, status()), true
+    }
+    if (pathname !== '/manage-api/ai/evaluate-retell' && pathname !== '/manage-api/ai/explain-mistake') {
+      return false
+    }
+    if (method !== 'POST') {
+      return sendJson(req, res, 405, { error: '仅支持 POST 请求' }), true
+    }
+    const cfg = config()
+    if (!cfg.enabled || !cfg.endpoint) {
+      return sendJson(req, res, 200, { ok: true, text: '', enabled: false }), true
+    }
+    let body
+    try {
+      body = await readJsonBody(req)
+    } catch (err) {
+      return sendJson(req, res, err.status || 400, { error: err.message }), true
+    }
+    const input = validateInput(pathname, body)
+    if (!input) {
+      return sendJson(req, res, 400, { error: '题目或作答内容无效（每项上限 600 字）' }), true
+    }
+    if (usedToday() >= cfg.dailyLimit) {
+      return sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
+        extraHeaders: { 'Retry-After': '86400' },
+      }), true
+    }
+    const ip = String(clientIp || clientIpFromReq?.(req) || req.socket?.remoteAddress || 'unknown')
+    const rate = checkIpRate(ip)
+    if (!rate.ok) {
+      return sendJson(req, res, 429, { error: '请求太频繁，请稍后再试' }, {
+        extraHeaders: { 'Retry-After': String(rate.retryAfter) },
+      }), true
+    }
+    const isRetell = pathname === '/manage-api/ai/evaluate-retell'
+    const prompt = isRetell
+      ? `题目：${input.question}\n孩子讲解：${input.second}`
+      : `题目：${input.question}\n孩子回答：${input.second || '未作答'}`
+    let result = { text: '', sent: false }
+    try {
+      result = await forward(cfg, prompt, SYSTEM_PROMPTS[isRetell ? 'evaluate-retell' : 'explain-mistake'])
+      return sendJson(req, res, 200, { ok: true, text: result.text }), true
+    } catch (err) {
+      // 包含 SSRF 拦截（422）与 URL 非法等错误
+      return sendJson(req, res, err.status || 400, { error: err.message || 'AI 辅学请求被拒绝' }), true
+    } finally {
+      if (result.sent) {
+        const key = todayKey(now())
+        dailyUsage.set(key, usedToday() + 1)
+        if (dailyUsage.size > 7) {
+          const oldest = dailyUsage.keys().next().value
+          if (oldest !== key) dailyUsage.delete(oldest)
+        }
+      }
+    }
+  }
+
+  return { handlePublic, status }
+}
