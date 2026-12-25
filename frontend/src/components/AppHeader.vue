@@ -6,7 +6,7 @@
         <button
           class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0"
           title="切换小朋友档案"
-          @click="childMenuOpen = !childMenuOpen"
+          @click="gradeMenuOpen = false; childMenuOpen = !childMenuOpen"
         >
           <span class="text-sm xs:text-base leading-none">{{ store.profile?.avatar || '🦁' }}</span>
           <span class="hidden min-[360px]:inline max-w-[3.2rem] xs:max-w-[4.5rem] truncate">{{ store.profile?.nickname || '乐乐' }}</span>
@@ -72,14 +72,41 @@
           </div>
         </div>
       </div>
-      <!-- 年级学期标签 -->
-      <button
-        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 shrink"
-        @click="requestGradeSwitch"
-      >
-        <span class="max-w-[4rem] xs:max-w-none truncate">{{ gradeLabel }}</span>
-        <span class="text-[10px] shrink-0">▾</span>
-      </button>
+      <!-- 年级学期标签（直接下拉切换，与全站联动） -->
+      <div class="relative shrink min-w-0">
+        <button
+          type="button"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 max-w-full"
+          title="切换当前年级学期"
+          @click="childMenuOpen = false; gradeMenuOpen = !gradeMenuOpen"
+        >
+          <span class="max-w-[4rem] xs:max-w-none truncate">{{ gradeLabel }}</span>
+          <span class="text-[10px] shrink-0">▾</span>
+        </button>
+        <div
+          v-if="gradeMenuOpen"
+          class="fixed inset-0 z-40"
+          @click="gradeMenuOpen = false"
+        ></div>
+        <div
+          v-if="gradeMenuOpen"
+          class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5"
+        >
+          <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-400">切换当前年级学期（全站同步）</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button
+              v-for="t in termOptions"
+              :key="t.id"
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-2 py-2 rounded-xl border-2 text-xs font-extrabold whitespace-nowrap transition"
+              :class="t.id === activeTerm ? 'bg-sky-500 text-white border-sky-500 shadow-xs' : 'bg-sky-50/50 text-stone-700 border-sky-100 hover:border-sky-300 hover:bg-sky-100/70'"
+              @click="onPickTerm(t)"
+            >
+              {{ t.label }}
+            </button>
+          </div>
+        </div>
+      </div>
       <!-- 星星余额 -->
       <button
         class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-amber-50 border-2 border-amber-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0"
@@ -161,12 +188,13 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm } from '../store/app.js'
+import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm, termOptions, saveParentSettings } from '../store/app.js'
 import { ui, switchTab, showToast, cycleTheme } from '../store/ui.js'
-import { audioState, toggleMute } from '../utils/audio.js'
+import { audioState, toggleMute, stopSpeaking } from '../utils/audio.js'
 
 const AVATARS = ['🦁', '🐰', '🐼', '🦊', '🐯', '🦄']
 const childMenuOpen = ref(false)
+const gradeMenuOpen = ref(false)
 const addingChild = ref(false)
 const newChild = reactive({ nickname: '', avatar: '🐰' })
 
@@ -231,9 +259,17 @@ const syncBadgeClass = computed(() => {
   return 'bg-emerald-50 border-emerald-200 text-emerald-700'
 })
 
-function requestGradeSwitch() {
-  switchTab('parent')
-  if (!ui.parentUnlocked) showToast('请先解锁家长后台切换年级学期')
+function onPickTerm(t) {
+  gradeMenuOpen.value = false
+  if (!t?.id || t.id === activeTerm.value) return
+  stopSpeaking()
+  saveParentSettings({
+    nickname: store.profile?.nickname,
+    gradeTerm: t.id,
+    eyeLimitMin: store.profile?.eyeLimitMin,
+    avatar: store.profile?.avatar,
+  })
+  showToast(`已切换至 ${t.label}`)
 }
 
 const themeIcon = computed(() => (ui.theme === 'green' ? '🌿' : ui.theme === 'dark' ? '🌙' : '📜'))
