@@ -2,21 +2,9 @@
 // 知识探索馆统一数据门面：8 大分类按需懒加载 + 双源合并 + 离线缓存降级
 // =========================================================================
 import { ref } from 'vue'
+import { EXPLORE_CATEGORIES, EXPLORE_CATEGORY_IDS, EXPLORE_TOTAL_BUILTIN } from './categories.js'
 
-export const EXPLORE_CATEGORIES = [
-  { id: 'all', label: '全部', icon: '🧭' },
-  { id: 'science', label: '科学探索', icon: '🔬' },
-  { id: 'space', label: '宇宙天文', icon: '🚀' },
-  { id: 'history', label: '历史文化', icon: '🏛️' },
-  { id: 'geo', label: '地理世界', icon: '🌍' },
-  { id: 'coding', label: '编程创造', icon: '💻' },
-  { id: 'reading', label: '阅读故事', icon: '📚' },
-  { id: 'art', label: '艺术创意', icon: '🎨' },
-  { id: 'life', label: '生活百科', icon: '🏠' },
-]
-
-export const EXPLORE_CATEGORY_IDS = EXPLORE_CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
-export const EXPLORE_TOTAL_BUILTIN = 160
+export { EXPLORE_CATEGORIES, EXPLORE_CATEGORY_IDS, EXPLORE_TOTAL_BUILTIN }
 const REMOTE_CACHE_KEY = 'xbkp_explore_remote_cache_v1'
 const FETCH_TIMEOUT_MS = 3500
 

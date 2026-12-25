@@ -10,7 +10,7 @@
           v-for="t in tools"
           :key="t.id"
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand"
           :class="activeTool === t.id ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-indigo-50/50 text-indigo-700 border-indigo-200'"
           @click="activeTool = t.id"
         >

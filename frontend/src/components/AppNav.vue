@@ -10,7 +10,7 @@
     <button
       v-for="t in tabs"
       :key="t.id"
-      class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0"
+      class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0 touch-hit-expand"
       :class="[
         isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-400',
       ]"

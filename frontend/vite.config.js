@@ -67,12 +67,34 @@ export default defineConfig({
         ]
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
         // 放行管理后台、后端 API、PocketBase 与自托管音频，避免 SW 拦截 /admin/
         navigateFallbackDenylist: [/^\/admin/, /^\/manage-api/, /^\/api/, /^\/_/, /^\/audio/],
         cleanupOutdatedCaches: true,
         runtimeCaching: [
+          {
+            // 真题试卷库公开接口：网络优先（3s 超时回退缓存），保障断网平板可练近期同步试卷
+            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/papers'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'xiaobu-papers-v1',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
+            // 宠物 20 阶立绘静态图：缓存优先，二次打开秒出
+            urlPattern: ({ url }) => /^\/assets\/pets\/.+\.png$/i.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'xiaobu-pets-v1',
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           {
             // 实时管理与同步接口：仅走网络，禁止 SW 缓存拦截
             urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/'),

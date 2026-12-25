@@ -230,7 +230,7 @@
               <button
                 v-if="h.status === 'pending'"
                 type="button"
-                class="text-[10px] font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-lg"
+                class="text-[10px] font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-lg touch-hit-expand"
                 @click="onCancelRedeem(h.id)"
               >
                 取消

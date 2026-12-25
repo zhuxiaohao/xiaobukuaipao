@@ -158,7 +158,7 @@
               v-for="m in MEDIAL_COMBOS.slice(0, 12)"
               :key="`${m.initial}-${m.medial}-${m.final}`"
               type="button"
-              class="btn-bounce px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800"
+              class="btn-bounce px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800 touch-hit-expand"
               @click="applyMedialPreset(m)"
             >
               {{ m.syllable }}（{{ m.char }}）

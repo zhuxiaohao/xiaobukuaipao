@@ -5,7 +5,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="mode === 'free' ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="switchMode('free')"
         >
@@ -13,7 +13,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="mode === 'quiz' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="switchMode('quiz')"
         >
@@ -24,7 +24,7 @@
             v-for="lv in PHONICS_LEVELS"
             :key="lv.id"
             type="button"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition touch-hit-expand"
             :class="phonicsLevel === lv.id ? 'bg-indigo-500 text-white shadow-2xs' : 'text-indigo-700'"
             @click="switchPhonicsLevel(lv.id)"
           >

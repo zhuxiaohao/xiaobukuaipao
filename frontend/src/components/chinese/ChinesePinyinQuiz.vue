@@ -3,7 +3,7 @@
     <div class="flex items-center justify-center gap-2">
       <button
         type="button"
-        class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2"
+        class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
         :class="pinyinView === 'lab' ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-pink-700 border-pink-200'"
         @click="$emit('update:view', 'lab')"
       >
@@ -11,7 +11,7 @@
       </button>
       <button
         type="button"
-        class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2"
+        class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
         :class="pinyinView === 'quiz' ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-pink-700 border-pink-200'"
         @click="$emit('update:view', 'quiz')"
       >
@@ -66,7 +66,7 @@ import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } fr
 import PinyinLab from '../PinyinLab.vue'
 import { curriculum, gradeLabel, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
-import { speak, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 
 defineProps({
   pinyinView: { type: String, default: 'lab' },
@@ -194,10 +194,12 @@ function answerPinyin(opt) {
 
 onMounted(nextPinyinQuestion)
 onDeactivated(() => {
+  stopSpeaking()
   clearTimeout(pinyinNextTimer)
   clearTimeout(lockTimer)
 })
 onBeforeUnmount(() => {
+  stopSpeaking()
   clearTimeout(pinyinNextTimer)
   clearTimeout(lockTimer)
 })

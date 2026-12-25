@@ -9,7 +9,7 @@
         </div>
         <button
           type="button"
-          class="btn-bounce text-xs font-extrabold px-3 py-1.5 rounded-xl border-2"
+          class="btn-bounce text-xs font-extrabold px-3 py-1.5 rounded-xl border-2 touch-hit-expand"
           :class="showCn ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-white border-indigo-200 text-indigo-700'"
           @click="showCn = !showCn"
         >
@@ -98,7 +98,7 @@
           v-if="mode !== 'read'"
           :data-pill-active="activeScene === 'all' ? 'true' : undefined"
           type="button"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="activeScene === 'all' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-indigo-100 text-indigo-800'"
           @click="selectScene('all')"
         >
@@ -109,7 +109,7 @@
           :key="s.id"
           :data-pill-active="activeScene === s.id ? 'true' : undefined"
           type="button"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="activeScene === s.id ? 'bg-indigo-500 border-indigo-500 text-white shadow-2xs' : 'bg-white border-indigo-100 text-indigo-800 hover:bg-indigo-50'"
           @click="selectScene(s.id)"
         >
@@ -136,7 +136,7 @@
             </div>
             <button
               type="button"
-              class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2"
+              class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 touch-hit-expand"
               :class="roleplayIdx === pi && rec.state.recording ? 'animate-pulse bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
               @click="startRoleplay(pair, pi)"
             >
@@ -146,7 +146,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              class="btn-bounce bg-indigo-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs"
+              class="btn-bounce bg-indigo-500 text-white font-extrabold px-3 py-1.5 rounded-xl text-xs touch-hit-expand"
               @click="playPair(pair)"
             >
               🔊 播放整段对话
@@ -154,7 +154,7 @@
             <button
               v-show="roleplayIdx === pi && rec.state.hasUrl"
               type="button"
-              class="btn-bounce bg-sky-50 text-sky-700 border border-sky-300 font-extrabold px-3 py-1.5 rounded-xl text-xs"
+              class="btn-bounce bg-sky-50 text-sky-700 border border-sky-300 font-extrabold px-3 py-1.5 rounded-xl text-xs touch-hit-expand"
               @click="rec.play"
             >
               ▶️ 回放我的 B 角
@@ -258,7 +258,7 @@
           v-for="(tile, idx) in scramblePicked"
           :key="'p-' + tile.id"
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-xs"
+          class="btn-bounce px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow-xs touch-hit-expand"
           @click="removeScrambleWord(idx)"
         >
           {{ tile.text }}

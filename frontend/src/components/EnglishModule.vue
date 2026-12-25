@@ -84,7 +84,7 @@
       <div class="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="gameSource === 'term' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
           @click="selectGameSource('term')"
         >
@@ -92,7 +92,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="gameSource === 'bank' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-100'"
           @click="selectGameSource('bank')"
         >
@@ -100,7 +100,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="gameSource === 'bookmarked' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="selectGameSource('bookmarked')"
         >
@@ -108,7 +108,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="gameSource === 'due' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectGameSource('due')"
         >
@@ -128,7 +128,7 @@
           :key="u.id"
           :data-pill-active="selectedEngUnitId === u.id ? 'true' : undefined"
           type="button"
-          class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2"
+          class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 touch-hit-expand"
           :class="selectedEngUnitId === u.id ? 'bg-violet-500 text-white border-violet-500' : 'bg-violet-50/50 text-violet-700 border-violet-100'"
           @click="selectEnglishUnit(u.id)"
         >
@@ -142,7 +142,7 @@
           v-for="lv in VOCAB_LEVELS"
           :key="lv.id"
           type="button"
-          class="btn-bounce px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2"
+          class="btn-bounce px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 touch-hit-expand"
           :class="bankLevel === lv.id ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-stone-600 border-stone-200'"
           @click="selectBankLevel(lv.id)"
         >
@@ -174,14 +174,14 @@
           <div class="flex justify-center gap-2 flex-wrap mb-2">
             <button
               type="button"
-              class="text-xs font-bold bg-violet-50 text-violet-700 px-3 py-1 rounded-full border border-violet-200"
+              class="text-xs font-bold bg-violet-50 text-violet-700 px-3 py-1 rounded-full border border-violet-200 touch-hit-expand"
               @click="showEngCn = !showEngCn"
             >
               {{ showEngCn ? '隐藏中文提示' : '显示中文提示' }}
             </button>
             <button
               type="button"
-              class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200"
+              class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 touch-hit-expand"
               @click="showOptCn = !showOptCn"
             >
               {{ showOptCn ? '隐藏选项中文' : '显示选项中文' }}
@@ -222,7 +222,7 @@
       <div class="flex items-center justify-center gap-2 flex-wrap">
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2"
+          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
           :class="phonicsView === 'lab' ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="phonicsView = 'lab'"
         >
@@ -230,7 +230,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2"
+          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
           :class="phonicsView === 'cards' ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="phonicsView = 'cards'"
         >
@@ -238,7 +238,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2"
+          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
           :class="phonicsView === 'quiz' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'"
           @click="phonicsView = 'quiz'"
         >
@@ -255,7 +255,7 @@
             v-for="st in phonicsStages"
             :key="st.id"
             type="button"
-            class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+            class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition touch-hit-expand"
             :class="phonicsStage === st.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'"
             @click="selectPhonicsStage(st.id)"
           >
@@ -355,7 +355,7 @@
               v-for="sz in [4, 6, 8]"
               :key="sz"
               type="button"
-              class="px-2.5 py-1 rounded-lg font-extrabold transition"
+              class="px-2.5 py-1 rounded-lg font-extrabold transition touch-hit-expand"
               :class="matchSize === sz ? 'bg-violet-600 text-white' : 'text-violet-700'"
               @click="selectMatchSize(sz)"
             >
@@ -365,7 +365,7 @@
           <div class="flex items-center gap-1 bg-indigo-50 p-1 rounded-xl">
             <button
               type="button"
-              class="px-2.5 py-1 rounded-lg font-extrabold transition"
+              class="px-2.5 py-1 rounded-lg font-extrabold transition touch-hit-expand"
               :class="matchMode === 'word' ? 'bg-indigo-600 text-white' : 'text-indigo-700'"
               @click="matchMode = 'word'"
             >
@@ -373,7 +373,7 @@
             </button>
             <button
               type="button"
-              class="px-2.5 py-1 rounded-lg font-extrabold transition"
+              class="px-2.5 py-1 rounded-lg font-extrabold transition touch-hit-expand"
               :class="matchMode === 'audio' ? 'bg-indigo-600 text-white' : 'text-indigo-700'"
               @click="matchMode = 'audio'"
             >
@@ -430,7 +430,7 @@
             <div class="flex bg-sky-50 p-1 rounded-xl gap-1">
               <button
                 type="button"
-                class="px-2.5 py-1 rounded-lg transition"
+                class="px-2.5 py-1 rounded-lg transition touch-hit-expand"
                 :class="spellMode === 'blank' ? 'bg-sky-600 text-white' : 'text-sky-700'"
                 @click="selectSpellMode('blank')"
               >
@@ -438,7 +438,7 @@
               </button>
               <button
                 type="button"
-                class="px-2.5 py-1 rounded-lg transition"
+                class="px-2.5 py-1 rounded-lg transition touch-hit-expand"
                 :class="spellMode === 'full' ? 'bg-sky-600 text-white' : 'text-sky-700'"
                 @click="selectSpellMode('full')"
               >
@@ -450,7 +450,7 @@
                 v-for="lf in SPELL_LEN_FILTERS"
                 :key="lf.id"
                 type="button"
-                class="px-2 py-1 rounded-lg transition"
+                class="px-2 py-1 rounded-lg transition touch-hit-expand"
                 :class="spellLenFilter === lf.id ? 'bg-white text-stone-800 shadow-2xs' : 'text-stone-500'"
                 @click="selectSpellLen(lf.id)"
               >

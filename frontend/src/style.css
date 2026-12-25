@@ -229,3 +229,16 @@ rt {
     min-width: 44px;
   }
 }
+
+/* 紧凑微按钮透明热区扩展（纵向扩展命中区，避免横向溢出与相邻胶囊重叠） */
+.touch-hit-expand:not(.absolute):not(.fixed) {
+  position: relative;
+}
+.touch-hit-expand::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -8px;
+  bottom: -8px;
+}

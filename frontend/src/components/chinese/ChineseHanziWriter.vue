@@ -61,7 +61,7 @@
           选择生字（{{ currentHanziUnitLabel }} · {{ hanziChars.length }} 字）
         </h4>
         <button
-          class="btn-bounce shrink-0 text-xs font-bold bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl border border-rose-200"
+          class="btn-bounce shrink-0 text-xs font-bold bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl border border-rose-200 touch-hit-expand"
           @click="speakCurrentHanzi"
         >
           🔊 读这个字
@@ -77,7 +77,7 @@
           v-for="u in hanziUnitOptions"
           :key="u.id"
           :data-pill-active="hanziUnitId === u.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="hanziUnitId === u.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="selectHanziUnit(u.id)"
         >
@@ -97,7 +97,7 @@
       </div>
       <div v-if="hanziPages > 1" class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-stone-600">
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40 touch-hit-expand"
           :disabled="hanziPageIdx === 0"
           @click="changeHanziPage(-1)"
         >
@@ -105,7 +105,7 @@
         </button>
         <span>第 {{ hanziPageIdx + 1 }} / {{ hanziPages }} 页（每页 {{ HANZI_PAGE_SIZE }} 字）</span>
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40 touch-hit-expand"
           :disabled="hanziPageIdx >= hanziPages - 1"
           @click="changeHanziPage(1)"
         >
@@ -122,7 +122,7 @@ import HanziWriterLib from 'hanzi-writer'
 import { curriculum, gradeLabel, recordStat, rewardStars } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
-import { speak, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 
@@ -314,8 +314,12 @@ onActivated(() => {
   updateBoxSize()
   if (!hanziWriter && currentHanzi.value && !hanziFallback.value) nextTick(renderCurrentHanzi)
 })
-onDeactivated(cleanupWriter)
+onDeactivated(() => {
+  stopSpeaking()
+  cleanupWriter()
+})
 onBeforeUnmount(() => {
+  stopSpeaking()
   if (cardObserver) {
     cardObserver.disconnect()
     cardObserver = null

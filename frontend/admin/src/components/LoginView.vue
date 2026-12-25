@@ -31,7 +31,7 @@
               />
               <button
                 type="button"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-400 hover:text-stone-600 px-1.5 py-1"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-400 hover:text-stone-600 px-1.5 py-1 touch-hit-expand"
                 tabindex="-1"
                 @click="showPassword = !showPassword"
               >

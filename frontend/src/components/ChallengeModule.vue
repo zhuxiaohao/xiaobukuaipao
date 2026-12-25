@@ -129,7 +129,7 @@
               :key="t.id"
               :data-pill-active="extraPoemTerm === t.id ? 'true' : undefined"
               type="button"
-              class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+              class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
               :class="extraPoemTerm === t.id ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-orange-100 text-orange-700 hover:bg-orange-50'"
               @click="loadExtraPoemTerm(t.id)"
             >
@@ -203,7 +203,7 @@
           <button
             v-else-if="toyForLevel(quizLevel)"
             type="button"
-            class="btn-bounce ml-auto shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full border"
+            class="btn-bounce ml-auto shrink-0 text-[11px] font-extrabold px-2.5 py-1 rounded-full border touch-hit-expand"
             :class="toyForLevel(quizLevel).badgeCls"
             @click="openToy(toyForLevel(quizLevel))"
           >

@@ -16,7 +16,7 @@
           >
             <button
               type="button"
-              class="px-2 py-1 rounded-lg transition"
+              class="px-2 py-1 rounded-lg transition touch-hit-expand"
               :class="quizLength === 5 ? 'bg-violet-600 text-white' : 'text-violet-700'"
               @click="quizLength = 5"
             >
@@ -24,7 +24,7 @@
             </button>
             <button
               type="button"
-              class="px-2 py-1 rounded-lg transition"
+              class="px-2 py-1 rounded-lg transition touch-hit-expand"
               :class="quizLength === 10 ? 'bg-violet-600 text-white' : 'text-violet-700'"
               @click="quizLength = 10"
             >
@@ -63,7 +63,7 @@
       <div class="flex items-center gap-1.5 flex-wrap">
         <button
           type="button"
-          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="activeSource === 'all' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
           @click="activeSource = 'all'"
         >
@@ -103,7 +103,7 @@
           :key="lv.id"
           type="button"
           :data-pill-active="activeStatus === 'all' && activeLevel === lv.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+          class="btn-bounce shrink-0 px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition touch-hit-expand"
           :class="activeLevel === lv.id ? levelActiveClass(lv.id) : 'bg-white text-stone-600 border-stone-200'"
           @click="activeLevel = lv.id"
         >
@@ -115,7 +115,7 @@
           :key="st.id"
           type="button"
           :data-pill-active="activeStatus !== 'all' && activeStatus === st.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+          class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 transition touch-hit-expand"
           :class="activeStatus === st.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-600 border-stone-200'"
           @click="activeStatus = st.id"
         >
@@ -135,7 +135,7 @@
           :key="c.id"
           type="button"
           :data-pill-active="activeCat === c.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
           :class="activeCat === c.id ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
           @click="activeCat = c.id"
         >
@@ -210,7 +210,7 @@
           <div class="flex items-center justify-between gap-1 -mt-1 -mx-0.5 min-h-[22px]">
             <button
               type="button"
-              class="btn-bounce px-1.5 py-0.5 rounded-lg text-xs leading-none transition"
+              class="btn-bounce px-1.5 py-0.5 rounded-lg text-xs leading-none transition touch-hit-expand"
               :class="isBookmarked(w.word) ? 'bg-amber-100 text-amber-500' : 'text-stone-300 hover:text-amber-400'"
               :title="isBookmarked(w.word) ? '移出生词本' : '加入生词本'"
               @click.stop="toggleVocabBookmark(w.word)"
@@ -220,7 +220,7 @@
             <div class="flex items-center gap-1 flex-wrap justify-end">
               <button
                 type="button"
-                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none transition"
+                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none transition touch-hit-expand"
                 :class="masteryBadgeClass(w.word)"
                 :title="masteryTitle(w.word)"
                 @click.stop="toggleVocabKnown(w.word)"
@@ -263,7 +263,7 @@
             <div class="text-[10px] font-bold text-stone-500">{{ w.exCn }}</div>
             <button
               type="button"
-              class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700"
+              class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700 touch-hit-expand"
               @click="speakSentence(w)"
             >
               🔊 读例句
@@ -409,7 +409,7 @@ import {
   recordVocabReview,
 } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
-import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
@@ -789,11 +789,13 @@ onMounted(async () => {
 })
 
 onDeactivated(() => {
+  stopSpeaking()
   clearTimeout(playTimer)
   clearTimeout(quizTimer)
 })
 
 onBeforeUnmount(() => {
+  stopSpeaking()
   clearTimeout(playTimer)
   clearTimeout(quizTimer)
 })

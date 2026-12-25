@@ -237,7 +237,7 @@
               <button
                 v-for="w in weeklyTheme.words"
                 :key="w.text"
-                class="btn-bounce text-xs font-bold bg-violet-50 border border-violet-200 text-violet-800 rounded-full px-2.5 py-1"
+                class="btn-bounce text-xs font-bold bg-violet-50 border border-violet-200 text-violet-800 rounded-full px-2.5 py-1 touch-hit-expand"
                 @click="speakWord(w)"
               >
                 {{ w.text }} <span class="text-[10px] font-normal text-violet-500">{{ w.pinyin }}</span>
@@ -340,7 +340,7 @@
             <button
               v-if="currentQ.audioText"
               type="button"
-              class="btn-bounce px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-800"
+              class="btn-bounce px-2.5 py-1 rounded-full bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-800 touch-hit-expand"
               @click="speak(currentQ.audioText, 'zh-CN', 0.85, currentQ.audioKey || undefined)"
             >
               🔊 听一听

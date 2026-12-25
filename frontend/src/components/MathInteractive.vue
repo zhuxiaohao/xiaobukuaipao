@@ -224,7 +224,7 @@
               <div v-if="stage === 'step1'" class="mt-2 flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  class="btn-bounce bg-rose-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs"
+                  class="btn-bounce bg-rose-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
                   @click="addOneToTenFrame"
                 >
                   放 1 个进去 ⬅
@@ -312,7 +312,7 @@
               <div v-if="stage === 'step1'" class="mt-2 flex items-center justify-center gap-2">
                 <button
                   type="button"
-                  class="btn-bounce bg-sky-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs"
+                  class="btn-bounce bg-sky-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
                   @click="removeOneBalloon"
                 >
                   拿走 1 个 💨

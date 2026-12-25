@@ -95,7 +95,7 @@
             <button type="button" class="mini-btn admin-touch-btn !px-3.5 !py-2" @click="addWord(u, ui)">＋ 添加单词</button>
             <button
               type="button"
-              class="mini-btn !px-3 !py-1.5 ml-auto"
+              class="mini-btn !px-3 !py-1.5 ml-auto touch-hit-expand"
               :class="bulkOpen === ui ? '!text-orange-600 !border-orange-300 !bg-orange-50' : ''"
               @click="toggleBulk(ui, u)"
             >

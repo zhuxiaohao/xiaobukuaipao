@@ -99,7 +99,7 @@
           </div>
           <button
             type="button"
-            class="btn-ghost !py-1 !px-2.5 !text-xs shrink-0"
+            class="btn-ghost !py-1 !px-2.5 !text-xs shrink-0 touch-hit-expand"
             :disabled="!!restoringSnap"
             @click="restoreSnapshot(snap)"
           >
@@ -125,7 +125,7 @@
               v-for="id in data.order"
               :key="id"
               type="button"
-              class="btn-ghost !py-1.5 !text-xs"
+              class="btn-ghost !py-1.5 !text-xs touch-hit-expand"
               :disabled="!!resetting"
               @click="resetTerm(id)"
             >

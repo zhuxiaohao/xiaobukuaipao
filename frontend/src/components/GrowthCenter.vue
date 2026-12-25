@@ -16,7 +16,7 @@
               </span>
               <button
                 type="button"
-                class="btn-bounce bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full"
+                class="btn-bounce bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold px-2.5 py-0.5 rounded-full touch-hit-expand"
                 @click="showPetGallery = true"
               >
                 进化图鉴
@@ -90,7 +90,7 @@
             v-for="sf in STATUS_FILTERS"
             :key="sf.id"
             type="button"
-            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border"
+            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border touch-hit-expand"
             :class="badgeStatus === sf.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-500 border-stone-200'"
             @click="badgeStatus = sf.id"
           >
@@ -112,7 +112,7 @@
           :key="cat.id"
           type="button"
           :data-pill-active="badgeCat === cat.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap"
+          class="btn-bounce shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap touch-hit-expand"
           :class="badgeCat === cat.id ? 'bg-amber-400 border-amber-500 text-amber-950' : 'bg-amber-50/60 border-amber-100 text-amber-800'"
           @click="badgeCat = cat.id"
         >

@@ -13,7 +13,7 @@
         <div class="flex items-center gap-2 text-xs">
           <button
             type="button"
-            class="px-3 py-1.5 rounded-xl font-bold border"
+            class="px-3 py-1.5 rounded-xl font-bold border touch-hit-expand"
             :class="mode === 'english' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-stone-600 border-stone-200'"
             @click="mode = 'english'"
           >
@@ -21,7 +21,7 @@
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 rounded-xl font-bold border"
+            class="px-3 py-1.5 rounded-xl font-bold border touch-hit-expand"
             :class="mode === 'chinese' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-stone-600 border-stone-200'"
             @click="mode = 'chinese'"
           >
@@ -58,7 +58,7 @@
         <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" @click="emit('close')">取消</button>
         <button
           type="button"
-          class="btn-primary !py-1.5 !text-xs"
+          class="btn-primary !py-1.5 !text-xs touch-hit-expand"
           :disabled="!parsed.validCount"
           @click="confirm"
         >

@@ -95,7 +95,7 @@
               v-for="(ch, ci) in l.chars"
               :key="ci"
               type="button"
-              class="group inline-flex items-center gap-0.5 rounded-lg border px-1.5 py-0.5 text-lg leading-7 font-semibold transition"
+              class="group inline-flex items-center gap-0.5 rounded-lg border px-1.5 py-0.5 text-lg leading-7 font-semibold transition touch-hit-expand"
               :class="
                 dupSet.has(ch)
                   ? 'bg-rose-50 border-rose-300 text-rose-600'

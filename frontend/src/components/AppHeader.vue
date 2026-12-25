@@ -4,7 +4,7 @@
       <!-- 孩子头像快捷切换 -->
       <div class="relative shrink-0">
         <button
-          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0 touch-hit-expand"
           title="切换小朋友档案"
           @click="gradeMenuOpen = false; childMenuOpen = !childMenuOpen"
         >
@@ -68,7 +68,7 @@
             <button
               v-else
               type="button"
-              class="w-full text-center py-1.5 rounded-xl text-xs font-extrabold text-sky-600 hover:bg-sky-50"
+              class="w-full text-center py-1.5 rounded-xl text-xs font-extrabold text-sky-600 hover:bg-sky-50 touch-hit-expand"
               @click="addingChild = true"
             >
               + 添加小朋友
@@ -80,7 +80,7 @@
       <div class="relative shrink min-w-0">
         <button
           type="button"
-          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 max-w-full"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 max-w-full touch-hit-expand"
           title="切换当前年级学期"
           @click="childMenuOpen = false; gradeMenuOpen = !gradeMenuOpen"
         >
@@ -117,7 +117,7 @@
       </div>
       <!-- 星星余额 -->
       <button
-        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-amber-50 border-2 border-amber-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0"
+        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-amber-50 border-2 border-amber-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0 touch-hit-expand"
         @click="switchTab('vault', 'shop')"
       >
         <span class="text-xs xs:text-base leading-none">⭐</span>
@@ -125,7 +125,7 @@
       </button>
       <!-- 连续打卡（< 420px 隐藏，乐园首页已有大号连签卡） -->
       <button
-        class="hidden xs:flex btn-bounce items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2 py-0.5 sm:px-2.5 sm:py-1 md:min-h-[38px] rounded-full shrink-0"
+        class="hidden xs:flex btn-bounce items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2 py-0.5 sm:px-2.5 sm:py-1 md:min-h-[38px] rounded-full shrink-0 touch-hit-expand"
         title="连续学习打卡天数"
         @click="switchTab('today')"
       >
@@ -134,7 +134,7 @@
       </button>
       <!-- 离线 / 同步状态徽章 -->
       <button
-        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border shrink-0"
+        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border shrink-0 touch-hit-expand"
         :class="syncBadgeClass"
         title="点击立即同步"
         @click="syncNow(false)"

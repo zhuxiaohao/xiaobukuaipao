@@ -5,7 +5,7 @@
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="shopMode === 'pay' ? 'bg-emerald-500 text-white border-emerald-500' : 'bg-white text-emerald-700 border-emerald-200'"
           @click="setShopMode('pay')"
         >
@@ -13,7 +13,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="shopMode === 'change' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'"
           @click="setShopMode('change')"
         >
@@ -26,7 +26,7 @@
           v-for="item in UNLOCKABLE_ITEMS"
           :key="item.name"
           type="button"
-          class="btn-bounce px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2"
+          class="btn-bounce px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 touch-hit-expand"
           :class="
             unlockedNames.includes(item.name)
               ? 'bg-amber-50 border-amber-300 text-amber-800 cursor-default'
@@ -75,7 +75,7 @@
             </div>
             <button
               type="button"
-              class="btn-bounce text-xs font-bold bg-white border border-amber-200 text-amber-700 px-2.5 py-1 rounded-xl"
+              class="btn-bounce text-xs font-bold bg-white border border-amber-200 text-amber-700 px-2.5 py-1 rounded-xl touch-hit-expand"
               @click="nextMarketItem"
             >
               换一单
@@ -123,7 +123,7 @@
               v-for="(c, i) in coins"
               :key="i"
               type="button"
-              class="btn-bounce text-xs font-extrabold px-2.5 py-1 rounded-full border shadow-2xs"
+              class="btn-bounce text-xs font-extrabold px-2.5 py-1 rounded-full border shadow-2xs touch-hit-expand"
               :class="
                 c === 50
                   ? 'bg-purple-200 border-purple-400 text-purple-900'
@@ -217,7 +217,7 @@
 import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import { MARKET_ITEMS } from '../../data/curriculum.js'
 import { store, recordStat, rewardStars, saveProfile } from '../../store/app.js'
-import { speak, playClickSfx, playWrongSound, playCelebrateSound, playCashRegisterSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playClickSfx, playWrongSound, playCelebrateSound, playCashRegisterSound } from '../../utils/audio.js'
 
 const SHOP_CUSTOMERS = [
   { emoji: '🐻', name: '小熊' },
@@ -394,6 +394,12 @@ function payMarket() {
 }
 
 onMounted(nextMarketItem)
-onDeactivated(() => clearTimeout(marketNextTimer))
-onBeforeUnmount(() => clearTimeout(marketNextTimer))
+onDeactivated(() => {
+  stopSpeaking()
+  clearTimeout(marketNextTimer)
+})
+onBeforeUnmount(() => {
+  stopSpeaking()
+  clearTimeout(marketNextTimer)
+})
 </script>

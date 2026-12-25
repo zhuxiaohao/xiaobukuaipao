@@ -4,7 +4,7 @@
  */
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { EXPLORE_CATEGORY_IDS } from '../frontend/src/data/explore/index.js'
+import { EXPLORE_CATEGORY_IDS } from '../frontend/src/data/explore/categories.js'
 import { SEASONAL_EXPLORE_ITEMS } from '../backend/server/lib/seasonal-explore.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))

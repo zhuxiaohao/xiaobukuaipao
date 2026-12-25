@@ -7,7 +7,7 @@
         <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" @click="emit('cancel')">{{ cancelText }}</button>
         <button
           type="button"
-          class="!py-1.5 !text-xs"
+          class="!py-1.5 !text-xs touch-hit-expand"
           :class="danger ? 'btn-danger' : 'btn-primary'"
           @click="emit('confirm')"
         >

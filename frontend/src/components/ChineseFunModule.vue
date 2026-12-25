@@ -12,7 +12,7 @@
             v-for="gf in GRADE_FILTERS"
             :key="gf.id"
             type="button"
-            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition touch-hit-expand"
             :class="gradeFilter === gf.id ? 'bg-rose-500 text-white shadow-2xs' : 'text-rose-700'"
             @click="setGradeFilter(gf.id)"
           >
@@ -30,7 +30,7 @@
           :key="cat.id"
           type="button"
           :data-pill-active="category === cat.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="
             category === cat.id
               ? 'bg-rose-500 border-rose-500 text-white shadow-2xs'

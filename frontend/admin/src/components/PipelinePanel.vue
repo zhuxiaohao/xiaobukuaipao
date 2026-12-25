@@ -118,7 +118,7 @@
           v-for="t in statusTabs"
           :key="t.id"
           type="button"
-          class="px-3 py-1.5 rounded-full text-xs font-bold border transition"
+          class="px-3 py-1.5 rounded-full text-xs font-bold border transition touch-hit-expand"
           :class="filter === t.id ? 'bg-stone-800 text-white border-stone-800' : 'bg-white text-stone-500 border-stone-200 hover:border-stone-300'"
           @click="filter = t.id"
         >

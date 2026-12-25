@@ -5,14 +5,14 @@
         <button
           v-for="m in modes"
           :key="m.id"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 touch-hit-expand"
           :class="mode === m.id ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'"
           @click="setMode(m.id)"
         >
           {{ m.label }}
         </button>
         <button
-          class="btn-bounce ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border-2"
+          class="btn-bounce ml-auto px-3 py-1.5 rounded-xl text-xs font-bold border-2 touch-hit-expand"
           :class="showScratch ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="toggleScratch"
         >

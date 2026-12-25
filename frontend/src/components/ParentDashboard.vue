@@ -190,7 +190,7 @@
             </div>
             <button
               type="button"
-              class="btn-bounce shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold"
+              class="btn-bounce shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold touch-hit-expand"
               @click="goWeakItemPractice(item)"
             >
               去巩固 →
@@ -341,14 +341,14 @@
             <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                class="btn-bounce bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg"
+                class="btn-bounce bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg touch-hit-expand"
                 @click="onApproveRedeem(r.id)"
               >
                 确认兑现
               </button>
               <button
                 type="button"
-                class="btn-bounce bg-rose-50 border border-rose-200 text-rose-600 font-bold px-2.5 py-1 rounded-lg"
+                class="btn-bounce bg-rose-50 border border-rose-200 text-rose-600 font-bold px-2.5 py-1 rounded-lg touch-hit-expand"
                 @click="onRejectRedeem(r.id)"
               >
                 驳回退星
@@ -379,13 +379,13 @@
             <span class="text-[11px] font-bold text-sky-500">{{ retellList.length }} 条</span>
             <button
               v-if="retellList.length"
-              class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 font-bold px-2.5 py-1 rounded-lg text-[11px]"
+              class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 font-bold px-2.5 py-1 rounded-lg text-[11px] touch-hit-expand"
               @click="exportRetells"
             >
               📤 导出备份
             </button>
             <button
-              class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2.5 py-1 rounded-lg text-[11px]"
+              class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2.5 py-1 rounded-lg text-[11px] touch-hit-expand"
               @click="importRetells"
             >
               📥 导入备份
@@ -405,13 +405,13 @@
             </div>
             <div class="flex shrink-0 flex-col gap-1.5">
               <button
-                class="btn-bounce bg-sky-500 text-white font-extrabold text-xs px-3 py-1.5 rounded-lg"
+                class="btn-bounce bg-sky-500 text-white font-extrabold text-xs px-3 py-1.5 rounded-lg touch-hit-expand"
                 @click="playRetellClip(r)"
               >
                 ▶️ 播放
               </button>
               <button
-                class="btn-bounce bg-stone-100 text-stone-500 font-extrabold text-xs px-3 py-1.5 rounded-lg"
+                class="btn-bounce bg-stone-100 text-stone-500 font-extrabold text-xs px-3 py-1.5 rounded-lg touch-hit-expand"
                 @click="removeRetellClip(r)"
               >
                 删除

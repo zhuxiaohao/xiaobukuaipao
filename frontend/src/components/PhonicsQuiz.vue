@@ -5,7 +5,7 @@
       <div class="flex items-center gap-1.5 flex-wrap">
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="mode === 'combo' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="switchMode('combo')"
         >
@@ -13,7 +13,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="mode === 'rhyme' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'"
           @click="switchMode('rhyme')"
         >

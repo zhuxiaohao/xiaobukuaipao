@@ -60,7 +60,7 @@
             v-for="p in PAPER_SIZE_PRESETS"
             :key="p.id"
             type="button"
-            class="btn-bounce px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+            class="btn-bounce px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition touch-hit-expand"
             :class="paperSizePreset === p.id ? 'bg-amber-400 text-amber-950 border-amber-500' : 'bg-white text-stone-500 border-stone-200 hover:border-amber-300'"
             @click="paperSizePreset = p.id"
           >
@@ -222,7 +222,7 @@
         <div class="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            class="btn-bounce px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold shrink-0"
+            class="btn-bounce px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold shrink-0 touch-hit-expand"
             @click="phase = 'lobby'"
           >
             ← 返回
@@ -620,7 +620,7 @@
         <button
           v-if="wrongQuestionsList.length"
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="onlyWrongReview ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-600 border-rose-200'"
           @click="onlyWrongReview = !onlyWrongReview"
         >

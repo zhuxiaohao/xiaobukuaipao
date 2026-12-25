@@ -20,7 +20,7 @@
               v-for="t in playTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
+              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
               :class="ui.sub.math === t.id ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800/80 hover:bg-amber-50'"
               @click="selectMathTab(t.id)"
             >
@@ -32,7 +32,7 @@
               v-for="t in drillTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
+              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
               :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
               @click="selectMathTab(t.id)"
             >

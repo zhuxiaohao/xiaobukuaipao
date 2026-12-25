@@ -12,7 +12,7 @@
           v-for="u in unitFilterOptions"
           :key="u.id"
           :data-pill-active="selectedUnitId === u.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
           :class="selectedUnitId === u.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectDictationUnit(u.id)"
         >
@@ -28,14 +28,14 @@
           <button
             v-if="hasDictationWords && !dictationWrongOnly"
             type="button"
-            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
+            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2 touch-hit-expand"
             :class="dictationMode === 'word' ? 'border-sky-500 bg-sky-500 text-white' : 'border-sky-300 bg-sky-50 text-sky-800'"
             @click="toggleDictationMode"
           >
             {{ dictationMode === 'word' ? '📖 词语听写' : '✏️ 单字听写' }}
           </button>
           <button
-            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2"
+            class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2 touch-hit-expand"
             :class="dictationWrongOnly ? 'border-amber-500 bg-amber-500 text-white' : 'border-amber-300 bg-amber-50 text-amber-800'"
             @click="toggleDictationWrongOnly"
           >
@@ -58,7 +58,7 @@
 
       <div v-if="dictationPages > 1" class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-stone-600">
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40 touch-hit-expand"
           :disabled="dictationPageIdx === 0"
           @click="changeDictationPage(-1)"
         >
@@ -66,7 +66,7 @@
         </button>
         <span>第 {{ dictationPageIdx + 1 }} / {{ dictationPages }} 组（每组 {{ DICTATION_GROUP_SIZE }} 个）</span>
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40 touch-hit-expand"
           :disabled="dictationPageIdx >= dictationPages - 1"
           @click="changeDictationPage(1)"
         >
@@ -107,7 +107,7 @@
       <div class="flex items-center justify-between">
         <h4 class="font-extrabold text-stone-800 text-sm">📝 纸面自查批改（点错自动入错题怪兽）</h4>
         <button
-          class="text-xs font-bold bg-rose-50 text-rose-600 px-3 py-1 rounded-xl border border-rose-200"
+          class="text-xs font-bold bg-rose-50 text-rose-600 px-3 py-1 rounded-xl border border-rose-200 touch-hit-expand"
           @click="showAnswers = !showAnswers"
         >
           {{ showAnswers ? '🙈 隐藏答案' : '👁️ 显示答案' }}
@@ -126,13 +126,13 @@
           <div class="flex gap-1.5">
             <template v-if="!marked[w]">
               <button
-                class="btn-bounce bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl"
+                class="btn-bounce bg-emerald-100 text-emerald-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl touch-hit-expand"
                 @click="markDictationWord(w, true)"
               >
                 ✅ 对了
               </button>
               <button
-                class="btn-bounce bg-rose-100 text-rose-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl"
+                class="btn-bounce bg-rose-100 text-rose-700 text-xs font-extrabold px-2.5 py-1.5 rounded-xl touch-hit-expand"
                 @click="markDictationWord(w, false)"
               >
                 ❌ 错了
@@ -157,7 +157,7 @@ import { curriculum, store, gradeLabel, recordStat, rewardStars, addWrongQuestio
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast } from '../../store/ui.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
-import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 
 const DICTATION_GROUP_SIZE = 10
 const chineseUnits = computed(() => buildChineseUnits(curriculum.value, gradeLabel.value))
@@ -260,6 +260,7 @@ function speakCurrentDictationWord() {
 function stopDictationPlay() {
   dictationPlaying.value = false
   clearTimeout(dictationTimer)
+  stopSpeaking()
 }
 
 function scheduleNextDictation() {

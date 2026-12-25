@@ -185,7 +185,12 @@ runGate('7/7', '静态触控与安全扫描', () => {
     const txt = readFileSync(path.join(ROOT, rel), 'utf8')
     for (const m of txt.matchAll(/<button\b[^>]*>/gs)) {
       const tag = m[0]
-      if (/\bpy-(0\.5|1)\b/.test(tag) && !tag.includes('tablet-touch-btn') && !tag.includes('admin-touch-btn')) {
+      if (
+        /\bpy-(0\.5|1)\b/.test(tag)
+        && !tag.includes('tablet-touch-btn')
+        && !tag.includes('admin-touch-btn')
+        && !tag.includes('touch-hit-expand')
+      ) {
         const line = txt.slice(0, m.index).split('\n').length
         if (T4_TOUCH_FILES.has(rel)) t4TouchHits.push(`${rel}:${line}`)
         else legacyTouchWarnings++
@@ -197,6 +202,7 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (vHtmlHits.length) errs.push(`禁用 v-html: ${vHtmlHits.join(', ')}`)
   if (dynTwHits.length) errs.push(`动态 Tailwind 拼接: ${dynTwHits.join(', ')}`)
   if (t4TouchHits.length) errs.push(`T4 目标文件小按钮缺失热区类: ${t4TouchHits.join(', ')}`)
+  if (legacyTouchWarnings > 10) errs.push(`存量未扩展热区的紧凑按钮超过阈值 10（实际 ${legacyTouchWarnings} 处）`)
   const modalA11yMissing = []
   for (const rel of walkFiles('frontend/src', ['.vue'])) {
     const txt = readFileSync(path.join(ROOT, rel), 'utf8')
@@ -206,7 +212,7 @@ runGate('7/7', '静态触控与安全扫描', () => {
   }
   if (modalA11yMissing.length) errs.push(`弹窗缺失 role="dialog"/"alertdialog": ${modalA11yMissing.join(', ')}`)
   assert.equal(errs.length, 0, errs.join(' | '))
-  return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 目标文件全达标（存量紧凑按钮待专项清理: ${legacyTouchWarnings} 处）`
+  return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）`
 })
 
 // 8. 玩算理 7 大新互动实验室生成器与年级排序压力测试（7 × 200 = 1400 题）

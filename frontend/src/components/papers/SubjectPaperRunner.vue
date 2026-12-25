@@ -106,7 +106,7 @@
               <button
                 v-if="currentQ.audioText"
                 type="button"
-                class="btn-bounce mt-2 px-3 py-1.5 min-h-[36px] rounded-xl bg-violet-50 border border-violet-200 text-violet-700 text-xs font-extrabold"
+                class="btn-bounce mt-2 px-3 py-1.5 min-h-[36px] rounded-xl bg-violet-50 border border-violet-200 text-violet-700 text-xs font-extrabold touch-hit-expand"
                 @click="playAudio(currentQ)"
               >
                 🔁 重播语音

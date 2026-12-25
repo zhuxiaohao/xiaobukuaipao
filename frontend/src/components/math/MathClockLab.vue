@@ -3,14 +3,14 @@
     <div class="tablet-compact-card bg-white border-4 border-amber-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
       <div class="flex gap-2 mb-3">
         <button
-          class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 touch-hit-expand"
           :class="clockMode === 'quiz' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="setClockMode('quiz')"
         >
           🎯 看表选时间
         </button>
         <button
-          class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2"
+          class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 touch-hit-expand"
           :class="clockMode === 'free' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="setClockMode('free')"
         >
@@ -70,7 +70,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import ClockSVG from '../math-paper/ClockSVG.vue'
 import { recordStat, rewardStars } from '../../store/app.js'
-import { speak, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 
 const clockMode = ref('quiz')
 const clockHour = ref(3)
@@ -132,6 +132,12 @@ function adjustFreeClock(addMins) {
 }
 
 onMounted(generateClockQuiz)
-onDeactivated(() => clearTimeout(clockNextTimer))
-onBeforeUnmount(() => clearTimeout(clockNextTimer))
+onDeactivated(() => {
+  stopSpeaking()
+  clearTimeout(clockNextTimer)
+})
+onBeforeUnmount(() => {
+  stopSpeaking()
+  clearTimeout(clockNextTimer)
+})
 </script>

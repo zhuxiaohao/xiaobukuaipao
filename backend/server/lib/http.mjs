@@ -67,14 +67,16 @@ function compressBuffer(rawBuf, acceptEnc) {
 }
 
 export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = null, cacheControl = 'no-store' } = {}) {
-  if (etag) {
+  const isAdminApi = String(req?.url || '').startsWith('/manage-api/admin/')
+  const effectiveCache = isAdminApi ? 'no-store' : cacheControl
+  if (etag && !isAdminApi) {
     const quoted = `"${etag}"`
     const inm = String(req.headers['if-none-match'] || '').trim()
     if (inm === quoted || inm === `W/${quoted}`) {
       res.writeHead(304, {
         ...BASE_SECURITY_HEADERS,
         ETag: quoted,
-        'Cache-Control': cacheControl,
+        'Cache-Control': effectiveCache,
         ...extraHeaders,
       })
       return res.end()
@@ -90,7 +92,7 @@ export function sendJson(req, res, status, payload, { extraHeaders = {}, etag = 
     ...BASE_SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': body.length,
-    'Cache-Control': cacheControl,
+    'Cache-Control': effectiveCache,
     ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
     ...extraHeaders,
   }

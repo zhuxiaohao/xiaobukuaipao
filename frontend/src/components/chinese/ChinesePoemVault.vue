@@ -10,7 +10,7 @@
         <button
           type="button"
           :data-pill-active="poemTermFilter === 'current' ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand"
           :class="poemTermFilter === 'current' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
           @click="selectPoemTerm('current')"
         >
@@ -21,7 +21,7 @@
           :key="t.id"
           type="button"
           :data-pill-active="poemTermFilter === t.id ? 'true' : undefined"
-          class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border"
+          class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border touch-hit-expand"
           :class="poemTermFilter === t.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
           @click="selectPoemTerm(t.id)"
         >
@@ -36,7 +36,7 @@
       <button
         v-for="(p, i) in poems"
         :key="p.title"
-        class="btn-bounce px-4 py-1.5 rounded-xl font-bold text-sm border-2"
+        class="btn-bounce px-4 py-1.5 rounded-xl font-bold text-sm border-2 touch-hit-expand"
         :class="i === currentPoemIdx ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
         @click="selectPoem(i)"
       >

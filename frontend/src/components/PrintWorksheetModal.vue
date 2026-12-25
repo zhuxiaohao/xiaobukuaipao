@@ -21,7 +21,7 @@
           v-for="tab in visibleTabs"
           :key="tab.id"
           type="button"
-          class="px-3 py-1.5 rounded-xl font-extrabold border transition"
+          class="px-3 py-1.5 rounded-xl font-extrabold border transition touch-hit-expand"
           :class="kind === tab.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-600 border-stone-200 hover:bg-amber-50'"
           @click="kind = tab.id"
         >
@@ -248,7 +248,7 @@
               <button
                 v-if="enWordSource !== 'term'"
                 type="button"
-                class="no-print px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold"
+                class="no-print px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold touch-hit-expand"
                 @click="enWordSource = 'term'"
               >
                 切换至当前学期教材词
