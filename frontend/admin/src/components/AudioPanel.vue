@@ -169,7 +169,7 @@
       <section v-if="status.staleCount" class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
         <h2 class="text-sm font-extrabold text-amber-800">📝 有 {{ status.staleCount }} 条音频文案已变化</h2>
         <p class="mt-1 text-xs text-amber-700/80 leading-relaxed">
-          这些词条在题库中的文本与已生成音频时的文案不一致，建议勾选「强制重新生成全部音频」后执行，或在服务器删除对应 MP3 后再增量生成。
+          这些词条在题库中的文本与已生成音频不一致；后台自动补齐与增量补齐会自动单条重生成并覆盖旧 MP3（无需全量 --force）。
         </p>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <span v-for="s in status.stale.slice(0, 12)" :key="s.key" class="text-[11px] rounded-md bg-white/80 border border-amber-200 px-2 py-0.5 text-amber-800">

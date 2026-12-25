@@ -163,9 +163,14 @@ async def main():
         filename = f"{key}.mp3"
         path = os.path.join(out_dir, filename)
         if os.path.exists(path) and not args.force and os.path.getsize(path) > 0:
-            skipped += 1
             prev = prev_files.get(key)
-            if isinstance(prev, dict) and prev.get("file") == filename and prev.get("text") == entry["text"]:
+            text_changed = isinstance(prev, dict) and prev.get("text") != entry["text"]
+            if text_changed:
+                manifest_files[key] = prev
+                todo.append(entry)
+                continue
+            skipped += 1
+            if isinstance(prev, dict) and prev.get("file") == filename:
                 manifest_files[key] = prev
             else:
                 manifest_files[key] = {"file": filename, "text": entry["text"], "voice": entry["voice"]}

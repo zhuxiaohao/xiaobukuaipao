@@ -20,6 +20,15 @@ const DEFAULT_CONCURRENCY = 1
 const DEFAULT_DELAY_SEC = 1.2
 const DEFAULT_RETRIES = 6
 const DEFAULT_AUTO_BATCH_SIZE = 80
+const ZH_FALLBACK_VOICES = new Set(['zh-CN-YunxiNeural', 'zh-CN-XiaoyiNeural'])
+const EN_FALLBACK_VOICES = new Set(['en-US-AriaNeural', 'en-US-GuyNeural'])
+
+function isCompatibleVoice(expectedVoice, actualVoice) {
+  if (!actualVoice || actualVoice === expectedVoice) return true
+  if (String(expectedVoice || '').startsWith('zh-')) return ZH_FALLBACK_VOICES.has(actualVoice)
+  if (String(expectedVoice || '').startsWith('en-')) return EN_FALLBACK_VOICES.has(actualVoice)
+  return false
+}
 
 export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = () => {}, jobTimeoutMs = null }) {
   let manifestCache = null
@@ -110,7 +119,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       return
     }
     const status = await buildStatus()
-    if (status.missingCount === 0) {
+    if (status.missingCount === 0 && status.staleCount === 0) {
       autoZeroStreak = 0
       autoLastSummary = `全部 ${status.total} 条已就绪，休眠巡检中`
       scheduleAutoTick(DEFAULT_AUTO_IDLE_MS)
@@ -233,7 +242,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       stat.total++
       const hasFile = existingMp3.has(e.key)
       const manifestEntry = manifestFiles[e.key]
-      const isStale = hasFile && manifestEntry && (manifestEntry.text !== e.text || manifestEntry.voice !== e.voice)
+      const isStale = hasFile && manifestEntry && (manifestEntry.text !== e.text || !isCompatibleVoice(e.voice, manifestEntry.voice))
       if (hasFile) {
         ready++
         stat.ready++

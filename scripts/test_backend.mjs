@@ -436,3 +436,51 @@ test('音频任务服务：默认低并发参数、autoFill 元信息与自动�
     await ctx.close()
   }
 })
+
+test('音频状态 stale 判定：同语种备用音色不误报，文案变更与跨语种音色准确标记', async () => {
+  const { mkdirSync } = await import('node:fs')
+  const { createAudioJobService } = await import('../backend/server/services/audio-jobs.mjs')
+  const { expectedAudioEntries } = await import('../backend/server/lib/term-format.mjs')
+  const tmpRoot = mkdtempSync(path.join(os.tmpdir(), 'xiaobu-stale-'))
+  try {
+    const audioDir = path.join(tmpRoot, 'audio')
+    mkdirSync(audioDir, { recursive: true })
+    const sampleTerms = {
+      g1_s1: {
+        id: 'g1_s1',
+        label: '一年级·上册',
+        dictation: [
+          { word: '芒', pinyin: 'máng', words: ['光芒'] },
+          { word: '横', pinyin: 'héng', words: ['横竖'] },
+          { word: '沃', pinyin: 'wò', words: ['肥沃'] },
+        ],
+      },
+    }
+    const entries = expectedAudioEntries(sampleTerms).filter((e) => e.voice === 'zh-CN-XiaoxiaoNeural')
+    assert.ok(entries.length >= 3)
+    const [eFallback, eTextChanged, eWrongLang] = entries
+    for (const e of [eFallback, eTextChanged, eWrongLang]) {
+      writeFileSync(path.join(audioDir, `${e.key}.mp3`), Buffer.from('fake-mp3-bytes'))
+    }
+    writeFileSync(
+      path.join(audioDir, 'manifest.json'),
+      JSON.stringify({
+        files: {
+          [eFallback.key]: { file: `${eFallback.key}.mp3`, text: eFallback.text, voice: 'zh-CN-YunxiNeural' },
+          [eTextChanged.key]: { file: `${eTextChanged.key}.mp3`, text: '旧文案', voice: eTextChanged.voice },
+          [eWrongLang.key]: { file: `${eWrongLang.key}.mp3`, text: eWrongLang.text, voice: 'en-US-AriaNeural' },
+        },
+      }),
+      'utf8',
+    )
+    const svc = createAudioJobService({ rootDir: tmpRoot, audioDir, getTerms: () => sampleTerms })
+    const status = await svc.buildStatus()
+    const staleKeys = status.stale.map((x) => x.key)
+    assert.ok(!staleKeys.includes(eFallback.key), '同语种备用音色不应误报 stale')
+    assert.ok(staleKeys.includes(eTextChanged.key), '文案变化必须标记 stale')
+    assert.ok(staleKeys.includes(eWrongLang.key), '跨语种音色必须标记 stale')
+    assert.equal(status.staleCount, 2)
+  } finally {
+    rmSync(tmpRoot, { recursive: true, force: true })
+  }
+})
