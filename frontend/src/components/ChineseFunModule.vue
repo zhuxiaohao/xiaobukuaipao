@@ -5,7 +5,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold text-rose-900">🎯 语文趣味拓展</h3>
-          <p class="text-xs text-stone-500 mt-1">课外积累：反义词、近义词、量词搭配、成语填空、歇后语（共 {{ totalCount }} 题）</p>
+          <p class="text-xs text-stone-500 mt-1">课外积累：反义词、近义词、量词搭配、成语填空、歇后语、多音字、形近字（共 {{ totalCount }} 题）</p>
         </div>
         <div class="flex bg-rose-50 p-1 rounded-2xl border border-rose-100 gap-1">
           <button
@@ -100,6 +100,8 @@ const CATEGORIES = ref([
   { id: 'measure', icon: '📏', label: '量词搭配' },
   { id: 'idiom', icon: '📜', label: '成语填空' },
   { id: 'riddle', icon: '😄', label: '歇后语' },
+  { id: 'polyphone', icon: '🔊', label: '多音字' },
+  { id: 'similar_char', icon: '🔍', label: '形近字' },
 ])
 const GRADE_FILTERS = [
   { id: 'all', label: '全部' },

@@ -211,4 +211,22 @@ export const DIALOG_PAIRS = {
   shop: [
     { a: { en: 'How much is this book?', cn: '这本书多少钱？' }, b: { en: 'It is ten yuan.', cn: '十元钱。' } },
   ],
+  family: [
+    { a: { en: 'Who is that tall man?', cn: '那位高个子男士是谁？' }, b: { en: 'He is my father.', cn: '他是我的爸爸。' } },
+  ],
+  life: [
+    { a: { en: 'What colour is your bag?', cn: '你的书包是什么颜色？' }, b: { en: 'It is blue and white.', cn: '它是蓝白相间的。' } },
+  ],
+  animals: [
+    { a: { en: 'Do you have a pet?', cn: '你有宠物吗？' }, b: { en: 'Yes, I have a cute cat.', cn: '有的，我有一只可爱小猫。' } },
+  ],
+  body: [
+    { a: { en: 'What is the matter with you?', cn: '你怎么了？' }, b: { en: 'I feel tired today.', cn: '我今天感觉有点累。' } },
+  ],
+  way: [
+    { a: { en: 'Excuse me, where is the park?', cn: '打扰一下，公园在哪里？' }, b: { en: 'Go straight and turn left.', cn: '直走然后向左转。' } },
+  ],
+  festival: [
+    { a: { en: 'Happy New Year to you!', cn: '祝你新年快乐！' }, b: { en: 'Thank you! The same to you!', cn: '谢谢！也祝你新年快乐！' } },
+  ],
 }

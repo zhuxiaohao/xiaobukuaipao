@@ -127,7 +127,19 @@
 
       <PhonicsLab v-if="phonicsView === 'lab'" />
 
-      <div v-show="phonicsView === 'cards'">
+      <div v-show="phonicsView === 'cards'" class="space-y-3">
+      <div class="flex gap-1.5 justify-center flex-wrap">
+        <button
+          v-for="st in phonicsStages"
+          :key="st.id"
+          type="button"
+          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+          :class="phonicsStage === st.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'"
+          @click="selectPhonicsStage(st.id)"
+        >
+          {{ st.label }}
+        </button>
+      </div>
       <div v-if="phonicsCard" class="bg-white border-4 border-indigo-200 rounded-3xl p-6 text-center shadow-sm space-y-5 max-w-xl mx-auto">
         <div class="text-xs font-bold text-indigo-500">点击字母听自然拼读，点击麦克风跟读对比</div>
         <div class="text-7xl animate-float">{{ phonicsCard.emoji }}</div>
@@ -301,7 +313,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
+import { curriculum, recordStat, rewardStars, addWrongQuestion, recordVocabReview } from '../store/app.js'
 import { buildEnglishUnits } from '../data/curriculum.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { speak, stopSpeaking, playCorrectSound, playComboSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
@@ -377,6 +389,7 @@ function answerEnglish(opt) {
   if (opt.word === q.word) {
     playCorrectSound()
     recordStat('english', true)
+    recordVocabReview(q.word, true)
     if (engWrongCount.value <= 1) {
       engFeedback.text = `🎉 Great! ${q.word} = ${q.cn} (+2⭐)`
       rewardStars(2, 'english')
@@ -394,6 +407,7 @@ function answerEnglish(opt) {
     engLocked.value = true
     playWrongSound()
     recordStat('english', false)
+    recordVocabReview(q.word, false)
     engFeedback.text = '💡 别急着乱点哦，再听一遍（锁定1.5秒）'
     engFeedback.cls = 'text-rose-500'
     addWrongQuestion({
@@ -411,7 +425,34 @@ function answerEnglish(opt) {
 // =========================================================================
 // 2. 自然拼读 + 跟读录音
 // =========================================================================
-const phonicsCards = computed(() => curriculum.value.phonics || [])
+const phonicsStages = [
+  { id: 'term', label: '本学期' },
+  { id: 'abc', label: '26字母' },
+  { id: 'cvc', label: '短元音CVC' },
+  { id: 'magic_e', label: '长元音' },
+  { id: 'blends', label: '字母组合' },
+]
+const phonicsStage = ref('term')
+const phonicsBankData = ref([])
+let phonicsBankLoading = null
+
+async function selectPhonicsStage(stageId) {
+  phonicsStage.value = stageId
+  phonicsIdx.value = 0
+  if (stageId !== 'term' && !phonicsBankData.value.length) {
+    if (!phonicsBankLoading) {
+      phonicsBankLoading = import('../data/phonicsBank.js')
+        .then((m) => { phonicsBankData.value = m.PHONICS_BANK || [] })
+        .finally(() => { phonicsBankLoading = null })
+    }
+    await phonicsBankLoading
+  }
+}
+
+const phonicsCards = computed(() => {
+  if (phonicsStage.value === 'term') return curriculum.value.phonics || []
+  return phonicsBankData.value.filter((c) => c.stage === phonicsStage.value)
+})
 const phonicsIdx = ref(0)
 const phonicsCard = computed(() => {
   const cards = phonicsCards.value
@@ -523,6 +564,7 @@ function pickMatchRight(item) {
     matchWrongRight.value = item.word
     playWrongSound()
     recordStat('english', false)
+    recordVocabReview(q.word, false)
     matchFeedback.text = '💡 再仔细看看，这个不是它的意思哦'
     matchFeedback.cls = 'text-rose-500'
     setTimeout(() => {
@@ -590,6 +632,7 @@ function pickSpellTile(tile) {
       spellLocked.value = true
       playCorrectSound()
       recordStat('english', true)
+      recordVocabReview(spellTarget.value.word, true)
       rewardStars(3, 'english')
       spellFeedback.text = `🎉 拼对啦！${spellTarget.value.word} (+3⭐)`
       spellFeedback.cls = 'text-emerald-600'
@@ -598,6 +641,7 @@ function pickSpellTile(tile) {
     } else {
       playWrongSound()
       recordStat('english', false)
+      recordVocabReview(spellTarget.value.word, false)
       spellFeedback.text = '💡 顺序不太对哦，点一下字母可以退回重拼'
       spellFeedback.cls = 'text-rose-500'
     }

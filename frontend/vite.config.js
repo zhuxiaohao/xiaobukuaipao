@@ -125,8 +125,12 @@ export default defineConfig({
           }
           if (id.includes('utils/math-engine/terms/')) return 'math-engine-terms'
           if (id.includes('data/englishBank/') && !id.includes('categories.js')) {
-            return 'english-vocab-bank'
+            return 'data-english-vocab'
           }
+          if (id.includes('data/englishDialogBank.js')) return 'data-english-dialog'
+          if (id.includes('data/phonicsBank.js')) return 'data-english-phonics'
+          if (id.includes('data/chineseFunBank.js')) return 'data-chinese-fun'
+          if (id.includes('data/exploreCatalog.js')) return 'data-explore'
         },
       },
     },

@@ -5,6 +5,7 @@
 import { playCelebrateSound } from '../utils/audio.js'
 import { levelReward } from '../utils/challenge.js'
 import { updateMasteryEntry } from '../utils/masteryEngine.js'
+import { normalizeVocabKey, normalizeVocabRecord, applyVocabReview, toggleVocabMastered } from '../utils/vocabSrs.js'
 import { showToast, launchConfetti } from './ui.js'
 import { store, todayStr } from './state.js'
 import { saveProfile } from './sync.js'
@@ -148,4 +149,48 @@ export function addWrongQuestion(item) {
     review: { stage: 0, interval: 0, dueDate: today, mastered: false },
   })
   saveProfile()
+}
+
+/** 切换英语单词「⭐ 生词本」收藏状态 */
+export function toggleVocabBookmark(word) {
+  const p = store.profile
+  const key = normalizeVocabKey(word)
+  if (!p || !key) return false
+  if (!p.vocabMastery || typeof p.vocabMastery !== 'object') p.vocabMastery = {}
+  const prev = normalizeVocabRecord(p.vocabMastery[key]) || {
+    stage: 0,
+    bookmarked: false,
+    right: 0,
+    wrong: 0,
+    lastReview: '',
+    nextReview: '',
+  }
+  const next = { ...prev, bookmarked: !prev.bookmarked }
+  p.vocabMastery[key] = next
+  saveProfile()
+  return next.bookmarked
+}
+
+/** 一键切换英语单词「已掌握 / 待巩固」状态 */
+export function toggleVocabKnown(word) {
+  const p = store.profile
+  const key = normalizeVocabKey(word)
+  if (!p || !key) return null
+  if (!p.vocabMastery || typeof p.vocabMastery !== 'object') p.vocabMastery = {}
+  const next = toggleVocabMastered(p.vocabMastery[key], todayStr())
+  p.vocabMastery[key] = next
+  saveProfile()
+  return next
+}
+
+/** 记录一次英语单词复习结果并驱动艾宾浩斯 SRS 升降阶 */
+export function recordVocabReview(word, isCorrect) {
+  const p = store.profile
+  const key = normalizeVocabKey(word)
+  if (!p || !key) return null
+  if (!p.vocabMastery || typeof p.vocabMastery !== 'object') p.vocabMastery = {}
+  const next = applyVocabReview(p.vocabMastery[key], Boolean(isCorrect), todayStr())
+  p.vocabMastery[key] = next
+  saveProfile()
+  return next
 }

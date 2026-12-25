@@ -42,6 +42,23 @@
         </div>
       </div>
 
+      <!-- 复习进度条（艾宾浩斯 SRS） -->
+      <div class="flex items-center justify-between gap-2 flex-wrap bg-white/80 border border-violet-200/80 rounded-2xl px-3 py-2 text-xs font-extrabold">
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap text-stone-700">
+          <span class="text-rose-600">⏰ 今日待复习 {{ srsSummary.dueCount }}</span>
+          <span class="text-amber-600">⭐ 生词本 {{ srsSummary.bookmarkedCount }}</span>
+          <span class="text-emerald-700">✅ 已掌握 {{ srsSummary.mastered }} / {{ srsSummary.total }}</span>
+        </div>
+        <button
+          v-if="srsSummary.dueCount > 0"
+          type="button"
+          class="btn-bounce px-3 py-1 rounded-xl bg-rose-500 text-white text-[11px] font-extrabold shadow-2xs"
+          @click="startDueQuiz"
+        >
+          🚀 开始今日复习小测（{{ Math.min(10, srsSummary.dueCount) }} 词）
+        </button>
+      </div>
+
       <!-- 第一层：来源切换（全部 / 当前学期教材 / 全部教材） -->
       <div class="flex items-center gap-1.5 flex-wrap">
         <button
@@ -74,7 +91,7 @@
         </button>
       </div>
 
-      <!-- 第二层：难度分级胶囊 -->
+      <!-- 第二层：难度分级与复习状态胶囊 -->
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button
           v-for="lv in VOCAB_LEVELS"
@@ -85,6 +102,17 @@
           @click="activeLevel = lv.id"
         >
           {{ lv.short }}
+        </button>
+        <span class="w-px h-4 bg-violet-200 shrink-0 mx-0.5"></span>
+        <button
+          v-for="st in STATUS_FILTERS"
+          :key="st.id"
+          type="button"
+          class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+          :class="activeStatus === st.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-600 border-stone-200'"
+          @click="activeStatus = st.id"
+        >
+          {{ st.label }}
         </button>
       </div>
 
@@ -139,21 +167,41 @@
           class="relative bg-white border-2 rounded-3xl p-3.5 shadow-2xs transition flex flex-col justify-between gap-2 select-none"
           :class="playingKey === cardKey(w) ? 'border-violet-500 ring-2 ring-violet-300/60 scale-[1.02]' : 'border-violet-100 hover:border-violet-300'"
         >
-          <!-- 右上角等级与教材小徽标 -->
-          <div class="flex items-center justify-end gap-1 -mt-1 -mr-0.5 min-h-[18px]">
-            <span
-              v-if="w.inCurrentTerm"
-              class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
+          <!-- 顶部收藏星标 + 掌握度与等级小徽标 -->
+          <div class="flex items-center justify-between gap-1 -mt-1 -mx-0.5 min-h-[22px]">
+            <button
+              type="button"
+              class="btn-bounce px-1.5 py-0.5 rounded-lg text-xs leading-none transition"
+              :class="isBookmarked(w.word) ? 'bg-amber-100 text-amber-500' : 'text-stone-300 hover:text-amber-400'"
+              :title="isBookmarked(w.word) ? '移出生词本' : '加入生词本'"
+              @click.stop="toggleVocabBookmark(w.word)"
             >
-              教材
-            </span>
-            <span
-              v-if="w.level"
-              class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none"
-              :class="levelBadgeClass(w.level)"
-            >
-              L{{ w.level }}
-            </span>
+              {{ isBookmarked(w.word) ? '★' : '☆' }}
+            </button>
+            <div class="flex items-center gap-1 flex-wrap justify-end">
+              <button
+                type="button"
+                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none transition"
+                :class="masteryBadgeClass(w.word)"
+                :title="masteryTitle(w.word)"
+                @click.stop="toggleVocabKnown(w.word)"
+              >
+                {{ masteryLabel(w.word) }}
+              </button>
+              <span
+                v-if="w.inCurrentTerm"
+                class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
+              >
+                教材
+              </span>
+              <span
+                v-if="w.level"
+                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none"
+                :class="levelBadgeClass(w.level)"
+              >
+                L{{ w.level }}
+              </span>
+            </div>
           </div>
 
           <!-- 正面：点击读单词 -->
@@ -278,6 +326,9 @@
               {{ quiz.reward > 0 ? `奖励 +${quiz.reward}⭐` : quiz.limitReached ? '今日该主题奖励已领满，练习真认真！' : '再多练练就能拿星星哦！' }}
               <span v-if="quiz.droppedCandy"> · 掉落 1 颗 🍬 英语糖果</span>
             </div>
+            <div v-if="quiz.wrongAddedCount > 0" class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5">
+              答错的 {{ quiz.wrongAddedCount }} 个词已自动加入 ⭐ 生词本，下次优先复习！
+            </div>
             <button
               type="button"
               class="btn-bounce w-full h-12 rounded-2xl bg-violet-600 text-white font-extrabold"
@@ -297,7 +348,21 @@ import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 
 import { VOCAB_CATEGORIES, VOCAB_LEVELS, TEXTBOOK_CATEGORY } from '../data/englishBank/categories.js'
 import { DEFAULT_CURRICULUM } from '../data/curriculum.js'
 import { mergeVocabWithCurriculum, normalizeEnglishAudioKey } from '../utils/englishVocabMerger.js'
-import { store, activeTerm, recordStat, rewardStars, rewardPetFromActivity, todayStr, ensureDailyExtra, addWrongQuestion, saveProfile } from '../store/app.js'
+import { normalizeVocabKey, normalizeVocabRecord, isVocabDue, getVocabSrsSummary } from '../utils/vocabSrs.js'
+import {
+  store,
+  activeTerm,
+  recordStat,
+  rewardStars,
+  rewardPetFromActivity,
+  todayStr,
+  ensureDailyExtra,
+  addWrongQuestion,
+  saveProfile,
+  toggleVocabBookmark,
+  toggleVocabKnown,
+  recordVocabReview,
+} from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 
@@ -310,10 +375,19 @@ function loadBankChunk() {
   return cachedBankPromise
 }
 
+const STATUS_FILTERS = [
+  { id: 'all', label: '全部状态' },
+  { id: 'due', label: '⏰ 待复习' },
+  { id: 'bookmarked', label: '⭐ 生词本' },
+  { id: 'unmastered', label: '🌱 未掌握' },
+  { id: 'mastered', label: '✅ 已掌握' },
+]
+
 const staticBank = ref([])
 const loading = ref(true)
 const activeSource = ref('all')
 const activeLevel = ref(0)
+const activeStatus = ref('all')
 const activeCat = ref('all')
 const keyword = ref('')
 const expandedKey = ref('')
@@ -335,6 +409,48 @@ const mergedResult = computed(() =>
 
 const allMergedWords = computed(() => mergedResult.value.words)
 const mergedStats = computed(() => mergedResult.value.stats)
+const masteryMap = computed(() => store.profile?.vocabMastery || {})
+const srsSummary = computed(() => getVocabSrsSummary(allMergedWords.value, masteryMap.value, todayStr()))
+
+function getWordRecord(word) {
+  return normalizeVocabRecord(masteryMap.value[normalizeVocabKey(word)])
+}
+
+function isBookmarked(word) {
+  return Boolean(getWordRecord(word)?.bookmarked)
+}
+
+function masteryLabel(word) {
+  const rec = getWordRecord(word)
+  if (!rec) return '未学'
+  if (rec.stage >= 5) return '已掌握'
+  if (isVocabDue(rec, todayStr())) return '待复习'
+  return `Lv.${rec.stage}`
+}
+
+function masteryBadgeClass(word) {
+  const rec = getWordRecord(word)
+  if (!rec) return 'bg-stone-100 text-stone-500 hover:bg-emerald-100 hover:text-emerald-700'
+  if (rec.stage >= 5) return 'bg-emerald-500 text-white'
+  if (isVocabDue(rec, todayStr())) return 'bg-rose-100 text-rose-700'
+  return 'bg-sky-100 text-sky-700'
+}
+
+function masteryTitle(word) {
+  const rec = getWordRecord(word)
+  if (!rec || rec.stage < 4) return '点击标记为已掌握'
+  return '点击重置为待巩固'
+}
+
+function matchStatus(w) {
+  if (activeStatus.value === 'all') return true
+  const rec = getWordRecord(w.word)
+  if (activeStatus.value === 'due') return isVocabDue(rec, todayStr())
+  if (activeStatus.value === 'bookmarked') return Boolean(rec?.bookmarked)
+  if (activeStatus.value === 'mastered') return Boolean(rec && rec.stage >= 5)
+  if (activeStatus.value === 'unmastered') return !rec || rec.stage < 5
+  return true
+}
 
 function matchSource(w) {
   if (activeSource.value === 'current_term') return w.inCurrentTerm
@@ -356,6 +472,7 @@ const baseFilteredWords = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
   return allMergedWords.value.filter((w) => {
     if (!matchSource(w)) return false
+    if (!matchStatus(w)) return false
     if (activeLevel.value && w.level !== activeLevel.value) return false
     return matchKeyword(w, kw)
   })
@@ -385,7 +502,7 @@ const filteredWords = computed(() => {
 const displayedWords = computed(() => filteredWords.value.slice(0, visibleCount.value))
 const remainingCount = computed(() => Math.max(0, filteredWords.value.length - displayedWords.value.length))
 
-watch([activeSource, activeLevel, activeCat, keyword], () => {
+watch([activeSource, activeLevel, activeStatus, activeCat, keyword], () => {
   visibleCount.value = PAGE_SIZE
   expandedKey.value = ''
 })
@@ -487,13 +604,14 @@ function pickDistractors(target, preferredPool, globalPool) {
   return picked
 }
 
-function startQuiz() {
+function startQuizWithPool(rawPool, scopeKey, fixedCount = null) {
   clearTimeout(quizTimer)
   const globalPool = dedupeByWord(allMergedWords.value)
   if (globalPool.length < 2) return
-  const rawPool = filteredWords.value.length >= 4 ? filteredWords.value : globalPool
-  const pool = dedupeByWord(rawPool)
-  const count = Math.min(pool.length >= 20 ? quizLength.value : 5, pool.length)
+  const pool = dedupeByWord(rawPool.length >= 2 ? rawPool : globalPool)
+  const count = fixedCount
+    ? Math.min(fixedCount, pool.length)
+    : Math.min(pool.length >= 20 ? quizLength.value : 5, pool.length)
   const targets = shuffle(pool).slice(0, count)
   const items = targets.map((t) => {
     const distractors = pickDistractors(t, pool, globalPool)
@@ -501,15 +619,28 @@ function startQuiz() {
   })
   quiz.value = {
     idx: 0,
-    scopeKey: quizScopeKey.value,
+    scopeKey,
     items,
     correct: 0,
+    wrongAddedCount: 0,
     locked: false,
     selected: null,
     done: false,
     reward: 0,
   }
   speakWord(items[0].target)
+}
+
+function startQuiz() {
+  const rawPool = filteredWords.value.length >= 4 ? filteredWords.value : allMergedWords.value
+  startQuizWithPool(rawPool, quizScopeKey.value)
+}
+
+function startDueQuiz() {
+  const today = todayStr()
+  const duePool = allMergedWords.value.filter((w) => isVocabDue(getWordRecord(w.word), today))
+  if (!duePool.length) return
+  startQuizWithPool(duePool, 'srs_due', 10)
 }
 
 function quizOptClass(opt) {
@@ -527,14 +658,16 @@ function answerQuiz(opt) {
   qz.locked = true
   qz.selected = opt.word
   const ok = opt.word === qz.items[qz.idx].target.word
+  const target = qz.items[qz.idx].target
   recordStat('english', ok)
+  recordVocabReview(target.word, ok)
   if (ok) {
     qz.correct++
     playCorrectSound()
   } else {
+    qz.wrongAddedCount = (qz.wrongAddedCount || 0) + 1
     playWrongSound()
     const item = qz.items[qz.idx]
-    const target = item.target
     addWrongQuestion({
       type: '英语单词',
       subject: 'english',

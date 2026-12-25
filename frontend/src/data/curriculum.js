@@ -32,15 +32,15 @@ export const GRADE_OPTIONS = [
     title: '二年级 · 上册',
     desc: '统编语文 250 写字生字(8单元) · 人教英语 2A 词汇 · 6 首古诗 · 新教材表内乘除法',
   },
-  { id: 'g2_s2', title: '二年级 · 下册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g3_s1', title: '三年级 · 上册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g3_s2', title: '三年级 · 下册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g4_s1', title: '四年级 · 上册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g4_s2', title: '四年级 · 下册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g5_s1', title: '五年级 · 上册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g5_s2', title: '五年级 · 下册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g6_s1', title: '六年级 · 上册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
-  { id: 'g6_s2', title: '六年级 · 下册', desc: '数学闯关（教材同步）· 语文英语按题库录入进度开放' },
+  { id: 'g2_s2', title: '二年级 · 下册', desc: '统编语文 244 写字生字(8单元) · 人教英语 2B 48 词 · 7 首古诗 · 数学互动卷' },
+  { id: 'g3_s1', title: '三年级 · 上册', desc: '统编语文 241 写字生字(8单元) · 人教 PEP 3A 60 词 · 12 首古诗 · 数学互动卷' },
+  { id: 'g3_s2', title: '三年级 · 下册', desc: '统编语文 246 写字生字(8单元) · 人教 PEP 3B 60 词 · 15 首古诗 · 数学互动卷' },
+  { id: 'g4_s1', title: '四年级 · 上册', desc: '统编语文 256 写字生字(8单元) · 人教 PEP 4A 66 词 · 13 首古诗 · 数学互动卷' },
+  { id: 'g4_s2', title: '四年级 · 下册', desc: '统编语文 253 写字生字(8单元) · 人教 PEP 4B 66 词 · 18 首古诗 · 数学互动卷' },
+  { id: 'g5_s1', title: '五年级 · 上册', desc: '统编语文 219 写字生字(8单元) · 人教 PEP 5A 72 词 · 12 首古诗 · 数学互动卷' },
+  { id: 'g5_s2', title: '五年级 · 下册', desc: '统编语文 192 写字生字(8单元) · 人教 PEP 5B 72 词 · 13 首古诗 · 数学互动卷' },
+  { id: 'g6_s1', title: '六年级 · 上册', desc: '统编语文 184 写字生字(8单元) · 人教 PEP 6A 72 词 · 9 首古诗 · 数学互动卷' },
+  { id: 'g6_s2', title: '六年级 · 下册', desc: '统编语文 128 写字生字(6单元) · 人教 PEP 6B 56 词 · 9 首古诗 · 数学互动卷' },
 ]
 
 /** 无内置/远程题库的新学期使用空题库，避免错误回退到一年级上册素材 */
@@ -81,6 +81,15 @@ const builtinTermLoaders = {
   g1_s1: () => import('./terms/g1_s1.js').then((m) => m.G1_S1_DATA),
   g1_s2: () => import('./terms/g1_s2.js').then((m) => m.G1_S2_DATA),
   g2_s1: () => import('./terms/g2_s1.js').then((m) => m.G2_S1_DATA),
+  g2_s2: () => import('./terms/g2_s2.js').then((m) => m.G2_S2_DATA),
+  g3_s1: () => import('./terms/g3_s1.js').then((m) => m.G3_S1_DATA),
+  g3_s2: () => import('./terms/g3_s2.js').then((m) => m.G3_S2_DATA),
+  g4_s1: () => import('./terms/g4_s1.js').then((m) => m.G4_S1_DATA),
+  g4_s2: () => import('./terms/g4_s2.js').then((m) => m.G4_S2_DATA),
+  g5_s1: () => import('./terms/g5_s1.js').then((m) => m.G5_S1_DATA),
+  g5_s2: () => import('./terms/g5_s2.js').then((m) => m.G5_S2_DATA),
+  g6_s1: () => import('./terms/g6_s1.js').then((m) => m.G6_S1_DATA),
+  g6_s2: () => import('./terms/g6_s2.js').then((m) => m.G6_S2_DATA),
 }
 
 /** 按学段异步加载内置题库（带内存缓存，便于后续扩展至高年级按需分包） */

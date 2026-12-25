@@ -18,7 +18,7 @@
       <!-- 类型切换与参数（打印时隐藏） -->
       <div class="no-print px-5 py-3 border-b border-stone-100 flex flex-wrap items-center gap-2 text-xs">
         <button
-          v-for="tab in tabs"
+          v-for="tab in visibleTabs"
           :key="tab.id"
           type="button"
           class="px-3 py-1.5 rounded-xl font-extrabold border transition"
@@ -36,6 +36,59 @@
             <input v-model="showPinyinGrid" type="checkbox" class="accent-amber-500" />
             带拼音格
           </label>
+        </template>
+
+        <template v-else-if="kind === 'dictation_words'">
+          <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
+            <select v-model="cnWordSource" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option value="unit">当前单元词语</option>
+              <option value="all">本学期全部词语</option>
+              <option value="wrong">语文错词本</option>
+            </select>
+            <select v-if="cnWordSource === 'unit'" v-model="selectedUnitIdx" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option v-for="(u, i) in chineseUnits" :key="u.id || i" :value="i">{{ u.title || `第 ${i + 1} 单元` }}</option>
+            </select>
+            <select v-model.number="cnWordCount" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option :value="12">12 词</option>
+              <option :value="16">16 词</option>
+              <option :value="20">20 词</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
+              <input v-model="showDictPinyin" type="checkbox" class="accent-amber-500" />
+              显示拼音提示
+            </label>
+            <button type="button" class="px-3 py-1 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+              🔄 换一组词
+            </button>
+          </div>
+        </template>
+
+        <template v-else-if="kind === 'english_dictation'">
+          <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
+            <select v-model="enWordSource" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option value="term">当前学期教材词</option>
+              <option value="bookmarked">⭐ 英语生词本</option>
+              <option value="due">⏰ 今日待复习词</option>
+              <option value="bank">图卡词库随机抽测</option>
+            </select>
+            <select v-model="enMode" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option value="cn2en">看中文写英文</option>
+              <option value="en2cn">看英文写中文</option>
+              <option value="mixed">中英混合</option>
+            </select>
+            <select v-model.number="enWordCount" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option :value="15">15 词</option>
+              <option :value="20">20 词</option>
+              <option :value="30">30 词</option>
+            </select>
+            <label v-if="enMode !== 'cn2en'" class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
+              <input v-model="showEnIpa" type="checkbox" class="accent-amber-500" />
+              显示音标
+            </label>
+            <button type="button" class="px-3 py-1 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+              🔄 换一组词
+            </button>
+          </div>
         </template>
 
         <template v-else-if="kind === 'calc'">
@@ -85,7 +138,85 @@
             </div>
           </div>
 
-          <!-- 2. 到期错题重练卷 -->
+          <!-- 2. 语文看拼音写词语 -->
+          <div v-else-if="kind === 'dictation_words'" class="space-y-4">
+            <div v-if="cnDictWords.length" class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-5">
+              <div
+                v-for="(item, idx) in cnDictWords"
+                :key="`${item.word}-${idx}`"
+                class="flex items-end gap-2 break-inside-avoid"
+              >
+                <span class="text-xs font-mono text-stone-400 pb-3 w-5 shrink-0">{{ idx + 1 }}.</span>
+                <div class="flex gap-1 flex-wrap">
+                  <div v-for="(ch, ci) in item.chars" :key="ci" class="flex flex-col items-center">
+                    <div class="w-11 h-5 border border-stone-400 border-b-0 text-[11px] font-bold text-stone-700 flex items-center justify-center leading-none">
+                      {{ showDictPinyin ? item.pinyins[ci] : '' }}
+                    </div>
+                    <div class="w-11 h-11 border-2 border-stone-600 tianzige"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="text-sm text-stone-500 py-8 text-center space-y-2">
+              <div>当前来源暂无可用词语。</div>
+              <button v-if="cnWordSource !== 'all'" type="button" class="no-print px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold" @click="cnWordSource = 'all'">
+                切换为本学期全部词语
+              </button>
+            </div>
+            <div v-if="cnDictWords.length" class="pt-4 mt-4 border-t border-dashed border-stone-400 text-xs text-stone-600">
+              <div class="font-bold mb-1">家长批改参考答案（可沿虚线折起）：</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 print:grid-cols-4 gap-1.5">
+                <span v-for="(item, idx) in cnDictWords" :key="'dw-' + idx"><b>{{ idx + 1 }}.</b> {{ item.word }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. 英语单词默写单 -->
+          <div v-else-if="kind === 'english_dictation'" class="space-y-4">
+            <div v-if="enDictWords.length" class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-4">
+              <div
+                v-for="(item, idx) in enDictWords"
+                :key="`${item.word}-${idx}`"
+                class="flex flex-col gap-1 break-inside-avoid"
+              >
+                <div class="flex items-baseline gap-1.5 text-sm font-bold text-stone-800">
+                  <span class="text-xs font-mono text-stone-400 w-5 shrink-0">{{ idx + 1 }}.</span>
+                  <template v-if="item.dir === 'cn2en'">
+                    <span>{{ item.cn }}</span>
+                  </template>
+                  <template v-else>
+                    <span class="tracking-wide">{{ item.word }}</span>
+                    <span v-if="showEnIpa && item.ipa" class="text-[11px] font-mono text-stone-400">{{ item.ipa }}</span>
+                  </template>
+                </div>
+                <div v-if="item.dir === 'cn2en'" class="ml-6 en-lines h-7"></div>
+                <div v-else class="ml-6 border-b border-stone-400 h-6"></div>
+              </div>
+            </div>
+            <div v-else class="text-sm text-stone-500 py-8 text-center space-y-2">
+              <div>当前词源暂无可默写单词。</div>
+              <button
+                v-if="enWordSource !== 'term'"
+                type="button"
+                class="no-print px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold"
+                @click="enWordSource = 'term'"
+              >
+                切换至当前学期教材词
+              </button>
+            </div>
+            <div v-if="enDictWords.length" class="pt-6 mt-6 border-t-2 border-dashed border-stone-400 break-before-page">
+              <div class="text-xs font-extrabold text-stone-700 mb-2">✂️ 参考答案（家长可沿虚线折起/撕下批改）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-1.5 text-xs text-stone-700">
+                <div v-for="(item, idx) in enDictWords" :key="'ea-' + idx">
+                  <b>{{ idx + 1 }}.</b> {{ item.word }}
+                  <span v-if="item.ipa" class="font-mono text-stone-400 ml-1">{{ item.ipa }}</span>
+                  <span class="ml-1.5 text-stone-600">{{ item.cn }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 到期错题重练卷 -->
           <div v-else-if="kind === 'wrong'" class="space-y-4">
             <div v-if="wrongItems.length" class="space-y-3">
               <div
@@ -114,7 +245,7 @@
             </div>
           </div>
 
-          <!-- 3. 50 题口算速算纸 -->
+          <!-- 5. 50 题口算速算纸 -->
           <div v-else-if="kind === 'calc'" class="space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-sm font-bold text-stone-800">
               <div v-for="(item, i) in calcQuestions" :key="i" class="flex items-center justify-between border-b border-dotted border-stone-300 pb-1">
@@ -129,6 +260,80 @@
               </div>
             </div>
           </div>
+
+          <!-- 6. 薄弱项专属巩固卷（家长端诊断一键生成） -->
+          <div v-else-if="kind === 'consolidation'" class="space-y-6">
+            <template v-if="activePack && activePack.totalCount > 0">
+              <div v-if="activePack.mathQuestions?.length" class="space-y-2.5">
+                <h4 class="text-sm font-extrabold text-sky-900 border-l-4 border-sky-500 pl-2">一、数学错题重练</h4>
+                <div
+                  v-for="(q, i) in activePack.mathQuestions"
+                  :key="q.id || i"
+                  class="border border-stone-300 rounded-xl p-2.5 flex items-center justify-between gap-4 break-inside-avoid"
+                >
+                  <div class="text-sm font-bold text-stone-800">
+                    <span class="text-stone-400 mr-1">{{ i + 1 }}.</span>{{ q.prompt || q.q }}
+                  </div>
+                  <div class="w-28 border-b border-stone-500 h-5 shrink-0"></div>
+                </div>
+              </div>
+
+              <div v-if="consolidationCnItems.length" class="space-y-2.5">
+                <h4 class="text-sm font-extrabold text-amber-900 border-l-4 border-amber-500 pl-2">二、语文易错词看拼音写词语</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-4">
+                  <div v-for="(item, i) in consolidationCnItems" :key="item.word + i" class="flex items-end gap-2 break-inside-avoid">
+                    <span class="text-xs font-mono text-stone-400 pb-3 w-5 shrink-0">{{ i + 1 }}.</span>
+                    <div class="flex gap-1 flex-wrap">
+                      <div v-for="(ch, ci) in item.chars" :key="ci" class="flex flex-col items-center">
+                        <div class="w-10 h-4 border border-stone-400 border-b-0 text-[10px] font-bold text-stone-700 flex items-center justify-center">
+                          {{ item.pinyins[ci] }}
+                        </div>
+                        <div class="w-10 h-10 border-2 border-stone-600 tianzige"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div v-if="consolidationEnItems.length" class="space-y-2.5">
+                <h4 class="text-sm font-extrabold text-violet-900 border-l-4 border-violet-500 pl-2">三、英语高频错词默写</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-3">
+                  <div v-for="(item, i) in consolidationEnItems" :key="item.word + i" class="space-y-1 break-inside-avoid">
+                    <div class="text-sm font-bold text-stone-800">
+                      <span class="text-xs text-stone-400 mr-1">{{ i + 1 }}.</span>
+                      {{ item.cn || item.word }}
+                    </div>
+                    <div class="ml-5 en-lines h-7"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-6 mt-6 border-t-2 border-dashed border-stone-400 break-before-page space-y-3">
+                <div class="text-xs font-extrabold text-stone-700">✂️ 巩固卷参考答案（家长可沿虚线撕下批改）</div>
+                <div v-if="activePack.mathQuestions?.length" class="text-xs text-stone-700 space-y-1">
+                  <div class="font-bold text-sky-900">一、数学答案</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <span v-for="(q, i) in activePack.mathQuestions" :key="'cm-' + i"><b>{{ i + 1 }}.</b> {{ q.answer || q.a }}</span>
+                  </div>
+                </div>
+                <div v-if="consolidationCnItems.length" class="text-xs text-stone-700 space-y-1">
+                  <div class="font-bold text-amber-900">二、语文答案</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <span v-for="(item, i) in consolidationCnItems" :key="'cc-' + i"><b>{{ i + 1 }}.</b> {{ item.word }}</span>
+                  </div>
+                </div>
+                <div v-if="consolidationEnItems.length" class="text-xs text-stone-700 space-y-1">
+                  <div class="font-bold text-violet-900">三、英语答案</div>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                    <span v-for="(item, i) in consolidationEnItems" :key="'ce-' + i"><b>{{ i + 1 }}.</b> {{ item.word }} {{ item.cn }}</span>
+                  </div>
+                </div>
+              </div>
+            </template>
+            <div v-else class="text-sm text-emerald-700 py-8 text-center font-bold">
+              暂无待巩固的薄弱项，继续保持哦！
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -136,27 +341,84 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { pinyin } from 'pinyin-pro'
 import { store, curriculum, gradeLabel, todayStr } from '../store/app.js'
+import { normalizeVocabKey, normalizeVocabRecord, isVocabDue } from '../utils/vocabSrs.js'
 import { hashSeed, mulberry32, randInt } from '../../../shared/date-rng.mjs'
 
-defineProps({
+const props = defineProps({
   open: { type: Boolean, default: false },
+  preset: { type: Object, default: null },
 })
 const emit = defineEmits(['close'])
 
-const tabs = [
-  { id: 'hanzi', label: '✍️ 田字格听写纸' },
+const baseTabs = [
+  { id: 'hanzi', label: '✍️ 田字格单字纸' },
+  { id: 'dictation_words', label: '📝 看拼音写词语' },
+  { id: 'english_dictation', label: '🔤 英语默写单' },
   { id: 'wrong', label: '👾 错题重练卷' },
   { id: 'calc', label: '🔢 口算 50 题' },
 ]
 
 const kind = ref('hanzi')
+const activePack = ref(null)
 const today = computed(() => todayStr())
 const selectedUnitIdx = ref(0)
 const showPinyinGrid = ref(true)
+const cnWordSource = ref('unit')
+const cnWordCount = ref(16)
+const showDictPinyin = ref(true)
+const enWordSource = ref('term')
+const enMode = ref('cn2en')
+const enWordCount = ref(20)
+const showEnIpa = ref(true)
 const calcRange = ref(20)
 const seed = ref(Math.floor(Math.random() * 9000) + 1000)
+const bankWords = ref([])
+
+const visibleTabs = computed(() =>
+  activePack.value?.totalCount > 0
+    ? [...baseTabs, { id: 'consolidation', label: '🎯 薄弱项巩固卷' }]
+    : baseTabs,
+)
+
+function buildPinyinItem(word) {
+  const chars = Array.from(String(word || '').trim())
+  const pinyins = chars.length ? pinyin(chars.join(''), { type: 'array', toneType: 'symbol' }) : []
+  return { word: chars.join(''), chars, pinyins }
+}
+
+async function ensureBankWordsLoaded() {
+  if (bankWords.value.length) return
+  try {
+    const mod = await import('../data/englishBank/index.js')
+    bankWords.value = mod.ENGLISH_VOCAB_BANK || []
+  } catch {
+    bankWords.value = []
+  }
+}
+
+watch(
+  () => [props.open, props.preset],
+  ([open, preset]) => {
+    if (!open) {
+      activePack.value = null
+      if (kind.value === 'consolidation') kind.value = 'hanzi'
+      return
+    }
+    if (preset?.kind === 'consolidation' && preset?.pack) {
+      activePack.value = preset.pack
+      kind.value = 'consolidation'
+      ensureBankWordsLoaded()
+    }
+  },
+  { immediate: true },
+)
+
+watch(enWordSource, (src) => {
+  if (src === 'bank' || src === 'bookmarked' || src === 'due') ensureBankWordsLoaded()
+})
 
 const chineseUnits = computed(() => curriculum.value?.chineseUnits || [])
 const hanziChars = computed(() => {
@@ -164,6 +426,99 @@ const hanziChars = computed(() => {
   if (!unit) return []
   return (unit.lessons || []).flatMap((l) => l.chars || []).slice(0, 40)
 })
+
+function seededPick(list, count, tag) {
+  const rnd = mulberry32(hashSeed(`${tag}-${seed.value}`))
+  const arr = [...list]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(rnd() * (i + 1))
+    ;[arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr.slice(0, count)
+}
+
+const cnDictWords = computed(() => {
+  let pool = []
+  if (cnWordSource.value === 'unit') {
+    const unit = chineseUnits.value[selectedUnitIdx.value]
+    pool = (unit?.lessons || []).flatMap((l) => l.words || [])
+    if (!pool.length) pool = unit?.words || []
+    if (!pool.length) pool = chineseUnits.value.flatMap((u) => (u.lessons || []).flatMap((l) => l.words || []))
+  } else if (cnWordSource.value === 'wrong') {
+    pool = (store.profile?.wrongDictationWords || [])
+      .map((item) => (typeof item === 'string' ? item : item?.word || ''))
+      .filter(Boolean)
+  } else {
+    pool = chineseUnits.value.flatMap((u) => (u.lessons || []).flatMap((l) => l.words || []))
+    if (!pool.length) pool = curriculum.value?.words || []
+  }
+  const uniq = [...new Set(pool.map((w) => String(w || '').trim()).filter(Boolean))]
+  return seededPick(uniq, cnWordCount.value, `cn-dict-${cnWordSource.value}-${selectedUnitIdx.value}`).map(buildPinyinItem)
+})
+
+const enDictLookup = computed(() => {
+  const map = new Map()
+  for (const w of bankWords.value) {
+    const k = normalizeVocabKey(w.word)
+    if (k && !map.has(k)) map.set(k, { word: w.word, cn: w.cn || '', ipa: w.ipa || '' })
+  }
+  for (const u of curriculum.value?.englishUnits || []) {
+    for (const w of u.words || []) {
+      const k = normalizeVocabKey(w.word)
+      if (k && !map.has(k)) map.set(k, { word: w.word, cn: w.cn || '', ipa: w.ipa || '' })
+    }
+  }
+  return map
+})
+
+const enDictWords = computed(() => {
+  const mastery = store.profile?.vocabMastery || {}
+  let pool = []
+  if (enWordSource.value === 'term') {
+    pool = (curriculum.value?.englishUnits || []).flatMap((u) => u.words || [])
+    if (!pool.length) pool = curriculum.value?.english || []
+  } else if (enWordSource.value === 'bookmarked') {
+    for (const [key, raw] of Object.entries(mastery)) {
+      const rec = normalizeVocabRecord(raw)
+      if (!rec?.bookmarked) continue
+      pool.push(enDictLookup.value.get(key) || { word: key, cn: '', ipa: '' })
+    }
+  } else if (enWordSource.value === 'due') {
+    for (const [key, raw] of Object.entries(mastery)) {
+      if (!isVocabDue(raw, today.value)) continue
+      pool.push(enDictLookup.value.get(key) || { word: key, cn: '', ipa: '' })
+    }
+  } else {
+    pool = bankWords.value
+  }
+  const seen = new Set()
+  const deduped = []
+  for (const w of pool) {
+    const k = normalizeVocabKey(w?.word)
+    if (!k || seen.has(k)) continue
+    seen.add(k)
+    deduped.push({ word: String(w.word).trim(), cn: String(w.cn || '').trim(), ipa: String(w.ipa || '').trim() })
+  }
+  return seededPick(deduped, enWordCount.value, `en-dict-${enWordSource.value}-${enMode.value}`).map((w, idx) => ({
+    ...w,
+    dir: enMode.value === 'mixed' ? (idx % 2 === 0 ? 'cn2en' : 'en2cn') : enMode.value,
+  }))
+})
+
+const consolidationCnItems = computed(() =>
+  (activePack.value?.chineseWords || []).map(buildPinyinItem),
+)
+
+const consolidationEnItems = computed(() =>
+  (activePack.value?.englishWords || []).map((item) => {
+    const info = enDictLookup.value.get(normalizeVocabKey(item.word))
+    return {
+      word: item.word,
+      cn: item.cn || info?.cn || '',
+      ipa: info?.ipa || '',
+    }
+  }),
+)
 
 const wrongItems = computed(() => {
   const list = store.profile?.wrongQuestions || []
@@ -194,6 +549,9 @@ const sheetTitle = computed(() => {
     const u = chineseUnits.value[selectedUnitIdx.value]
     return `听写练习纸 · ${u?.title || '本单元'}`
   }
+  if (kind.value === 'dictation_words') return '语文看拼音写词语听写单'
+  if (kind.value === 'english_dictation') return '英语单词默写单'
+  if (kind.value === 'consolidation') return '本周薄弱项专属巩固卷'
   if (kind.value === 'wrong') return '本周到期错题重练卷'
   return `${calcRange.value} 以内口算速算 50 题`
 })
@@ -206,3 +564,25 @@ function doPrint() {
   window.print()
 }
 </script>
+
+<style scoped>
+.en-lines {
+  background-image: linear-gradient(
+    to bottom,
+    #cbd5e1 0,
+    #cbd5e1 1px,
+    transparent 1px,
+    transparent 33%,
+    #e2e8f0 33%,
+    #e2e8f0 calc(33% + 1px),
+    transparent calc(33% + 1px),
+    transparent 66%,
+    #94a3b8 66%,
+    #94a3b8 calc(66% + 1px),
+    transparent calc(66% + 1px),
+    transparent calc(100% - 1px),
+    #cbd5e1 calc(100% - 1px),
+    #cbd5e1 100%
+  );
+}
+</style>

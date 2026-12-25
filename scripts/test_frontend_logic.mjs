@@ -402,6 +402,95 @@ test('英语教材与自定义词库聚合层：mergeVocabWithCurriculum 标注�
   assert.equal(normalizeEnglishAudioKey(' New Year '), 'en_new year')
 })
 
+test('2下–6下内置学段懒加载与语文趣味拓展多音字/形近字', async () => {
+  const { loadBuiltinTerm } = await import('../frontend/src/data/curriculum.js')
+  for (const tid of ['g2_s2', 'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2', 'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2']) {
+    const data = await loadBuiltinTerm(tid)
+    assert.ok(data && data.chineseUnits.length >= 6, `${tid} 语文单元数不足`)
+    assert.ok(data.englishUnits.length >= 4, `${tid} 英语单元数不足`)
+    assert.ok(data.hanzi.length >= 120, `${tid} 写字表字数不足`)
+  }
+  const { CHINESE_FUN_BANK } = await import('../frontend/src/data/chineseFunBank.js')
+  assert.ok(CHINESE_FUN_BANK.length >= 650, `chineseFunBank 题量应 >= 650，实际 ${CHINESE_FUN_BANK.length}`)
+  assert.ok(CHINESE_FUN_BANK.filter((q) => q.cat === 'polyphone').length >= 80, '多音字题数应 >= 80')
+  assert.ok(CHINESE_FUN_BANK.filter((q) => q.cat === 'similar_char').length >= 80, '形近字题数应 >= 80')
+})
+
+test('英语生词本 SRS 引擎与旧版 Profile 兼容性', async () => {
+  const { applyVocabReview, isVocabDue, getVocabSrsSummary, addDays } = await import('../frontend/src/utils/vocabSrs.js')
+  const today = '2026-12-25'
+  const r1 = applyVocabReview(null, true, today)
+  assert.equal(r1.stage, 1)
+  assert.equal(r1.nextReview, addDays(today, 1))
+  let cur = r1
+  for (let i = 0; i < 10; i++) cur = applyVocabReview(cur, true, today)
+  assert.equal(cur.stage, 5)
+  assert.equal(cur.nextReview, addDays(today, 30))
+  assert.equal(isVocabDue(cur, today), false)
+
+  const dropped = applyVocabReview({ stage: 3, bookmarked: false, right: 3, wrong: 0, lastReview: '2026-12-20', nextReview: today }, false, today)
+  assert.equal(dropped.stage, 1)
+  assert.equal(dropped.bookmarked, true)
+  assert.equal(dropped.nextReview, today)
+
+  assert.equal(isVocabDue({ stage: 1, right: 1, wrong: 0, lastReview: '2026-12-20', nextReview: '2026-12-24' }, today), true)
+  assert.equal(isVocabDue({ stage: 1, right: 1, wrong: 0, lastReview: '2026-12-20', nextReview: today }, today), true)
+  assert.equal(isVocabDue({ stage: 1, right: 1, wrong: 0, lastReview: '2026-12-20', nextReview: '2026-12-26' }, today), false)
+
+  const summary = getVocabSrsSummary([{ word: 'apple' }, { word: 'banana' }, { word: 'cat' }], { apple: cur, banana: dropped }, today)
+  assert.equal(summary.total, 3)
+  assert.equal(summary.mastered, 1)
+  assert.equal(summary.dueCount, 1)
+  assert.equal(summary.bookmarkedCount, 1)
+
+  const { normalizeProfile, createEmptyProfile } = await import('../frontend/src/store/state.js')
+  const legacy = { nickname: '乐乐', stars: 33 }
+  const migrated = normalizeProfile(createEmptyProfile('u1'), legacy)
+  assert.deepEqual(migrated.vocabMastery, {})
+  assert.equal(migrated.stars, 33)
+})
+
+test('家长端薄弱点诊断引擎 buildLearningDiagnosis', async () => {
+  const { buildLearningDiagnosis } = await import('../frontend/src/utils/learningDiagnosis.js')
+  const empty = buildLearningDiagnosis({}, '2026-12-25')
+  assert.deepEqual(empty.weakItems, [])
+  assert.equal(empty.consolidationPack.totalCount, 0)
+
+  const profile = {
+    historyDates: ['2026-12-25', '2026-12-24', '2026-12-18'],
+    dailyRecords: {
+      '2026-12-25': { math: { correct_count: 8, wrong_count: 2 } },
+      '2026-12-19': { math: { correct_count: 4, wrong_count: 1 } },
+      '2026-12-18': { math: { correct_count: 5, wrong_count: 0 } },
+    },
+    mathPaperMastery: {
+      'g1_s1::u3': { bestPct: 55, attempts: 2 },
+    },
+    wrongDictationWords: ['春天', '秋风'],
+    vocabMastery: {
+      apple: { stage: 1, bookmarked: true, right: 0, wrong: 2, lastReview: '2026-12-25', nextReview: '2026-12-25' },
+    },
+    wrongQuestions: [
+      { id: 1, subject: 'math', type: '退位减法', prompt: '12-5=?', answer: '7', review: { mastered: false } },
+      { id: 2, subject: 'math', type: '退位减法', prompt: '13-6=?', answer: '7', review: { mastered: false } },
+      { id: 3, subject: 'english', type: '英语单词', prompt: '"banana" 的意思是？', answer: '🍌 香蕉', review: { mastered: false } },
+      { id: 4, subject: 'english', type: '英语单词', prompt: '"grape" 的意思是？', answer: '🍇 葡萄', review: { mastered: false } },
+    ],
+  }
+  const rep = buildLearningDiagnosis(profile, '2026-12-25')
+  assert.equal(rep.weeklyTrend.thisWeekDays, 2)
+  assert.equal(rep.weeklyTrend.lastWeekDays, 1)
+  assert.equal(rep.weeklyTrend.thisWeekDone, 15)
+  assert.equal(rep.weeklyTrend.lastWeekDone, 5)
+  assert.equal(rep.weeklyTrend.deltaDone, 10)
+  assert.ok(rep.weakItems.length >= 3)
+  assert.equal(rep.weakItems[0].severity, 'high')
+  assert.equal(rep.consolidationPack.mathQuestions.length, 2)
+  assert.equal(rep.consolidationPack.chineseWords.length, 2)
+  assert.equal(rep.consolidationPack.englishWords.length, 3)
+  assert.equal(rep.consolidationPack.totalCount, 7)
+})
+
 test('P0/P1 回归：toWrongQuestionEntry、pet 跨多阶不漏中间阶段、daily 无泄题与变式', async () => {
   const { generatePaper, toWrongQuestionEntry } = await import('../frontend/src/utils/mathPaper.js')
   const { normalizePetState, applyExpGain } = await import('../frontend/src/utils/petEngine.js')

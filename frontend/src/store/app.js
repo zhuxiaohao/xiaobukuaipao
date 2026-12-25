@@ -18,6 +18,7 @@ export {
   isCloudMode,
   curriculum,
   getActiveCurriculum,
+  ensureTermLoaded,
 } from './state.js'
 
 export {
@@ -60,6 +61,9 @@ export {
   toggleExploreFavorite,
   recordMathPaperResult,
   addWrongQuestion,
+  toggleVocabBookmark,
+  toggleVocabKnown,
+  recordVocabReview,
 } from './learning.js'
 
 export {

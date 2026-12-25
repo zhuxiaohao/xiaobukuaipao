@@ -282,9 +282,16 @@ test('流水线：新增 g2_s2 后周专题副标题含「二年级·下册」�
     const createRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ id: 'g2_s2', label: '二年级·下册', grade: 2, semester: 2 }),
+      body: JSON.stringify({ id: 'g7_s1', label: '七年级·上册', grade: 7, semester: 1 }),
     })
     assert.equal(createRes.status, 201)
+
+    const dupRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ id: 'g2_s2', label: '二年级·下册', grade: 2, semester: 2 }),
+    })
+    assert.equal(dupRes.status, 409)
 
     const putRes = await fetch(`${ctx.baseUrl}/manage-api/admin/terms/g2_s2`, {
       method: 'PUT',

@@ -21,8 +21,28 @@ const ROOT = path.resolve(__dirname, '..')
 const cur = JSON.parse(readFileSync(path.join(ROOT, 'backend/data/curriculum.json'), 'utf8'))
 const seed = JSON.parse(readFileSync(path.join(ROOT, 'backend/data/seed.json'), 'utf8'))
 
+const ALL_TERMS = [
+  'g1_s1', 'g1_s2', 'g2_s1', 'g2_s2',
+  'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2',
+  'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2',
+]
 const curTermIds = Object.keys(cur.terms || {})
-assert.ok(curTermIds.length >= 3, 'curriculum.json 至少应包含 3 个学段')
+assert.ok(curTermIds.length >= 12, `curriculum.json 至少应包含 12 个学段，实际 ${curTermIds.length}`)
+for (const tid of ALL_TERMS) {
+  assert.ok(cur.terms?.[tid], `curriculum.json 缺少学段 ${tid}`)
+  const cnUnits = cur.terms[tid].chineseUnits || []
+  const enUnits = cur.terms[tid].englishUnits || []
+  assert.ok(cnUnits.length > 0, `学段 ${tid} 缺少语文单元`)
+  assert.ok(enUnits.length > 0, `学段 ${tid} 缺少英语单元`)
+  const lessonTitles = new Set()
+  for (const u of cnUnits) {
+    for (const l of u.lessons || []) {
+      assert.ok(Array.isArray(l.chars) && l.chars.length > 0, `学段 ${tid} 存在空生字课文: ${u.title}/${l.title}`)
+      assert.ok(!lessonTitles.has(l.title), `学段 ${tid} 课文标题重复: ${l.title}`)
+      lessonTitles.add(l.title)
+    }
+  }
+}
 
 for (const id of curTermIds) {
   const term = cur.terms[id]
@@ -68,18 +88,32 @@ for (const id of curTermIds) {
 
 console.log('✅ check_data.mjs 全部通过')
 
-// 校验扩充题库（语文趣味拓展 + 英语日常情景对话）
+// 校验扩充题库（语文趣味拓展 + 英语日常情景对话 + 系统自然拼读）
 const { CHINESE_FUN_BANK } = await import('../frontend/src/data/chineseFunBank.js')
-assert.ok(CHINESE_FUN_BANK.length >= 350, `语文趣味拓展题量应 >= 350，实际 ${CHINESE_FUN_BANK.length}`)
+assert.ok(CHINESE_FUN_BANK.length >= 650, `语文趣味拓展题量应 >= 650，实际 ${CHINESE_FUN_BANK.length}`)
+const requiredFunCats = ['antonym', 'synonym', 'measure', 'idiom', 'riddle', 'polyphone', 'similar_char']
 const seenFunIds = new Set()
+const seenFunCats = new Set()
 for (const q of CHINESE_FUN_BANK) {
   assert.ok(q.id && !seenFunIds.has(q.id), `重复或缺失题目 ID: ${q.id}`)
   seenFunIds.add(q.id)
+  seenFunCats.add(q.cat)
   assert.ok(Array.isArray(q.options) && q.options.length === 4, `选项数不为 4: ${q.id}`)
   assert.equal(new Set(q.options).size, 4, `选项存在重复: ${q.id}`)
   assert.ok(q.options.includes(q.answer), `答案不在选项中: ${q.id}`)
 }
-console.log(`✅ [check:data] chineseFunBank: ${CHINESE_FUN_BANK.length} 题校验通过`)
+for (const c of requiredFunCats) {
+  assert.ok(seenFunCats.has(c), `语文趣味拓展缺少题型: ${c}`)
+}
+console.log(`✅ [check:data] chineseFunBank: ${CHINESE_FUN_BANK.length} 题 / ${requiredFunCats.length} 题型校验通过`)
+
+const { PHONICS_BANK } = await import('../frontend/src/data/phonicsBank.js')
+assert.ok(PHONICS_BANK.length >= 120, `自然拼读词库应 >= 120，实际 ${PHONICS_BANK.length}`)
+for (const p of PHONICS_BANK) {
+  assert.ok(p.stage && p.word && Array.isArray(p.letters) && p.letters.length >= 2, `自然拼读词条非法: ${JSON.stringify(p)}`)
+  assert.equal(p.letters.join('').toLowerCase(), p.word.toLowerCase(), `自然拼读拼写不一致: ${p.word}`)
+}
+console.log(`✅ [check:data] phonicsBank: ${PHONICS_BANK.length} 词校验通过`)
 
 const { DIALOG_SCENES, DIALOG_SENTENCES, DIALOG_PAIRS } = await import('../frontend/src/data/englishDialogBank.js')
 assert.ok(DIALOG_SCENES.length >= 12, `英语情景场景应 >= 12，实际 ${DIALOG_SCENES.length}`)

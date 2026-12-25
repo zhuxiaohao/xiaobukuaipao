@@ -128,6 +128,87 @@
         </div>
       </div>
 
+      <!-- 1.2 薄弱点诊断与一键巩固 -->
+      <div class="bg-white border-2 border-amber-200 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="font-extrabold text-amber-900">🩺 薄弱点诊断与一键巩固</h4>
+          <button
+            type="button"
+            class="no-print btn-bounce min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-extrabold transition"
+            :class="diagnosis.consolidationPack.totalCount > 0 ? 'bg-amber-500 text-white shadow-xs' : 'bg-stone-100 text-stone-400 cursor-not-allowed'"
+            :disabled="!diagnosis.consolidationPack.totalCount"
+            @click="openConsolidationPrint"
+          >
+            🖨️ 一键生成本周薄弱项巩固卷
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3">
+            <div class="font-bold text-sky-600">本周学习天数</div>
+            <div class="text-xl font-extrabold text-sky-900 mt-0.5">
+              {{ diagnosis.weeklyTrend.thisWeekDays }} 天
+              <span class="text-[11px] font-bold ml-1" :class="trendDayDelta >= 0 ? 'text-emerald-600' : 'text-rose-500'">
+                vs 上周 {{ trendDayDelta >= 0 ? '+' : '' }}{{ trendDayDelta }} 天
+              </span>
+            </div>
+          </div>
+          <div class="bg-violet-50 border border-violet-100 rounded-2xl p-3">
+            <div class="font-bold text-violet-600">本周练习题量</div>
+            <div class="text-xl font-extrabold text-violet-900 mt-0.5">
+              {{ diagnosis.weeklyTrend.thisWeekDone }} 题
+              <span class="text-[11px] font-bold ml-1" :class="diagnosis.weeklyTrend.deltaDone >= 0 ? 'text-emerald-600' : 'text-rose-500'">
+                {{ diagnosis.weeklyTrend.deltaDone >= 0 ? '+' : '' }}{{ diagnosis.weeklyTrend.deltaDone }} 题
+              </span>
+            </div>
+          </div>
+          <div class="rounded-2xl p-3 border" :class="diagnosis.weakItems.length ? 'bg-rose-50 border-rose-100' : 'bg-emerald-50 border-emerald-100'">
+            <div class="font-bold" :class="diagnosis.weakItems.length ? 'text-rose-600' : 'text-emerald-600'">待巩固薄弱项</div>
+            <div class="text-xl font-extrabold mt-0.5" :class="diagnosis.weakItems.length ? 'text-rose-800' : 'text-emerald-800'">
+              {{ diagnosis.weakItems.length }} 项
+              <span class="text-[11px] font-bold ml-1">
+                巩固卷素材 {{ diagnosis.consolidationPack.totalCount }} 题
+              </span>
+            </div>
+          </div>
+        </div>
+        <div v-if="displayedWeakItems.length" class="space-y-2">
+          <div
+            v-for="item in displayedWeakItems"
+            :key="item.id"
+            class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border p-3"
+            :class="weakItemCardClass(item.subject)"
+          >
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" :class="item.severity === 'high' ? 'bg-rose-500 text-white' : 'bg-amber-100 text-amber-800'">
+                  {{ item.severity === 'high' ? '优先巩固' : '建议加强' }}
+                </span>
+                <span class="text-sm font-extrabold text-stone-800 truncate">{{ item.title }}</span>
+              </div>
+              <div class="text-xs font-bold text-stone-500">{{ item.reason }}</div>
+            </div>
+            <button
+              type="button"
+              class="btn-bounce shrink-0 min-h-[40px] px-3.5 py-1.5 rounded-xl bg-white border border-stone-200 text-stone-700 text-xs font-extrabold"
+              @click="goWeakItemPractice(item)"
+            >
+              去巩固 →
+            </button>
+          </div>
+          <button
+            v-if="diagnosis.weakItems.length > 6"
+            type="button"
+            class="text-xs font-extrabold text-amber-700 hover:underline"
+            @click="showAllWeakItems = !showAllWeakItems"
+          >
+            {{ showAllWeakItems ? '收起部分薄弱项' : `查看全部 ${diagnosis.weakItems.length} 项薄弱点` }}
+          </button>
+        </div>
+        <div v-else class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2">
+          🎉 当前各科掌握良好，暂无待重点巩固的薄弱项！
+        </div>
+      </div>
+
       <!-- 1.5 本周学习报告 -->
       <div class="bg-white border-2 border-violet-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -423,7 +504,7 @@ Star=星星"
         <div v-if="precacheStatus && !precacheBusy" class="text-[11px] font-bold text-sky-700">{{ precacheStatus }}</div>
       </div>
     </div>
-    <PrintWorksheetModal :open="printStudioOpen" @close="printStudioOpen = false" />
+    <PrintWorksheetModal :open="printStudioOpen" :preset="printPreset" @close="closePrintStudio" />
   </section>
 </template>
 
@@ -481,9 +562,10 @@ function onApproveRedeem(id) {
 function onRejectRedeem(id) {
   if (rejectRedeem(id, '家长驳回退星')) showToast('↩️ 已驳回并退回星星（已写反向流水）')
 }
-import { ui, showToast, showModal, openEyeLock } from '../store/ui.js'
+import { ui, showToast, showModal, openEyeLock, switchTab, switchSubTab } from '../store/ui.js'
 import { playWrongSound, precacheTermAudio } from '../utils/audio.js'
 import { buildRadarScores } from '../utils/masteryEngine.js'
+import { buildLearningDiagnosis } from '../utils/learningDiagnosis.js'
 import PrintWorksheetModal from './PrintWorksheetModal.vue'
 import { calcStreak } from '../utils/game.js'
 import { PAPER_UNITS, PAPER_MODES } from '../utils/mathPaper.js'
@@ -661,6 +743,37 @@ const form = reactive({ nickname: '', gradeTerm: 'g1_s1', eyeLimitMin: 15, pbUrl
 const precacheBusy = ref(false)
 const precacheStatus = ref('')
 const printStudioOpen = ref(false)
+const printPreset = ref(null)
+const showAllWeakItems = ref(false)
+
+const diagnosis = computed(() => buildLearningDiagnosis(store.profile, localDateStr()))
+const trendDayDelta = computed(() => diagnosis.value.weeklyTrend.thisWeekDays - diagnosis.value.weeklyTrend.lastWeekDays)
+const displayedWeakItems = computed(() =>
+  showAllWeakItems.value ? diagnosis.value.weakItems : diagnosis.value.weakItems.slice(0, 6),
+)
+
+function weakItemCardClass(subject) {
+  if (subject === 'math') return 'bg-sky-50/70 border-sky-200'
+  if (subject === 'chinese') return 'bg-amber-50/70 border-amber-200'
+  return 'bg-violet-50/70 border-violet-200'
+}
+
+function openConsolidationPrint() {
+  if (!diagnosis.value.consolidationPack.totalCount) return
+  printPreset.value = { kind: 'consolidation', pack: diagnosis.value.consolidationPack }
+  printStudioOpen.value = true
+}
+
+function closePrintStudio() {
+  printStudioOpen.value = false
+  printPreset.value = null
+}
+
+function goWeakItemPractice(item) {
+  ui.parentUnlocked = false
+  if (item.targetTab) switchTab(item.targetTab)
+  if (item.targetTab && item.targetSub) switchSubTab(item.targetTab, item.targetSub)
+}
 
 const radarData = computed(() => buildRadarScores(store.profile))
 const RADAR_CX = 110

@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { DEFAULT_CURRICULUM, buildChineseUnits, buildEnglishUnits } from '../frontend/src/data/curriculum.js'
 import { ENGLISH_VOCAB_BANK } from '../frontend/src/data/englishBank.js'
+import { PHONICS_BANK } from '../frontend/src/data/phonicsBank.js'
 import { expectedAudioEntries, TERM_ORDER, EN_VOICE } from '../backend/server/lib/term-format.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -55,6 +56,25 @@ for (const w of ENGLISH_VOCAB_BANK) {
   if (seenKeys.has(key)) continue
   seenKeys.add(key)
   extraEngEntries.push({ key, text: word, voice: EN_VOICE })
+}
+for (const ph of PHONICS_BANK) {
+  const word = String(ph.word || '').trim()
+  if (word) {
+    const key = `en_${word.toLowerCase()}`
+    if (!seenKeys.has(key)) {
+      seenKeys.add(key)
+      extraEngEntries.push({ key, text: word, voice: EN_VOICE })
+    }
+  }
+  for (const ch of ph.letters || []) {
+    const letter = String(ch || '').trim().toLowerCase()
+    if (!letter) continue
+    const pKey = `ph_${letter}`
+    if (!seenKeys.has(pKey)) {
+      seenKeys.add(pKey)
+      extraEngEntries.push({ key: pKey, text: letter, voice: EN_VOICE })
+    }
+  }
 }
 const entries = [...baseEntries, ...extraEngEntries]
 

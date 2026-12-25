@@ -1,21 +1,21 @@
 // =========================================================================
-// 导入 poem-viz 的小学必背古诗讲解数据 → frontend/src/data/poemNotes.js
+// 导入 poem-viz 的小学必背古诗讲解数据 → frontend/src/data/poem-notes/<termId>.json
 // 数据源：https://github.com/littlejcai/poem-viz 的 dist/assets/poems.js
 //   - 诗词原文：公有领域
 //   - 结构化讲解数据：PoeMath（Apache-2.0），经 poem-viz（MIT）整理
 // 用法：
 //   node scripts/import_poem_notes.mjs
 //   node scripts/import_poem_notes.mjs --file /path/to/poems.js
-// 输出是以「规范化标题」为键的字典，按标题与现有题库匹配，不改变题库本身结构。
+// 按学段输出到 poem-notes/g{grade}_s{sem}.json，消除旧版单一 poemNotes.js 冗余。
 // =========================================================================
-import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const SOURCE_URL = 'https://raw.githubusercontent.com/littlejcai/poem-viz/main/dist/assets/poems.js'
-const OUT_FILE = path.join(ROOT, 'frontend', 'src', 'data', 'poemNotes.js')
+const OUT_DIR = path.join(ROOT, 'frontend', 'src', 'data', 'poem-notes')
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)
@@ -113,24 +113,21 @@ for (const item of source) {
   if (existing.has(key)) matched.add(key)
 }
 
-const header = `// 本文件由 scripts/import_poem_notes.mjs 生成，请勿手工修改。
-// 诗词原文：公有领域；结构化讲解数据：PoeMath（Apache-2.0），经 poem-viz（MIT）整理。
-// 以规范化标题为键，供古诗模块展示译文 / 注释 / 赏析。
-`
-const body = `export const POEM_NOTES = ${JSON.stringify(notes, null, 2)}
-
-/** 按标题取讲解，取不到返回 null */
-export function getPoemNote(title) {
-  const key = String(title || '')
-    .replace(/[《》]/g, '')
-    .replace(/[（(].*?[)）]/g, '')
-    .replace(/\\s/g, '')
-    .trim()
-  return POEM_NOTES[key] || null
+mkdirSync(OUT_DIR, { recursive: true })
+const byTerm = new Map()
+for (const [key, note] of Object.entries(notes)) {
+  const g = Math.max(1, Math.min(6, Number(note.grade) || 1))
+  const s = note.term === '下册' || String(note.term) === '2' ? 2 : 1
+  const termId = `g${g}_s${s}`
+  if (!byTerm.has(termId)) byTerm.set(termId, {})
+  byTerm.get(termId)[key] = note
 }
-`
-writeFileSync(OUT_FILE, header + body, 'utf8')
+
+for (const [termId, bucket] of [...byTerm.entries()].sort()) {
+  const target = path.join(OUT_DIR, `${termId}.json`)
+  writeFileSync(target, JSON.stringify(bucket, null, 2) + '\n', 'utf8')
+}
 
 console.log(`poem-viz 共 ${source.length} 首，生成讲解 ${Object.keys(notes).length} 条，跳过 ${skipped} 条`)
 console.log(`与现有题库标题匹配：${matched.size} / ${existing.size}`)
-console.log(`已写入 ${OUT_FILE}`)
+console.log(`已按学段写入 ${byTerm.size} 个 JSON 文件至 ${OUT_DIR}`)

@@ -2,8 +2,10 @@
 // store/state.js —— 全局响应式状态、初始档案、标准化与派生 computed
 // DAG 层级：最底层（不依赖任何其他 store/* 模块）
 // =========================================================================
-import { reactive, computed } from 'vue'
-import { DEFAULT_CURRICULUM, EMPTY_CURRICULUM, DEFAULT_SHOP_ITEMS, GRADE_LABELS, buildTermOptions, getTermMeta } from '../data/curriculum.js'
+import { reactive, computed, watch } from 'vue'
+import { DEFAULT_CURRICULUM, EMPTY_CURRICULUM, DEFAULT_SHOP_ITEMS, GRADE_LABELS, buildTermOptions, getTermMeta, loadBuiltinTerm } from '../data/curriculum.js'
+import { loadTermPoems } from '../data/poems/builtin.js'
+import { normalizeVocabRecord } from '../utils/vocabSrs.js'
 import * as pb from '../api/pb.js'
 import { mergeCurriculumWithOverlay, normalizeCustomCurriculumMap } from './profileUtils.js'
 import { getAudioBaseUrl } from '../utils/audio.js'
@@ -43,6 +45,7 @@ export function createEmptyProfile(username, overrides = {}) {
     },
     wrongQuestions: [],
     wrongDictationWords: [],
+    vocabMastery: {},
     shopItems: JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS)),
     redeemHistory: [],
     customCurriculum: {},
@@ -107,6 +110,19 @@ export function normalizeProfile(base, incoming) {
   }
   merged.wrongQuestions = Array.isArray(incoming?.wrongQuestions) ? incoming.wrongQuestions : []
   merged.wrongDictationWords = Array.isArray(incoming?.wrongDictationWords) ? incoming.wrongDictationWords : []
+  const rawVocab = incoming?.vocabMastery && typeof incoming.vocabMastery === 'object' && !Array.isArray(incoming.vocabMastery)
+    ? incoming.vocabMastery
+    : {}
+  const cleanVocabEntries = []
+  for (const [rawKey, rawVal] of Object.entries(rawVocab)) {
+    const k = String(rawKey || '').trim().toLowerCase()
+    const rec = normalizeVocabRecord(rawVal)
+    if (k && rec) cleanVocabEntries.push([k, rec])
+  }
+  if (cleanVocabEntries.length > 2000) {
+    cleanVocabEntries.sort((a, b) => String(b[1].lastReview || '').localeCompare(String(a[1].lastReview || '')))
+  }
+  merged.vocabMastery = Object.fromEntries(cleanVocabEntries.slice(0, 2000))
   merged.shopItems = Array.isArray(incoming?.shopItems) ? incoming.shopItems : JSON.parse(JSON.stringify(DEFAULT_SHOP_ITEMS))
   merged.redeemHistory = Array.isArray(incoming?.redeemHistory) ? incoming.redeemHistory : []
   merged.historyDates = Array.isArray(incoming?.historyDates) ? incoming.historyDates : [todayStr()]
@@ -225,6 +241,7 @@ export const store = reactive({
   childrenList: [],
   remoteTerms: null,
   remoteRevision: null,
+  builtinTerms: {},
   contentSync: { status: 'idle', revision: null, updatedAt: null, lastCheckedAt: null, updating: false, packsRevision: null, error: '' },
   packs: { daily: null, weekly: null },
   petEvolutionStage: null,
@@ -241,9 +258,46 @@ export const activeCapabilities = computed(() => activeTermMeta.value.capabiliti
 export const gradeLabel = computed(() => activeTermMeta.value.label || GRADE_LABELS[activeTerm.value] || '一年级·上册')
 export const isCloudMode = computed(() => store.session?.mode === 'pocketbase')
 
+const loadingTermPromises = new Map()
+/** 按需懒加载内置学段词库与古诗（g2_s2 ~ g6_s2 动态分包） */
+export function ensureTermLoaded(termId) {
+  if (!termId) return Promise.resolve(null)
+  if (store.builtinTerms[termId]) return Promise.resolve(store.builtinTerms[termId])
+  if (loadingTermPromises.has(termId)) return loadingTermPromises.get(termId)
+  const p = Promise.all([
+    loadBuiltinTerm(termId).catch(() => null),
+    loadTermPoems(termId).catch(() => []),
+  ]).then(([termData, poems]) => {
+    if (!termData) return null
+    const mergedPoems = Array.isArray(termData.poems) && termData.poems.length ? termData.poems : (poems || [])
+    const built = { ...termData, poems: mergedPoems }
+    store.builtinTerms[termId] = built
+    return built
+  }).finally(() => {
+    loadingTermPromises.delete(termId)
+  })
+  loadingTermPromises.set(termId, p)
+  return p
+}
+
+watch(
+  () => store.profile?.gradeTerm,
+  (termId) => {
+    if (termId && !store.builtinTerms[termId]) {
+      ensureTermLoaded(termId)
+    }
+  },
+  { immediate: true },
+)
+
 export const curriculum = computed(() => {
   const term = activeTerm.value
-  const base = store.remoteTerms?.[term] || DEFAULT_CURRICULUM[term] || EMPTY_CURRICULUM
+  const remote = store.remoteTerms?.[term]
+  const builtin = store.builtinTerms[term] || DEFAULT_CURRICULUM[term]
+  let base = remote || builtin || EMPTY_CURRICULUM
+  if (remote && (!Array.isArray(remote.poems) || !remote.poems.length) && builtin?.poems?.length) {
+    base = { ...remote, poems: builtin.poems }
+  }
   const custom = store.profile?.customCurriculum?.[term]
   return mergeCurriculumWithOverlay(base, custom)
 })
