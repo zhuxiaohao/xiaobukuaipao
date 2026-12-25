@@ -38,7 +38,7 @@
     class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-md bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold"
   >
     <span>✨ 发现新版本，做完当前题可点此升级</span>
-    <button type="button" class="bg-white text-amber-700 px-3 py-1 rounded-xl font-extrabold" @click="applyPwaUpdate">
+    <button type="button" class="tablet-touch-btn bg-white text-amber-700 px-4 py-2 rounded-xl font-extrabold" @click="applyPwaUpdate">
       立即刷新
     </button>
     <button type="button" class="opacity-80 hover:opacity-100" @click="needRefresh = false">稍后</button>

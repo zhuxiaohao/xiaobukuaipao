@@ -68,11 +68,11 @@
             </ul>
           </div>
           <div class="mt-3 flex flex-wrap items-center gap-2">
-            <button type="button" class="btn-primary !py-1.5 !text-xs" :disabled="importBusy" @click="confirmImport">
+            <button type="button" class="btn-primary admin-touch-btn !py-2 !text-xs" :disabled="importBusy" @click="confirmImport">
               <span v-if="importBusy" class="inline-block w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
               {{ importBusy ? '导入中...' : '确认导入并覆盖' }}
             </button>
-            <button type="button" class="btn-ghost !py-1.5 !text-xs" :disabled="importBusy" @click="pendingImport = null">取消</button>
+            <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="importBusy" @click="pendingImport = null">取消</button>
             <span class="text-[11px] text-stone-400">覆盖后学生端刷新立即生效</span>
           </div>
         </div>
@@ -86,7 +86,7 @@
           <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">⏪ 历史版本快照</h2>
           <p class="text-xs text-stone-400 mt-0.5">每次保存/导入/回滚自动归档旧版，最多保留最近 10 个快照</p>
         </div>
-        <button type="button" class="btn-ghost !py-1.5 !text-xs" :disabled="loadingSnapshots" @click="loadSnapshots()">
+        <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="loadingSnapshots" @click="loadSnapshots()">
           <span v-if="loadingSnapshots" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
           刷新
         </button>
@@ -132,7 +132,7 @@
               <span v-if="resetting === id" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
               恢复 {{ data.terms[id].label }}
             </button>
-            <button type="button" class="btn-danger !py-1.5 !text-xs" :disabled="!!resetting" @click="resetTerm(null)">
+            <button type="button" class="btn-danger admin-touch-btn !py-2 !text-xs" :disabled="!!resetting" @click="resetTerm(null)">
               <span v-if="resetting === 'all'" class="inline-block w-3 h-3 rounded-full border-2 border-rose-300 border-t-rose-600 animate-spin"></span>
               ⚠️ 全部恢复初始版本
             </button>
@@ -149,7 +149,7 @@
           <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">🕒 操作日志</h2>
           <p class="text-xs text-stone-400 mt-0.5">最近 {{ audit.length }} 条记录 · 保存于 backend/data/audit.jsonl</p>
         </div>
-        <button type="button" class="btn-ghost !py-1.5 !text-xs" :disabled="loadingAudit" @click="loadAudit()">
+        <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="loadingAudit" @click="loadAudit()">
           <span v-if="loadingAudit" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
           刷新
         </button>

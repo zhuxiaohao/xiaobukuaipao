@@ -157,9 +157,9 @@
     </div>
 
     <!-- 异步加载骨架态 -->
-    <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+    <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
       <div
-        v-for="n in 8"
+        v-for="n in 9"
         :key="n"
         class="bg-white border-2 border-violet-100 rounded-3xl p-3.5 h-52 animate-pulse flex flex-col items-center justify-between"
       >

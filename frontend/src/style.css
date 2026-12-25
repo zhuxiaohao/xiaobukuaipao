@@ -203,8 +203,8 @@ rt {
 /* 平板横屏矮视口紧凑模式（1024×768 / 1180×820 / 1280×800）：确保做题区一屏内零滚动 */
 @media (min-width: 900px) and (max-height: 840px) {
   .tablet-compact-header {
-    padding-top: 0.45rem !important;
-    padding-bottom: 0.45rem !important;
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
   }
   .tablet-compact-card {
     padding: 1rem !important;

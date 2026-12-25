@@ -17,7 +17,7 @@
 
     <template v-else-if="data">
       <!-- 概览 -->
-      <div class="grid gap-4 grid-cols-1 md:grid-cols-3">
+      <div class="grid gap-4 grid-cols-1 sm:grid-cols-3">
         <section class="card p-4 flex items-center gap-3">
           <span class="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-xl">📝</span>
           <div>
@@ -50,7 +50,7 @@
           <button type="button" class="btn-ghost" :disabled="running" @click="run(true)">♻️ 强制重新生成（不覆盖已发布）</button>
           <button type="button" class="btn-ghost" :disabled="loading" @click="load">🔄 刷新</button>
         </div>
-        <div class="grid gap-3 md:grid-cols-2">
+        <div class="grid gap-3 lg:grid-cols-2">
           <label class="block">
             <span class="text-xs font-bold text-stone-500">灰度发布比例（0-100%，100 表示全量）</span>
             <input

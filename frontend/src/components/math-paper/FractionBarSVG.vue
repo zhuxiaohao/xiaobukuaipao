@@ -1,5 +1,5 @@
 <template>
-  <svg :viewBox="`0 0 ${width} ${height}`" class="w-full max-w-md mx-auto block" role="img" :aria-label="`分数条可视化 ${bars.length} 行`">
+  <svg :viewBox="`0 0 ${width} ${height}`" class="w-full max-w-md lg:max-w-lg mx-auto block" role="img" :aria-label="`分数条可视化 ${bars.length} 行`">
     <g v-for="(bar, bi) in bars" :key="bi" :transform="`translate(8, ${bi * (rowH + gap) + 8})`">
       <rect
         v-for="idx in bar.denominator"

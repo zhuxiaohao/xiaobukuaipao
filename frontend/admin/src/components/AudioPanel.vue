@@ -21,7 +21,7 @@
     </div>
 
     <!-- 加载中 -->
-    <div v-if="!status && loading" class="grid gap-4 md:grid-cols-3">
+    <div v-if="!status && loading" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="i in 3" :key="i" class="card h-28 animate-pulse bg-white/70"></div>
     </div>
 
@@ -129,7 +129,7 @@
               <span v-if="running || generating" class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
               {{ running ? '正在生成音频...' : generating ? '提交任务...' : status.missingCount ? `补齐 ${status.missingCount} 条缺失` : '生成 / 校验音频' }}
             </button>
-            <button v-if="running" type="button" class="btn-danger !py-1.5 !text-xs" @click="cancelRunningJob">
+            <button v-if="running" type="button" class="btn-danger admin-touch-btn !py-2 !text-xs" @click="cancelRunningJob">
               ⏹️ 停止当前任务
             </button>
             <span v-if="running" class="text-[11px] text-center text-stone-400">正在调用 edge-tts，请保持页面打开或稍后回来查看</span>

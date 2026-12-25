@@ -10,22 +10,37 @@
 
   <!-- 主界面 -->
   <div v-else-if="adminData" class="h-dvh w-full overflow-hidden flex bg-[#F6F1E7] text-[#3F362E]">
-    <!-- 侧边栏（桌面） -->
-    <aside class="hidden md:flex md:flex-col md:w-56 lg:w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]">
+    <!-- 抽屉遮罩（平板竖屏与手机） -->
+    <div v-if="drawerOpen" class="fixed inset-0 z-40 bg-black/45 lg:hidden" @click="drawerOpen = false"></div>
+    <!-- 侧边栏（桌面常驻 / 平板竖屏与手机抽屉） -->
+    <aside
+      class="flex-col lg:w-60 xl:w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]"
+      :class="drawerOpen ? 'fixed inset-y-0 left-0 z-50 w-64 flex shadow-2xl' : 'hidden lg:flex'"
+    >
       <div class="px-5 pt-6 pb-5 border-b border-white/10">
-        <div class="flex items-center gap-2.5">
-          <span class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg shadow-black/20">🦁</span>
-          <div class="min-w-0">
-            <div class="text-[15px] font-extrabold tracking-tight leading-tight">小步成长乐园</div>
-            <div class="text-[11px] text-amber-100/50 font-semibold mt-0.5">题库数据管理控制台</div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg shadow-black/20 shrink-0">🦁</span>
+            <div class="min-w-0">
+              <div class="text-[15px] font-extrabold tracking-tight leading-tight">小步成长乐园</div>
+              <div class="text-[11px] text-amber-100/50 font-semibold mt-0.5">题库数据管理控制台</div>
+            </div>
           </div>
+          <button
+            type="button"
+            aria-label="关闭导航菜单"
+            class="lg:hidden admin-touch-btn inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 text-amber-50 text-lg shrink-0"
+            @click="drawerOpen = false"
+          >
+            ×
+          </button>
         </div>
       </div>
 
       <nav class="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-5">
         <div>
           <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/35">总览</div>
-          <button type="button" class="side-item" :class="activeView === 'overview' ? 'side-item-active' : ''" @click="activeView = 'overview'">
+          <button type="button" class="side-item" :class="activeView === 'overview' ? 'side-item-active' : ''" @click="activeView = 'overview'; drawerOpen = false">
             <span class="text-base w-5 text-center">📊</span>
             <span class="font-bold">数据总览</span>
           </button>
@@ -40,7 +55,7 @@
               type="button"
               class="side-item !items-start"
               :class="activeView === `term:${t.id}` ? 'side-item-active' : ''"
-              @click="activeView = `term:${t.id}`"
+              @click="activeView = `term:${t.id}`; drawerOpen = false"
             >
               <span class="mt-0.5 w-8 h-8 shrink-0 rounded-xl bg-white/10 flex items-center justify-center text-base">{{ t.emoji }}</span>
               <span class="flex-1 min-w-0 text-left">
@@ -57,15 +72,15 @@
         <div>
           <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/35">资源与数据</div>
           <div class="space-y-1">
-            <button type="button" class="side-item" :class="activeView === 'pipeline' ? 'side-item-active' : ''" @click="activeView = 'pipeline'">
+            <button type="button" class="side-item" :class="activeView === 'pipeline' ? 'side-item-active' : ''" @click="activeView = 'pipeline'; drawerOpen = false">
               <span class="text-base w-5 text-center">🛠️</span>
               <span class="font-bold">内容流水线</span>
             </button>
-            <button type="button" class="side-item" :class="activeView === 'audio' ? 'side-item-active' : ''" @click="activeView = 'audio'">
+            <button type="button" class="side-item" :class="activeView === 'audio' ? 'side-item-active' : ''" @click="activeView = 'audio'; drawerOpen = false">
               <span class="text-base w-5 text-center">🔊</span>
               <span class="font-bold">音频中心</span>
             </button>
-            <button type="button" class="side-item" :class="activeView === 'data' ? 'side-item-active' : ''" @click="activeView = 'data'">
+            <button type="button" class="side-item" :class="activeView === 'data' ? 'side-item-active' : ''" @click="activeView = 'data'; drawerOpen = false">
               <span class="text-base w-5 text-center">🗂️</span>
               <span class="font-bold">导入导出与日志</span>
             </button>
@@ -103,13 +118,21 @@
     </aside>
 
     <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
-      <!-- 移动端顶栏 -->
-      <header class="md:hidden flex items-center gap-2.5 px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 bg-[#2C241D] text-amber-50 shrink-0">
+      <!-- 移动端与平板竖屏顶栏 -->
+      <header class="lg:hidden min-h-[52px] flex items-center gap-2.5 px-3 pt-[calc(0.5rem+env(safe-area-inset-top))] pb-2 bg-[#2C241D] text-amber-50 shrink-0">
+        <button
+          type="button"
+          aria-label="打开导航菜单"
+          class="admin-touch-btn inline-flex items-center justify-center w-11 h-11 rounded-xl bg-white/10 hover:bg-white/15 text-lg font-bold text-amber-50 shrink-0"
+          @click="drawerOpen = true"
+        >
+          ☰
+        </button>
         <span class="w-8 h-8 rounded-xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-lg shrink-0">🦁</span>
         <select
           :value="activeView"
           aria-label="切换页面"
-          class="flex-1 min-w-0 rounded-lg bg-white/10 border border-white/15 px-2 py-1.5 text-sm font-bold text-amber-50 outline-none"
+          class="flex-1 min-w-0 min-h-[40px] rounded-lg bg-white/10 border border-white/15 px-2 py-1.5 text-sm font-bold text-amber-50 outline-none"
           @change="activeView = $event.target.value"
         >
           <option value="overview" class="text-stone-800">📊 数据总览</option>
@@ -118,11 +141,11 @@
           <option value="audio" class="text-stone-800">🔊 音频中心</option>
           <option value="data" class="text-stone-800">🗂️ 导入导出与日志</option>
         </select>
-        <a href="/" target="_blank" rel="noopener" class="compact-icon-btn" title="打开学生端">↗</a>
-        <button type="button" class="compact-icon-btn" title="退出登录" @click="logout">🚪</button>
+        <a href="/" target="_blank" rel="noopener" class="compact-icon-btn admin-touch-btn" title="打开学生端">↗</a>
+        <button type="button" class="compact-icon-btn admin-touch-btn" title="退出登录" @click="logout">🚪</button>
       </header>
 
-      <main class="flex-1 overflow-y-auto">
+      <main class="@container flex-1 overflow-y-auto">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 lg:py-8">
           <OverviewPanel v-if="activeView === 'overview'" :data="adminData" @navigate="activeView = $event" @created="onExternalChange({ type: 'create', termId: $event })" />
 
@@ -184,6 +207,7 @@ const authed = ref(false)
 const bootError = ref('')
 const adminData = ref(null)
 const activeView = ref('overview')
+const drawerOpen = ref(false)
 const savingId = ref('')
 const passwordIsDefault = ref(false)
 

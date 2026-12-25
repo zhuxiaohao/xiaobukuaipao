@@ -92,7 +92,7 @@
               class="input-box !w-14 !py-1.5 text-center text-lg"
               @keydown.enter.prevent="addWord(u, ui)"
             />
-            <button type="button" class="mini-btn !px-3 !py-1.5" @click="addWord(u, ui)">＋ 添加单词</button>
+            <button type="button" class="mini-btn admin-touch-btn !px-3.5 !py-2" @click="addWord(u, ui)">＋ 添加单词</button>
             <button
               type="button"
               class="mini-btn !px-3 !py-1.5 ml-auto"

@@ -55,7 +55,7 @@
       </div>
 
       <div class="px-5 py-3 border-t border-[#F0E7D8] flex items-center justify-end gap-2">
-        <button type="button" class="btn-ghost !py-1.5 !text-xs" @click="emit('close')">取消</button>
+        <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" @click="emit('close')">取消</button>
         <button
           type="button"
           class="btn-primary !py-1.5 !text-xs"

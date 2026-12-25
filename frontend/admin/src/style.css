@@ -98,3 +98,11 @@ select {
     @apply rounded-2xl border border-[#EADFCB] bg-white shadow-sm;
   }
 }
+
+/* 平板触屏设备强制加大主交互按钮触控热区（>= 44px） */
+@media (pointer: coarse) and (min-width: 768px) {
+  .admin-touch-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

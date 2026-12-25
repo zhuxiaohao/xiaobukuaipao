@@ -46,10 +46,10 @@
               class="w-24 text-center text-sm font-bold border-2 border-stone-300 rounded-xl px-2 py-1.5 outline-none focus:border-amber-500"
               @keyup.enter="confirmSkip"
             />
-            <button type="button" class="btn-bounce bg-amber-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl" @click="confirmSkip">
+            <button type="button" class="btn-bounce tablet-touch-btn bg-amber-500 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl" @click="confirmSkip">
               确认跳过
             </button>
-            <button type="button" class="btn-bounce bg-stone-100 text-stone-500 text-xs font-bold px-2.5 py-1.5 rounded-xl" @click="skipMode = false">
+            <button type="button" class="btn-bounce tablet-touch-btn bg-stone-100 text-stone-500 text-xs font-bold px-3.5 py-2.5 rounded-xl" @click="skipMode = false">
               取消
             </button>
           </div>

@@ -25,6 +25,7 @@
     "test:smoke": "node scripts/smoke_test.mjs",
     "test:responsive": "node scripts/test_responsive.mjs",
     "test:tablet": "node scripts/verify_tablet_layout.mjs",
+    "test:tablet:v2": "node scripts/verify_tablet_v2.mjs",
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "deploy": "python scripts/deploy_remote.py",
     "publish": "python scripts/publish.py",

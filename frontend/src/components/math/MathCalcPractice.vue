@@ -61,7 +61,7 @@
       <div v-if="showScratch" class="bg-amber-50/70 border-2 border-amber-200 rounded-3xl p-3 space-y-2">
         <div class="flex items-center justify-between text-xs font-bold text-amber-800 px-1">
           <span>✏️ 手写草稿区（支持手指 / 电容笔）</span>
-          <button type="button" class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-amber-700 hover:bg-amber-100" @click="scratch.clear()">清空草稿</button>
+          <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl bg-white border border-amber-200 text-amber-700 hover:bg-amber-100" @click="scratch.clear()">清空草稿</button>
         </div>
         <canvas
           ref="scratchCanvas"

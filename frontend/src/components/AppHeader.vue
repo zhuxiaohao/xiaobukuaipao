@@ -57,8 +57,8 @@
                 class="w-full border border-stone-300 rounded-lg px-2 py-1 text-xs"
               />
               <div class="flex gap-1.5">
-                <button type="button" class="flex-1 bg-amber-500 text-white rounded-lg py-1 text-xs font-bold" @click="onCreateChild">确定</button>
-                <button type="button" class="px-2 bg-stone-100 text-stone-600 rounded-lg py-1 text-xs font-bold" @click="addingChild = false">取消</button>
+                <button type="button" class="tablet-touch-btn flex-1 bg-amber-500 text-white rounded-lg py-2 text-xs font-bold" @click="onCreateChild">确定</button>
+                <button type="button" class="tablet-touch-btn px-3 bg-stone-100 text-stone-600 rounded-lg py-2 text-xs font-bold" @click="addingChild = false">取消</button>
               </div>
             </div>
             <button

@@ -1,10 +1,10 @@
 <template>
-  <section class="space-y-4">
+  <section class="space-y-4 lg:space-y-3">
     <!-- 顶部学科切换条（含返回课程冒险按钮） -->
-    <div class="bg-white border-2 border-amber-200 rounded-2xl p-1.5 flex items-center gap-1.5 shadow-2xs">
+    <div class="tablet-compact-header bg-white border-2 border-amber-200 rounded-2xl p-1.5 flex items-center gap-1.5 shadow-2xs">
       <button
         type="button"
-        class="btn-bounce shrink-0 py-2.5 px-2.5 rounded-xl font-extrabold text-xs text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100"
+        class="btn-bounce tablet-touch-btn min-h-[44px] shrink-0 py-2 px-2.5 rounded-xl font-extrabold text-xs text-violet-700 bg-violet-50 border border-violet-200 hover:bg-violet-100"
         title="返回课程冒险地图"
         @click="backToAdventure"
       >
@@ -14,7 +14,7 @@
         v-for="s in SUBJECTS"
         :key="s.id"
         type="button"
-        class="btn-bounce flex-1 min-w-0 py-2.5 px-1.5 sm:px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1 sm:gap-1.5 transition whitespace-nowrap"
+        class="btn-bounce tablet-touch-btn min-h-[44px] flex-1 min-w-0 py-2 px-1.5 sm:px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1 sm:gap-1.5 transition whitespace-nowrap"
         :class="
           activeSubject === s.id
             ? s.activeCls

@@ -4,7 +4,7 @@
       <h3 class="text-base font-extrabold text-stone-800">{{ title }}</h3>
       <p class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{{ message }}</p>
       <div class="flex items-center justify-end gap-2 pt-2">
-        <button type="button" class="btn-ghost !py-1.5 !text-xs" @click="emit('cancel')">{{ cancelText }}</button>
+        <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" @click="emit('cancel')">{{ cancelText }}</button>
         <button
           type="button"
           class="!py-1.5 !text-xs"

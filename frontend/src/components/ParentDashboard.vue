@@ -24,7 +24,7 @@
     <div v-else class="space-y-4">
       <div class="flex justify-between items-center bg-stone-800 text-white px-4 py-3 rounded-2xl">
         <span class="font-bold text-sm">🔓 家长模式 ({{ accountBadge }})</span>
-        <button class="text-xs bg-stone-600 px-3 py-1.5 rounded-lg font-bold" @click="lockPanel">重新锁定</button>
+        <button class="tablet-touch-btn text-xs bg-stone-600 px-3.5 py-2 rounded-xl font-bold" @click="lockPanel">重新锁定</button>
       </div>
 
       <!-- 1. 学情小看板 -->
@@ -216,10 +216,10 @@
           <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
-            <button type="button" class="no-print btn-bounce bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printStudioOpen = true">
+            <button type="button" class="no-print btn-bounce tablet-touch-btn bg-amber-50 border border-amber-200 text-amber-700 px-3.5 py-2 rounded-xl text-[11px] font-bold" @click="printStudioOpen = true">
               📄 印刷工坊
             </button>
-            <button type="button" class="no-print btn-bounce bg-violet-50 border border-violet-200 text-violet-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printWeeklyReport">
+            <button type="button" class="no-print btn-bounce tablet-touch-btn bg-violet-50 border border-violet-200 text-violet-700 px-3.5 py-2 rounded-xl text-[11px] font-bold" @click="printWeeklyReport">
               🖨️ 打印周报
             </button>
           </div>

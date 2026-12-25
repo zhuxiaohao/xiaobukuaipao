@@ -1,13 +1,20 @@
 <template>
   <div class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-    <div class="w-full max-w-md bg-white border-4 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 animate-pop my-auto">
-      <div class="text-center">
-        <div class="text-5xl mb-2 animate-float">🦁</div>
-        <h1 class="text-2xl font-extrabold text-amber-900">
+    <div class="w-full max-w-md lg:max-w-3xl bg-white border-4 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-pop my-auto">
+      <div class="text-center lg:col-span-5 lg:space-y-3">
+        <div class="text-5xl lg:text-6xl mb-2 animate-float">🦁</div>
+        <h1 class="text-2xl lg:text-3xl font-extrabold text-amber-900">
           小步成长乐园
         </h1>
         <p class="text-xs font-bold text-stone-500 mt-1">小学全科互动学习 · 手机/平板横屏自适应</p>
+        <div class="hidden lg:flex flex-col gap-2 pt-2 text-xs font-bold text-amber-800/80">
+          <div class="rounded-xl bg-amber-50 border border-amber-200/70 px-3 py-2">📚 语文 · 数学 · 英语全科同步</div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-200/70 px-3 py-2">📶 离线可用 · 多终端自动同步</div>
+          <div class="rounded-xl bg-sky-50 border border-sky-200/70 px-3 py-2">👀 定时护眼锁屏 · 家长安心</div>
+        </div>
       </div>
+
+      <div class="space-y-4 lg:col-span-7">
 
       <div class="flex bg-amber-50 p-1 rounded-2xl border border-amber-100">
         <button
@@ -73,7 +80,7 @@
 
       <!-- 折叠：PocketBase 后端配置 -->
       <div class="pt-2 border-t border-stone-100">
-        <button class="w-full flex items-center justify-between text-xs font-bold text-stone-500 py-1" @click="showServerConfig = !showServerConfig">
+        <button class="tablet-touch-btn w-full flex items-center justify-between text-xs font-bold text-stone-500 py-2.5" @click="showServerConfig = !showServerConfig">
           <span>⚙️ 自建 PocketBase 服务器配置</span>
           <span>{{ showServerConfig ? '▴' : '▾' }}</span>
         </button>
@@ -88,6 +95,7 @@
             class="w-full bg-white border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400"
           />
         </div>
+      </div>
       </div>
     </div>
   </div>

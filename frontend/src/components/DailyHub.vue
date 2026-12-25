@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部：连续打卡 + 宠物养成 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <div class="bg-white border-2 border-orange-200 rounded-3xl p-4 flex items-center justify-between">
         <div>
           <div class="text-xs font-bold text-orange-500">连续学习打卡</div>
@@ -138,7 +138,7 @@
     </div>
 
     <!-- 每日一练 + 错题变式练 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-center justify-between">
@@ -255,7 +255,7 @@
         </button>
 
         <!-- 排行榜 + 同步状态 -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div class="bg-white border-2 border-amber-200 rounded-3xl p-4 space-y-2">
             <h3 class="font-extrabold text-amber-900">👨‍👩‍👧 家庭共学足迹</h3>
             <div v-if="leaderboard.length" class="space-y-1.5">

@@ -65,7 +65,7 @@
           <h2 class="text-lg font-extrabold text-stone-800">学段题库</h2>
           <p class="text-xs text-stone-400 mt-0.5">点击学段卡片进入编辑器，支持随时新增后续年级学期（如 g2_s2、g3_s1）</p>
         </div>
-        <button type="button" class="btn-secondary !py-1.5 !px-3 !text-xs" @click="showCreate = !showCreate">
+        <button type="button" class="btn-secondary admin-touch-btn !py-2 !px-3 !text-xs" @click="showCreate = !showCreate">
           {{ showCreate ? '收起' : '+ 新增学段' }}
         </button>
       </div>
@@ -78,7 +78,7 @@
           <label class="block text-[11px] font-bold text-stone-500 mb-1">学段名称（可选，自动生成）</label>
           <input v-model.trim="newTerm.label" type="text" placeholder="二年级·下册" class="input !py-1.5 !text-sm w-44" />
         </div>
-        <button type="button" class="btn-primary !py-1.5 !px-4 !text-sm" :disabled="creating" @click="createTerm">
+        <button type="button" class="btn-primary admin-touch-btn !py-2 !px-4 !text-sm" :disabled="creating" @click="createTerm">
           {{ creating ? '创建中...' : '确认创建' }}
         </button>
       </div>

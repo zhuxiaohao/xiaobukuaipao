@@ -47,7 +47,7 @@
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-extrabold text-indigo-500">小步龙老师 · 我问你答</span>
-              <button class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full" @click="speakCurrentPrompt">
+              <button class="tablet-touch-btn text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full" @click="speakCurrentPrompt">
                 🔊 再听一遍
               </button>
             </div>

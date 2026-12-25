@@ -1,6 +1,6 @@
 <template>
   <!-- 一一对应比多少 / 画一画参考行 -->
-  <div v-if="component === 'CompareRowSVG'" class="space-y-3 max-w-md mx-auto">
+  <div v-if="component === 'CompareRowSVG'" class="space-y-3 max-w-md lg:max-w-lg mx-auto">
     <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl px-3 py-2.5 flex items-center gap-2 flex-wrap justify-center">
       <svg v-for="i in propsData.topCount" :key="'t' + i" viewBox="0 0 40 40" class="w-9 h-9">
         <use :href="`#mp-icon-${propsData.topAsset || 'apple'}`" />
@@ -17,7 +17,7 @@
   </div>
 
   <!-- 2D 位置网格（3×3 储物柜，上下左右观察者视角） -->
-  <div v-else-if="component === 'PositionGridSVG'" class="max-w-sm mx-auto">
+  <div v-else-if="component === 'PositionGridSVG'" class="max-w-sm lg:max-w-md mx-auto">
     <div class="grid grid-cols-3 gap-2 sm:gap-2.5 bg-amber-100/70 p-2.5 sm:p-3 rounded-3xl border-4 border-amber-300">
       <template v-for="(row, rIdx) in propsData.grid" :key="rIdx">
         <div

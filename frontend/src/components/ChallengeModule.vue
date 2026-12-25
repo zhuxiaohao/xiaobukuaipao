@@ -63,19 +63,19 @@
             这个板块暂时没有可闯的关卡
           </div>
 
-          <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5">
             <button
               v-for="lv in g.items"
               :key="lv.key"
               :data-level="lv.key"
-              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[84px] flex flex-col justify-between transition-colors"
+              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[92px] flex flex-col justify-between transition-colors"
               :class="cardClass(lv)"
               @click="onLevelClick(lv)"
             >
               <div>
                 <div class="flex items-start gap-1.5">
                   <span class="text-[10px] font-extrabold text-stone-400 mt-0.5 shrink-0">{{ stationLabel(lv) }}</span>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug break-words">{{ lv.title }}</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug break-words line-clamp-2">{{ lv.title }}</div>
                 </div>
                 <div v-if="lv.subtitle" class="text-[10px] font-bold text-stone-400 mt-0.5 leading-tight">
                   {{ lv.subtitle }}
@@ -132,19 +132,19 @@
           </ScrollPillBar>
 
           <div v-if="extraPoemLoading" class="text-center text-xs font-bold text-orange-500 py-4">加载古诗中...</div>
-          <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div v-else class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5">
             <button
               v-for="(lv, idx) in extraPoemLevels"
               :key="lv.key"
               type="button"
-              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[84px] flex flex-col justify-between transition-colors"
+              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[92px] flex flex-col justify-between transition-colors"
               :class="starsOf(lv) >= 1 ? 'bg-amber-50 border-amber-300 text-stone-800' : 'bg-orange-50/40 border-orange-200 text-stone-800 hover:border-orange-400'"
               @click="startExtraPoemLevel(lv)"
             >
               <div>
                 <div class="flex items-start gap-1.5">
                   <span class="text-[10px] font-extrabold text-orange-400 mt-0.5 shrink-0">{{ String(idx + 1).padStart(2, '0') }}</span>
-                  <div class="text-xs sm:text-sm font-extrabold leading-snug break-words">{{ lv.title }}</div>
+                  <div class="text-xs sm:text-sm font-extrabold leading-snug break-words line-clamp-2">{{ lv.title }}</div>
                 </div>
                 <div class="text-[10px] font-bold text-stone-400 mt-0.5 truncate">{{ lv.subtitle }}</div>
               </div>

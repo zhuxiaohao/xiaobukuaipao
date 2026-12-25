@@ -326,7 +326,7 @@
             <span v-if="matchCombo >= 2" class="bg-amber-100 text-amber-700 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-extrabold animate-pop">
               🔥 连击 ×{{ matchCombo }}
             </span>
-            <button type="button" class="btn-bounce bg-violet-100 text-violet-700 font-bold text-xs px-3 py-1.5 rounded-xl" @click="initMatchRound">
+            <button type="button" class="btn-bounce tablet-touch-btn bg-violet-100 text-violet-700 font-bold text-xs px-3.5 py-2 rounded-xl" @click="initMatchRound">
               🔄 换一组
             </button>
           </div>
@@ -406,7 +406,7 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-600">
             <span>✏️ 看图听音拼单词 ({{ spellHintsUsed > 0 ? '+1⭐' : '+3⭐' }})</span>
-            <button type="button" class="tablet-touch-btn bg-sky-50 border border-sky-200 px-3 py-1 rounded-full" @click="nextSpellWord">换一个 ↻</button>
+            <button type="button" class="tablet-touch-btn bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-full" @click="nextSpellWord">换一个 ↻</button>
           </div>
 
           <!-- 拼词模式与长度筛选 -->

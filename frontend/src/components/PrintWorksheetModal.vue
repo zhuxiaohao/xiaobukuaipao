@@ -8,7 +8,7 @@
           <p class="text-[11px] text-stone-500">一键生成 A4 纸面练习纸，少盯屏、保留纸笔书写习惯</p>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" class="btn-bounce bg-emerald-500 text-white px-4 py-1.5 rounded-xl text-xs font-extrabold" @click="doPrint">
+          <button type="button" class="btn-bounce tablet-touch-btn bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold" @click="doPrint">
             🖨️ 打印当前练习纸
           </button>
           <button type="button" class="text-stone-400 hover:text-stone-700 font-bold text-xl px-2" @click="emit('close')">×</button>
@@ -57,7 +57,7 @@
               <input v-model="showDictPinyin" type="checkbox" class="accent-amber-500" />
               显示拼音提示
             </label>
-            <button type="button" class="px-3 py-1 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+            <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
               🔄 换一组词
             </button>
           </div>
@@ -85,7 +85,7 @@
               <input v-model="showEnIpa" type="checkbox" class="accent-amber-500" />
               显示音标
             </label>
-            <button type="button" class="px-3 py-1 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+            <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
               🔄 换一组词
             </button>
           </div>
@@ -97,7 +97,7 @@
               <option :value="20">20 以内加减</option>
               <option :value="100">100 以内加减</option>
             </select>
-            <button type="button" class="px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold" @click="refreshSeed">
+            <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold" @click="refreshSeed">
               🔄 换一组题
             </button>
           </div>
@@ -159,7 +159,7 @@
             </div>
             <div v-else class="text-sm text-stone-500 py-8 text-center space-y-2">
               <div>当前来源暂无可用词语。</div>
-              <button v-if="cnWordSource !== 'all'" type="button" class="no-print px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold" @click="cnWordSource = 'all'">
+              <button v-if="cnWordSource !== 'all'" type="button" class="no-print tablet-touch-btn px-3.5 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold" @click="cnWordSource = 'all'">
                 切换为本学期全部词语
               </button>
             </div>
