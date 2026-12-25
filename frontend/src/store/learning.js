@@ -7,7 +7,7 @@ import { levelReward } from '../utils/challenge.js'
 import { updateMasteryEntry } from '../utils/masteryEngine.js'
 import { normalizeVocabKey, normalizeVocabRecord, applyVocabReview, toggleVocabMastered } from '../utils/vocabSrs.js'
 import { showToast, launchConfetti } from './ui.js'
-import { store, todayStr } from './state.js'
+import { store, todayStr, ensureDailyExtra } from './state.js'
 import { saveProfile } from './sync.js'
 import { rewardStars } from './ledger.js'
 import { checkBadges } from './gamification.js'
@@ -30,8 +30,31 @@ export function recordStat(subject, isRight, knowledgeKey = null) {
   if (!p.dailyRecords[today]) p.dailyRecords[today] = {}
   const day = p.dailyRecords[today]
   if (!day[subject]) day[subject] = { correct_count: 0, wrong_count: 0 }
-  if (isRight) day[subject].correct_count++
-  else day[subject].wrong_count++
+  if (isRight) {
+    day[subject].correct_count++
+    const extra = ensureDailyExtra(p)
+    if (subject === 'math') extra.mathCount = (extra.mathCount || 0) + 1
+    if (subject === 'chinese') extra.chineseCount = (extra.chineseCount || 0) + 1
+    if (subject === 'english') extra.englishCount = (extra.englishCount || 0) + 1
+    if (knowledgeKey === 'pinyin_confuse') {
+      if (!p.counters) p.counters = {}
+      p.counters.pinyinConfuseRight = (p.counters.pinyinConfuseRight || 0) + 1
+      extra.pinyinConfuseCount = (extra.pinyinConfuseCount || 0) + 1
+    } else if (knowledgeKey === 'phonics') {
+      if (!p.counters) p.counters = {}
+      p.counters.phonicsRight = (p.counters.phonicsRight || 0) + 1
+    } else if (knowledgeKey === 'math_brain') {
+      if (!p.counters) p.counters = {}
+      p.counters.mathBrainRight = (p.counters.mathBrainRight || 0) + 1
+      extra.mathBrainCount = (extra.mathBrainCount || 0) + 1
+    } else if (knowledgeKey === 'dialog') {
+      extra.dialogCount = (extra.dialogCount || 0) + 1
+    } else if (knowledgeKey === 'poem') {
+      extra.poemCount = (extra.poemCount || 0) + 1
+    }
+  } else {
+    day[subject].wrong_count++
+  }
   const dates = Object.keys(p.dailyRecords).sort()
   while (dates.length > 14) delete p.dailyRecords[dates.shift()]
 
@@ -46,6 +69,8 @@ export function recordChallengeResult(levelKey, { stars = 0, correct = 0, total 
   const prev = p.challengeProgress[levelKey] || { stars: 0, best: 0, total: 0, attempts: 0, clearedAt: '' }
   const prevStars = Math.max(0, Math.min(3, Number(prev.stars) || 0))
   const nextStars = Math.max(prevStars, Math.max(0, Math.min(3, Number(stars) || 0)))
+  const extra = ensureDailyExtra(p)
+  if (nextStars >= 1) extra.challengeCount = (extra.challengeCount || 0) + 1
   const gained = levelReward(nextStars) - levelReward(prevStars)
   p.challengeProgress[levelKey] = {
     stars: nextStars,
@@ -79,6 +104,8 @@ export function completeExploreItem(item) {
   if (!Array.isArray(p.exploreDone)) p.exploreDone = []
   const alreadyDone = p.exploreDone.includes(item.id)
   if (!alreadyDone) p.exploreDone.push(item.id)
+  const extra = ensureDailyExtra(p)
+  extra.exploreCount = (extra.exploreCount || 0) + 1
   if (item.category) {
     if (!Array.isArray(p.exploreCatsDone)) p.exploreCatsDone = []
     if (!p.exploreCatsDone.includes(item.category)) p.exploreCatsDone.push(item.category)
@@ -195,6 +222,111 @@ export function recordVocabReview(word, isCorrect) {
   if (!p.vocabMastery || typeof p.vocabMastery !== 'object') p.vocabMastery = {}
   const next = applyVocabReview(p.vocabMastery[key], Boolean(isCorrect), todayStr())
   p.vocabMastery[key] = next
+  const extra = ensureDailyExtra(p)
+  extra.srsReviewCount = (extra.srsReviewCount || 0) + 1
+  if (isCorrect) extra.reviewCount = (extra.reviewCount || 0) + 1
+  checkBadges()
   saveProfile()
   return next
+}
+
+/** 完成一篇英语分级短文阅读并奖励星星 */
+export function completeEnglishReading(item) {
+  const p = store.profile
+  if (!p || !item?.id) return { ok: false, duplicate: false }
+  if (!Array.isArray(p.englishReadingDone)) p.englishReadingDone = []
+  const alreadyDone = p.englishReadingDone.includes(item.id)
+  if (!alreadyDone) p.englishReadingDone.push(item.id)
+  const extra = ensureDailyExtra(p)
+  extra.readingCount = (extra.readingCount || 0) + 1
+  const reward = 4
+  const granted = rewardStars(reward, null, {
+    refKey: `en_reader:${item.id}`,
+    reason: `英语分级阅读：${item.titleCn || item.title}`,
+    skillTrack: 'english',
+  })
+  if (granted) {
+    playCelebrateSound()
+    launchConfetti()
+    showToast(`📘 英语阅读通关！获得 +${reward}⭐`)
+  }
+  checkBadges()
+  saveProfile()
+  return { ok: true, duplicate: alreadyDone || !granted, reward: granted ? reward : 0 }
+}
+
+/** 完成一篇语文短文阅读理解并奖励星星 */
+export function completeChineseReading(item) {
+  const p = store.profile
+  if (!p || !item?.id) return { ok: false, duplicate: false }
+  if (!Array.isArray(p.chineseReadingDone)) p.chineseReadingDone = []
+  const alreadyDone = p.chineseReadingDone.includes(item.id)
+  if (!alreadyDone) p.chineseReadingDone.push(item.id)
+  const extra = ensureDailyExtra(p)
+  extra.readingCount = (extra.readingCount || 0) + 1
+  const reward = 4
+  const granted = rewardStars(reward, null, {
+    refKey: `cn_reader:${item.id}`,
+    reason: `语文短文阅读：${item.title}`,
+    skillTrack: 'language',
+  })
+  if (granted) {
+    playCelebrateSound()
+    launchConfetti()
+    showToast(`📖 阅读理解通关！获得 +${reward}⭐`)
+  }
+  checkBadges()
+  saveProfile()
+  return { ok: true, duplicate: alreadyDone || !granted, reward: granted ? reward : 0 }
+}
+
+/** 保存一篇写话 / 作文提纲草稿（最多保留 30 篇） */
+export function saveWritingWork(work) {
+  const p = store.profile
+  if (!p || !work?.title) return null
+  if (!Array.isArray(p.writingWorks)) p.writingWorks = []
+  const entry = {
+    id: work.id || `w_${Date.now()}`,
+    promptId: work.promptId || '',
+    title: String(work.title).trim(),
+    band: work.band || 'low',
+    text: String(work.text || '').trim(),
+    parts: work.parts && typeof work.parts === 'object' ? { ...work.parts } : {},
+    charCount: String(work.text || '').replace(/\s/g, '').length,
+    updatedAt: new Date().toISOString(),
+  }
+  const idx = p.writingWorks.findIndex((w) => w.id === entry.id)
+  if (idx >= 0) p.writingWorks[idx] = entry
+  else p.writingWorks.unshift(entry)
+  if (p.writingWorks.length > 30) p.writingWorks = p.writingWorks.slice(0, 30)
+  saveProfile()
+  return entry
+}
+
+export function deleteWritingWork(id) {
+  const p = store.profile
+  if (!p || !Array.isArray(p.writingWorks)) return
+  p.writingWorks = p.writingWorks.filter((w) => w.id !== id)
+  saveProfile()
+}
+
+export function noteMathSprintScore(score) {
+  const p = store.profile
+  if (!p) return
+  if (!p.counters) p.counters = {}
+  const n = Math.max(0, Number(score) || 0)
+  if (n > (p.counters.mathSprintBest || 0)) p.counters.mathSprintBest = n
+  checkBadges()
+  saveProfile()
+}
+
+export function noteFocusComplete() {
+  const p = store.profile
+  if (!p) return
+  if (!p.counters) p.counters = {}
+  p.counters.focusDone = (p.counters.focusDone || 0) + 1
+  const extra = ensureDailyExtra(p)
+  extra.focusCount = (extra.focusCount || 0) + 1
+  checkBadges()
+  saveProfile()
 }

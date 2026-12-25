@@ -7,30 +7,68 @@
     <div class="bg-[#FAF6ED] border-4 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h3 class="text-xl font-extrabold text-emerald-950">🦕 小步龙 · 成长进化图鉴</h3>
+          <h3 class="text-xl font-extrabold text-emerald-950">{{ currentSpecies.emoji }} 萌宠图鉴与成长进化</h3>
           <p class="text-xs font-bold text-stone-500 mt-0.5">
-            伴学成长，见证蜕变！当前 Lv.{{ pet.level }} · 已解锁 {{ pet.unlockedStages.length }} / 5 阶段
+            已领养 {{ pet.unlockedSpecies?.length || 1 }} / {{ PET_SPECIES_CATALOG.length }} 种伙伴 · {{ currentSpecies.bonusLabel }}
           </p>
         </div>
         <button
           type="button"
-          class="btn-bounce w-11 h-11 rounded-2xl bg-white border-2 border-stone-200 text-stone-600 font-extrabold text-lg shrink-0"
+          class="btn-bounce tablet-touch-btn w-11 h-11 rounded-2xl bg-white border-2 border-stone-200 text-stone-600 font-extrabold text-lg shrink-0"
           @click="$emit('close')"
         >
           ✕
         </button>
       </div>
 
-      <!-- 5 阶段卡片：横屏 5 列 / 平板竖屏 2~3 列 -->
+      <!-- 4 大物种切换栏 -->
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="sp in PET_SPECIES_CATALOG"
+          :key="sp.id"
+          type="button"
+          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 flex items-center gap-1.5 transition"
+          :class="viewingId === sp.id ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs' : isSpeciesUnlocked(sp.id) ? 'bg-white border-emerald-200 text-emerald-800' : 'bg-stone-100 border-stone-200 text-stone-500'"
+          @click="viewingId = sp.id"
+        >
+          <span>{{ sp.emoji }}</span>
+          <span>{{ sp.name }}</span>
+          <span v-if="pet.activeSpecies === sp.id" class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
+          <span v-else-if="!isSpeciesUnlocked(sp.id)" class="text-[10px]">🔒</span>
+        </button>
+      </div>
+
+      <!-- 物种信息 + 切换出战 -->
+      <div class="rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r" :class="currentSpecies.gradient">
+        <div class="min-w-0">
+          <div class="text-sm font-extrabold text-stone-800">{{ currentSpecies.personality }}</div>
+          <div class="text-xs font-bold text-stone-500 mt-0.5">
+            {{ isSpeciesUnlocked(currentSpecies.id) ? `当前经验 ${speciesDerived.totalExp} EXP · Lv.${speciesDerived.level}` : `解锁条件：${currentSpecies.unlockHint}` }}
+          </div>
+        </div>
+        <button
+          v-if="isSpeciesUnlocked(currentSpecies.id) && pet.activeSpecies !== currentSpecies.id"
+          type="button"
+          class="btn-bounce tablet-touch-btn px-4 py-2 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow-xs"
+          @click="onSwitchSpecies(currentSpecies.id)"
+        >
+          设为出战伙伴
+        </button>
+        <span v-else-if="pet.activeSpecies === currentSpecies.id" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-xl border border-emerald-200">
+          当前出战中
+        </span>
+      </div>
+
+      <!-- 5 阶段卡片 -->
       <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
         <div
-          v-for="s in PET_STAGE_CONFIGS"
+          v-for="s in currentSpecies.stages"
           :key="s.stage"
           class="rounded-3xl p-3 text-center flex flex-col justify-between gap-2 border-3 transition relative"
           :class="cardCls(s.stage)"
         >
           <span
-            v-if="pet.stage === s.stage"
+            v-if="isSpeciesUnlocked(currentSpecies.id) && speciesDerived.stage === s.stage"
             class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-xs"
           >
             当前形态
@@ -42,12 +80,14 @@
 
           <div class="w-24 h-24 mx-auto flex items-center justify-center">
             <img
+              v-if="s.assetUrl"
               :src="s.assetUrl"
               :alt="isUnlocked(s.stage) ? s.title : '未解锁形态'"
               class="w-full h-full object-contain select-none pointer-events-none"
               :class="isUnlocked(s.stage) ? 'pet-idle-float' : 'pet-silhouette'"
               draggable="false"
             />
+            <span v-else class="text-5xl select-none" :class="isUnlocked(s.stage) ? 'pet-idle-float' : 'grayscale opacity-30'">{{ s.emoji }}</span>
           </div>
 
           <div>
@@ -67,9 +107,9 @@
         </div>
       </div>
 
-      <!-- 食物背包 -->
-      <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-extrabold text-amber-900">🎒 食物背包（学习自动掉落）</span>
+      <!-- 8 种食物背包 -->
+      <div class="bg-white border-2 border-amber-200 rounded-2xl p-3.5 space-y-2">
+        <span class="text-xs font-extrabold text-amber-900">🎒 食物背包（学习自动掉落 · 也可在「成长宝库 → 装扮」兑换）</span>
         <div class="flex flex-wrap gap-2">
           <span
             v-for="f in PET_FOOD_DEFS"
@@ -85,8 +125,10 @@
 </template>
 
 <script setup>
+import { ref, computed, watch } from 'vue'
 import './petAnimations.css'
-import { PET_STAGE_CONFIGS, PET_FOOD_DEFS } from '../../utils/petEngine.js'
+import { PET_SPECIES_CATALOG, PET_FOOD_DEFS, getSpeciesConfig, derivePetFromTotalExp } from '../../utils/petEngine.js'
+import { switchPetSpecies } from '../../store/app.js'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -94,13 +136,30 @@ const props = defineProps({
 })
 defineEmits(['close'])
 
+const viewingId = ref(props.pet?.activeSpecies || 'dino')
+watch(() => props.visible, (v) => {
+  if (v) viewingId.value = props.pet?.activeSpecies || 'dino'
+})
+
+const currentSpecies = computed(() => getSpeciesConfig(viewingId.value))
+const isSpeciesUnlocked = (id) => (props.pet?.unlockedSpecies || ['dino']).includes(id)
+const speciesDerived = computed(() => {
+  const exp = Number(props.pet?.speciesExp?.[viewingId.value] ?? (viewingId.value === props.pet?.activeSpecies ? props.pet?.totalExp : 0)) || 0
+  return derivePetFromTotalExp(exp)
+})
+
 function isUnlocked(stageId) {
-  return (props.pet?.unlockedStages || [1]).includes(stageId)
+  if (!isSpeciesUnlocked(viewingId.value)) return false
+  return speciesDerived.value.unlockedStages.includes(stageId)
 }
 
 function cardCls(stageId) {
-  if (props.pet?.stage === stageId) return 'bg-white border-emerald-400 shadow-md'
+  if (isSpeciesUnlocked(viewingId.value) && speciesDerived.value.stage === stageId) return 'bg-white border-emerald-400 shadow-md'
   if (isUnlocked(stageId)) return 'bg-white border-amber-200'
   return 'bg-stone-100/80 border-stone-200'
+}
+
+function onSwitchSpecies(id) {
+  switchPetSpecies(id)
 }
 </script>

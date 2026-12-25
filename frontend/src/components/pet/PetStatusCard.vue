@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border-2 border-emerald-200 rounded-3xl p-4 relative select-none">
+  <div class="border-2 rounded-3xl p-4 relative select-none" :class="pet.roomThemeConfig?.bgCls || 'bg-white border-emerald-200'">
     <div class="flex items-center gap-3">
       <!-- 左侧头像区（点击摸摸头） -->
       <div class="relative shrink-0">
@@ -20,17 +20,25 @@
 
         <button
           type="button"
-          class="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border-2 border-emerald-100 flex items-center justify-center p-1 cursor-pointer focus:outline-none touch-manipulation"
+          class="relative w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl bg-gradient-to-b border-2 flex items-center justify-center p-1 cursor-pointer focus:outline-none touch-manipulation"
+          :class="pet.speciesGradient || 'from-amber-50 to-emerald-50 border-emerald-100'"
           title="点我摸摸头"
           @click="onTouchPet"
         >
+          <span
+            v-if="pet.accessoryConfig"
+            class="absolute -top-2.5 -right-2 text-lg leading-none z-10 pointer-events-none"
+            :title="pet.accessoryConfig.name"
+          >{{ pet.accessoryConfig.emoji }}</span>
           <img
+            v-if="pet.assetUrl"
             :src="pet.assetUrl"
             :alt="pet.title"
             class="w-full h-full object-contain pointer-events-none"
             :class="animClass"
             draggable="false"
           />
+          <span v-else class="text-4xl select-none pointer-events-none" :class="animClass">{{ pet.emoji }}</span>
         </button>
       </div>
 
@@ -175,7 +183,8 @@ function onTouchPet() {
   playClickSfx()
   triggerAnim('pet-wiggle', 420)
   const res = petTouchHead()
-  const quote = PET_TOUCH_QUOTES[Math.floor(Math.random() * PET_TOUCH_QUOTES.length)]
+  const pool = pet.value.quotes?.length ? pet.value.quotes : PET_TOUCH_QUOTES
+  const quote = pool[Math.floor(Math.random() * pool.length)]
   showBubble(res.moodGained ? `${quote} 心情+5` : quote)
 }
 

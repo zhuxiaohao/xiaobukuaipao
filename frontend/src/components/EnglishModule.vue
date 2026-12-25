@@ -54,6 +54,14 @@
         >
           💬 日常句型
         </button>
+        <button
+          :data-pill-active="ui.sub.english === 'reader' ? 'true' : undefined"
+          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
+          :class="ui.sub.english === 'reader' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="switchSubTab('english', 'reader')"
+        >
+          📖 分级阅读
+        </button>
       </ScrollPillBar>
     </div>
 
@@ -507,11 +515,14 @@
 
     <!-- ==================== 5. 日常情景小句型 ==================== -->
     <EnglishDialogModule v-if="ui.sub.english === 'dialog'" />
+
+    <!-- ==================== 6. L1-L3 分级小短文阅读 ==================== -->
+    <EnglishReaderModule v-if="ui.sub.english === 'reader'" />
   </section>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, defineAsyncComponent, onMounted, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, activeTermMeta, curriculum, recordStat, rewardStars, addWrongQuestion, recordVocabReview, todayStr } from '../store/app.js'
 import { buildEnglishUnits } from '../data/curriculum.js'
 import { VOCAB_CATEGORIES, VOCAB_LEVELS } from '../data/englishBank/categories.js'
@@ -525,6 +536,8 @@ import PhonicsQuiz from './PhonicsQuiz.vue'
 import EnglishDialogModule from './EnglishDialogModule.vue'
 import EnglishVocabBank from './EnglishVocabBank.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+
+const EnglishReaderModule = defineAsyncComponent(() => import('./EnglishReaderModule.vue'))
 
 // =========================================================================
 // 共享词源与懒加载 635 词图卡库

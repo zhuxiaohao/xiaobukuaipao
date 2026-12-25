@@ -130,6 +130,18 @@ export default defineConfig({
           if (id.includes('data/englishDialogBank.js')) return 'data-english-dialog'
           if (id.includes('data/phonicsBank.js')) return 'data-english-phonics'
           if (id.includes('data/chineseFunBank.js')) return 'data-chinese-fun'
+          if (id.includes('data/pinyinCatalog.js')) return 'data-pinyin-catalog'
+          if (id.includes('data/chineseWritingPrompts.js')) return 'data-chinese-writing'
+          if (id.includes('data/english-readers/')) {
+            const m = /data\/english-readers\/(level[123])\.js/.exec(id.replace(/\\/g, '/'))
+            if (m) return `data-english-reader-${m[1]}`
+            return 'data-english-reader-index'
+          }
+          if (id.includes('data/chinese-reading/')) {
+            const m = /data\/chinese-reading\/(low|mid|high)\.js/.exec(id.replace(/\\/g, '/'))
+            if (m) return `data-chinese-reading-${m[1]}`
+            return 'data-chinese-reading-index'
+          }
           if (id.includes('data/explore/')) {
             const m = /data\/explore\/([a-z]+)\.js/.exec(id.replace(/\\/g, '/'))
             if (m && m[1] !== 'index') return `data-explore-${m[1]}`

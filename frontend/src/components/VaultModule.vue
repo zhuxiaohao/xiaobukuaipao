@@ -23,6 +23,14 @@
           🎁 商城
         </button>
         <button
+          :data-pill-active="ui.sub.vault === 'petdecor' ? 'true' : undefined"
+          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          :class="ui.sub.vault === 'petdecor' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          @click="switchSubTab('vault', 'petdecor')"
+        >
+          🏡 装扮
+        </button>
+        <button
           :data-pill-active="ui.sub.vault === 'ledger' ? 'true' : undefined"
           class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
           :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
@@ -80,6 +88,81 @@
               ⚔️ 消灭 (+4⭐)
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 宠物小屋装扮与零食店 ==================== -->
+    <div v-show="ui.sub.vault === 'petdecor'" class="space-y-4">
+      <div class="bg-gradient-to-r from-emerald-50 to-amber-50 border-2 border-emerald-200 rounded-2xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold text-emerald-700">当前可用星星</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-0.5">⭐ {{ store.profile?.stars || 0 }}</div>
+        </div>
+        <div class="text-xs font-extrabold text-stone-600 text-right">
+          <div>{{ petState.speciesEmoji }} {{ petState.speciesName }}</div>
+          <div class="text-[11px] text-emerald-600">小屋：{{ petState.roomThemeConfig?.name }}</div>
+        </div>
+      </div>
+
+      <!-- 6 套小屋主题 -->
+      <div class="space-y-2">
+        <h4 class="font-extrabold text-stone-700 text-sm">🏡 宠物小屋主题</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <button
+            v-for="th in PET_ROOM_THEMES"
+            :key="th.id"
+            type="button"
+            class="btn-bounce tablet-touch-btn rounded-2xl border-2 p-3 text-center space-y-1 transition"
+            :class="petState.roomTheme === th.id ? 'border-emerald-500 ring-2 ring-emerald-200 ' + th.bgCls : th.bgCls"
+            @click="onThemeAction(th)"
+          >
+            <div class="text-3xl">{{ th.emoji }}</div>
+            <div class="text-xs font-extrabold text-stone-800">{{ th.name }}</div>
+            <div class="text-[11px] font-bold" :class="petState.roomTheme === th.id ? 'text-emerald-700' : petState.unlockedDecor?.includes(th.id) ? 'text-sky-700' : 'text-amber-700'">
+              {{ petState.roomTheme === th.id ? '使用中' : petState.unlockedDecor?.includes(th.id) ? '切换' : `⭐ ${th.cost}` }}
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 8 件宠物配饰 -->
+      <div class="space-y-2">
+        <h4 class="font-extrabold text-stone-700 text-sm">🎩 宠物可爱配饰（点击佩戴/取下）</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button
+            v-for="acc in PET_ACCESSORIES"
+            :key="acc.id"
+            type="button"
+            class="btn-bounce tablet-touch-btn rounded-2xl border-2 p-3 text-center space-y-1 bg-white transition"
+            :class="petState.accessories?.[petState.activeSpecies] === acc.id ? 'border-amber-400 bg-amber-50' : 'border-stone-200 hover:border-amber-200'"
+            @click="onAccessoryAction(acc)"
+          >
+            <div class="text-2xl">{{ acc.emoji }}</div>
+            <div class="text-xs font-extrabold text-stone-800">{{ acc.name }}</div>
+            <div class="text-[11px] font-bold" :class="petState.accessories?.[petState.activeSpecies] === acc.id ? 'text-emerald-700' : petState.unlockedAccessories?.includes(acc.id) ? 'text-sky-700' : 'text-amber-700'">
+              {{ petState.accessories?.[petState.activeSpecies] === acc.id ? '佩戴中' : petState.unlockedAccessories?.includes(acc.id) ? '佩戴' : `⭐ ${acc.cost}` }}
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 种可兑换营养零食 -->
+      <div class="space-y-2">
+        <h4 class="font-extrabold text-stone-700 text-sm">🍓 营养零食店</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <button
+            v-for="f in shopFoods"
+            :key="f.code"
+            type="button"
+            class="btn-bounce tablet-touch-btn rounded-2xl border-2 border-amber-200 bg-white p-3 text-center space-y-1 hover:bg-amber-50 transition"
+            @click="onBuyFood(f)"
+          >
+            <div class="text-2xl">{{ f.emoji }}</div>
+            <div class="text-xs font-extrabold text-stone-800">{{ f.name }}</div>
+            <div class="text-[10px] font-bold text-stone-400">+{{ f.exp }} EXP · 背包×{{ petState.inventory?.[f.code] || 0 }}</div>
+            <div class="text-[11px] font-extrabold text-amber-700">⭐ {{ f.cost }} 兑换</div>
+          </button>
         </div>
       </div>
     </div>
@@ -295,8 +378,23 @@
 
 <script setup>
 import { ref, computed, onDeactivated, onBeforeUnmount, defineAsyncComponent } from 'vue'
-import { store, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated } from '../store/app.js'
+import { store, petState, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated, buyPetFood, buyOrEquipRoomTheme, buyOrEquipAccessory } from '../store/app.js'
+import { PET_FOOD_DEFS, PET_ROOM_THEMES, PET_ACCESSORIES } from '../utils/petEngine.js'
 import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
+
+const shopFoods = PET_FOOD_DEFS.filter((f) => f.cost > 0)
+function onThemeAction(th) {
+  const res = buyOrEquipRoomTheme(th.id)
+  if (!res.ok) showToast(res.reason)
+}
+function onAccessoryAction(acc) {
+  const res = buyOrEquipAccessory(acc.id)
+  if (!res.ok) showToast(res.reason)
+}
+function onBuyFood(f) {
+  const res = buyPetFood(f.code)
+  if (!res.ok) showToast(res.reason)
+}
 import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'

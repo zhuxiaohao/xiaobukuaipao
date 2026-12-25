@@ -41,8 +41,15 @@ export {
   streakDays,
   petState,
   dailyQuests,
+  allDailyQuestsDone,
+  allDailyQuestsBonusClaimed,
   rewardPetFromActivity,
   clearPetEvolutionCelebration,
+  switchPetSpecies,
+  buyPetFood,
+  buyOrEquipRoomTheme,
+  buyOrEquipAccessory,
+  checkPetSpeciesUnlocks,
   petTouchHead,
   addPetExp,
   checkBadges,
@@ -50,6 +57,7 @@ export {
   applyReviewResult,
   recordDailyPractice,
   claimQuest,
+  claimAllQuestsBonus,
   feedPet,
   getFamilyLeaderboard,
 } from './gamification.js'
@@ -64,6 +72,12 @@ export {
   toggleVocabBookmark,
   toggleVocabKnown,
   recordVocabReview,
+  completeEnglishReading,
+  completeChineseReading,
+  saveWritingWork,
+  deleteWritingWork,
+  noteMathSprintScore,
+  noteFocusComplete,
 } from './learning.js'
 
 export {

@@ -426,7 +426,7 @@ function checkScrambleComplete() {
     scrambleWins.value++
     playCorrectSound()
     playSentence(scrambleQ.value.item)
-    recordStat('english', true)
+    recordStat('english', true, 'dialog')
     rewardStars(2, 'english', { reason: `日常句型连词成句：${scrambleQ.value.item.en}`, skillTrack: 'english' })
     scrambleFeedback.text = '🎉 拼句完全正确！+2⭐，即将进入下一句'
     scrambleFeedback.cls = 'text-emerald-600'
@@ -524,7 +524,7 @@ function answerPairQuiz(opt) {
     quizWins.value++
     playCorrectSound()
     speak(opt.en, 'en-US', 0.85)
-    recordStat('english', true)
+    recordStat('english', true, 'dialog')
     rewardStars(2, 'english', { reason: '英语情景问答测验', skillTrack: 'english' })
     pairFeedback.text = '🎉 回答非常地道！+2⭐，即将进入下一题'
     pairFeedback.cls = 'text-emerald-600'

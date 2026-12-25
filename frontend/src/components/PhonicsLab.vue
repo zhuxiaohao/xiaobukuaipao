@@ -401,7 +401,7 @@ function checkQuiz() {
   if (ok) {
     wins.value += 1
     playMagicMergeSound()
-    recordStat('english', true)
+    recordStat('english', true, 'phonics')
     rewardStars(2, 'english')
     feedback.value = `🎉 拼对啦！${target.value.o}${target.value.r} = ${target.value.cn} (+2⭐)`
     feedbackCls.value = 'text-emerald-600'

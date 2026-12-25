@@ -67,7 +67,7 @@
 
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount, onDeactivated } from 'vue'
-import { store, activeCapabilities, recordStat, rewardStars, saveProfile } from '../../store/app.js'
+import { store, activeCapabilities, recordStat, rewardStars, noteMathSprintScore } from '../../store/app.js'
 import { launchConfetti } from '../../store/ui.js'
 import { playComboSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 
@@ -173,13 +173,7 @@ function finishSprint() {
   const stars = Math.min(8, Math.max(sprintScore.value > 0 ? 1 : 0, Math.floor(sprintScore.value / 2)))
   sprintReward.value = stars
   if (stars > 0) rewardStars(stars, 'math')
-  if (store.profile) {
-    if (!store.profile.counters) store.profile.counters = {}
-    if (sprintScore.value > (store.profile.counters.mathSprintBest || 0)) {
-      store.profile.counters.mathSprintBest = sprintScore.value
-      saveProfile()
-    }
-  }
+  noteMathSprintScore(sprintScore.value)
   if (sprintScore.value >= 10) {
     playCelebrateSound()
     launchConfetti()

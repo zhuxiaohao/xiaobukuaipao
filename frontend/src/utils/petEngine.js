@@ -1,10 +1,8 @@
 // =========================================================================
-// 小步龙（XiaoBuLong）成长进化数值引擎（纯函数，无副作用）
-// - 5 阶段进化图鉴（Lv.1~5 / 6~15 / 16~30 / 31~50 / 51+）
-// - 分段线性递增经验公式 + 一次性跨多级循环
-// - 心情惰性衰减（超过 24h 每天 -10，最低保底 40，绝不生病/掉级）
-// - 心情 >= 80 触发经验 ×1.2 加成
-// - 食物背包定义与兼容旧档案 pet.exp 的无损迁移
+// 多宠物领养图鉴与成长数值引擎（纯函数，无副作用）
+// - 兼容旧版默认小步龙（dino_stage_1~5.png）与老存档 { name, exp }
+// - 扩展 4 大物种图鉴（dino / lion / owl / unicorn），各 5 阶独立进化 + 32 句专属台词
+// - 扩展 8 种宠物食物、6 套小屋主题与 8 件可爱配饰
 // =========================================================================
 
 export const PET_STAGE_CONFIGS = [
@@ -70,19 +68,155 @@ export const PET_STAGE_CONFIGS = [
   },
 ]
 
-export const PET_FOOD_DEFS = [
-  { code: 'math_fruit', name: '数学小果', emoji: '🍎', exp: 20, mood: 15 },
-  { code: 'chinese_leaf', name: '语文嫩叶', emoji: '🌿', exp: 20, mood: 15 },
-  { code: 'english_candy', name: '英语糖果', emoji: '🍬', exp: 20, mood: 15 },
+export const PET_SPECIES_CATALOG = [
+  {
+    id: 'dino',
+    name: '小步龙',
+    emoji: '🦕',
+    unlockHint: '初始自带伙伴',
+    personality: '阳光元气 · 均衡伴学',
+    bonusTrack: 'all',
+    bonusLabel: '全科均衡加成',
+    gradient: 'from-amber-50 to-emerald-50 border-emerald-200',
+    stages: PET_STAGE_CONFIGS,
+    quotes: [
+      '今天做题太棒啦！',
+      '摸摸头，充满能量啦！',
+      '我们一起冲刺 100 分吧！',
+      '你是我最喜欢的学习伙伴！',
+      '每天进步一点点就超厉害！',
+      '小步走稳，大步向前冲！',
+      '别怕错题，每道错题都是宝藏！',
+      '要不要再喂我一颗数学小果？',
+    ],
+  },
+  {
+    id: 'lion',
+    name: '阳光狮',
+    emoji: '🦁',
+    unlockHint: '累计 60⭐ 或 数学答对 15 题',
+    personality: '勇敢自信 · 数学/编程 +15%',
+    bonusTrack: 'math',
+    bonusLabel: '数学/编程经验 +15%',
+    gradient: 'from-amber-100 to-orange-50 border-amber-300',
+    stages: [
+      { stage: 1, emoji: '🥚', title: '绒毛小狮蛋', minLevel: 1, maxLevel: 5, tagline: '暖暖孵化', description: '金色蛋壳里传来小呼噜声', assetUrl: '' },
+      { stage: 2, emoji: '🐱', title: '奶萌幼狮', minLevel: 6, maxLevel: 15, tagline: '初学算数', description: '甩着小尾巴爱玩加减法', assetUrl: '' },
+      { stage: 3, emoji: '🦁', title: '阳光探险狮', minLevel: 16, maxLevel: 30, tagline: '勇往直前', description: '戴上披风挑战奥数迷宫', assetUrl: '' },
+      { stage: 4, emoji: '🌟', title: '智慧星辰狮', minLevel: 31, maxLevel: 50, tagline: '星辉闪耀', description: '思路敏捷，最擅长逻辑推理', assetUrl: '' },
+      { stage: 5, emoji: '👑', title: '荣耀黄金狮王', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '守护整片阳光草原的王者', assetUrl: '' },
+    ],
+    quotes: [
+      '吼吼！今天又是元气满满的一天！',
+      '再难的数学题也吓不到我们！',
+      '算得这么快，给你一个大赞！',
+      '阳光晒在鬃毛上暖洋洋的～',
+      '勇于尝试的人最厉害！',
+      '来一局口算冲刺热热身吧！',
+      '每道鸡兔同笼都是小菜一碟！',
+      '摸摸我的头，好运分你一半！',
+    ],
+  },
+  {
+    id: 'owl',
+    name: '墨水猫头鹰',
+    emoji: '🦉',
+    unlockHint: '累计 100⭐ 或 语文/英语答对 20 题',
+    personality: '博学安静 · 阅读/语言 +15%',
+    bonusTrack: 'language',
+    bonusLabel: '语文/英语阅读经验 +15%',
+    gradient: 'from-sky-50 to-indigo-50 border-indigo-200',
+    stages: [
+      { stage: 1, emoji: '🥚', title: '羽毛暖蛋', minLevel: 1, maxLevel: 5, tagline: '书香孕育', description: '静静躺在诗集旁边的小蛋', assetUrl: '' },
+      { stage: 2, emoji: '🐤', title: '瞌睡小雏鹰', minLevel: 6, maxLevel: 15, tagline: '爱听故事', description: '听着睡前故事眨巴大眼睛', assetUrl: '' },
+      { stage: 3, emoji: '🦉', title: '博学眼镜枭', minLevel: 16, maxLevel: 30, tagline: '爱读好书', description: '认识好多成语和英语小故事', assetUrl: '' },
+      { stage: 4, emoji: '📚', title: '星空吟诗枭', minLevel: 31, maxLevel: 50, tagline: '出口成章', description: '会在月光下轻轻朗诵古诗', assetUrl: '' },
+      { stage: 5, emoji: '🏛️', title: '图书馆大贤者', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '掌管万千书卷的智慧学者', assetUrl: '' },
+    ],
+    quotes: [
+      '咕咕～今天想读哪一篇小故事？',
+      '好词好句记在本子里最闪亮！',
+      '每天听两句英语，耳朵变超灵！',
+      '读书就像乘着风去环游世界。',
+      '你的声音朗读古诗真好听！',
+      '遇到生词点一点，马上变熟词！',
+      '安静思考五分钟，灵感自己来～',
+      '书架上的星星都在为你鼓掌！',
+    ],
+  },
+  {
+    id: 'unicorn',
+    name: '彩虹独角兽',
+    emoji: '🦄',
+    unlockHint: '连续打卡 7 天 或 累计 180⭐',
+    personality: '奇思妙想 · 探索/专注 +15%',
+    bonusTrack: 'science',
+    bonusLabel: '探索/专注经验 +15%',
+    gradient: 'from-pink-50 to-violet-50 border-pink-200',
+    stages: [
+      { stage: 1, emoji: '💎', title: '水晶星蛋', minLevel: 1, maxLevel: 5, tagline: '七彩微光', description: '泛着柔和彩虹光晕的魔法蛋', assetUrl: '' },
+      { stage: 2, emoji: '🐴', title: '粉嫩小驹', minLevel: 6, maxLevel: 15, tagline: '爱问为啥', description: '每天都会问十个为什么', assetUrl: '' },
+      { stage: 3, emoji: '🦄', title: '云朵独角兽', minLevel: 16, maxLevel: 30, tagline: '踏云飞奔', description: '喜欢探索星空、海洋与科学', assetUrl: '' },
+      { stage: 4, emoji: '🌈', title: '极光飞马', minLevel: 31, maxLevel: 50, tagline: '闪耀天际', description: '带着好奇心飞过彩虹桥', assetUrl: '' },
+      { stage: 5, emoji: '✨', title: '银河守护神兽', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '点亮知识银河的神奇伙伴', assetUrl: '' },
+    ],
+    quotes: [
+      '哇！你又学会了一个酷酷的知识！',
+      '好奇心是最棒的魔法棒～',
+      '坚持打卡 7 天的人闪闪发光！',
+      '专心做事时，时间像彩虹一样美！',
+      '去知识探索馆看看今天的节气吧！',
+      '轻轻摸摸我的角，给你灵感火花！',
+      '宇宙很大，我们一起慢慢探索！',
+      '今天也做最棒的小小探险家！',
+    ],
+  },
 ]
 
-export const PET_TOUCH_QUOTES = [
-  '今天做题太棒啦！',
-  '摸摸头，充满能量啦！',
-  '我们一起冲刺 100 分吧！',
-  '你是我最喜欢的学习伙伴！',
-  '每天进步一点点就超厉害！',
+export const PET_FOOD_DEFS = [
+  { code: 'math_fruit', name: '数学小果', emoji: '🍎', exp: 20, mood: 15, cost: 0 },
+  { code: 'chinese_leaf', name: '语文嫩叶', emoji: '🌿', exp: 20, mood: 15, cost: 0 },
+  { code: 'english_candy', name: '英语糖果', emoji: '🍬', exp: 20, mood: 15, cost: 0 },
+  { code: 'berry_jelly', name: '草莓果冻', emoji: '🍓', exp: 28, mood: 18, cost: 3 },
+  { code: 'honey_cake', name: '蜂蜜小饼', emoji: '🍯', exp: 42, mood: 22, cost: 5 },
+  { code: 'rainbow_meal', name: '彩虹营养餐', emoji: '🍱', exp: 65, mood: 30, cost: 8 },
+  { code: 'space_bar', name: '宇航能量棒', emoji: '🚀', exp: 90, mood: 35, cost: 10 },
+  { code: 'wisdom_fruit', name: '魔法智慧果', emoji: '🍑', exp: 140, mood: 45, cost: 15 },
 ]
+
+export const PET_ROOM_THEMES = [
+  { id: 'meadow', name: '草地乐园', emoji: '🌱', cost: 0, bgCls: 'bg-gradient-to-br from-emerald-50 via-white to-amber-50 border-emerald-200' },
+  { id: 'starry', name: '星空树屋', emoji: '🌌', cost: 12, bgCls: 'bg-gradient-to-br from-indigo-100 via-slate-50 to-purple-100 border-indigo-300' },
+  { id: 'ocean', name: '海底城堡', emoji: '🐚', cost: 15, bgCls: 'bg-gradient-to-br from-cyan-100 via-sky-50 to-teal-100 border-cyan-300' },
+  { id: 'space', name: '太空舱', emoji: '🚀', cost: 20, bgCls: 'bg-gradient-to-br from-slate-100 via-indigo-50 to-sky-100 border-slate-300' },
+  { id: 'study', name: '古风书斋', emoji: '🏮', cost: 18, bgCls: 'bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100 border-amber-300' },
+  { id: 'snow', name: '糖果雪屋', emoji: '❄️', cost: 16, bgCls: 'bg-gradient-to-br from-sky-50 via-white to-pink-50 border-sky-200' },
+]
+
+export const PET_ACCESSORIES = [
+  { id: 'grad_cap', name: '学士帽', emoji: '🎓', cost: 10 },
+  { id: 'flower', name: '小红花', emoji: '🌸', cost: 6 },
+  { id: 'crown', name: '星星皇冠', emoji: '👑', cost: 20 },
+  { id: 'glasses', name: '博学眼镜', emoji: '👓', cost: 8 },
+  { id: 'headset', name: '酷炫耳机', emoji: '🎧', cost: 12 },
+  { id: 'ribbon', name: '冠军丝带', emoji: '🎀', cost: 8 },
+  { id: 'medal', name: '小队长勋章', emoji: '🏅', cost: 15 },
+  { id: 'telescope', name: '探索镜', emoji: '🔭', cost: 14 },
+]
+
+export const PET_TOUCH_QUOTES = PET_SPECIES_CATALOG[0].quotes
+
+export function getSpeciesConfig(speciesId = 'dino') {
+  return PET_SPECIES_CATALOG.find((s) => s.id === speciesId) || PET_SPECIES_CATALOG[0]
+}
+
+export function getRoomThemeConfig(themeId = 'meadow') {
+  return PET_ROOM_THEMES.find((t) => t.id === themeId) || PET_ROOM_THEMES[0]
+}
+
+export function getAccessoryConfig(accId = '') {
+  return PET_ACCESSORIES.find((a) => a.id === accId) || null
+}
 
 /** 升级所需经验公式（分段线性递增） */
 export function getNextLevelExp(level = 1) {
@@ -99,8 +233,9 @@ export function getStageByLevel(level = 1) {
   return found ? found.stage : 5
 }
 
-export function getStageConfig(stageId = 1) {
-  return PET_STAGE_CONFIGS.find((s) => s.stage === stageId) || PET_STAGE_CONFIGS[0]
+export function getStageConfig(stageId = 1, speciesId = 'dino') {
+  const species = getSpeciesConfig(speciesId)
+  return species.stages.find((s) => s.stage === stageId) || species.stages[0]
 }
 
 /** 由总经验推导当前 level、currentExp、stage 与已解锁阶段 */
@@ -126,19 +261,55 @@ export function calculateMoodDecay(state, now = new Date()) {
   return Math.max(40, baseMood - diffDays * 10)
 }
 
-/** 生成默认/规范化后的宠物状态（无损兼容老版本 { name, exp, mood, lastFedDate }） */
+function emptyInventory(rawInv = {}) {
+  const inv = {}
+  for (const f of PET_FOOD_DEFS) inv[f.code] = Math.max(0, Number(rawInv?.[f.code]) || 0)
+  return inv
+}
+
+/** 规范化宠物状态（无损兼容老版本 { name, exp, mood, lastFedDate }） */
 export function normalizePetState(raw = {}, now = new Date()) {
-  const totalExp = Math.max(0, Number(raw?.totalExp ?? raw?.exp ?? 0))
-  const derived = derivePetFromTotalExp(totalExp)
+  const activeSpecies = PET_SPECIES_CATALOG.some((s) => s.id === raw?.activeSpecies) ? raw.activeSpecies : 'dino'
+  const prevTotal = Math.max(0, Number(raw?.totalExp ?? raw?.exp ?? 0))
+  const rawSpeciesExp = raw?.speciesExp && typeof raw.speciesExp === 'object' ? raw.speciesExp : {}
+  const speciesExp = {
+    dino: Math.max(0, Number(rawSpeciesExp.dino ?? (activeSpecies === 'dino' ? prevTotal : 0)) || 0),
+    lion: Math.max(0, Number(rawSpeciesExp.lion) || 0),
+    owl: Math.max(0, Number(rawSpeciesExp.owl) || 0),
+    unicorn: Math.max(0, Number(rawSpeciesExp.unicorn) || 0),
+  }
+  const activeTotal = activeSpecies === 'dino' ? Math.max(prevTotal, speciesExp.dino) : Math.max(0, Number(speciesExp[activeSpecies] ?? prevTotal) || 0)
+  speciesExp[activeSpecies] = activeTotal
+  const derived = derivePetFromTotalExp(activeTotal)
   const prevUnlocked = Array.isArray(raw?.unlockedStages) ? raw.unlockedStages : []
-  const unlockedStages = Array.from(new Set([...derived.unlockedStages, ...prevUnlocked.filter((n) => n >= 1 && n <= 5)])).sort(
-    (a, b) => a - b,
+  const unlockedStages = Array.from(new Set([...derived.unlockedStages, ...prevUnlocked.filter((n) => n >= 1 && n <= 5)])).sort((a, b) => a - b)
+  const unlockedSpecies = Array.from(
+    new Set(['dino', ...(Array.isArray(raw?.unlockedSpecies) ? raw.unlockedSpecies.filter((id) => PET_SPECIES_CATALOG.some((s) => s.id === id)) : [])]),
   )
-  const invRaw = raw?.inventory && typeof raw.inventory === 'object' ? raw.inventory : {}
+  const unlockedDecor = Array.from(
+    new Set(['meadow', ...(Array.isArray(raw?.unlockedDecor) ? raw.unlockedDecor.filter((id) => PET_ROOM_THEMES.some((t) => t.id === id)) : [])]),
+  )
+  const unlockedAccessories = Array.from(
+    new Set(Array.isArray(raw?.unlockedAccessories) ? raw.unlockedAccessories.filter((id) => PET_ACCESSORIES.some((a) => a.id === id)) : []),
+  )
+  const roomTheme = unlockedDecor.includes(raw?.roomTheme) ? raw.roomTheme : 'meadow'
+  const rawAcc = raw?.accessories && typeof raw.accessories === 'object' ? raw.accessories : {}
+  const accessories = {}
+  for (const [k, v] of Object.entries(rawAcc)) {
+    if (PET_SPECIES_CATALOG.some((s) => s.id === k) && unlockedAccessories.includes(v)) accessories[k] = v
+  }
+  const speciesCfg = getSpeciesConfig(activeSpecies)
   const baseState = {
     petCode: String(raw?.petCode || 'xiaobulong'),
-    name: String(raw?.name || raw?.nickname || '小步龙'),
-    exp: derived.totalExp, // 保持兼容旧字段
+    name: String(raw?.name || raw?.nickname || speciesCfg.name),
+    activeSpecies,
+    unlockedSpecies,
+    speciesExp,
+    roomTheme,
+    unlockedDecor,
+    unlockedAccessories,
+    accessories,
+    exp: derived.totalExp,
     totalExp: derived.totalExp,
     currentExp: derived.currentExp,
     level: derived.level,
@@ -148,21 +319,40 @@ export function normalizePetState(raw = {}, now = new Date()) {
     lastPettedDate: String(raw?.lastPettedDate || ''),
     lastInteractAt: String(raw?.lastInteractAt || now.toISOString()),
     unlockedStages,
-    inventory: {
-      math_fruit: Math.max(0, Number(invRaw.math_fruit) || 0),
-      chinese_leaf: Math.max(0, Number(invRaw.chinese_leaf) || 0),
-      english_candy: Math.max(0, Number(invRaw.english_candy) || 0),
-    },
+    inventory: emptyInventory(raw?.inventory),
   }
   baseState.mood = calculateMoodDecay(baseState, now)
   return baseState
 }
 
-/** 发放经验并处理跨级升级与阶段进化（纯函数） */
-export function applyExpGain(state, rawExp, moodDelta = 0, now = new Date()) {
+/** 计算当前档案可新解锁的宠物物种 ID 列表 */
+export function getNewlyUnlockedSpecies(pet, profile, streak = 0) {
+  const safe = normalizePetState(pet || {})
+  const owned = new Set(safe.unlockedSpecies)
+  const totalStars = Math.max(Number(profile?.counters?.totalStars) || 0, Number(profile?.stars) || 0)
+  const stats = profile?.stats || {}
+  const mathRight = Number(stats.math?.right) || 0
+  const langRight = (Number(stats.chinese?.right) || 0) + (Number(stats.english?.right) || 0)
+  const newly = []
+  if (!owned.has('lion') && (totalStars >= 60 || mathRight >= 15)) newly.push('lion')
+  if (!owned.has('owl') && (totalStars >= 100 || langRight >= 20)) newly.push('owl')
+  if (!owned.has('unicorn') && (streak >= 7 || totalStars >= 180)) newly.push('unicorn')
+  return newly
+}
+
+/** 发放经验并处理跨级升级与阶段进化（纯函数，保留各物种独立经验） */
+export function applyExpGain(state, rawExp, moodDelta = 0, now = new Date(), { subject = null } = {}) {
   const safeState = normalizePetState(state, now)
+  const species = getSpeciesConfig(safeState.activeSpecies)
   const moodBonusApplied = safeState.mood >= 80
-  const baseGain = Math.max(0, Number(rawExp) || 0)
+  let baseGain = Math.max(0, Number(rawExp) || 0)
+  if (subject && species.bonusTrack && species.bonusTrack !== 'all') {
+    const match =
+      (species.bonusTrack === 'math' && (subject === 'math' || subject === 'coding')) ||
+      (species.bonusTrack === 'language' && (subject === 'chinese' || subject === 'english' || subject === 'language')) ||
+      (species.bonusTrack === 'science' && (subject === 'science' || subject === 'explore' || subject === 'focus'))
+    if (match) baseGain = Math.round(baseGain * 1.15)
+  }
   const expGained = moodBonusApplied ? Math.round(baseGain * 1.2) : baseGain
 
   let level = safeState.level
@@ -182,6 +372,7 @@ export function applyExpGain(state, rawExp, moodDelta = 0, now = new Date()) {
 
   const nextState = {
     ...safeState,
+    speciesExp: { ...safeState.speciesExp, [safeState.activeSpecies]: totalExp },
     exp: totalExp,
     totalExp,
     currentExp,
@@ -208,14 +399,26 @@ export function applyExpGain(state, rawExp, moodDelta = 0, now = new Date()) {
 /** 生成用于卡片展示的宠物派生视图信息 */
 export function buildPetView(rawState, now = new Date()) {
   const st = normalizePetState(rawState, now)
-  const cfg = getStageConfig(st.stage)
+  const species = getSpeciesConfig(st.activeSpecies)
+  const cfg = getStageConfig(st.stage, st.activeSpecies)
+  const theme = getRoomThemeConfig(st.roomTheme)
+  const accessory = getAccessoryConfig(st.accessories?.[st.activeSpecies] || '')
   const needTotal = getNextLevelExp(st.level)
   const progress = Math.min(100, Math.round((st.currentExp / Math.max(1, needTotal)) * 100))
   const nextExp = Math.max(0, needTotal - st.currentExp)
-  const totalFood = st.inventory.math_fruit + st.inventory.chinese_leaf + st.inventory.english_candy
+  const totalFood = Object.values(st.inventory).reduce((s, n) => s + (Number(n) || 0), 0)
   return {
     ...st,
     ...cfg,
+    speciesId: species.id,
+    speciesName: species.name,
+    speciesEmoji: species.emoji,
+    speciesGradient: species.gradient,
+    personality: species.personality,
+    bonusLabel: species.bonusLabel,
+    quotes: species.quotes,
+    roomThemeConfig: theme,
+    accessoryConfig: accessory,
     desc: cfg.description,
     needTotal,
     progress,

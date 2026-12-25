@@ -680,10 +680,10 @@ test('R2 回归：mergeChildState 不复活扣星且合并双端数据、小数�
   assert.equal(gradeQuestion(qDec, ['1.51']), false)
 })
 
-test('mathBrainGen 10 类无限算法出题器：200 次压力测试无 NaN/负数/重复选项', async () => {
+test('mathBrainGen 16 类无限算法出题器：200 次压力测试无 NaN/负数/重复选项', async () => {
   const { BRAIN_CATEGORIES, generateBrainQuestion } = await import('../frontend/src/utils/mathBrainGen.js')
   const cats = BRAIN_CATEGORIES.filter((c) => c.id !== 'all').map((c) => c.id)
-  assert.equal(cats.length, 10, '应包含 10 类思维拓展题型')
+  assert.ok(cats.length >= 16, `应包含至少 16 类思维拓展题型，实际 ${cats.length}`)
 
   for (const cat of cats) {
     for (const hard of [false, true]) {

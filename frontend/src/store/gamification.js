@@ -4,8 +4,17 @@
 // =========================================================================
 import { computed } from 'vue'
 import { playCelebrateSound } from '../utils/audio.js'
-import { calcStreak, petInfo, newlyEarnedBadges, DAILY_QUESTS } from '../utils/game.js'
-import { normalizePetState, applyExpGain, PET_FOOD_DEFS } from '../utils/petEngine.js'
+import { calcStreak, petInfo, newlyEarnedBadges, getDailyQuests, ALL_QUESTS_BONUS_STARS } from '../utils/game.js'
+import {
+  normalizePetState,
+  applyExpGain,
+  PET_FOOD_DEFS,
+  PET_ROOM_THEMES,
+  PET_ACCESSORIES,
+  PET_SPECIES_CATALOG,
+  getNewlyUnlockedSpecies,
+  getSpeciesConfig,
+} from '../utils/petEngine.js'
 import { addDaysStr } from '../utils/daily.js'
 import { showToast, launchConfetti } from './ui.js'
 import { store, todayStr, ensureDailyExtra } from './state.js'
@@ -17,48 +26,60 @@ export const petState = computed(() => petInfo(store.profile?.pet || {}))
 export const dailyQuests = computed(() => {
   const p = store.profile
   if (!p) return []
-  const today = todayStr()
-  const dr = p.dailyRecords?.[today] || {}
-  const rightToday = Object.values(dr).reduce((sum, s) => sum + (s?.correct_count || 0), 0)
-  const extra = p.dailyExtra?.date === today ? p.dailyExtra : { monsters: 0, practice: false }
-  const claimed = p.claimedQuests?.date === today && Array.isArray(p.claimedQuests.ids) ? p.claimedQuests.ids : []
-  const progress = {
-    practice: extra.practice ? 1 : 0,
-    right10: Math.min(10, rightToday),
-    monster: Math.min(1, extra.monsters || 0),
-  }
-  return DAILY_QUESTS.map((q) => ({
-    ...q,
-    current: progress[q.id] ?? 0,
-    done: (progress[q.id] ?? 0) >= q.target,
-    claimed: claimed.includes(q.id),
-  }))
+  return getDailyQuests(p, todayStr())
 })
 
-export function gainPetExp(amount, moodDelta = 0) {
+export const allDailyQuestsDone = computed(() => dailyQuests.value.length === 3 && dailyQuests.value.every((q) => q.claimed))
+export const allDailyQuestsBonusClaimed = computed(() => {
+  const p = store.profile
+  const today = todayStr()
+  return p?.claimedQuests?.date === today && Boolean(p.claimedQuests.bonusClaimed)
+})
+
+export function gainPetExp(amount, moodDelta = 0, subject = null) {
   const p = store.profile
   if (!p) return null
-  const result = applyExpGain(p.pet || {}, amount, moodDelta)
+  const result = applyExpGain(p.pet || {}, amount, moodDelta, new Date(), { subject })
   p.pet = result.nextState
   if (result.didEvolve) {
     store.petEvolutionStage = result.toStage
   } else if (result.didLevelUp) {
-    showToast(`🎉 小步龙升到 Lv.${result.toLevel} 啦！`)
+    showToast(`🎉 ${p.pet.name || '小步龙'} 升到 Lv.${result.toLevel} 啦！`)
   }
   return result
+}
+
+export function checkPetSpeciesUnlocks() {
+  const p = store.profile
+  if (!p) return []
+  const streak = calcStreak(p.historyDates || [], todayStr())
+  p.pet = normalizePetState(p.pet || {})
+  const newly = getNewlyUnlockedSpecies(p.pet, p, streak)
+  if (!newly.length) return []
+  p.pet.unlockedSpecies = Array.from(new Set([...p.pet.unlockedSpecies, ...newly]))
+  const labels = newly.map((id) => {
+    const cfg = getSpeciesConfig(id)
+    return `${cfg.emoji}${cfg.name}`
+  }).join('、')
+  showToast(`🎊 解锁新伙伴：${labels}！去图鉴切换吧！`)
+  launchConfetti()
+  saveProfile()
+  return newly
 }
 
 export function checkBadges() {
   const p = store.profile
   if (!p) return []
   if (!Array.isArray(p.badges)) p.badges = []
+  checkPetSpeciesUnlocks()
   const streak = calcStreak(p.historyDates || [], todayStr())
   const earned = newlyEarnedBadges(p, streak)
   if (!earned.length) return []
   const now = new Date().toISOString()
   for (const b of earned) p.badges.push({ id: b.id, time: now })
-  showToast(`🏅 获得新徽章：${earned.map((b) => `${b.icon}${b.name}`).join('、')}`)
-  if (earned.some((b) => ['streak3', 'streak7', 'stars_100', 'pet_lv3'].includes(b.id))) launchConfetti()
+  playCelebrateSound()
+  launchConfetti()
+  showToast(`🏅 获得新勋章：${earned.map((b) => `${b.icon}${b.name}`).join('、')}`)
   saveProfile()
   return earned
 }
@@ -72,7 +93,7 @@ registerLedgerHooks({
 export function rewardPetFromActivity({ rawExp = 10, subject = null, moodDelta = 8 } = {}) {
   const p = store.profile
   if (!p) return null
-  const result = gainPetExp(rawExp, moodDelta)
+  const result = gainPetExp(rawExp, moodDelta, subject)
   if (!result) return null
   const foodMap = { math: 'math_fruit', chinese: 'chinese_leaf', english: 'english_candy' }
   const foodCode = foodMap[subject]
@@ -84,6 +105,77 @@ export function rewardPetFromActivity({ rawExp = 10, subject = null, moodDelta =
   return { ...result, droppedFood: foodCode || null }
 }
 
+export function switchPetSpecies(speciesId) {
+  const p = store.profile
+  if (!p || !PET_SPECIES_CATALOG.some((s) => s.id === speciesId)) return false
+  p.pet = normalizePetState(p.pet || {})
+  if (!p.pet.unlockedSpecies.includes(speciesId)) return false
+  const cfg = getSpeciesConfig(speciesId)
+  p.pet.speciesExp[p.pet.activeSpecies] = p.pet.totalExp
+  p.pet.activeSpecies = speciesId
+  p.pet.name = cfg.name
+  p.pet = normalizePetState(p.pet)
+  showToast(`✨ 已切换伙伴：${cfg.emoji} ${cfg.name}`)
+  saveProfile()
+  return true
+}
+
+export function buyPetFood(foodCode) {
+  const p = store.profile
+  const food = PET_FOOD_DEFS.find((f) => f.code === foodCode && f.cost > 0)
+  if (!p || !food) return { ok: false, reason: '食物不存在' }
+  if ((p.stars || 0) < food.cost) return { ok: false, reason: '星星不够哦' }
+  p.stars -= food.cost
+  p.pet = normalizePetState(p.pet || {})
+  p.pet.inventory[food.code] = (p.pet.inventory[food.code] || 0) + 1
+  appendLedger(p, -food.cost, `兑换宠物美食：${food.name}`, `petfood:${Date.now()}:${food.code}`)
+  showToast(`😋 获得 ${food.emoji} ${food.name} ×1`)
+  saveProfile()
+  return { ok: true }
+}
+
+export function buyOrEquipRoomTheme(themeId) {
+  const p = store.profile
+  const theme = PET_ROOM_THEMES.find((t) => t.id === themeId)
+  if (!p || !theme) return { ok: false, reason: '主题不存在' }
+  p.pet = normalizePetState(p.pet || {})
+  if (!p.pet.unlockedDecor.includes(theme.id)) {
+    if ((p.stars || 0) < theme.cost) return { ok: false, reason: '星星不够哦' }
+    p.stars -= theme.cost
+    p.pet.unlockedDecor.push(theme.id)
+    appendLedger(p, -theme.cost, `解锁小屋主题：${theme.name}`, `pettheme:${theme.id}`)
+    showToast(`🏡 解锁并换上「${theme.name}」！`)
+  } else {
+    showToast(`🏡 已切换小屋：${theme.name}`)
+  }
+  p.pet.roomTheme = theme.id
+  saveProfile()
+  return { ok: true }
+}
+
+export function buyOrEquipAccessory(accId) {
+  const p = store.profile
+  const acc = PET_ACCESSORIES.find((a) => a.id === accId)
+  if (!p || !acc) return { ok: false, reason: '配饰不存在' }
+  p.pet = normalizePetState(p.pet || {})
+  if (!p.pet.unlockedAccessories.includes(acc.id)) {
+    if ((p.stars || 0) < acc.cost) return { ok: false, reason: '星星不够哦' }
+    p.stars -= acc.cost
+    p.pet.unlockedAccessories.push(acc.id)
+    appendLedger(p, -acc.cost, `解锁宠物配饰：${acc.name}`, `petacc:${acc.id}`)
+    showToast(`${acc.emoji} 解锁并佩戴「${acc.name}」！`)
+    p.pet.accessories[p.pet.activeSpecies] = acc.id
+  } else if (p.pet.accessories[p.pet.activeSpecies] === acc.id) {
+    delete p.pet.accessories[p.pet.activeSpecies]
+    showToast(`已取下「${acc.name}」`)
+  } else {
+    p.pet.accessories[p.pet.activeSpecies] = acc.id
+    showToast(`${acc.emoji} 已佩戴「${acc.name}」`)
+  }
+  saveProfile()
+  return { ok: true }
+}
+
 export function clearPetEvolutionCelebration() {
   store.petEvolutionStage = null
 }
@@ -93,6 +185,8 @@ export function petTouchHead() {
   if (!p) return { moodGained: false }
   const today = todayStr()
   p.pet = normalizePetState(p.pet || {})
+  const extra = ensureDailyExtra(p)
+  extra.petFeedCount = (extra.petFeedCount || 0) + 1
   let moodGained = false
   if (p.pet.lastPettedDate !== today) {
     p.pet.lastPettedDate = today
@@ -117,6 +211,7 @@ export function noteMonsterDefeated() {
   extra.monsters = (extra.monsters || 0) + 1
   if (!p.counters) p.counters = {}
   p.counters.monsters = (p.counters.monsters || 0) + 1
+  p.counters.wrongCleared = (p.counters.wrongCleared || 0) + 1
   gainPetExp(4)
   checkBadges()
   saveProfile()
@@ -189,11 +284,37 @@ export function claimQuest(id) {
   return true
 }
 
+export function claimAllQuestsBonus() {
+  const p = store.profile
+  if (!p) return false
+  const today = todayStr()
+  if (!allDailyQuestsDone.value || allDailyQuestsBonusClaimed.value) return false
+  if (!p.claimedQuests || p.claimedQuests.date !== today) p.claimedQuests = { date: today, ids: [], bonusClaimed: false }
+  p.claimedQuests.bonusClaimed = true
+  const refKey = `quest_bonus:${today}`
+  if (!hasEventKey(p, refKey)) {
+    p.stars = Math.max(0, (p.stars || 0) + ALL_QUESTS_BONUS_STARS)
+    markEventKey(p, refKey)
+    appendLedger(p, ALL_QUESTS_BONUS_STARS, '每日全勤宝箱奖励', refKey)
+    if (!p.counters) p.counters = {}
+    p.counters.totalStars = (p.counters.totalStars || 0) + ALL_QUESTS_BONUS_STARS
+    gainPetExp(12, 30)
+  }
+  playCelebrateSound()
+  launchConfetti()
+  showToast(`🎁 全勤宝箱开启：+${ALL_QUESTS_BONUS_STARS}⭐ + 宠物好心情！`)
+  checkBadges()
+  saveProfile()
+  return true
+}
+
 export function feedPet(foodCode = null) {
   const p = store.profile
   if (!p) return { ok: false, reason: '未登录' }
   const today = todayStr()
   p.pet = normalizePetState(p.pet || {})
+  const extra = ensureDailyExtra(p)
+  extra.petFeedCount = (extra.petFeedCount || 0) + 1
   const avail = foodCode
     ? PET_FOOD_DEFS.find((f) => f.code === foodCode && (p.pet.inventory?.[f.code] || 0) > 0)
     : PET_FOOD_DEFS.find((f) => (p.pet.inventory?.[f.code] || 0) > 0)

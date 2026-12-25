@@ -3,8 +3,9 @@
     <!-- 角色等级与经验总览 -->
     <div class="bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm">
       <div class="flex items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border-2 border-emerald-200 flex items-center justify-center p-1 shrink-0">
-          <img :src="pet.assetUrl" :alt="pet.title" class="w-full h-full object-contain pet-idle-float" draggable="false" />
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-b border-2 flex items-center justify-center p-1 shrink-0" :class="pet.speciesGradient || 'from-amber-50 to-emerald-50 border-emerald-200'">
+          <img v-if="pet.assetUrl" :src="pet.assetUrl" :alt="pet.title" class="w-full h-full object-contain pet-idle-float" draggable="false" />
+          <span v-else class="text-4xl pet-idle-float">{{ pet.emoji }}</span>
         </div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
@@ -80,27 +81,66 @@
       </div>
     </div>
 
-    <!-- 成就勋章 -->
+    <!-- 成就勋章（6 大系列 + 实时进度条） -->
     <div class="bg-white border-2 border-amber-200 rounded-3xl p-4 sm:p-5 space-y-3">
-      <div class="flex items-center justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 class="font-extrabold text-amber-900">🏅 成就勋章</h4>
-        <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
-          已解锁 {{ earnedCount }} / {{ BADGES.length }}
-        </span>
+        <div class="flex items-center gap-1.5">
+          <button
+            v-for="sf in STATUS_FILTERS"
+            :key="sf.id"
+            type="button"
+            class="px-2.5 py-1 rounded-full text-[11px] font-extrabold border"
+            :class="badgeStatus === sf.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-500 border-stone-200'"
+            @click="badgeStatus = sf.id"
+          >
+            {{ sf.label }}
+          </button>
+          <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+            {{ earnedCount }} / {{ BADGES.length }}
+          </span>
+        </div>
       </div>
+
+      <ScrollPillBar
+        :active-key="badgeCat"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-1"
+      >
+        <button
+          v-for="cat in BADGE_CATEGORIES"
+          :key="cat.id"
+          type="button"
+          :data-pill-active="badgeCat === cat.id ? 'true' : undefined"
+          class="btn-bounce shrink-0 px-3 py-1 rounded-full text-xs font-extrabold border whitespace-nowrap"
+          :class="badgeCat === cat.id ? 'bg-amber-400 border-amber-500 text-amber-950' : 'bg-amber-50/60 border-amber-100 text-amber-800'"
+          @click="badgeCat = cat.id"
+        >
+          {{ cat.label }}
+        </button>
+      </ScrollPillBar>
+
       <div class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">
         <div
-          v-for="b in badgeList"
+          v-for="b in filteredBadgeList"
           :key="b.id"
-          class="rounded-2xl border-2 p-2.5 text-center"
-          :class="b.earned ? 'bg-amber-50 border-amber-200' : 'bg-stone-50 border-stone-100 opacity-50'"
+          class="rounded-2xl border-2 p-2.5 text-center flex flex-col justify-between gap-1"
+          :class="b.earned ? 'bg-amber-50 border-amber-200' : 'bg-stone-50 border-stone-100 opacity-75'"
           :title="b.desc"
         >
-          <div class="text-2xl">{{ b.icon }}</div>
-          <div class="text-[11px] font-extrabold mt-1 leading-tight" :class="b.earned ? 'text-amber-800' : 'text-stone-400'">
+          <div class="text-2xl" :class="b.earned ? '' : 'grayscale opacity-50'">{{ b.icon }}</div>
+          <div class="text-[11px] font-extrabold leading-tight" :class="b.earned ? 'text-amber-800' : 'text-stone-500'">
             {{ b.name }}
           </div>
-          <div class="text-[9px] text-stone-400 mt-0.5 leading-tight">{{ b.desc }}</div>
+          <div class="text-[9px] text-stone-400 leading-tight">{{ b.desc }}</div>
+          <div class="mt-1 space-y-0.5">
+            <div class="h-1.5 bg-stone-200/70 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all" :class="b.earned ? 'bg-emerald-500' : 'bg-amber-400'" :style="{ width: Math.min(100, Math.round((b.current / Math.max(1, b.target)) * 100)) + '%' }"></div>
+            </div>
+            <div class="text-[9px] font-bold tabular-nums" :class="b.earned ? 'text-emerald-600' : 'text-stone-400'">
+              {{ b.earned ? '已解锁' : `${Math.min(b.current, b.target)} / ${b.target}` }}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -140,11 +180,19 @@
 import { ref, computed } from 'vue'
 import './pet/petAnimations.css'
 import EvolutionGalleryModal from './pet/EvolutionGalleryModal.vue'
-import { store, petState } from '../store/app.js'
-import { BADGES, hasBadge } from '../utils/game.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
+import { store, petState, streakDays } from '../store/app.js'
+import { BADGES, BADGE_CATEGORIES, hasBadge, getBadgeProgress } from '../utils/game.js'
 
 const pet = petState
 const showPetGallery = ref(false)
+const badgeCat = ref('all')
+const badgeStatus = ref('all')
+const STATUS_FILTERS = [
+  { id: 'all', label: '全部' },
+  { id: 'earned', label: '已获' },
+  { id: 'todo', label: '待解锁' },
+]
 
 const TRACK_DEFS = [
   { key: 'math', name: '数学探索', icon: '🧮', desc: '口算、算理、小店与逻辑', cardCls: 'bg-sky-50/70 border-sky-200', iconBorder: 'border-sky-200', textCls: 'text-sky-900', barCls: 'bg-sky-500' },
@@ -165,10 +213,23 @@ const skillTracks = computed(() => {
 })
 
 const badgeList = computed(() =>
-  BADGES.map((b) => ({
-    ...b,
-    earned: hasBadge(store.profile, b.id),
-  })),
+  BADGES.map((b) => {
+    const prog = getBadgeProgress(b.id, store.profile, streakDays.value)
+    return {
+      ...b,
+      earned: hasBadge(store.profile, b.id),
+      current: prog.current,
+      target: prog.target,
+    }
+  }),
+)
+const filteredBadgeList = computed(() =>
+  badgeList.value.filter((b) => {
+    if (badgeCat.value !== 'all' && b.category !== badgeCat.value) return false
+    if (badgeStatus.value === 'earned' && !b.earned) return false
+    if (badgeStatus.value === 'todo' && b.earned) return false
+    return true
+  }),
 )
 const earnedCount = computed(() => badgeList.value.filter((b) => b.earned).length)
 

@@ -223,7 +223,7 @@ function answerCombo(opt) {
     wins.value++
     playCorrectSound()
     playComboAudio()
-    recordStat('english', true)
+    recordStat('english', true, 'phonics')
     rewardStars(2, 'english', { reason: `自然拼读组合：${comboQ.value.item.word}`, skillTrack: 'english' })
     comboFeedback.text = `🎉 选对啦！${comboQ.value.item.word} (${comboQ.value.item.pattern}) (+2⭐)`
     comboFeedback.cls = 'text-emerald-600'
@@ -306,7 +306,7 @@ function assignToFamily(fam) {
     rhymePlaced[fam].push(card)
     selectedRhyme.value = null
     playCorrectSound()
-    recordStat('english', true)
+    recordStat('english', true, 'phonics')
     if (pendingRhymeCards.value.length === 0) {
       wins.value++
       playCelebrateSound()

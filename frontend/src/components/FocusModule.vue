@@ -113,7 +113,7 @@
 
 <script setup>
 import { ref, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
-import { store, saveProfile, rewardStars, todayStr } from '../store/app.js'
+import { store, saveProfile, rewardStars, todayStr, noteFocusComplete } from '../store/app.js'
 import { showToast } from '../store/ui.js'
 import { playCelebrateSound } from '../utils/audio.js'
 
@@ -229,6 +229,7 @@ function finishReview() {
   persistSession()
   if (!rewardedForSession) {
     rewardStars(5)
+    noteFocusComplete()
     rewardedForSession = true
   }
   reviewOpen.value = false

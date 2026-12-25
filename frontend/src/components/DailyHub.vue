@@ -110,11 +110,11 @@
       </div>
     </div>
 
-    <!-- 每日任务 -->
+    <!-- 每日任务（18 选 3 动态轮换 + 全勤宝箱） -->
     <div class="bg-white border-2 border-amber-200 rounded-3xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h3 class="font-extrabold text-amber-900">📋 今日任务</h3>
-        <span class="text-[11px] font-bold text-stone-400">每天 0 点刷新 · 完成领星星</span>
+        <h3 class="font-extrabold text-amber-900">📋 今日任务（每日轮换）</h3>
+        <span class="text-[11px] font-bold text-stone-400">每天 0 点刷新 · 领完开启宝箱</span>
       </div>
       <div v-for="q in quests" :key="q.id" class="flex items-center gap-2.5 bg-amber-50/70 border border-amber-100 rounded-2xl px-3 py-2.5">
         <span class="text-xl">{{ q.icon }}</span>
@@ -128,11 +128,25 @@
           </div>
         </div>
         <button
-          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold"
+          class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold"
           :class="q.claimed ? 'bg-stone-100 text-stone-400' : q.done ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
           @click="onClaimQuest(q.id)"
         >
           {{ q.claimed ? '已领取' : `+${q.reward}⭐` }}
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 px-3 py-2.5" :class="bonusClaimed ? 'bg-stone-50 border-stone-200' : allQuestsDone ? 'bg-gradient-to-r from-amber-100 to-yellow-100 border-amber-400' : 'bg-stone-50/60 border-dashed border-amber-200'">
+        <div class="text-xs font-extrabold" :class="allQuestsDone && !bonusClaimed ? 'text-amber-900' : 'text-stone-500'">
+          🎁 每日全勤宝箱：领完今日 3 项任务额外奖 +{{ ALL_QUESTS_BONUS_STARS }}⭐ &amp; 宠物双倍好心情
+        </div>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold"
+          :class="bonusClaimed ? 'bg-stone-100 text-stone-400' : allQuestsDone ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+          :disabled="!allQuestsDone || bonusClaimed"
+          @click="claimAllQuestsBonus()"
+        >
+          {{ bonusClaimed ? '已开启' : allQuestsDone ? '打开宝箱' : '待完成' }}
         </button>
       </div>
     </div>
@@ -372,7 +386,10 @@ import {
   todayStr,
   streakDays,
   dailyQuests,
+  allDailyQuestsDone,
+  allDailyQuestsBonusClaimed,
   claimQuest,
+  claimAllQuestsBonus,
   checkContentSync,
   refreshPacks,
   recordStat,
@@ -389,10 +406,12 @@ function goQuick(tab, sub) {
   if (sub) switchSubTab(tab, sub)
 }
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
-import { BADGES, hasBadge } from '../utils/game.js'
+import { BADGES, hasBadge, ALL_QUESTS_BONUS_STARS } from '../utils/game.js'
 import { buildDailyQuestionsLocal, buildReviewQuestions, countDueWrong } from '../utils/daily.js'
 
 const quests = dailyQuests
+const allQuestsDone = allDailyQuestsDone
+const bonusClaimed = allDailyQuestsBonusClaimed
 const showMore = ref(false)
 
 const badgeList = computed(() => BADGES.map((b) => ({ ...b, earned: hasBadge(store.profile, b.id) })))

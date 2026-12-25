@@ -291,7 +291,7 @@ function readCurrentPoem() {
 function completePoemCheckin() {
   playCelebrateSound()
   launchConfetti()
-  recordStat('chinese', true)
+  recordStat('chinese', true, 'poem')
   rewardStars(2, 'chinese')
   showToast('🎉 古诗打卡成功！+2⭐')
 }

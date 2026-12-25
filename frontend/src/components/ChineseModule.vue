@@ -53,6 +53,7 @@ const SUB_COMPONENTS = {
   pinyin: defineAsyncComponent(() => import('./chinese/ChinesePinyinQuiz.vue')),
   poem: defineAsyncComponent(() => import('./chinese/ChinesePoemVault.vue')),
   fun: defineAsyncComponent(() => import('./ChineseFunModule.vue')),
+  reading: defineAsyncComponent(() => import('./chinese/ChineseReadingHub.vue')),
 }
 
 const pinyinView = ref('lab')
@@ -63,6 +64,7 @@ const learningSteps = [
   { key: 'spell', label: '拼', sub: 'pinyin', pinyinView: 'lab' },
   { key: 'practice', label: '练', sub: 'dictation' },
   { key: 'fun', label: '拓', sub: 'fun' },
+  { key: 'reading', label: '阅', sub: 'reading' },
 ]
 
 function isStepActive(step) {

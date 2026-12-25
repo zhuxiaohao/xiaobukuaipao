@@ -51,15 +51,46 @@ export function createEmptyProfile(username, overrides = {}) {
     customCurriculum: {},
     dailyRecords: {},
     dailyPractice: {},
-    dailyExtra: { date: today, monsters: 0, practice: false, mathPaperFruits: 0, engVocabCounts: {} },
-    claimedQuests: { date: today, ids: [] },
-    counters: { practiceDone: 0, monsters: 0, reviews: 0, totalStars: 0 },
+    dailyExtra: {
+      date: today,
+      monsters: 0,
+      practice: false,
+      mathPaperFruits: 0,
+      engVocabCounts: {},
+      exploreCount: 0,
+      srsReviewCount: 0,
+      focusCount: 0,
+      petFeedCount: 0,
+      readingCount: 0,
+      mathBrainCount: 0,
+      pinyinConfuseCount: 0,
+      dialogCount: 0,
+      challengeCount: 0,
+      poemCount: 0,
+      reviewCount: 0,
+    },
+    claimedQuests: { date: today, ids: [], bonusClaimed: false },
+    counters: {
+      practiceDone: 0,
+      monsters: 0,
+      reviews: 0,
+      totalStars: 0,
+      pinyinConfuseRight: 0,
+      phonicsRight: 0,
+      mathBrainRight: 0,
+      mathSprintBest: 0,
+      focusDone: 0,
+      wrongCleared: 0,
+    },
     badges: [],
     pet: normalizePetState({ name: '小步龙', totalExp: 0, mood: 80, lastFedDate: '' }),
     focusSessions: {},
     focusMinutes: 15,
     retellRecords: [],
     challengeProgress: {},
+    englishReadingDone: [],
+    chineseReadingDone: [],
+    writingWorks: [],
     starLedger: [
       {
         id: `init_${Date.now()}`,
@@ -90,10 +121,22 @@ export function ensureDailyExtra(p = store.profile) {
       practice: false,
       mathPaperFruits: 0,
       engVocabCounts: {},
+      exploreCount: 0,
+      srsReviewCount: 0,
+      focusCount: 0,
+      petFeedCount: 0,
+      readingCount: 0,
+      mathBrainCount: 0,
+      pinyinConfuseCount: 0,
+      dialogCount: 0,
+      challengeCount: 0,
+      poemCount: 0,
+      reviewCount: 0,
     }
   } else {
-    if (typeof p.dailyExtra.monsters !== 'number') p.dailyExtra.monsters = 0
-    if (typeof p.dailyExtra.mathPaperFruits !== 'number') p.dailyExtra.mathPaperFruits = 0
+    for (const k of ['monsters', 'mathPaperFruits', 'exploreCount', 'srsReviewCount', 'focusCount', 'petFeedCount', 'readingCount', 'mathBrainCount', 'pinyinConfuseCount', 'dialogCount', 'challengeCount', 'poemCount', 'reviewCount']) {
+      if (typeof p.dailyExtra[k] !== 'number') p.dailyExtra[k] = 0
+    }
     if (!p.dailyExtra.engVocabCounts || typeof p.dailyExtra.engVocabCounts !== 'object') {
       p.dailyExtra.engVocabCounts = {}
     }
@@ -135,13 +178,30 @@ export function normalizeProfile(base, incoming) {
   merged.dailyExtra = incoming?.dailyExtra && typeof incoming.dailyExtra === 'object' ? { ...incoming.dailyExtra } : null
   ensureDailyExtra(merged)
   const cq = incoming?.claimedQuests
-  merged.claimedQuests = cq && cq.date === today && Array.isArray(cq.ids) ? { date: today, ids: [...cq.ids] } : { date: today, ids: [] }
-  merged.counters = { practiceDone: 0, monsters: 0, reviews: 0, totalStars: 0, ...(incoming?.counters || {}) }
+  merged.claimedQuests = cq && cq.date === today && Array.isArray(cq.ids)
+    ? { date: today, ids: [...cq.ids], bonusClaimed: Boolean(cq.bonusClaimed) }
+    : { date: today, ids: [], bonusClaimed: false }
+  merged.counters = {
+    practiceDone: 0,
+    monsters: 0,
+    reviews: 0,
+    totalStars: 0,
+    pinyinConfuseRight: 0,
+    phonicsRight: 0,
+    mathBrainRight: 0,
+    mathSprintBest: 0,
+    focusDone: 0,
+    wrongCleared: 0,
+    ...(incoming?.counters || {}),
+  }
   merged.badges = Array.isArray(incoming?.badges) ? incoming.badges : []
   merged.pet = normalizePetState(incoming?.pet || {})
   merged.focusSessions = incoming?.focusSessions && typeof incoming.focusSessions === 'object' ? incoming.focusSessions : {}
   merged.focusMinutes = Math.max(5, Math.min(60, Number(incoming?.focusMinutes) || 15))
   merged.retellRecords = Array.isArray(incoming?.retellRecords) ? incoming.retellRecords.slice(0, 100) : []
+  merged.englishReadingDone = Array.isArray(incoming?.englishReadingDone) ? [...new Set(incoming.englishReadingDone)] : []
+  merged.chineseReadingDone = Array.isArray(incoming?.chineseReadingDone) ? [...new Set(incoming.chineseReadingDone)] : []
+  merged.writingWorks = Array.isArray(incoming?.writingWorks) ? incoming.writingWorks.slice(0, 30) : []
 
   merged.challengeProgress = {}
   const cpIn = incoming?.challengeProgress && typeof incoming.challengeProgress === 'object' ? incoming.challengeProgress : {}
