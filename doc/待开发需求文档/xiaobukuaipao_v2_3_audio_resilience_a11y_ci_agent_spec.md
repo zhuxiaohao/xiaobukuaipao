@@ -14,7 +14,7 @@
 | **P1** | **T3** | 全站 12 个含 `fixed inset-0` 的弹窗组件 **12/12 缺少 `role="dialog"` / `aria-modal="true"` 且不支持 `Escape` 键关闭**（外接键盘 iPad 与桌面家长端体验割裂）。 | 新增 `useDialogA11y.js` 统一接入无障碍语义、焦点恢复与 `Esc` 关闭（护眼硬锁屏 `EyeLockModal` 显式禁止 `Esc` 绕过）。 |
 | **P1** | **T4** | `.github/workflows/ci.yml` 未运行 `npm run qa`、`npm run check:bundle` 与 `test_explore_api.mjs`，导致资产缺失与脚本报错能绕过 GitHub Actions。 | 把 `qa`、`check:bundle`、`test_explore_api` 纳入 CI 强门禁与 `package.json` 测试集。 |
 | **P2** | **T5** | 管理后台 `OverviewPanel.vue`、`AudioPanel.vue`、`TermEditor.vue` 未展示二类字、语文园地、PEP 核心句型、试卷库、探索馆统计与新音频分类。 | 扩展 `termStats()` 与管理后台总览 KPI、音频中心分类筛选，实现内容与音频可观测。 |
-| **P2** | **T6** | `backend/server/lib/http.mjs:11-16` 缺少 `Content-Security-Policy`；`Caddyfile` 与 `deploy/nginx-xbkp.conf` 缺少 HSTS 安全头。 | 补充兼容 `hanzi-writer` CDN 与 PWA 的 CSP 策略（支持环境变量开关）与 HTTPS HSTS 头。 |
+| **P2** | **T6** | `backend/server/lib/http.mjs:11-16` 缺少 `Content-Security-Policy`；`Caddyfile` 缺少 HSTS 安全头（`deploy/nginx/xbkp.21weixiao.com.conf` 已于 V4 内置 HSTS，旧重复文件 `deploy/nginx-xbkp.conf` 已删除）。 | 补充兼容 `hanzi-writer` CDN 与 PWA 的 CSP 策略（支持环境变量开关）与 HTTPS HSTS 头。 |
 
 ## 实施状态回填（2026-12-25 · Commit `23d5f7d`）
 
@@ -25,7 +25,7 @@
 | **T3（P1）全站 12 弹窗 A11y & Escape** | **已完成** | 新建 `useDialogA11y.js`（焦点恢复 + `Escape` 关闭 + `allowEscape` 开关）；12 个含 `fixed inset-0` 弹窗组件全部补齐 `role="dialog"`/`aria-modal="true"`（`EyeLockModal.vue` 使用 `role="alertdialog"` 且显式 `allowEscape: false`）；纯图标关闭按钮补齐 `aria-label="关闭"` 与 `min-w-[44px] min-h-[44px]`；`qa-check-all.mjs` 新增弹窗 A11y 静态门禁。验证：QA `7/7` 绿灯；Playwright 实测年级弹窗 `Escape` 关闭、`EyeLockModal` `Escape` 不可绕过。 | `AuthView`/`OnboardingView` 设为 `allowEscape: false` 防误关。 |
 | **T4（P1）CI 门禁补齐** | **已完成（随 V2.2 `892652c` 解除阻塞）** | `package.json` `"test"` 追加 `scripts/test_explore_api.mjs`；`.github/workflows/ci.yml` 增加 `npm run qa` 与 `npm run check:bundle`。验证：`lion_stage_5.png` 已于 `892652c` 补齐，`npm run qa` 现已达成 **10 / 10 全绿**；`npm run check:data`、`test_unit.mjs`、全量测试 **47/47**、`build:all`、`check:bundle`、`test:tablet` **24/24** 全部通过。 | 后续 push 至 GitHub Actions 时 CI 全门禁可绿灯通过（待远端实际执行确认）。 |
 | **T5（P2）管理后台总览与音频中心** | **已完成** | `backend/server/index.mjs` `/manage-api/admin/curriculum` 返回 `totals.{chars,recognizeChars,garden,poems,words,keySentences,phonics,pinyin}`、`papersCount`、`exploreCount`；`/manage-api/admin/audio/generate` 与 `audio-jobs.mjs` 支持可选 `kinds` 过滤；`OverviewPanel.vue` 补充 KPI 卡片并支持点击跳转 `papers`/`explore`/`audio`；`AudioPanel.vue` 接入 `kindLabels` 分类勾选（含快捷勾「语文园地/核心句型」）及缺失列表分类筛选。验证：API 与 Playwright 后台登录实测通过。 | `totals.recognizeChars=1961`（按全学段全局去重，12 学期单课累加为 2,125）。 |
-| **T6（P2）CSP 与 HSTS 安全头** | **已完成（HSTS 待宿主机 Nginx 同步重载）** | `backend/server/lib/http.mjs` 新增 HTML 专属 CSP 生成器（支持 `XIAOBU_CSP_MODE=enforce\|report-only\|off` 与合法 `XIAOBU_PB_ORIGIN` 校验，禁止 `unsafe-eval`）；更新 `Caddyfile` 与 `deploy/nginx-xbkp.conf` 增加 `Strict-Transport-Security`。验证：本地 `enforce`/`report-only`/`off` 与 Playwright 零 CSP 报错通过；**线上 `https://xbkp.21weixiao.com/` 与 `/admin/` 已返回 `Content-Security-Policy`（JSON 接口无 CSP）**。 | 宿主机 Nginx `/etc/nginx/conf.d/xbkp.conf` 未由 Docker 部署脚本自动同步，需人工同步并 `nginx -t && systemctl reload nginx` 后公网 HSTS 才会生效。 |
+| **T6（P2）CSP 与 HSTS 安全头** | **已完成（HSTS 待宿主机 Nginx 同步重载）** | `backend/server/lib/http.mjs` 新增 HTML 专属 CSP 生成器（支持 `XIAOBU_CSP_MODE=enforce\|report-only\|off` 与合法 `XIAOBU_PB_ORIGIN` 校验，禁止 `unsafe-eval`）；更新 `Caddyfile` 增加 `Strict-Transport-Security`（`deploy/nginx/xbkp.21weixiao.com.conf` 已于 V4 内置 HSTS，旧重复文件 `deploy/nginx-xbkp.conf` 已移除）。验证：本地 `enforce`/`report-only`/`off` 与 Playwright 零 CSP 报错通过；**线上 `https://xbkp.21weixiao.com/` 与 `/admin/` 已返回 `Content-Security-Policy`（JSON 接口无 CSP）**。 | 宿主机 Nginx `/etc/nginx/conf.d/xbkp.21weixiao.com.conf` 未由 Docker 部署脚本自动同步，需人工同步并 `nginx -t && systemctl reload nginx` 后公网 HSTS 才会生效。 |
 
 ### 发布与验证摘要
 - **代码提交**：`23d5f7d`（已推送 `origin/main`）
@@ -314,7 +314,7 @@ export const sentenceAudioKey = (text) => `sent_${shortTextHash(String(text || '
 
 ### 7.1 问题定位
 - `backend/server/lib/http.mjs:11-16` 的 `BASE_SECURITY_HEADERS` 包含 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`，但未下发 `Content-Security-Policy`。
-- `Caddyfile` 与 `deploy/nginx-xbkp.conf` 未配置 `Strict-Transport-Security`（HSTS）。
+- `Caddyfile` 未配置 `Strict-Transport-Security`（HSTS）；Nginx 主配置已收敛至 `deploy/nginx/xbkp.21weixiao.com.conf`（V4 已内置 HSTS，旧重复文件 `deploy/nginx-xbkp.conf` 已删除）。
 
 ### 7.2 改造方案
 
@@ -330,10 +330,10 @@ export const sentenceAudioKey = (text) => `sent_${shortTextHash(String(text || '
        - `connect-src 'self' https://cdn.jsdelivr.net`（兼容 `hanzi-writer-data` 笔顺 JSON 与同源 `/manage-api/`、PocketBase `/api/`；若配置了独立 `XIAOBU_PB_ORIGIN` 环境变量则动态追加到 `connect-src`）
        - `worker-src 'self'`（兼容 Service Worker `sw.js`）
        - `frame-ancestors 'self'`
-2. **`Caddyfile` 与 `deploy/nginx-xbkp.conf`**：
+2. **`Caddyfile` 与 `deploy/nginx/xbkp.21weixiao.com.conf`**：
    - 在 `Caddyfile` 的 `header { ... }` 块补充：
      `Strict-Transport-Security "max-age=31536000; includeSubDomains"`
-   - 在 `deploy/nginx-xbkp.conf` 的 HTTPS server 块补充：
+   - 确认 `deploy/nginx/xbkp.21weixiao.com.conf` 的 HTTPS server 块保留：
      `add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;`
 
 ### 7.3 验收标准
