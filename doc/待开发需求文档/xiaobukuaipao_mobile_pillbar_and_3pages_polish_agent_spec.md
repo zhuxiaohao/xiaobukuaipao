@@ -63,7 +63,7 @@
 | T4 | 精修课程冒险页 `ChallengeModule.vue` | `frontend/src/components/ChallengeModule.vue` | 学科切换改为手机端 `grid-cols-2 sm:flex` 整齐排版；弱化顶部快捷跳转为次级文字链，消除层级混淆 | 已完成 | `d6d7a52`；375px 验证 4 个学科按钮呈整齐 2×2 网格（`tops=[207,207,259,259]`），「自由练习入口：」文字链清晰；内页 `extraPoemTerm` 胶囊已迁移 |
 | T5 | 全站剩余横向胶囊统一迁移 | 见第 2.2 节清单中其余 9 个组件（含 `EnglishVocabBank.vue`、`MathPaperModule.vue` 双栏等共 11 处） | 全部横向胶囊（实际共 17 处，保留 `ParentDashboard.vue:34`、`math/MathSandbox.vue:78`）统一具备动态左右渐隐与选中自动居中 | 已完成 | `d6d7a52`；`git grep -n "overflow-x-auto" frontend/src/components/` 仅剩 `ScrollPillBar.vue:5`、`ParentDashboard.vue:34`、`math/MathSandbox.vue:78` |
 | T6 | 构建与 375px 移动端自动化验证 | `scripts/test_responsive_pills.mjs` | 375px 视口下选中最右侧胶囊完整可见（无裁断/无遮罩覆盖），`npm run test` & `npm run build` 全绿 | 已完成 | `d6d7a52`；`npm run test` 39/39 通过；`vite build` 1.69s 通过；`check:bundle` 主包 raw=174.31 kB / gzip=58.30 kB 通过；`node scripts/test_responsive_pills.mjs` 15/15 断言通过（0 控制台错误、0 pageerror） |
-| 部署 | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 经用户确认后执行 `python scripts/publish.py --skip-audio` 并核查健康检查/日志/接口 | 未完成（待用户确认） | 已在部署前暂停并汇报改动、数据库/配置影响（均无）与回滚方案；确认前不执行线上发布 |
+| 部署 | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 执行 `python scripts/publish.py --skip-audio` 并核查健康检查/日志/接口 | 已完成 | `d6d7a52` 已上线；镜像 `sha256:02023f1538c968b624579cdffd89e997b796115bb8199a14021bbd7d3cb52019`；容器 `Up 52 seconds (healthy)`；首页/后台/`/manage-api/*` 均 200；音频抽检 16/16 为 200 |
 
 ---
 
@@ -223,4 +223,8 @@ const props = defineProps({
   - `npm run build`：`vite build` 1.69s 通过（退出码 0）。
   - `npm run check:bundle`：`index-Ut8oAXwU.js raw=174.31 kB / gzip=58.30 kB`，5 个数据分包独立拆分，通过（退出码 0）。
   - `node scripts/test_responsive_pills.mjs`：`375×812`（14 项）+ `1024×768`（1 项）共 15/15 断言通过，`console.error=0`、`pageerror=0`，所有横向居中滚动测试 `Δy=0.0`。
-- **线上部署状态**：未执行（等待用户确认后执行 `python scripts/publish.py --skip-audio` 并做健康检查、日志与核心接口核验）。
+- **线上部署状态**：已完成（`python scripts/publish.py --skip-audio`，耗时 44s，生效地址 `https://xbkp.21weixiao.com/`）
+  - 线上运行镜像：`sha256:02023f1538c968b624579cdffd89e997b796115bb8199a14021bbd7d3cb52019`（与构建机一致；上一版回滚镜像 `sha256:a1043cc544f20a8dbcaada041a714ad6c83ecf862a5ef0fc99bf6362ecf082ac`）
+  - 资源与同步：`assets/index-DeB7NQ3D.js`（200）、`assets/index-aZdpWJTD.css`（200）、音频 1827 个 MP3（抽检 16/16 均 200）
+  - 接口与容器核验：容器 `xiaobu-backend` 状态 `Up 52 seconds (healthy)`；`/`（200）、`/admin/`（200）、`/manage-api/health`（200，`{"ok":true,"service":"xiaobu-admin","revision":4,...}`）、`/manage-api/sync/manifest`（200）、`/manage-api/curriculum`（200）、`/manage-api/packs`（200）
+  - 日志附加发现（既有非本次改动问题）：`[warn] 写入 packs.json 失败： EACCES: permission denied, open '/app/backend/data/packs.json.tmp'`（宿主机挂载目录权限告警，未影响本次前端上线与接口 200，建议后续单独修正目录属主）
