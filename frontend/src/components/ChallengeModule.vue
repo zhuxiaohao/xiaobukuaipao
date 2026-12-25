@@ -50,6 +50,12 @@
 
       <template v-if="hasToc && currentSubject">
         <div
+          v-if="!currentSubject.groups.length || !subjectPlayable(currentSubject)"
+          class="bg-white border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-400"
+        >
+          本学期「{{ currentSubject.label }}」闯关关卡还在准备中，先去其他科目挑战吧
+        </div>
+        <div
           v-for="g in currentSubject.groups"
           :key="g.id"
           class="bg-white border-2 border-stone-200 rounded-2xl p-4"
@@ -1027,16 +1033,29 @@ function backToMap() {
   scrollTop()
 }
 
+function ensurePlayableSubject() {
+  const cur = subjects.value.find((s) => s.id === activeSubject.value)
+  if (cur && subjectPlayable(cur) > 0) return
+  const firstPlayable = subjects.value.find((s) => subjectPlayable(s) > 0)
+  activeSubject.value = firstPlayable?.id || subjects.value[0]?.id || 'chinese'
+}
+
 // 切换学期 / 孩子档案时回到地图，避免串进度
 watch(
   () => [activeTerm.value, store.profile?.childId],
   () => {
     resetQuizState()
     result.value = null
-    if (!subjects.value.some((s) => s.id === activeSubject.value)) {
-      activeSubject.value = subjects.value[0]?.id || 'chinese'
-    }
+    ensurePlayableSubject()
   },
+)
+
+watch(
+  subjects,
+  () => {
+    if (phase.value === 'map') ensurePlayableSubject()
+  },
+  { immediate: true },
 )
 
 onDeactivated(() => {
