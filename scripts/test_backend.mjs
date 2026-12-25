@@ -330,3 +330,78 @@ test('流水线：新增 g2_s2 后周专题副标题含「二年级·下册」�
     await ctx.close()
   }
 })
+
+test('流水线自动审核发布：时间窗调度、质量门禁、幂等防重、手动驳回不覆盖与一键批量发布', async () => {
+  const { validatePack } = await import('../backend/server/lib/content-pipeline.mjs')
+  const ctx = await startTestServer()
+  try {
+    const token = await login(ctx.baseUrl)
+    const authHeaders = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+
+    // 1. 质量门禁拦截异常内容包
+    assert.equal(validatePack({
+      id: 'bad1', termId: 'g1_s1', kind: 'daily',
+      content: { questions: [{ prompt: '“春”的正确写法是？', answer: '春', options: ['春', '春'] }] },
+    }).ok, false, '应拦截泄题与重复选项')
+    assert.equal(validatePack({
+      id: 'bad2', termId: 'g1_s1', kind: 'daily',
+      content: { questions: [{ prompt: '<script>alert(1)</script>', answer: 'A', options: ['A', 'B'] }] },
+    }).ok, false, '应拦截脚本片段')
+
+    // 2. 默认设置开启 autoPublish 且 autoRunHour=2
+    const initState = await (await fetch(`${ctx.baseUrl}/manage-api/admin/pipeline`, { headers: authHeaders })).json()
+    assert.equal(initState.settings.autoPublish, true)
+    assert.equal(initState.settings.autoRunHour, 2)
+
+    // 3. 到达执行时间前（01:30）不触发；到达 02:10 后自动生成并发布，二次运行幂等
+    const beforeWindow = await ctx.app.pipeline.ensureDailyDrafts(new Date('2026-12-26T01:30:00+08:00'), { respectSchedule: true })
+    assert.equal(beforeWindow.deferred, true)
+    assert.equal(beforeWindow.created, 0)
+
+    const inWindow = await ctx.app.pipeline.ensureDailyDrafts(new Date('2026-12-26T02:10:00+08:00'), { respectSchedule: true })
+    assert.ok(inWindow.created > 0, '到达时间窗应生成内容包')
+    assert.equal(inWindow.published, inWindow.created, '合规内容包应全部自动发布')
+
+    const afterRun = await ctx.app.pipeline.ensureDailyDrafts(new Date('2026-12-26T02:40:00+08:00'), { respectSchedule: true })
+    assert.equal(afterRun.created, 0, '二次执行应幂等不重复生成')
+    assert.equal(afterRun.published, 0)
+
+    // 4. 手动驳回后不会被定时器重新发布
+    const publishedPack = ctx.app.pipeline.getAdminState().packs.find((p) => p.date === '2026-12-26' && p.status === 'published')
+    assert.ok(publishedPack)
+    ctx.app.pipeline.reject(publishedPack.id)
+    const retryAfterReject = await ctx.app.pipeline.ensureDailyDrafts(new Date('2026-12-26T03:00:00+08:00'), { respectSchedule: true })
+    assert.equal(retryAfterReject.published, 0)
+    assert.equal(ctx.app.pipeline.getAdminState().packs.find((p) => p.id === publishedPack.id)?.status, 'rejected')
+
+    // 5. 关闭 autoPublish 后仅生成草稿，可通过 approve-all 一键发布
+    const setRes = await fetch(`${ctx.baseUrl}/manage-api/admin/pipeline/settings`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ autoPublish: false, autoRunHour: 99 }),
+    })
+    assert.equal(setRes.status, 200)
+    const setData = await setRes.json()
+    assert.equal(setData.settings.autoPublish, false)
+    assert.equal(setData.settings.autoRunHour, 23, '小时应钳制到 0-23')
+
+    const draftRun = await fetch(`${ctx.baseUrl}/manage-api/admin/pipeline/run`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify({ date: '2026-12-27' }),
+    })
+    const draftData = await draftRun.json()
+    assert.ok(draftData.created > 0)
+    assert.equal(draftData.published, 0, '关闭 autoPublish 后不应自动发布')
+
+    const approveAllRes = await fetch(`${ctx.baseUrl}/manage-api/admin/pipeline/approve-all`, {
+      method: 'POST',
+      headers: authHeaders,
+    })
+    assert.equal(approveAllRes.status, 200)
+    const approveAllData = await approveAllRes.json()
+    assert.equal(approveAllData.published, draftData.created)
+  } finally {
+    await ctx.close()
+  }
+})

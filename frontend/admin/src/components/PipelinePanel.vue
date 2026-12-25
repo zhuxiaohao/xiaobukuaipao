@@ -4,7 +4,7 @@
       <div class="text-xs font-semibold text-stone-400 mb-1.5">内容运营</div>
       <h1 class="text-2xl font-extrabold tracking-tight text-stone-800 flex items-center gap-2">🛠️ 内容流水线</h1>
       <p class="mt-1.5 text-sm text-stone-500 leading-relaxed">
-        定时任务每天自动生成「每日一练」与「每周专题」草稿；人工审核通过后发布，学生端联网时会自动增量同步，离线也能继续使用。
+        每天按设定时间自动生成「每日一练」与「每周专题」；开启自动审核发布后，通过质量校验的内容包会自动上线，学生端联网自动增量同步，也可随时切回人工审核。
       </p>
       <p class="mt-1 text-xs text-stone-400">
         数据文件 <span class="font-mono bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/data/packs.json</span>
@@ -44,11 +44,44 @@
       <!-- 生成与设置 -->
       <section class="card p-5 space-y-4">
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="btn-primary" :disabled="running" @click="run(false)">
-            {{ running ? '生成中...' : `⚡ 立即生成今日草稿（${data.today}）` }}
+          <button type="button" class="btn-primary admin-touch-btn" :disabled="running" @click="run(false)">
+            {{ running ? '生成中...' : `⚡ 立即生成今日内容（${data.today}）` }}
           </button>
-          <button type="button" class="btn-ghost" :disabled="running" @click="run(true)">♻️ 强制重新生成（不覆盖已发布）</button>
-          <button type="button" class="btn-ghost" :disabled="loading" @click="load">🔄 刷新</button>
+          <button type="button" class="btn-ghost admin-touch-btn" :disabled="running" @click="run(true)">♻️ 强制重新生成（不覆盖已发布）</button>
+          <button
+            v-if="data.counts.draft > 0"
+            type="button"
+            class="btn-primary admin-touch-btn bg-emerald-600 hover:bg-emerald-700 border-emerald-600"
+            :disabled="approvingAll"
+            @click="approveAll"
+          >
+            {{ approvingAll ? '发布中...' : `✅ 一键发布全部草稿（${data.counts.draft}）` }}
+          </button>
+          <button type="button" class="btn-ghost admin-touch-btn" :disabled="loading" @click="load">🔄 刷新</button>
+        </div>
+        <div class="rounded-2xl bg-amber-50/70 border border-amber-200 px-3.5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <label class="flex items-start gap-2.5 cursor-pointer select-none">
+            <input
+              v-model="settings.autoPublish"
+              type="checkbox"
+              class="mt-0.5 w-4 h-4 accent-emerald-600 rounded"
+            />
+            <span class="text-xs leading-relaxed">
+              <strong class="text-stone-800 block">每天定时自动生成并自动审核发布（推荐）</strong>
+              <span class="text-stone-500">
+                {{ settings.autoPublish ? `当前策略：每天东八区 ${formatHour(settings.autoRunHour)} 后自动更新，校验通过直接发布，无需手动点击；异常包仍保留为草稿。` : '当前策略：仅生成草稿，等待人工审核发布。' }}
+              </span>
+            </span>
+          </label>
+          <label class="flex items-center gap-2 shrink-0 text-xs font-bold text-stone-600">
+            <span>执行时间</span>
+            <select
+              v-model.number="settings.autoRunHour"
+              class="rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-bold text-stone-800 outline-none focus:border-amber-400"
+            >
+              <option v-for="h in 24" :key="h - 1" :value="h - 1">{{ formatHour(h - 1) }}</option>
+            </select>
+          </label>
         </div>
         <div class="grid gap-3 lg:grid-cols-2">
           <label class="block">
@@ -195,11 +228,16 @@ const notify = inject('notify', () => {})
 const data = ref(null)
 const loading = ref(true)
 const running = ref(false)
+const approvingAll = ref(false)
 const savingSettings = ref(false)
 const busyId = ref('')
 const previewId = ref('')
 const filter = ref('draft')
-const settings = reactive({ rolloutPercent: 100, feedUrl: '' })
+const settings = reactive({ rolloutPercent: 100, feedUrl: '', autoPublish: true, autoRunHour: 2 })
+
+function formatHour(h) {
+  return `${String(Number(h) || 0).padStart(2, '0')}:00`
+}
 
 async function load() {
   loading.value = true
@@ -208,6 +246,8 @@ async function load() {
     data.value = d
     settings.rolloutPercent = d.settings?.rolloutPercent ?? 100
     settings.feedUrl = d.settings?.feedUrl || ''
+    settings.autoPublish = d.settings?.autoPublish ?? true
+    settings.autoRunHour = d.settings?.autoRunHour ?? 2
   } catch (err) {
     notify(err.message || '加载内容流水线失败', 'error')
   } finally {
@@ -221,12 +261,30 @@ async function run(force) {
   try {
     const res = await api('/admin/pipeline/run', { method: 'POST', body: { force } })
     data.value = res.state
-    if (res.created > 0) notify(`已生成 ${res.created} 个内容草稿，请审核发布`, 'success')
-    else notify('今日草稿已存在，无需重复生成', 'info')
+    if (res.created > 0) {
+      if (res.published > 0) notify(`已生成 ${res.created} 个内容包，并自动校验发布 ${res.published} 个`, 'success')
+      else notify(`已生成 ${res.created} 个内容草稿，请审核发布`, 'success')
+    } else {
+      notify('今日内容已存在，无需重复生成', 'info')
+    }
   } catch (err) {
-    notify(err.message || '生成内容草稿失败', 'error')
+    notify(err.message || '生成内容包失败', 'error')
   } finally {
     running.value = false
+  }
+}
+
+async function approveAll() {
+  if (approvingAll.value) return
+  approvingAll.value = true
+  try {
+    const res = await api('/admin/pipeline/approve-all', { method: 'POST' })
+    data.value = res.state
+    notify(res.message || '已完成批量发布', res.published > 0 ? 'success' : 'info')
+  } catch (err) {
+    notify(err.message || '批量发布失败', 'error')
+  } finally {
+    approvingAll.value = false
   }
 }
 
@@ -261,7 +319,12 @@ async function saveSettings() {
   try {
     const res = await api('/admin/pipeline/settings', {
       method: 'POST',
-      body: { rolloutPercent: settings.rolloutPercent, feedUrl: settings.feedUrl },
+      body: {
+        rolloutPercent: settings.rolloutPercent,
+        feedUrl: settings.feedUrl,
+        autoPublish: settings.autoPublish,
+        autoRunHour: settings.autoRunHour,
+      },
     })
     data.value = res.state
     notify('流水线设置已保存', 'success')

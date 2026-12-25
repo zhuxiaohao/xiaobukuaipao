@@ -733,9 +733,22 @@ export function createAppServer(options = {}) {
       }
       const date = /^\d{4}-\d{2}-\d{2}$/.test(body?.date || '') ? body.date : undefined
       const force = !!body?.force
-      const result = await pipeline.run({ date, force })
-      if (!result.busy) audit.append({ action: 'pipeline-run', summary: `生成内容草稿 ${result.created} 个（${result.lastRun?.date || ''}${force ? '，强制刷新' : ''}）` })
+      const autoPublish = typeof body?.autoPublish === 'boolean' ? body.autoPublish : undefined
+      const result = await pipeline.run({ date, force, autoPublish })
+      if (!result.busy) {
+        const pubText = result.published ? `，自动发布 ${result.published} 个` : ''
+        audit.append({ action: 'pipeline-run', summary: `生成内容包 ${result.created} 个${pubText}（${result.lastRun?.date || ''}${force ? '，强制刷新' : ''}）` })
+      }
       return sendJson(req, res, 200, { ok: true, ...result, state: pipeline.getAdminState() })
+    }
+    if (pathname === '/manage-api/admin/pipeline/approve-all' && method === 'POST') {
+      const result = pipeline.approveAll()
+      const msg = result.published > 0
+        ? `已批量发布 ${result.published} 个内容包${result.skipped.length ? `（${result.skipped.length} 个未通过校验保留草稿）` : ''}`
+        : result.skipped.length
+          ? `没有可发布的草稿（${result.skipped.length} 个未通过质量校验）`
+          : '当前没有待审核草稿'
+      return sendJson(req, res, 200, { ok: true, ...result, message: msg, state: pipeline.getAdminState() })
     }
     if (pathname === '/manage-api/admin/pipeline/settings' && method === 'POST') {
       let body = {}
@@ -745,8 +758,17 @@ export function createAppServer(options = {}) {
         return sendJson(req, res, err.status || 400, { error: err.message })
       }
       try {
-        const settings = pipeline.setSettings({ rolloutPercent: body?.rolloutPercent, feedUrl: body?.feedUrl })
-        audit.append({ action: 'pipeline-settings', summary: `更新流水线设置：灰度 ${settings.rolloutPercent}%${settings.feedUrl ? '，已配置远程内容源' : ''}` })
+        const settings = pipeline.setSettings({
+          rolloutPercent: body?.rolloutPercent,
+          feedUrl: body?.feedUrl,
+          autoPublish: body?.autoPublish,
+          autoRunHour: body?.autoRunHour,
+        })
+        const hourLabel = `${String(settings.autoRunHour).padStart(2, '0')}:00`
+        audit.append({
+          action: 'pipeline-settings',
+          summary: `更新流水线设置：灰度 ${settings.rolloutPercent}%、${settings.autoPublish ? `自动发布（每日 ${hourLabel}）` : '仅生成草稿'}${settings.feedUrl ? '、已配置远程内容源' : ''}`,
+        })
         return sendJson(req, res, 200, { ok: true, settings, state: pipeline.getAdminState() })
       } catch (err) {
         return sendJson(req, res, err.status || 422, { error: err.message })
@@ -891,16 +913,19 @@ if (isMain) {
     if (!existsSync(path.join(app.distAdminDir, 'index.html'))) console.log('   提示：管理后台 frontend/admin-dist/ 尚未构建，请先执行 npm run build:admin')
     console.log('')
 
-    const safeEnsure = () => {
+    const safeEnsure = (opts = { respectSchedule: true }) => {
       app.pipeline
-        .ensureDailyDrafts()
+        .ensureDailyDrafts(new Date(), opts)
         .then((r) => {
-          if (r && r.created > 0) console.log(`   [pipeline] 已自动生成今日内容草稿 ${r.created} 个，待管理后台审核发布`)
+          if (r && (r.created > 0 || r.published > 0)) {
+            const failNote = r.failedValidation?.length ? `，${r.failedValidation.length} 个校验未过留待人工复核` : ''
+            console.log(`   [pipeline] 自动任务完成：新生成 ${r.created || 0} 个，已自动发布 ${r.published || 0} 个${failNote}`)
+          }
         })
-        .catch((err) => console.error('[pipeline] 自动生成草稿失败：', err.message))
+        .catch((err) => console.error('[pipeline] 自动生成/发布失败：', err.message))
     }
-    safeEnsure()
-    pipelineTimer = setInterval(safeEnsure, 30 * 60 * 1000)
+    safeEnsure({ respectSchedule: true, runIfEmpty: true })
+    pipelineTimer = setInterval(() => safeEnsure({ respectSchedule: true }), 15 * 60 * 1000)
     pipelineTimer.unref?.()
   })
 

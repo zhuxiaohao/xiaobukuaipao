@@ -564,14 +564,72 @@ function buildWeeklyContent(theme, rnd) {
 // -------------------------------------------------------------------------
 // 持久化存储与对外 API
 // -------------------------------------------------------------------------
+const DEFAULT_SETTINGS = { rolloutPercent: 100, feedUrl: '', autoPublish: true, autoRunHour: 2 }
+
 const EMPTY_STATE = () => ({
   format: 'xiaobu-packs',
   revision: 1,
   updatedAt: new Date().toISOString(),
-  settings: { rolloutPercent: 100, feedUrl: '' },
+  settings: { ...DEFAULT_SETTINGS },
   lastRun: null,
   packs: [],
 })
+
+/** 校验内容包是否满足自动发布质量门禁 */
+export function validatePack(pack) {
+  const errors = []
+  if (!pack || typeof pack !== 'object') return { ok: false, errors: ['内容包为空'] }
+  if (!pack.id || !pack.termId || !['daily', 'weekly'].includes(pack.kind)) {
+    errors.push('基础标识字段不完整')
+  }
+  const serialized = JSON.stringify(pack.content || {})
+  if (/<\s*script|javascript:|onerror\s*=/i.test(serialized)) {
+    errors.push('内容包含不安全脚本片段')
+  }
+  if (pack.kind === 'daily') {
+    const questions = pack.content?.questions
+    if (!Array.isArray(questions) || questions.length === 0) {
+      errors.push('每日一练题目为空')
+    } else {
+      questions.forEach((q, idx) => {
+        const prompt = String(q?.prompt || '').trim()
+        if (!prompt) errors.push(`第 ${idx + 1} 题题干为空`)
+        if (prompt.includes('的正确写法是')) errors.push(`第 ${idx + 1} 题疑似泄题`)
+        const opts = Array.isArray(q?.options) ? q.options.map((o) => String(o)) : []
+        if (opts.length < 2) errors.push(`第 ${idx + 1} 题选项不足`)
+        if (new Set(opts).size !== opts.length) errors.push(`第 ${idx + 1} 题存在重复选项`)
+        if (opts.some((o) => o.includes('·'))) errors.push(`第 ${idx + 1} 题存在异常占位选项`)
+        if (!opts.includes(String(q?.answer))) errors.push(`第 ${idx + 1} 题答案不在选项内`)
+      })
+    }
+  } else if (pack.kind === 'weekly') {
+    const theme = pack.content?.theme
+    if (!String(theme?.title || '').trim() || !String(theme?.intro || '').trim()) {
+      errors.push('每周专题标题或简介为空')
+    }
+    if (!Array.isArray(theme?.words) || theme.words.length === 0) {
+      errors.push('每周专题词表为空')
+    }
+    for (const [idx, q] of (Array.isArray(pack.content?.quiz) ? pack.content.quiz : []).entries()) {
+      const opts = Array.isArray(q?.options) ? q.options.map((o) => String(o)) : []
+      if (!String(q?.prompt || '').trim()) errors.push(`随堂小测 ${idx + 1} 题干为空`)
+      if (opts.length < 2 || new Set(opts).size !== opts.length) errors.push(`随堂小测 ${idx + 1} 选项不合法`)
+      if (!opts.includes(String(q?.answer))) errors.push(`随堂小测 ${idx + 1} 答案不在选项内`)
+    }
+  }
+  return { ok: errors.length === 0, errors }
+}
+
+function normalizeSettings(raw = {}) {
+  const rollout = Number(raw.rolloutPercent)
+  const hour = Number(raw.autoRunHour)
+  return {
+    rolloutPercent: Number.isFinite(rollout) ? Math.max(0, Math.min(100, Math.round(rollout))) : 100,
+    feedUrl: typeof raw.feedUrl === 'string' ? raw.feedUrl : '',
+    autoPublish: raw.autoPublish === undefined ? true : Boolean(raw.autoPublish),
+    autoRunHour: Number.isFinite(hour) ? Math.max(0, Math.min(23, Math.floor(hour))) : 2,
+  }
+}
 
 export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
   let state = load()
@@ -607,7 +665,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
       return {
         ...EMPTY_STATE(),
         ...raw,
-        settings: { rolloutPercent: 100, feedUrl: '', ...(raw.settings || {}) },
+        settings: normalizeSettings(raw.settings),
         packs: raw.packs,
       }
     } catch {
@@ -675,11 +733,28 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     }
   }
 
-  /** 生成某天的每日一练 + 本周专题草稿（已存在且非 force 则跳过；已发布的包不会被覆盖） */
-  async function run({ date = localDateStr(), force = false } = {}) {
-    if (generating) return { busy: true, created: 0 }
+  /** 将指定内容包标为已发布并替换同日/同周旧包（不自动持久化） */
+  function publishPackInPlace(pack, nowIso = new Date().toISOString()) {
+    for (const other of state.packs) {
+      if (other.id !== pack.id && other.status === 'published' && other.kind === pack.kind && other.termId === pack.termId) {
+        if (pack.kind === 'daily' && other.date === pack.date) other.status = 'rejected'
+        if (pack.kind === 'weekly' && other.week === pack.week) other.status = 'rejected'
+      }
+    }
+    pack.status = 'published'
+    pack.publishedAt = nowIso
+    pack.reviewedAt = nowIso
+    invalidateHash()
+  }
+
+  /** 生成某天的每日一练 + 本周专题草稿；若开启 autoPublish 则校验通过后自动发布 */
+  async function run({ date = localDateStr(), force = false, autoPublish } = {}) {
+    if (generating) return { busy: true, created: 0, published: 0, failedValidation: 0 }
     generating = true
     const created = []
+    const shouldAutoPublish = typeof autoPublish === 'boolean' ? autoPublish : !!state.settings.autoPublish
+    let published = 0
+    const failedValidation = []
     try {
       const feedUrl = state.settings.feedUrl || ''
       for (const termId of termIds()) {
@@ -722,42 +797,103 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
           }
         }
       }
+      if (shouldAutoPublish && created.length > 0) {
+        const nowIso = new Date().toISOString()
+        for (const pack of created) {
+          const check = validatePack(pack)
+          if (check.ok) {
+            publishPackInPlace(pack, nowIso)
+            published++
+          } else {
+            failedValidation.push({ id: pack.id, errors: check.errors })
+          }
+        }
+        if (published > 0) {
+          onAudit({
+            action: 'pipeline-auto-publish',
+            summary: `自动校验并发布内容包 ${published} 个（${date}${failedValidation.length ? `，${failedValidation.length} 个待人工复核` : ''}）`,
+          })
+        }
+      }
       pruneOldPacks(60, date)
-      state.lastRun = { at: new Date().toISOString(), date, created: created.length, total: state.packs.length }
+      state.lastRun = { at: new Date().toISOString(), date, created: created.length, published, total: state.packs.length }
       state.revision++
       state.updatedAt = new Date().toISOString()
       persist()
-      return { created: created.length, packs: created, lastRun: state.lastRun }
+      return { created: created.length, published, failedValidation, packs: created, lastRun: state.lastRun }
     } finally {
       generating = false
     }
   }
 
-  /** 定时任务入口：补齐今天缺失的草稿，不覆盖已有内容 */
-  async function ensureDailyDrafts(now = new Date()) {
+  /** 定时任务入口：到达设定整点后自动补齐当天内容，开启 autoPublish 时校验通过即自动发布 */
+  async function ensureDailyDrafts(now = new Date(), { respectSchedule = false, runIfEmpty = false } = {}) {
     const date = localDateStr(now)
+    const week = weekStartStr(date)
+    const isEmpty = state.packs.length === 0
+    if (respectSchedule && !(runIfEmpty && isEmpty) && now.getHours() < state.settings.autoRunHour) {
+      return { created: 0, published: 0, deferred: true }
+    }
     const missing = termIds().some(
-      (termId) => !state.packs.some((p) => p.id === `daily-${date}-${termId}`) || !state.packs.some((p) => p.id === `weekly-${weekStartStr(date)}-${termId}`),
+      (termId) => !state.packs.some((p) => p.id === `daily-${date}-${termId}`) || !state.packs.some((p) => p.id === `weekly-${week}-${termId}`),
     )
-    if (!missing) return { created: 0 }
-    return run({ date, force: false })
+    let result = { created: 0, published: 0, failedValidation: [] }
+    if (missing) {
+      result = await run({ date, force: false })
+    }
+    if (state.settings.autoPublish) {
+      const pendingToday = state.packs.filter(
+        (p) => p.status === 'draft' && ((p.kind === 'daily' && p.date === date) || (p.kind === 'weekly' && p.week === week)),
+      )
+      let extraPublished = 0
+      const nowIso = new Date().toISOString()
+      for (const p of pendingToday) {
+        if (validatePack(p).ok) {
+          publishPackInPlace(p, nowIso)
+          extraPublished++
+        }
+      }
+      if (extraPublished > 0) {
+        state.revision++
+        state.updatedAt = nowIso
+        persist()
+        onAudit({ action: 'pipeline-auto-publish', summary: `补发今日待审核内容包 ${extraPublished} 个（${date}）` })
+        result = { ...result, published: (result.published || 0) + extraPublished }
+      }
+    }
+    return result
+  }
+
+  /** 一键校验并发布当前全部待审核草稿 */
+  function approveAll() {
+    const drafts = state.packs.filter((p) => p.status === 'draft')
+    const nowIso = new Date().toISOString()
+    let published = 0
+    const skipped = []
+    for (const pack of drafts) {
+      const check = validatePack(pack)
+      if (check.ok) {
+        publishPackInPlace(pack, nowIso)
+        published++
+      } else {
+        skipped.push({ id: pack.id, title: pack.title, errors: check.errors })
+      }
+    }
+    if (published > 0) {
+      state.revision++
+      state.updatedAt = nowIso
+      persist()
+      onAudit({ action: 'pipeline-publish', summary: `一键批量发布内容包 ${published} 个${skipped.length ? `（${skipped.length} 个校验未过）` : ''}` })
+    }
+    return { published, skipped }
   }
 
   function approve(id) {
     const pack = state.packs.find((p) => p.id === id)
     if (!pack) return null
-    for (const other of state.packs) {
-      if (other.id !== pack.id && other.status === 'published' && other.kind === pack.kind && other.termId === pack.termId) {
-        if (pack.kind === 'daily' && other.date === pack.date) other.status = 'rejected'
-        if (pack.kind === 'weekly' && other.week === pack.week) other.status = 'rejected'
-      }
-    }
-    pack.status = 'published'
-    pack.publishedAt = new Date().toISOString()
-    pack.reviewedAt = pack.publishedAt
+    publishPackInPlace(pack)
     state.revision++
     state.updatedAt = new Date().toISOString()
-    invalidateHash()
     persist()
     onAudit({ action: 'pipeline-publish', summary: `发布内容包：${pack.title}（${termMeta(pack.termId, getTerms()[pack.termId]).label || pack.termId}）` })
     return pack
@@ -783,6 +919,13 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     }
     if (patch.feedUrl !== undefined) {
       state.settings.feedUrl = validateFeedUrlSyntax(patch.feedUrl)
+    }
+    if (patch.autoPublish !== undefined) {
+      state.settings.autoPublish = Boolean(patch.autoPublish)
+    }
+    if (patch.autoRunHour !== undefined) {
+      const h = Number(patch.autoRunHour)
+      if (Number.isFinite(h)) state.settings.autoRunHour = Math.max(0, Math.min(23, Math.floor(h)))
     }
     state.updatedAt = new Date().toISOString()
     persist()
@@ -848,6 +991,7 @@ export function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }
     run,
     ensureDailyDrafts,
     approve,
+    approveAll,
     reject,
     setSettings,
     getPublished,
