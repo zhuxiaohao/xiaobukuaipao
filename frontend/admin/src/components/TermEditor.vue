@@ -24,7 +24,7 @@
       </div>
 
       <div class="shrink-0 flex flex-col items-start lg:items-end gap-2">
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button type="button" class="btn-ghost" :disabled="!dirty || saving" @click="$emit('discard')">放弃修改</button>
           <button type="button" class="btn-primary !px-5" :disabled="!dirty || saving" @click="$emit('save')">
             <span v-if="saving" class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>

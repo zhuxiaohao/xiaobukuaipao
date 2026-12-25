@@ -1,10 +1,10 @@
 <template>
   <div
     v-if="ui.eyeLock.visible"
-    class="fixed inset-0 z-[100] bg-[#FAF6ED]/98 backdrop-blur-md flex items-center justify-center p-5"
+    class="fixed inset-0 z-[100] bg-[#FAF6ED]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-4 animate-pop">
-      <div class="text-6xl animate-float">🌿</div>
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-3 sm:space-y-4 animate-pop">
+      <div class="text-4xl sm:text-6xl animate-float">🌿</div>
       <h2 class="text-2xl font-extrabold text-emerald-800">眼睛累啦，休息一下吧！</h2>
       <p class="text-sm font-bold text-stone-600">
         护眼时间到啦，快看看窗外绿树、喝口水哦！如需继续学习，请家长输入乘法答案解锁：

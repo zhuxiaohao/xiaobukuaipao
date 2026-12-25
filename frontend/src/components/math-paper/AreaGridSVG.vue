@@ -1,6 +1,6 @@
 <template>
-  <div class="inline-flex flex-col items-center gap-2">
-    <svg :viewBox="`0 0 ${svgW} ${svgH}`" class="w-full max-w-xs border-2 border-stone-200 rounded-2xl bg-white" role="img" :aria-label="`${cols}×${rows} 面积网格`">
+  <div class="inline-flex flex-col items-center gap-2 max-w-full">
+    <svg :viewBox="`0 0 ${svgW} ${svgH}`" class="w-full max-w-[320px] h-auto border-2 border-stone-200 rounded-2xl bg-white" role="img" :aria-label="`${cols}×${rows} 面积网格`">
       <rect
         v-for="cell in cells"
         :key="cell.key"

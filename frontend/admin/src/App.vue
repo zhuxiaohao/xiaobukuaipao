@@ -1,6 +1,6 @@
 <template>
   <!-- 启动 / 加载 -->
-  <div v-if="booting" class="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F6F1E7] text-stone-500">
+  <div v-if="booting" class="min-h-dvh flex flex-col items-center justify-center gap-3 bg-[#F6F1E7] text-stone-500">
     <div class="text-5xl animate-bounce">🦁</div>
     <div class="text-sm font-semibold tracking-wide">正在加载数据后台...</div>
   </div>
@@ -9,9 +9,9 @@
   <LoginView v-else-if="!authed" :initial-error="bootError" @success="onLoginSuccess" />
 
   <!-- 主界面 -->
-  <div v-else-if="adminData" class="h-screen w-screen overflow-hidden flex bg-[#F6F1E7] text-[#3F362E]">
+  <div v-else-if="adminData" class="h-dvh w-full overflow-hidden flex bg-[#F6F1E7] text-[#3F362E]">
     <!-- 侧边栏（桌面） -->
-    <aside class="hidden md:flex md:flex-col w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]">
+    <aside class="hidden md:flex md:flex-col md:w-56 lg:w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]">
       <div class="px-5 pt-6 pb-5 border-b border-white/10">
         <div class="flex items-center gap-2.5">
           <span class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg shadow-black/20">🦁</span>
@@ -104,7 +104,7 @@
 
     <div class="flex-1 min-w-0 flex flex-col h-full overflow-hidden">
       <!-- 移动端顶栏 -->
-      <header class="md:hidden flex items-center gap-2.5 px-3 py-2.5 bg-[#2C241D] text-amber-50 shrink-0">
+      <header class="md:hidden flex items-center gap-2.5 px-3 pt-[calc(0.625rem+env(safe-area-inset-top))] pb-2.5 bg-[#2C241D] text-amber-50 shrink-0">
         <span class="w-8 h-8 rounded-xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-lg shrink-0">🦁</span>
         <select
           :value="activeView"
@@ -147,11 +147,11 @@
     </div>
 
     <!-- Toast -->
-    <div class="fixed top-4 right-4 z-[100] flex flex-col items-end gap-2 pointer-events-none">
+    <div class="fixed top-[calc(1rem+env(safe-area-inset-top))] left-3 right-3 sm:left-auto sm:right-4 z-[100] flex flex-col items-stretch sm:items-end gap-2 pointer-events-none">
       <div
         v-for="t in toasts"
         :key="t.id"
-        class="toast-in pointer-events-auto rounded-xl text-white text-sm font-semibold px-4 py-2.5 shadow-xl shadow-black/15 flex items-start gap-2 max-w-xs leading-relaxed"
+        class="toast-in pointer-events-auto rounded-xl text-white text-sm font-semibold px-4 py-2.5 shadow-xl shadow-black/15 flex items-start gap-2 sm:max-w-xs leading-relaxed"
         :class="toastStyle[t.type] || toastStyle.info"
       >
         <span class="shrink-0">{{ toastIcon[t.type] || 'ℹ️' }}</span>
@@ -161,7 +161,7 @@
   </div>
 
   <!-- 兜底 -->
-  <div v-else class="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#F6F1E7] text-stone-500 px-4 text-center">
+  <div v-else class="min-h-dvh flex flex-col items-center justify-center gap-3 bg-[#F6F1E7] text-stone-500 px-4 text-center">
     <div class="text-4xl">🦁</div>
     <div class="text-sm font-semibold">后台数据尚未加载，请重新登录</div>
     <button type="button" class="btn-primary" @click="logout">返回登录</button>

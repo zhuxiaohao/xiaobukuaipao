@@ -6,12 +6,12 @@
         <div>
           <div class="text-xs font-bold text-orange-500">连续学习打卡</div>
           <div class="flex items-baseline gap-1 mt-1">
-            <span class="text-4xl font-extrabold text-orange-600">{{ streakDays }}</span>
+            <span class="text-3xl sm:text-4xl font-extrabold text-orange-600">{{ streakDays }}</span>
             <span class="text-sm font-extrabold text-orange-500">天</span>
           </div>
           <div class="text-[11px] text-stone-400 mt-1">连续打卡可解锁「坚持三天」「一周打卡王」徽章</div>
         </div>
-        <div class="text-5xl">🔥</div>
+        <div class="text-4xl sm:text-5xl shrink-0">🔥</div>
       </div>
 
       <PetStatusCard />
@@ -120,11 +120,11 @@
         <span class="text-xl">{{ q.icon }}</span>
         <div class="flex-1 min-w-0">
           <div class="text-sm font-extrabold text-stone-700">{{ q.name }}</div>
-          <div class="flex items-center gap-2 mt-1">
-            <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden max-w-[180px]">
+          <div class="flex items-center gap-2 mt-1 min-w-0">
+            <div class="flex-1 min-w-[60px] h-2 bg-amber-100 rounded-full overflow-hidden max-w-[180px]">
               <div class="h-full bg-amber-500 rounded-full" :style="{ width: Math.min(100, (q.current / q.target) * 100) + '%' }"></div>
             </div>
-            <span class="text-[11px] font-bold text-stone-400">{{ q.current }}/{{ q.target }}</span>
+            <span class="text-[11px] font-bold text-stone-400 shrink-0 tabular-nums">{{ q.current }}/{{ q.target }}</span>
           </div>
         </div>
         <button
@@ -299,8 +299,8 @@
     </div>
 
     <!-- 答题弹窗 -->
-    <div v-if="quiz" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
-      <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-xl border-4 border-amber-200 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div v-if="quiz" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-4 border-amber-200 space-y-4 max-h-[90dvh] overflow-y-auto">
         <template v-if="!quiz.finished">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-full" :class="quiz.mode === 'daily' ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-700'">

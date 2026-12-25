@@ -14,7 +14,7 @@
         v-for="s in SUBJECTS"
         :key="s.id"
         type="button"
-        class="btn-bounce flex-1 py-2.5 px-2 rounded-xl font-extrabold text-sm flex items-center justify-center gap-1.5 transition"
+        class="btn-bounce flex-1 min-w-0 py-2.5 px-1.5 sm:px-2 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1 sm:gap-1.5 transition whitespace-nowrap"
         :class="
           activeSubject === s.id
             ? s.activeCls

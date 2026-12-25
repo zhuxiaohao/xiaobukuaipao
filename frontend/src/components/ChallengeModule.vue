@@ -248,7 +248,10 @@
           >
             🔊 听一听
           </button>
-          <div v-if="currentQ.visual" class="mt-3 w-full max-w-lg">
+          <div
+            v-if="currentQ.visual"
+            class="mt-3 w-full max-w-lg max-h-[34dvh] sm:max-h-[42dvh] flex items-center justify-center overflow-hidden [&>svg]:max-h-[32dvh] sm:[&>svg]:max-h-[40dvh] [&>svg]:w-auto [&>svg]:max-w-full"
+          >
             <component
               v-if="parametricVisualComponents[currentQ.visual.component]"
               :is="parametricVisualComponents[currentQ.visual.component]"
@@ -731,7 +734,7 @@ const optionsGridClass = computed(() => {
   if (levelMode.value === 'poem_scroll' && q?.variant === 'join') {
     return 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-4'
   }
-  return 'grid grid-cols-2 gap-2.5 mt-4'
+  return 'grid grid-cols-1 xs:grid-cols-2 gap-2 sm:gap-2.5 mt-3 sm:mt-4'
 })
 
 const FRUITS = ['🍎', '🍐', '🍊', '🍋', '🍇', '🍓', '🍑', '🥝']

@@ -1,10 +1,10 @@
 <template>
   <div
     v-show="ui.modal.visible"
-    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="closeModal"
   >
-    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
       <div class="text-5xl">{{ ui.modal.emoji }}</div>
       <h3 class="text-xl font-extrabold text-stone-800">{{ ui.modal.title }}</h3>
       <div v-if="ui.modal.bodyParts?.length" class="text-sm text-stone-600 font-medium break-words">

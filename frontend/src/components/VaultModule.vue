@@ -2,28 +2,28 @@
   <section class="space-y-4">
     <div class="flex bg-amber-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
       <button
-        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
         :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
         @click="switchSubTab('vault', 'monsters')"
       >
         👾 错题
       </button>
       <button
-        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
         :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
         @click="switchSubTab('vault', 'shop')"
       >
         🎁 商城
       </button>
       <button
-        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
         :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
         @click="switchSubTab('vault', 'ledger')"
       >
         📜 流水
       </button>
       <button
-        class="flex-1 min-w-[74px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
+        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
         :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
         @click="switchSubTab('vault', 'focus')"
       >
@@ -56,7 +56,7 @@
             <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-md">{{ q.type }}</span>
             <div class="font-extrabold text-stone-800 text-sm sm:text-base mt-1 break-words">{{ q.prompt }}</div>
           </div>
-          <div class="flex shrink-0 flex-col sm:flex-row gap-1.5 ml-2">
+          <div class="flex flex-wrap justify-end shrink-0 flex-col sm:flex-row gap-1.5 ml-2">
             <button
               class="btn-bounce bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-2.5 rounded-xl border-2 border-sky-200"
               @click="openRetell(q)"
@@ -189,10 +189,10 @@
     <!-- 讲题录音弹窗：孩子口头讲思路，家长后台可回放 -->
     <div
       v-if="retelling"
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeRetell"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-4 border-sky-200 animate-pop space-y-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-sky-200 animate-pop space-y-4">
         <div class="text-5xl">🗣️</div>
         <h3 class="text-xl font-extrabold text-stone-800">讲讲这道题</h3>
         <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 text-left">
@@ -241,10 +241,10 @@
     <!-- 战斗弹窗（选择正确选项消灭错题怪兽） -->
     <div
       v-if="fighting"
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="fighting = null"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
         <div class="text-5xl">👾</div>
         <h3 class="text-xl font-extrabold text-stone-800">消灭错题怪兽！</h3>
         <div class="text-lg font-extrabold text-stone-800 mb-1">{{ fighting.prompt }}</div>

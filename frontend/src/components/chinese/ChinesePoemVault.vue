@@ -39,7 +39,7 @@
     <div v-if="poem" class="bg-white border-4 border-orange-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm">
       <div class="text-2xl font-extrabold text-stone-800">{{ poem.title }}</div>
       <div class="text-sm font-bold text-stone-500 mt-1 mb-4">{{ poem.author }}</div>
-      <div class="space-y-3 text-2xl sm:text-3xl font-extrabold text-stone-800 leading-loose">
+      <div class="space-y-2.5 sm:space-y-3 text-lg xs:text-xl sm:text-3xl font-extrabold text-stone-800 leading-loose">
         <div v-for="(line, li) in poem.lines" :key="li">
           <template v-for="([ch, py], ci) in line" :key="ci">
             <span v-if="!py">{{ ch }}</span>

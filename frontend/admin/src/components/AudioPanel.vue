@@ -29,7 +29,7 @@
       <!-- 就绪度 -->
       <section class="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <div class="card p-5 sm:p-6 flex flex-col justify-between gap-4">
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-wrap items-start justify-between gap-2 sm:gap-3">
             <div>
               <div class="text-xs font-bold text-stone-400">音频就绪度</div>
               <div class="mt-1 flex items-end gap-2">
@@ -64,7 +64,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
           <div class="card p-4">
             <div class="text-[11px] font-bold text-stone-400">应备音频</div>
             <div class="text-2xl font-extrabold text-stone-800 mt-0.5">{{ status.total }}</div>
@@ -184,7 +184,7 @@
             @click="playSample(s)"
           >
             <span>{{ playingKey === s.key ? '⏹' : '▶' }}</span>
-            <span class="max-w-[9rem] truncate">{{ s.text }}</span>
+            <span class="flex-1 min-w-0 truncate max-w-[9rem]">{{ s.text }}</span>
             <span class="text-[10px] text-stone-400 font-normal">{{ status.kindLabels?.[s.kind] || s.kind }}</span>
           </button>
         </div>

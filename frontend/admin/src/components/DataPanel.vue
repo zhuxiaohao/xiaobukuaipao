@@ -50,8 +50,8 @@
         </div>
 
         <div v-if="pendingImport" class="rounded-xl border border-violet-200 bg-violet-50/60 p-3 text-sm">
-          <div class="flex items-center justify-between gap-2">
-            <div class="font-bold text-stone-700 truncate">📎 {{ pendingImport.fileName }}</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-stone-700 truncate min-w-0">📎 {{ pendingImport.fileName }}</div>
             <button type="button" class="text-xs font-bold text-stone-400 hover:text-rose-600" :disabled="importBusy" @click="pendingImport = null">移除</button>
           </div>
           <div class="mt-2 space-y-1">
@@ -67,7 +67,7 @@
               <li v-for="(msg, i) in importErrors" :key="i">• {{ msg }}</li>
             </ul>
           </div>
-          <div class="mt-3 flex items-center gap-2">
+          <div class="mt-3 flex flex-wrap items-center gap-2">
             <button type="button" class="btn-primary !py-1.5 !text-xs" :disabled="importBusy" @click="confirmImport">
               <span v-if="importBusy" class="inline-block w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
               {{ importBusy ? '导入中...' : '确认导入并覆盖' }}
@@ -81,8 +81,8 @@
 
     <!-- 历史版本快照 -->
     <section class="card overflow-hidden">
-      <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
-        <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
+        <div class="min-w-0">
           <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">⏪ 历史版本快照</h2>
           <p class="text-xs text-stone-400 mt-0.5">每次保存/导入/回滚自动归档旧版，最多保留最近 10 个快照</p>
         </div>
@@ -144,8 +144,8 @@
 
     <!-- 审计日志 -->
     <section class="card overflow-hidden">
-      <div class="flex items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
-        <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
+        <div class="min-w-0">
           <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">🕒 操作日志</h2>
           <p class="text-xs text-stone-400 mt-0.5">最近 {{ audit.length }} 条记录 · 保存于 backend/data/audit.jsonl</p>
         </div>

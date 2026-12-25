@@ -31,7 +31,7 @@
           type="text"
           aria-label="英语单元标题"
           placeholder="单元标题，如：Unit 1 School"
-          class="input-flat flex-1 min-w-[200px] text-base font-extrabold text-stone-800"
+          class="input-flat w-full sm:w-auto sm:flex-1 sm:min-w-[180px] min-w-0 text-base font-extrabold text-stone-800"
         />
         <span class="text-[11px] font-mono text-stone-400 bg-white border border-[#EDE3D3] rounded-md px-1.5 py-0.5">#{{ u.id }}</span>
         <span class="text-xs font-semibold text-stone-500 whitespace-nowrap">{{ u.words.length }} 词</span>

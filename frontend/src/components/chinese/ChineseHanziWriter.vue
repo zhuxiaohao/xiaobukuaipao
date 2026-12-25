@@ -1,20 +1,24 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-    <div class="bg-white border-4 border-amber-200 rounded-3xl p-5 flex flex-col items-center shadow-sm space-y-3">
-      <div class="text-xs font-bold text-amber-700">一笔一划描红练习（完成 +2⭐）</div>
-      <div class="tianzige w-[240px] h-[240px] rounded-2xl border-4 border-amber-300 relative overflow-hidden touch-none">
+    <div ref="hanziCardRef" class="bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
+      <div class="text-xs font-bold text-amber-700 text-center">一笔一划描红练习（完成 +2⭐）</div>
+      <div
+        class="tianzige rounded-2xl border-4 border-amber-300 relative overflow-hidden touch-none shrink-0"
+        :style="{ width: boxSize + 'px', height: boxSize + 'px' }"
+      >
         <!-- HanziWriter 渲染容器（仅由 JS 管理内部节点） -->
         <div v-show="!hanziFallback" ref="hanziContainer" class="absolute inset-0 flex items-center justify-center"></div>
         <!-- 离线 Canvas 兜底（复用 useCanvasScratchpad） -->
         <template v-if="hanziFallback">
-          <span class="absolute inset-0 flex items-center justify-center text-[160px] font-bold text-stone-200 pointer-events-none select-none">
+          <span
+            class="absolute inset-0 flex items-center justify-center font-bold text-stone-200 pointer-events-none select-none leading-none"
+            :style="{ fontSize: Math.round(boxSize * 0.68) + 'px' }"
+          >
             {{ currentHanzi }}
           </span>
           <canvas
             ref="canvasRef"
-            width="232"
-            height="232"
-            class="relative z-10 cursor-crosshair touch-none mx-auto mt-[4px]"
+            class="relative z-10 cursor-crosshair touch-none w-full h-full block"
             @pointerdown="pad.onPointerDown"
             @pointermove="pad.onPointerMove"
             @pointerup="pad.onPointerUp"
@@ -74,7 +78,7 @@
           {{ u.short }}
         </button>
       </div>
-      <div class="grid grid-cols-4 gap-2.5">
+      <div class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-4 lg:grid-cols-5 gap-2">
         <button
           v-for="ch in hanziPageChars"
           :key="ch"
@@ -117,6 +121,19 @@ import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
 
 const HanziWriter = HanziWriterLib?.default || HanziWriterLib
 const HANZI_PAGE_SIZE = 16
+const hanziCardRef = ref(null)
+const boxSize = ref(240)
+let cardObserver = null
+
+function updateBoxSize() {
+  const el = hanziCardRef.value
+  if (!el) return
+  const next = Math.round(Math.min(260, Math.max(196, el.getBoundingClientRect().width - 40)))
+  if (Math.abs(next - boxSize.value) >= 8) {
+    boxSize.value = next
+    if (hanziWriter && !hanziFallback.value) nextTick(renderCurrentHanzi)
+  }
+}
 
 const chineseUnits = computed(() => buildChineseUnits(curriculum.value, gradeLabel.value))
 const allHanziChars = computed(() => [...new Set(curriculum.value.hanzi || [])])
@@ -217,8 +234,8 @@ function renderCurrentHanzi() {
   if (HanziWriter && typeof HanziWriter.create === 'function') {
     try {
       hanziWriter = HanziWriter.create(container, currentHanzi.value, {
-        width: 232,
-        height: 232,
+        width: boxSize.value - 8,
+        height: boxSize.value - 8,
         padding: 12,
         showOutline: true,
         strokeColor: '#4A3F35',
@@ -276,12 +293,24 @@ function checkinFallbackHanzi() {
 }
 
 onMounted(() => {
+  updateBoxSize()
+  if (typeof ResizeObserver !== 'undefined' && hanziCardRef.value) {
+    cardObserver = new ResizeObserver(updateBoxSize)
+    cardObserver.observe(hanziCardRef.value)
+  }
   currentHanzi.value = hanziChars.value[0] || ''
   nextTick(renderCurrentHanzi)
 })
 onActivated(() => {
+  updateBoxSize()
   if (!hanziWriter && currentHanzi.value && !hanziFallback.value) nextTick(renderCurrentHanzi)
 })
 onDeactivated(cleanupWriter)
-onBeforeUnmount(cleanupWriter)
+onBeforeUnmount(() => {
+  if (cardObserver) {
+    cardObserver.disconnect()
+    cardObserver = null
+  }
+  cleanupWriter()
+})
 </script>

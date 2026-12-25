@@ -75,10 +75,10 @@
 
     <!-- 拼词展示台 -->
     <div class="bg-gradient-to-b from-indigo-50/70 to-violet-50/40 border-2 border-indigo-100 rounded-2xl p-5 text-center space-y-3">
-      <div class="flex items-center justify-center gap-2 sm:gap-3 text-3xl sm:text-4xl font-extrabold">
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 text-2xl xs:text-3xl sm:text-4xl font-extrabold">
         <button
           type="button"
-          class="btn-bounce w-16 h-16 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-800 flex items-center justify-center"
+          class="btn-bounce min-w-[52px] xs:min-w-[64px] h-14 xs:h-16 px-2 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-800 flex items-center justify-center"
           @click="speakLetter(onset)"
         >
           {{ onset }}
@@ -86,7 +86,7 @@
         <span class="text-stone-400">+</span>
         <button
           type="button"
-          class="btn-bounce min-w-[72px] h-16 px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex items-center justify-center"
+          class="btn-bounce min-w-[60px] xs:min-w-[72px] h-14 xs:h-16 px-2.5 xs:px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex items-center justify-center"
           @click="speakLetter(rime)"
         >
           {{ rime }}
@@ -94,7 +94,7 @@
         <span class="text-stone-400">=</span>
         <button
           type="button"
-          class="btn-bounce min-w-[104px] h-16 px-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white border-2 border-indigo-600 shadow-md flex items-center justify-center tracking-wide"
+          class="btn-bounce min-w-[88px] xs:min-w-[104px] h-14 xs:h-16 px-3 xs:px-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white border-2 border-indigo-600 shadow-md flex items-center justify-center tracking-wide"
           :class="{ 'animate-pop': popKey }"
           @click="playCombined"
         >

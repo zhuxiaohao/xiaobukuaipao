@@ -31,17 +31,17 @@
         <h4 class="font-extrabold text-sky-900">📊 学情小看板</h4>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <!-- 最近7天打卡日历 -->
-          <div class="bg-sky-50/70 rounded-2xl p-3 border border-sky-100">
+          <div class="bg-sky-50/70 rounded-2xl p-2.5 sm:p-3 border border-sky-100 overflow-x-auto">
             <div class="text-xs font-bold text-sky-700 mb-2">最近 7 天学习打卡</div>
-            <div class="grid grid-cols-7 gap-1.5 text-center">
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center min-w-[238px]">
               <div
                 v-for="d in last7Days"
                 :key="d.ds"
-                class="p-1.5 rounded-xl border"
+                class="p-1 sm:p-1.5 rounded-xl border"
                 :class="d.checked ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-stone-400 border-stone-200'"
               >
-                <div class="text-[10px]">{{ d.label }}</div>
-                <div class="text-sm font-extrabold mt-0.5">{{ d.checked ? '✓' : '·' }}</div>
+                <div class="text-[10px] sm:text-xs truncate">{{ d.label }}</div>
+                <div class="text-xs sm:text-sm font-extrabold mt-0.5">{{ d.checked ? '✓' : '·' }}</div>
               </div>
             </div>
           </div>
@@ -132,7 +132,7 @@
       <div class="bg-white border-2 border-violet-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
             <button type="button" class="no-print btn-bounce bg-amber-50 border border-amber-200 text-amber-700 px-2.5 py-1 rounded-lg text-[11px] font-bold" @click="printStudioOpen = true">
               📄 印刷工坊

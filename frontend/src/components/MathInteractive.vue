@@ -93,7 +93,7 @@
               </div>
 
               <!-- 凑满 10 前：10 个真实槽位 -->
-              <div v-if="stage === 'step1'" class="grid grid-cols-5 gap-1.5">
+              <div v-if="stage === 'step1'" class="grid grid-cols-5 gap-1 sm:gap-1.5">
                 <button
                   v-for="idx in 10"
                   :key="'slot-' + idx"
@@ -232,7 +232,7 @@
                   已拿 {{ break10Removed }} / {{ break10.b }}
                 </span>
               </div>
-              <div class="grid grid-cols-5 gap-1.5 bg-white/90 rounded-xl p-2 border border-sky-100">
+              <div class="grid grid-cols-5 gap-1 sm:gap-1.5 bg-white/90 rounded-xl p-1.5 sm:p-2 border border-sky-100">
                 <button
                   v-for="i in 10"
                   :key="'b10-' + i"
@@ -480,7 +480,7 @@
             <div class="text-sm font-extrabold text-amber-800">先在左边点「➕ 再摆一排」，把 {{ mul.rows }} 排全部摆出来！</div>
           </div>
 
-          <div v-else-if="topic === 'balance'" class="grid grid-cols-3 gap-3">
+          <div v-else-if="topic === 'balance'" class="grid grid-cols-3 gap-1.5 sm:gap-3">
             <button
               v-for="s in ['>', '=', '<']"
               :key="s"

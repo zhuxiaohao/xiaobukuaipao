@@ -1,50 +1,55 @@
 <template>
   <div class="max-w-md mx-auto select-none space-y-3">
-    <div class="relative">
-      <div class="grid grid-cols-2 gap-12 items-center relative z-10">
+    <div ref="boardRef" class="relative">
+      <div class="grid grid-cols-2 gap-6 xs:gap-8 sm:gap-12 items-center relative z-10">
         <!-- 左侧卡片 -->
-        <div class="space-y-3">
+        <div class="space-y-2.5 sm:space-y-3 min-w-0">
           <button
             v-for="item in leftItems"
             :key="'L-' + item.id"
+            :ref="(el) => setLeftRef(item.id, el)"
             type="button"
-            class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
+            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-3 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
             :class="leftCardClass(item.id)"
             @click="onSelectLeft(item.id)"
           >
-            <ClockSVG v-if="item.clock" :hour="item.clock.hour" :minute="item.clock.minute" svg-class="w-16 h-16" />
-            <span v-else>{{ item.label }}</span>
+            <ClockSVG v-if="item.clock" :hour="item.clock.hour" :minute="item.clock.minute" svg-class="w-12 h-12 sm:w-16 sm:h-16" />
+            <span v-else class="truncate">{{ item.label }}</span>
           </button>
         </div>
 
         <!-- 右侧卡片 -->
-        <div class="space-y-3">
+        <div class="space-y-2.5 sm:space-y-3 min-w-0">
           <button
             v-for="item in rightItems"
             :key="'R-' + item.id"
+            :ref="(el) => setRightRef(item.id, el)"
             type="button"
-            class="btn-bounce w-full h-20 rounded-2xl border-3 p-2 flex items-center justify-center font-extrabold text-2xl transition"
+            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-3 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
             :class="rightCardClass(item.id)"
             @click="onSelectRight(item.id)"
           >
-            {{ item.label }}
+            <span class="truncate">{{ item.label }}</span>
           </button>
         </div>
       </div>
 
-      <!-- 中间动态 SVG 连线（仅覆盖卡片区域，端点精准居中对齐） -->
-      <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <!-- 中间动态 SVG 连线（基于真实渲染卡片边缘坐标，任意屏宽精准对齐） -->
+      <svg
+        class="absolute inset-0 w-full h-full pointer-events-none z-0"
+        :viewBox="`0 0 ${svgBox.w} ${svgBox.h}`"
+        preserveAspectRatio="none"
+      >
         <line
           v-for="(line, idx) in svgLines"
           :key="idx"
-          :x1="44"
+          :x1="line.x1"
           :y1="line.y1"
-          :x2="56"
+          :x2="line.x2"
           :y2="line.y2"
           :stroke="line.color"
-          stroke-width="2.5"
+          stroke-width="3"
           stroke-linecap="round"
-          vector-effect="non-scaling-stroke"
         />
       </svg>
     </div>
@@ -56,7 +61,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import ClockSVG from './ClockSVG.vue'
 
 const props = defineProps({
@@ -68,6 +73,46 @@ const emit = defineEmits(['update:modelValue'])
 
 const COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EC4899']
 const selectedLeft = ref(null)
+const boardRef = ref(null)
+const leftEls = new Map()
+const rightEls = new Map()
+const svgBox = reactive({ w: 300, h: 200 })
+const layoutTick = ref(0)
+let ro = null
+
+function setLeftRef(id, el) {
+  if (el) leftEls.set(id, el)
+  else leftEls.delete(id)
+}
+function setRightRef(id, el) {
+  if (el) rightEls.set(id, el)
+  else rightEls.delete(id)
+}
+
+function measureBoard() {
+  const board = boardRef.value
+  if (!board) return
+  const rect = board.getBoundingClientRect()
+  if (rect.width > 0 && rect.height > 0) {
+    svgBox.w = rect.width
+    svgBox.h = rect.height
+    layoutTick.value++
+  }
+}
+
+onMounted(() => {
+  nextTick(measureBoard)
+  if (typeof ResizeObserver !== 'undefined' && boardRef.value) {
+    ro = new ResizeObserver(measureBoard)
+    ro.observe(boardRef.value)
+  }
+})
+onBeforeUnmount(() => {
+  if (ro) {
+    ro.disconnect()
+    ro = null
+  }
+})
 
 const pairMap = computed(() => {
   const m = new Map()
@@ -84,20 +129,31 @@ const rightToLeft = computed(() => {
   return m
 })
 
+watch([() => props.leftItems, () => props.rightItems, () => props.modelValue], () => {
+  nextTick(measureBoard)
+})
+
 const svgLines = computed(() => {
+  // 依赖 layoutTick 以在视口缩放后重算真实卡片边缘
+  void layoutTick.value
+  const board = boardRef.value
+  const boardRect = board ? board.getBoundingClientRect() : null
   const out = []
-  const lLen = Math.max(1, props.leftItems.length)
-  const rLen = Math.max(1, props.rightItems.length)
   let colorIdx = 0
   for (const [l, r] of pairMap.value.entries()) {
-    const li = props.leftItems.findIndex((it) => it.id === l)
-    const ri = props.rightItems.findIndex((it) => it.id === r)
-    if (li < 0 || ri < 0) continue
-    out.push({
-      y1: ((li + 0.5) / lLen) * 100,
-      y2: ((ri + 0.5) / rLen) * 100,
-      color: COLORS[colorIdx++ % COLORS.length],
-    })
+    const lEl = leftEls.get(l)
+    const rEl = rightEls.get(r)
+    if (boardRect && lEl && rEl && boardRect.width > 0 && boardRect.height > 0) {
+      const lr = lEl.getBoundingClientRect()
+      const rr = rEl.getBoundingClientRect()
+      out.push({
+        x1: lr.right - boardRect.left,
+        y1: lr.top - boardRect.top + lr.height / 2,
+        x2: rr.left - boardRect.left,
+        y2: rr.top - boardRect.top + rr.height / 2,
+        color: COLORS[colorIdx++ % COLORS.length],
+      })
+    }
   }
   return out
 })
@@ -114,7 +170,6 @@ function rightCardClass(id) {
 }
 
 function onSelectLeft(id) {
-  // 点击已连线的左侧卡片则取消该连线
   if (pairMap.value.has(id)) {
     emit(
       'update:modelValue',
@@ -127,7 +182,6 @@ function onSelectLeft(id) {
 
 function onSelectRight(rid) {
   if (!selectedLeft.value) {
-    // 没选中左侧时，点击已连线右侧可取消
     if (rightToLeft.value.has(rid)) {
       emit(
         'update:modelValue',

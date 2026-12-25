@@ -100,7 +100,7 @@
         </svg>
 
         <!-- 四声选择按钮 -->
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 xs:grid-cols-4 gap-2">
           <button
             v-for="(t, i) in TONES"
             :key="t.id"
@@ -124,18 +124,18 @@
         <div class="text-xs font-extrabold text-amber-800">
           {{ mode === 'challenge' ? '当前拼出的音节' : '拼一拼，点喇叭听发音' }}
         </div>
-        <div class="flex items-center justify-center gap-2 sm:gap-3 text-2xl sm:text-4xl font-extrabold">
-          <span class="min-w-[56px] h-16 px-2 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-800 flex items-center justify-center">
+        <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 text-xl xs:text-2xl sm:text-4xl font-extrabold">
+          <span class="min-w-[48px] xs:min-w-[56px] h-12 xs:h-16 px-2 rounded-2xl bg-sky-100 border-2 border-sky-300 text-sky-800 flex items-center justify-center">
             {{ initial }}
           </span>
           <span class="text-stone-400">+</span>
-          <span class="min-w-[64px] h-16 px-2 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex items-center justify-center">
+          <span class="min-w-[56px] xs:min-w-[64px] h-12 xs:h-16 px-2 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex items-center justify-center">
             {{ tonedFinal }}
           </span>
           <span class="text-stone-400">=</span>
           <button
             type="button"
-            class="btn-bounce min-w-[88px] h-16 px-4 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white border-2 border-rose-600 shadow-md flex items-center justify-center"
+            class="btn-bounce min-w-[76px] xs:min-w-[88px] h-12 xs:h-16 px-3 xs:px-4 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 text-white border-2 border-rose-600 shadow-md flex items-center justify-center"
             :class="{ 'animate-pop': popKey }"
             @click="playCombined"
           >

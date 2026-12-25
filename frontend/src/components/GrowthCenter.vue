@@ -34,17 +34,17 @@
       <p class="text-[11px] text-stone-400 mt-3">
         经验只记录你的参与和探索过程，不会因为休息或没打卡而减少。
       </p>
-      <div class="grid grid-cols-3 gap-2 mt-3">
-        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-2.5 text-center">
-          <div class="text-lg font-extrabold text-amber-700">⭐ {{ store.profile?.stars ?? 0 }}</div>
+      <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-3">
+        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
+          <div class="text-base sm:text-lg font-extrabold text-amber-700 truncate">⭐ {{ store.profile?.stars ?? 0 }}</div>
           <div class="text-[10px] font-bold text-stone-400">当前星星</div>
         </div>
-        <div class="bg-teal-50 border border-teal-100 rounded-2xl p-2.5 text-center">
-          <div class="text-lg font-extrabold text-teal-700">🧭 {{ (store.profile?.exploreDone || []).length }}</div>
+        <div class="bg-teal-50 border border-teal-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
+          <div class="text-base sm:text-lg font-extrabold text-teal-700 truncate">🧭 {{ (store.profile?.exploreDone || []).length }}</div>
           <div class="text-[10px] font-bold text-stone-400">已探索主题</div>
         </div>
-        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-2.5 text-center">
-          <div class="text-lg font-extrabold text-violet-700">🏅 {{ earnedCount }}</div>
+        <div class="bg-violet-50 border border-violet-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
+          <div class="text-base sm:text-lg font-extrabold text-violet-700 truncate">🏅 {{ earnedCount }}</div>
           <div class="text-[10px] font-bold text-stone-400">已获勋章</div>
         </div>
       </div>
@@ -88,7 +88,7 @@
           已解锁 {{ earnedCount }} / {{ BADGES.length }}
         </span>
       </div>
-      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+      <div class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
         <div
           v-for="b in badgeList"
           :key="b.id"

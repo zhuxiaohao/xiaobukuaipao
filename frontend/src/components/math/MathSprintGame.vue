@@ -29,7 +29,7 @@
           <span class="text-base font-extrabold text-emerald-700">✅ {{ sprintScore }} 题</span>
         </div>
 
-        <div class="text-4xl sm:text-5xl font-extrabold text-stone-800 py-4">{{ sprintQ.prompt }}</div>
+        <div class="text-3xl xs:text-4xl sm:text-5xl font-extrabold text-stone-800 py-4 break-words">{{ sprintQ.prompt }}</div>
 
         <div class="grid grid-cols-2 gap-3">
           <button

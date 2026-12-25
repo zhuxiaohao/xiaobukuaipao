@@ -1,6 +1,6 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" @click.self="emit('cancel')">
-    <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-md p-6 space-y-4">
+  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('cancel')">
+    <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
       <h3 class="text-base font-extrabold text-stone-800">{{ title }}</h3>
       <p class="text-sm text-stone-600 leading-relaxed whitespace-pre-line">{{ message }}</p>
       <div class="flex items-center justify-end gap-2 pt-2">

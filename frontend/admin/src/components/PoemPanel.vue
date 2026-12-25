@@ -10,7 +10,7 @@
       <button type="button" class="btn-primary" @click="addPoem">＋ 添加古诗</button>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2">
+    <div class="grid gap-4 grid-cols-1 lg:grid-cols-2">
       <div v-for="(poem, pi) in poems" :key="pi" class="card p-4 flex flex-col gap-2.5">
         <div class="flex items-center gap-2">
           <span class="w-7 h-7 shrink-0 rounded-lg bg-rose-50 text-rose-500 text-xs font-extrabold flex items-center justify-center border border-rose-100">

@@ -84,7 +84,7 @@
       </div>
 
       <div class="flex items-center gap-3">
-        <span class="w-16 h-16 rounded-2xl bg-teal-50 border-2 border-teal-200 flex items-center justify-center text-4xl shrink-0">
+        <span class="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-teal-50 border-2 border-teal-200 flex items-center justify-center text-3xl sm:text-4xl shrink-0">
           {{ activeItem.icon }}
         </span>
         <div>
@@ -146,7 +146,7 @@
         </template>
 
         <!-- 选择题 -->
-        <div v-else class="grid grid-cols-2 gap-2.5">
+        <div v-else class="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
           <button
             v-for="opt in activeItem.challenge.options"
             :key="opt"

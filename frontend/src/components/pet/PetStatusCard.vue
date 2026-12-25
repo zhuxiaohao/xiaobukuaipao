@@ -36,7 +36,7 @@
 
       <!-- 中间信息区 -->
       <div class="flex-1 min-w-0">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2">
           <span class="font-extrabold text-emerald-900 text-sm truncate">
             {{ pet.name }} · {{ pet.title }}
           </span>

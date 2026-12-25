@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen w-full relative overflow-hidden flex items-center justify-center bg-[#FAF6ED] px-4 py-10">
+  <div class="min-h-dvh w-full relative overflow-hidden flex items-center justify-center bg-[#FAF6ED] px-4 py-6 sm:py-10">
     <!-- 背景装饰 -->
     <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-200/40 blur-3xl"></div>
     <div class="pointer-events-none absolute -bottom-32 -right-16 w-[28rem] h-[28rem] rounded-full bg-orange-200/40 blur-3xl"></div>

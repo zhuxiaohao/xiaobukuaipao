@@ -73,9 +73,11 @@
     </div>
 
     <!-- 5. 面积方格 -->
-    <div v-else-if="activeTool === 'area'" class="bg-white border-2 border-stone-200 rounded-3xl p-6 text-center space-y-3">
+    <div v-else-if="activeTool === 'area'" class="bg-white border-2 border-stone-200 rounded-3xl p-4 sm:p-6 text-center space-y-3">
       <p class="text-xs font-bold text-stone-500">点击方格自由涂色，感受图形面积与周长变化</p>
-      <AreaGridSVG :cols="8" :rows="5" :size="36" />
+      <div class="max-w-full overflow-x-auto flex justify-center">
+        <AreaGridSVG :cols="8" :rows="5" :size="36" />
+      </div>
     </div>
 
     <!-- 6. 竖式草稿板 -->

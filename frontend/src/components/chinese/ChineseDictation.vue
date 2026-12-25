@@ -73,7 +73,7 @@
         <div class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
       </div>
 
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-5 gap-2">
         <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm" @click="stepDictationWord(-1)">
           ⬅️ 上词
         </button>

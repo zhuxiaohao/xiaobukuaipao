@@ -12,7 +12,7 @@
   <OnboardingView v-else-if="view === 'onboarding'" />
 
   <!-- 视图 3：主应用（手机竖屏底部导航 / 平板横屏左侧固定侧边栏） -->
-  <div v-else class="app-root h-screen w-screen overflow-hidden flex flex-col bg-[#FAF6ED]">
+  <div v-else class="app-root h-dvh w-full overflow-hidden flex flex-col bg-[#FAF6ED]">
     <div class="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
       <AppNav />
 
@@ -22,7 +22,7 @@
 
         <main
           id="main-content"
-          class="flex-1 overflow-y-auto no-scrollbar p-3 sm:p-5 pb-24 md:pb-8 max-w-5xl w-full mx-auto"
+          class="flex-1 overflow-y-auto no-scrollbar p-3 sm:p-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 max-w-5xl w-full mx-auto"
         >
           <KeepAlive :max="4">
             <component :is="activeTabComponent" :key="ui.tab" />
@@ -35,7 +35,7 @@
   <!-- 全屏护眼硬锁屏 / 通用弹窗 / 小步龙进化庆典 / 顶部 Toast -->
   <div
     v-if="needRefresh"
-    class="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[90] bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-extrabold"
+    class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-md bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold"
   >
     <span>✨ 发现新版本，做完当前题可点此升级</span>
     <button type="button" class="bg-white text-amber-700 px-3 py-1 rounded-xl font-extrabold" @click="applyPwaUpdate">

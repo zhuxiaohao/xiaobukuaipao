@@ -15,7 +15,7 @@
       <div>发现重复的拼读单词：<span class="font-semibold">{{ dupWords.join('、') }}</span></div>
     </div>
 
-    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
       <div v-for="(p, pi) in phonics" :key="pi" class="card p-3.5 flex flex-col gap-2.5">
         <div class="flex items-center gap-2">
           <input

@@ -103,10 +103,10 @@
     <!-- 本主题 5 题听音小测弹窗 -->
     <div
       v-if="quiz"
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeQuiz"
     >
-      <div class="bg-white border-4 border-violet-200 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="bg-white border-4 border-violet-200 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
         <template v-if="!quiz.done">
           <div class="flex items-center justify-between text-xs font-extrabold text-violet-600">
             <span>听音小测 · 第 {{ quiz.idx + 1 }} / {{ quiz.items.length }} 题</span>

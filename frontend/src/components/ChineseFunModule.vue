@@ -52,7 +52,7 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
         <button
           v-for="opt in q.options"
           :key="opt"

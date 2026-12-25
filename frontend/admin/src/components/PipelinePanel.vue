@@ -17,7 +17,7 @@
 
     <template v-else-if="data">
       <!-- 概览 -->
-      <div class="grid gap-4 sm:grid-cols-3">
+      <div class="grid gap-4 grid-cols-1 md:grid-cols-3">
         <section class="card p-4 flex items-center gap-3">
           <span class="w-10 h-10 rounded-2xl bg-amber-50 flex items-center justify-center text-xl">📝</span>
           <div>

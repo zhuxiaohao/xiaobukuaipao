@@ -33,7 +33,7 @@
         <div class="text-sm font-bold text-stone-600">点击大喇叭再听一遍</div>
         <div class="min-h-[28px] text-base font-extrabold mt-2" :class="pinyinFeedback.cls">{{ pinyinFeedback.text }}</div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
         <button
           v-for="opt in pinyinOptions"
           :key="opt"

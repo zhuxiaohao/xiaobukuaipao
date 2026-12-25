@@ -185,132 +185,148 @@
 
       <!-- 单题卡片 -->
       <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
-        <!-- 题干与小喇叭朗读 -->
-        <div class="flex items-start gap-3">
-          <button
-            type="button"
-            class="btn-bounce w-12 h-12 rounded-2xl bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-2xl shrink-0"
-            title="点击朗读题目"
-            @click="readCurrentQuestion"
-          >
-            🔊
-          </button>
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-center gap-2 text-[11px] font-extrabold text-indigo-500">
-              <span>第 {{ currentIndex + 1 }} / {{ questions.length }} 题</span>
-              <span class="bg-indigo-50 px-2 py-0.5 rounded-full">第{{ currentQ.unit }}单元</span>
-              <span
-                v-if="currentQ.difficulty"
-                class="px-2 py-0.5 rounded-full"
-                :class="difficultyBadgeClass(currentQ.difficulty)"
+        <!-- 题干与视觉/交互容器（平板横屏 lg+ 带图槽位题启用左图右键盘分栏，一屏零滚动） -->
+        <div
+          :class="
+            currentQ.visual && currentQ.interaction.kind === 'slots'
+              ? 'space-y-4 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start'
+              : 'space-y-4 sm:space-y-5'
+          "
+        >
+          <div :class="currentQ.visual && currentQ.interaction.kind === 'slots' ? 'space-y-4 lg:col-span-7 min-w-0' : 'space-y-4 sm:space-y-5 min-w-0'">
+            <!-- 题干与小喇叭朗读 -->
+            <div class="flex items-start gap-2.5 sm:gap-3">
+              <button
+                type="button"
+                class="btn-bounce w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-xl sm:text-2xl shrink-0"
+                title="点击朗读题目"
+                @click="readCurrentQuestion"
               >
-                {{ difficultyLabel(currentQ.difficulty) }}
-              </span>
-              <span v-if="currentQ.section" class="text-stone-400">{{ currentQ.section }}</span>
+                🔊
+              </button>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] font-extrabold text-indigo-500">
+                  <span>第 {{ currentIndex + 1 }} / {{ questions.length }} 题</span>
+                  <span class="bg-indigo-50 px-2 py-0.5 rounded-full">第{{ currentQ.unit }}单元</span>
+                  <span
+                    v-if="currentQ.difficulty"
+                    class="px-2 py-0.5 rounded-full"
+                    :class="difficultyBadgeClass(currentQ.difficulty)"
+                  >
+                    {{ difficultyLabel(currentQ.difficulty) }}
+                  </span>
+                  <span v-if="currentQ.section" class="text-stone-400">{{ currentQ.section }}</span>
+                </div>
+                <h4 class="text-base xs:text-lg sm:text-xl font-extrabold text-stone-800 mt-1 break-words">
+                  <RubyText v-if="showRuby" :text="currentQ.title" />
+                  <span v-else>{{ currentQ.title }}</span>
+                </h4>
+              </div>
             </div>
-            <h4 class="text-lg sm:text-xl font-extrabold text-stone-800 mt-1">
-              <RubyText v-if="showRuby" :text="currentQ.title" />
-              <span v-else>{{ currentQ.title }}</span>
-            </h4>
+
+            <!-- 参数化图形展示区（新引擎组件走 propsData 协议，旧组件保持 v-bind 兼容） -->
+            <div
+              v-if="currentQ.visual"
+              class="bg-[#FAF6ED] border-2 border-amber-100 rounded-2xl p-2.5 sm:p-4 max-h-[34dvh] sm:max-h-none flex justify-center items-center overflow-hidden [&>svg]:max-h-[30dvh] sm:[&>svg]:max-h-none [&>svg]:w-auto [&>svg]:max-w-full"
+            >
+              <component
+                v-if="parametricVisualComponents[currentQ.visual.component]"
+                :is="parametricVisualComponents[currentQ.visual.component]"
+                :props-data="currentQ.visual.props"
+              />
+              <component
+                v-else-if="legacyVisualComponents[currentQ.visual.component]"
+                :is="legacyVisualComponents[currentQ.visual.component]"
+                v-bind="currentQ.visual.props"
+                :slot-values="currentQ.visual.component === 'NumberBondSVG' ? getCurrentSlots() : undefined"
+              />
+              <SceneVisuals
+                v-else
+                :component="currentQ.visual.component"
+                :props-data="currentQ.visual.props"
+              />
+            </div>
           </div>
-        </div>
 
-        <!-- 参数化图形展示区（新引擎组件走 propsData 协议，旧组件保持 v-bind 兼容） -->
-        <div v-if="currentQ.visual" class="bg-[#FAF6ED] border-2 border-amber-100 rounded-2xl p-3 sm:p-4">
-          <component
-            v-if="parametricVisualComponents[currentQ.visual.component]"
-            :is="parametricVisualComponents[currentQ.visual.component]"
-            :props-data="currentQ.visual.props"
-          />
-          <component
-            v-else-if="legacyVisualComponents[currentQ.visual.component]"
-            :is="legacyVisualComponents[currentQ.visual.component]"
-            v-bind="currentQ.visual.props"
-            :slot-values="currentQ.visual.component === 'NumberBondSVG' ? getCurrentSlots() : undefined"
-          />
-          <SceneVisuals
-            v-else
-            :component="currentQ.visual.component"
-            :props-data="currentQ.visual.props"
-          />
-        </div>
-
-        <!-- ==================== 交互区（按 kind 切换） ==================== -->
-        <!-- 1. 槽位填空（内置大键盘输入，绝不唤起系统软键盘） -->
-        <div v-if="currentQ.interaction.kind === 'slots'" class="space-y-4">
-          <!-- 分数上下排布槽位 -->
+          <!-- ==================== 交互区（按 kind 切换） ==================== -->
+          <!-- 1. 槽位填空（内置大键盘输入，绝不唤起系统软键盘） -->
           <div
-            v-if="isFractionLayout"
-            class="flex items-center justify-center gap-3"
+            v-if="currentQ.interaction.kind === 'slots'"
+            :class="currentQ.visual ? 'space-y-3 sm:space-y-4 lg:col-span-5 min-w-0' : 'space-y-3 sm:space-y-4 min-w-0'"
           >
-            <div class="flex flex-col items-center gap-1">
-              <span v-if="currentQ.interaction.slotLabels?.[0]" class="text-[11px] font-bold text-stone-500">
-                {{ currentQ.interaction.slotLabels[0] }}
-              </span>
-              <button
-                type="button"
-                class="btn-bounce min-w-[76px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
-                :class="slotBtnClass(0)"
-                @click="activeSlotIdx = 0"
-              >
-                {{ getCurrentSlots()[0] || '?' }}
-              </button>
-              <div class="w-20 h-1 bg-stone-700 rounded-full my-0.5"></div>
-              <button
-                type="button"
-                class="btn-bounce min-w-[76px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
-                :class="slotBtnClass(1)"
-                @click="activeSlotIdx = 1"
-              >
-                {{ getCurrentSlots()[1] || '?' }}
-              </button>
-              <span v-if="currentQ.interaction.slotLabels?.[1]" class="text-[11px] font-bold text-stone-500">
-                {{ currentQ.interaction.slotLabels[1] }}
-              </span>
-            </div>
-            <span v-if="currentQ.interaction.unitSuffix" class="text-lg font-extrabold text-stone-500">
-              （{{ currentQ.interaction.unitSuffix }}）
-            </span>
-          </div>
-          <div v-else class="flex flex-wrap items-center justify-center gap-2.5">
-            <template v-for="(slot, sIdx) in currentQ.interaction.slots" :key="slot.id">
-              <span
-                v-if="slot.fixedValue !== undefined"
-                class="text-2xl sm:text-3xl font-extrabold text-stone-700 px-1.5"
-              >
-                {{ slot.fixedValue }}
-              </span>
-              <div v-else class="flex flex-col items-center gap-1">
-                <span v-if="currentQ.interaction.slotLabels?.[sIdx]" class="text-[11px] font-bold text-stone-500">
-                  {{ currentQ.interaction.slotLabels[sIdx] }}
+            <!-- 分数上下排布槽位 -->
+            <div
+              v-if="isFractionLayout"
+              class="flex items-center justify-center gap-3"
+            >
+              <div class="flex flex-col items-center gap-1">
+                <span v-if="currentQ.interaction.slotLabels?.[0]" class="text-[11px] font-bold text-stone-500">
+                  {{ currentQ.interaction.slotLabels[0] }}
                 </span>
                 <button
                   type="button"
-                  class="btn-bounce min-w-[60px] h-14 px-3 rounded-2xl border-3 text-2xl font-extrabold transition tabular-nums"
-                  :class="slotBtnClass(sIdx)"
-                  @click="activeSlotIdx = sIdx"
+                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                  :class="slotBtnClass(0)"
+                  @click="activeSlotIdx = 0"
                 >
-                  {{ getCurrentSlots()[sIdx] || (slot.placeholder || '?') }}
+                  {{ getCurrentSlots()[0] || '?' }}
                 </button>
+                <div class="w-16 xs:w-20 h-1 bg-stone-700 rounded-full my-0.5"></div>
+                <button
+                  type="button"
+                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                  :class="slotBtnClass(1)"
+                  @click="activeSlotIdx = 1"
+                >
+                  {{ getCurrentSlots()[1] || '?' }}
+                </button>
+                <span v-if="currentQ.interaction.slotLabels?.[1]" class="text-[11px] font-bold text-stone-500">
+                  {{ currentQ.interaction.slotLabels[1] }}
+                </span>
               </div>
-            </template>
-            <span v-if="currentQ.interaction.unitSuffix" class="text-lg font-extrabold text-stone-500">
-              （{{ currentQ.interaction.unitSuffix }}）
-            </span>
+              <span v-if="currentQ.interaction.unitSuffix" class="text-base sm:text-lg font-extrabold text-stone-500">
+                （{{ currentQ.interaction.unitSuffix }}）
+              </span>
+            </div>
+            <div v-else class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+              <template v-for="(slot, sIdx) in currentQ.interaction.slots" :key="slot.id">
+                <span
+                  v-if="slot.fixedValue !== undefined"
+                  class="text-xl xs:text-2xl sm:text-3xl font-extrabold text-stone-700 px-1"
+                >
+                  {{ slot.fixedValue }}
+                </span>
+                <div v-else class="flex flex-col items-center gap-1">
+                  <span v-if="currentQ.interaction.slotLabels?.[sIdx]" class="text-[11px] font-bold text-stone-500">
+                    {{ currentQ.interaction.slotLabels[sIdx] }}
+                  </span>
+                  <button
+                    type="button"
+                    class="btn-bounce min-w-[48px] xs:min-w-[60px] h-12 xs:h-14 px-2.5 xs:px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                    :class="slotBtnClass(sIdx)"
+                    @click="activeSlotIdx = sIdx"
+                  >
+                    {{ getCurrentSlots()[sIdx] || (slot.placeholder || '?') }}
+                  </button>
+                </div>
+              </template>
+              <span v-if="currentQ.interaction.unitSuffix" class="text-base sm:text-lg font-extrabold text-stone-500">
+                （{{ currentQ.interaction.unitSuffix }}）
+              </span>
+            </div>
+
+            <MathKeypad
+              :keyboard-type="currentQ.interaction.keyboardType || 'digits'"
+              @input="onKeypadInput"
+              @backspace="onKeypadBackspace"
+              @clear="onKeypadClear"
+              @next-slot="focusNextSlot"
+            />
+
           </div>
 
-          <MathKeypad
-            :keyboard-type="currentQ.interaction.keyboardType || 'digits'"
-            @input="onKeypadInput"
-            @backspace="onKeypadBackspace"
-            @clear="onKeypadClear"
-            @next-slot="focusNextSlot"
-          />
-
-        </div>
-
         <!-- 2. 大圆角选择题 -->
-        <div v-else-if="currentQ.interaction.kind === 'choice'" class="grid grid-cols-2 gap-3 max-w-md mx-auto">
+        <div v-else-if="currentQ.interaction.kind === 'choice'" class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3 max-w-md mx-auto">
           <button
             v-for="opt in currentQ.interaction.options"
             :key="opt.value"
@@ -404,6 +420,7 @@
             @update:tens="setCounterVal($event, getCounterVal()[1])"
             @update:ones="setCounterVal(getCounterVal()[0], $event)"
           />
+        </div>
         </div>
 
         <!-- 「难点突破」折叠锦囊（纯文本插值，不剧透套路） -->

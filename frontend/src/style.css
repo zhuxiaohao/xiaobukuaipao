@@ -36,6 +36,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   overscroll-behavior-y: none;
+  touch-action: manipulation;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
@@ -166,12 +167,35 @@ rt {
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
 }
+.safe-top-header {
+  padding-top: calc(0.5rem + env(safe-area-inset-top, 0px));
+}
 .safe-bottom-nav {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px));
 }
 @media (min-width: 768px) {
   .safe-bottom-nav {
-    padding-bottom: 1.25rem;
+    padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     padding-left: calc(0.25rem + env(safe-area-inset-left, 0px));
+  }
+}
+/* 横屏矮视口手机（如 844×390）紧凑模式 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .safe-top-header {
+    padding-top: calc(0.25rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 0.25rem;
+  }
+  .safe-bottom-nav {
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.25rem;
+  }
+  .nav-brand {
+    display: none;
+  }
+  .nav-btn {
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
   }
 }

@@ -1,6 +1,6 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 print:static print:bg-white print:p-0">
-    <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
+  <div v-if="open" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
+    <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
       <!-- 顶部控制栏（打印时隐藏） -->
       <div class="no-print px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/60">
         <div>
@@ -52,10 +52,10 @@
       </div>
 
       <!-- A4 打印预览区 -->
-      <div class="flex-1 overflow-y-auto p-6 bg-stone-50 print:bg-white print:p-0 print:overflow-visible">
-        <div class="bg-white mx-auto max-w-[210mm] p-6 sm:p-8 shadow-sm border border-stone-200 print:border-0 print:shadow-none print:p-2 space-y-5">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-6 bg-stone-50 print:bg-white print:p-0 print:overflow-visible">
+        <div class="bg-white mx-auto max-w-[210mm] p-4 sm:p-8 shadow-sm border border-stone-200 print:border-0 print:shadow-none print:p-2 space-y-5">
           <!-- 抬头 -->
-          <div class="border-b-2 border-stone-800 pb-3 flex items-end justify-between gap-4">
+          <div class="border-b-2 border-stone-800 pb-3 flex flex-wrap items-end justify-between gap-2 sm:gap-4">
             <div>
               <h2 class="text-xl font-extrabold text-stone-900">{{ sheetTitle }}</h2>
               <p class="text-xs text-stone-500 mt-1">
@@ -70,10 +70,10 @@
 
           <!-- 1. 田字格听写空白纸 -->
           <div v-if="kind === 'hanzi'" class="space-y-4">
-            <div v-if="hanziChars.length" class="grid grid-cols-6 sm:grid-cols-8 gap-3">
+            <div v-if="hanziChars.length" class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 print:grid-cols-8 gap-2 sm:gap-3">
               <div v-for="(ch, idx) in hanziChars" :key="idx" class="flex flex-col items-center gap-1">
-                <div v-if="showPinyinGrid" class="w-14 h-5 border border-stone-400 border-b-0 bg-stone-50/40"></div>
-                <div class="w-14 h-14 border-2 border-stone-600 tianzige relative flex items-center justify-center">
+                <div v-if="showPinyinGrid" class="w-12 sm:w-14 h-5 border border-stone-400 border-b-0 bg-stone-50/40"></div>
+                <div class="w-12 h-12 sm:w-14 sm:h-14 border-2 border-stone-600 tianzige relative flex items-center justify-center">
                   <span class="text-[10px] text-stone-400 absolute top-0.5 left-1">{{ idx + 1 }}</span>
                 </div>
               </div>
@@ -124,7 +124,7 @@
             </div>
             <div class="pt-4 border-t-2 border-dashed border-stone-400">
               <div class="text-[11px] font-extrabold text-stone-600 mb-1.5">参考答案（种子 #{{ seed }}）：</div>
-              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1 text-[10px] font-mono text-stone-600">
+              <div class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-5 md:grid-cols-10 print:grid-cols-10 gap-1 text-[10px] font-mono text-stone-600">
                 <span v-for="(item, i) in calcQuestions" :key="'ca-' + i">{{ i + 1 }}:{{ item.ans }}</span>
               </div>
             </div>

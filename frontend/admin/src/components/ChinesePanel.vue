@@ -36,7 +36,7 @@
           type="text"
           aria-label="单元标题"
           placeholder="单元标题，如：第一单元 · 识字启蒙"
-          class="input-flat flex-1 min-w-[200px] text-base font-extrabold text-stone-800"
+          class="input-flat w-full sm:w-auto sm:flex-1 sm:min-w-[180px] min-w-0 text-base font-extrabold text-stone-800"
         />
         <span class="text-[11px] font-mono text-stone-400 bg-white border border-[#EDE3D3] rounded-md px-1.5 py-0.5" title="单元 ID">#{{ u.id }}</span>
         <span class="text-xs font-semibold text-stone-500 whitespace-nowrap">{{ unitCharCount(u) }} 字 · {{ u.lessons.length }} 课</span>
@@ -56,7 +56,7 @@
               type="text"
               aria-label="课文标题"
               placeholder="课文标题"
-              class="input-flat flex-1 min-w-[160px] text-sm font-bold text-stone-700"
+              class="input-flat w-full sm:w-auto sm:flex-1 sm:min-w-[160px] min-w-0 text-sm font-bold text-stone-700"
             />
             <span class="text-[11px] text-stone-400 whitespace-nowrap">{{ l.chars.length }} 字</span>
             <div class="flex items-center gap-1 shrink-0">

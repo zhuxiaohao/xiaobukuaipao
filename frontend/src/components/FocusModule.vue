@@ -6,7 +6,7 @@
       <p class="text-xs text-stone-500 mt-1">安安静静学一会儿，结束说一说学会了什么</p>
 
       <div class="my-5">
-        <div class="text-6xl sm:text-7xl font-extrabold tabular-nums text-teal-700">{{ formatted }}</div>
+        <div class="text-5xl xs:text-6xl sm:text-7xl font-extrabold tabular-nums text-teal-700">{{ formatted }}</div>
         <div class="text-xs font-bold text-stone-400 mt-1">目标 {{ focusMinutes }} 分钟</div>
       </div>
 
@@ -41,7 +41,7 @@
         </button>
       </div>
 
-      <div class="mt-5 flex items-center justify-center gap-1.5 text-xs font-bold text-stone-500">
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-1.5 text-xs font-bold text-stone-500">
         <span>时长</span>
         <select
           v-model.number="focusMinutes"

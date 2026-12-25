@@ -47,7 +47,7 @@
     </section>
 
     <!-- 全局指标 -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <section class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
       <div v-for="card in metricCards" :key="card.label" class="card p-4 flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" :class="card.bg">{{ card.emoji }}</div>
         <div class="min-w-0">
@@ -82,7 +82,7 @@
           {{ creating ? '创建中...' : '确认创建' }}
         </button>
       </div>
-      <div class="grid gap-4 md:grid-cols-3">
+      <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-3">
         <div
           v-for="id in data.order"
           :key="id"

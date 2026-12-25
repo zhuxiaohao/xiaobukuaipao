@@ -1,48 +1,51 @@
 <template>
   <section class="space-y-4">
-    <div class="flex bg-violet-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
-      <button
-        class="flex-1 min-w-[92px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="switchSubTab('english', 'vocab')"
-      >
-        📚 单词图卡
-      </button>
-      <button
-        class="flex-1 min-w-[92px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="switchSubTab('english', 'listen')"
-      >
-        🎧 听音选图
-      </button>
-      <button
-        class="flex-1 min-w-[92px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'match' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="onSwitchEnglishTab('match')"
-      >
-        🎯 词义连连看
-      </button>
-      <button
-        class="flex-1 min-w-[92px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'spell' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="onSwitchEnglishTab('spell')"
-      >
-        ✏️ 字母拼词
-      </button>
-      <button
-        class="flex-1 min-w-[110px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="switchSubTab('english', 'phonics')"
-      >
-        🔤 自然拼读
-      </button>
-      <button
-        class="flex-1 min-w-[104px] py-2.5 rounded-xl font-bold text-xs sm:text-sm"
-        :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-        @click="switchSubTab('english', 'dialog')"
-      >
-        💬 日常句型
-      </button>
+    <div class="relative">
+      <div class="flex bg-violet-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar snap-x snap-mandatory pr-8 sm:pr-1.5">
+        <button
+          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="switchSubTab('english', 'vocab')"
+        >
+          📚 单词图卡
+        </button>
+        <button
+          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="switchSubTab('english', 'listen')"
+        >
+          🎧 听音选图
+        </button>
+        <button
+          class="flex-1 min-w-[82px] sm:min-w-[96px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'match' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="onSwitchEnglishTab('match')"
+        >
+          🎯 词义连连看
+        </button>
+        <button
+          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'spell' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="onSwitchEnglishTab('spell')"
+        >
+          ✏️ 字母拼词
+        </button>
+        <button
+          class="flex-1 min-w-[86px] sm:min-w-[104px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="switchSubTab('english', 'phonics')"
+        >
+          🔤 自然拼读
+        </button>
+        <button
+          class="flex-1 min-w-[82px] sm:min-w-[100px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+          :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="switchSubTab('english', 'dialog')"
+        >
+          💬 日常句型
+        </button>
+      </div>
+      <div class="pointer-events-none sm:hidden absolute right-0 top-0 bottom-0 w-8 rounded-r-2xl bg-gradient-to-l from-violet-100 via-violet-100/80 to-transparent"></div>
     </div>
 
     <!-- ==================== 0. 常见英语单词图卡库（108 词） ==================== -->

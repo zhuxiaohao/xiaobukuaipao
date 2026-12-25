@@ -17,7 +17,7 @@
           🖐️ 自由拨一拨
         </button>
       </div>
-      <ClockSVG :hour="clockHour" :minute="clockMinute" svg-class="w-56 h-56 sm:w-64 sm:h-64 drop-shadow-sm" />
+      <ClockSVG :hour="clockHour" :minute="clockMinute" svg-class="w-44 h-44 xs:w-52 xs:h-52 sm:w-64 sm:h-64 drop-shadow-sm" />
       <div class="flex items-center gap-4 text-xs font-bold mt-2">
         <span class="flex items-center gap-1 text-red-500">
           <span class="w-3 h-1.5 bg-red-500 rounded-full inline-block"></span> 短针时针

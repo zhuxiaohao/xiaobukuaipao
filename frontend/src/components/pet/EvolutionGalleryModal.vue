@@ -1,12 +1,12 @@
 <template>
   <div
     v-if="visible"
-    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="$emit('close')"
   >
-    <div class="bg-[#FAF6ED] border-4 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4">
+    <div class="bg-[#FAF6ED] border-4 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <h3 class="text-xl font-extrabold text-emerald-950">🦕 小步龙 · 成长进化图鉴</h3>
           <p class="text-xs font-bold text-stone-500 mt-0.5">
             伴学成长，见证蜕变！当前 Lv.{{ pet.level }} · 已解锁 {{ pet.unlockedStages.length }} / 5 阶段

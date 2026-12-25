@@ -1,6 +1,6 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" @click.self="emit('close')">
-    <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden">
+  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
+    <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#F0E7D8] flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-extrabold text-stone-800">📋 批量导入向导（CSV / 竖线表格）</h3>

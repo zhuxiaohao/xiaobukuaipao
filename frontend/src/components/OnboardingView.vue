@@ -1,6 +1,6 @@
 <template>
-  <div class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white border-4 border-sky-200 rounded-3xl p-6 sm:p-8 shadow-lg space-y-5 animate-pop my-auto">
+  <div class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <div class="w-full max-w-md bg-white border-4 border-sky-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 animate-pop my-auto">
       <div class="text-center">
         <div class="text-5xl mb-2">🎒</div>
         <h2 class="text-2xl font-extrabold text-sky-900">欢迎来到小步成长乐园！</h2>
