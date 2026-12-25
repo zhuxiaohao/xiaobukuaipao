@@ -9,7 +9,17 @@ import path from 'node:path'
 
 import { AUDIO_KIND_LABELS, expectedAudioEntries } from '../lib/term-format.mjs'
 
-const DEFAULT_JOB_TIMEOUT_MS = 15 * 60 * 1000
+const DEFAULT_JOB_TIMEOUT_MS = 60 * 60 * 1000
+const DEFAULT_AUTO_BATCH_TIMEOUT_MS = 20 * 60 * 1000
+const DEFAULT_AUTO_START_DELAY_MS = 45 * 1000
+const DEFAULT_AUTO_REST_MS = 90 * 1000
+const DEFAULT_AUTO_BACKOFF_MS = 15 * 60 * 1000
+const DEFAULT_AUTO_IDLE_MS = 30 * 60 * 1000
+const DEFAULT_AUTO_PAUSE_AFTER_CANCEL_MS = 30 * 60 * 1000
+const DEFAULT_CONCURRENCY = 1
+const DEFAULT_DELAY_SEC = 1.2
+const DEFAULT_RETRIES = 6
+const DEFAULT_AUTO_BATCH_SIZE = 80
 
 export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = () => {}, jobTimeoutMs = null }) {
   let manifestCache = null
@@ -17,10 +27,117 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
   let activeChild = null
   let jobTimer = null
   let killTimer = null
+  let autoTimer = null
+  let autoEnabled = false
+  let autoPausedUntil = 0
+  let autoNextRunAt = 0
+  let autoLastSummary = ''
+  let autoZeroStreak = 0
 
-  function effectiveTimeoutMs() {
+  function effectiveTimeoutMs(isAuto = false) {
     const raw = jobTimeoutMs ?? Number(process.env.XIAOBU_AUDIO_JOB_TIMEOUT_MS || 0)
-    return raw > 0 ? raw : DEFAULT_JOB_TIMEOUT_MS
+    if (raw > 0) return raw
+    return isAuto ? DEFAULT_AUTO_BATCH_TIMEOUT_MS : DEFAULT_JOB_TIMEOUT_MS
+  }
+
+  function envPositiveInt(name, fallback) {
+    const n = Number(process.env[name])
+    return Number.isFinite(n) && n > 0 ? Math.floor(n) : fallback
+  }
+
+  function envNonNegFloat(name, fallback) {
+    const raw = process.env[name]
+    if (raw === undefined || raw === '') return fallback
+    const n = Number(raw)
+    return Number.isFinite(n) && n >= 0 ? n : fallback
+  }
+
+  function defaultGenConfig() {
+    return {
+      concurrency: envPositiveInt('XIAOBU_AUDIO_CONCURRENCY', DEFAULT_CONCURRENCY),
+      delay: envNonNegFloat('XIAOBU_AUDIO_DELAY', DEFAULT_DELAY_SEC),
+      retries: envPositiveInt('XIAOBU_AUDIO_RETRIES', DEFAULT_RETRIES),
+      batchSize: envPositiveInt('XIAOBU_AUDIO_BATCH_SIZE', DEFAULT_AUTO_BATCH_SIZE),
+    }
+  }
+
+  function clearAutoTimer() {
+    if (autoTimer) {
+      clearTimeout(autoTimer)
+      autoTimer = null
+    }
+    autoNextRunAt = 0
+  }
+
+  function scheduleAutoTick(delayMs) {
+    clearAutoTimer()
+    if (!autoEnabled) return
+    const waitMs = Math.max(1000, delayMs)
+    autoNextRunAt = Date.now() + waitMs
+    autoTimer = setTimeout(() => {
+      autoTimer = null
+      autoNextRunAt = 0
+      runAutoTick().catch(() => {
+        scheduleAutoTick(DEFAULT_AUTO_BACKOFF_MS)
+      })
+    }, waitMs)
+    autoTimer.unref?.()
+  }
+
+  function parseSummary(lines) {
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const m = /新生成\s+(\d+)，跳过\s+(\d+)，失败\s+(\d+)(?:，待补齐\s+(\d+))?/.exec(lines[i])
+      if (m) {
+        return {
+          generated: Number(m[1]),
+          skipped: Number(m[2]),
+          failed: Number(m[3]),
+          remaining: m[4] !== undefined ? Number(m[4]) : Number(m[3]),
+        }
+      }
+    }
+    return null
+  }
+
+  async function runAutoTick() {
+    if (!autoEnabled) return
+    if (Date.now() < autoPausedUntil) {
+      scheduleAutoTick(autoPausedUntil - Date.now())
+      return
+    }
+    if (audioJob && audioJob.status === 'running') {
+      scheduleAutoTick(DEFAULT_AUTO_REST_MS)
+      return
+    }
+    const status = await buildStatus()
+    if (status.missingCount === 0) {
+      autoZeroStreak = 0
+      autoLastSummary = `全部 ${status.total} 条已就绪，休眠巡检中`
+      scheduleAutoTick(DEFAULT_AUTO_IDLE_MS)
+      return
+    }
+    const cfg = defaultGenConfig()
+    startJob({
+      force: false,
+      source: 'auto',
+      maxItems: cfg.batchSize,
+      concurrency: cfg.concurrency,
+      delay: cfg.delay,
+      retries: cfg.retries,
+      shuffle: true,
+    })
+  }
+
+  function startAutoFill({ initialDelayMs = DEFAULT_AUTO_START_DELAY_MS } = {}) {
+    if (process.env.XIAOBU_AUDIO_AUTO_FILL === '0') {
+      autoEnabled = false
+      autoLastSummary = '已通过 XIAOBU_AUDIO_AUTO_FILL=0 关闭'
+      clearAutoTimer()
+      return
+    }
+    autoEnabled = true
+    autoPausedUntil = 0
+    scheduleAutoTick(initialDelayMs)
   }
 
   function clearJobTimers() {
@@ -68,6 +185,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     return {
       id: audioJob.id,
       status: audioJob.status,
+      source: audioJob.source || 'manual',
       startedAt: audioJob.startedAt,
       finishedAt: audioJob.finishedAt,
       exitCode: audioJob.exitCode,
@@ -140,16 +258,30 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       audioDirExists,
       kindLabels: AUDIO_KIND_LABELS,
       job: audioJob ? jobSummary() : null,
+      autoFill: {
+        enabled: autoEnabled,
+        pausedUntil: autoPausedUntil > Date.now() ? new Date(autoPausedUntil).toISOString() : null,
+        nextRunAt: autoNextRunAt > Date.now() ? new Date(autoNextRunAt).toISOString() : null,
+        lastSummary: autoLastSummary || null,
+        ...defaultGenConfig(),
+      },
     }
   }
 
-  function startJob({ force = false } = {}) {
+  function startJob({ force = false, source = 'manual', maxItems = 0, concurrency = null, delay = null, retries = null, shuffle = false } = {}) {
     if (audioJob && audioJob.status === 'running') return { conflict: true, job: jobSummary() }
+
+    const cfg = defaultGenConfig()
+    const effConcurrency = concurrency ?? cfg.concurrency
+    const effDelay = delay ?? cfg.delay
+    const effRetries = retries ?? cfg.retries
+    const isAuto = source === 'auto'
 
     const id = crypto.randomBytes(4).toString('hex')
     audioJob = {
       id,
       status: 'running',
+      source: isAuto ? 'auto' : 'manual',
       startedAt: new Date().toISOString(),
       finishedAt: null,
       exitCode: null,
@@ -178,8 +310,11 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
 
     const python = process.env.XIAOBU_PYTHON || 'python'
-    const args = ['-u', scriptPath, '--refresh']
+    const args = ['-u', scriptPath, '--refresh', '--concurrency', String(effConcurrency), '--delay', String(effDelay), '--retries', String(effRetries)]
     if (force) args.push('--force')
+    if (maxItems > 0) args.push('--max-items', String(maxItems))
+    if (shuffle) args.push('--shuffle')
+    push(`[config] source=${audioJob.source} concurrency=${effConcurrency} delay=${effDelay}s retries=${effRetries}${maxItems > 0 ? ` batch=${maxItems}` : ''}`)
 
     let child
     try {
@@ -198,7 +333,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
 
     activeChild = child
-    const timeoutMs = effectiveTimeoutMs()
+    const timeoutMs = effectiveTimeoutMs(isAuto)
     clearJobTimers()
     jobTimer = setTimeout(() => {
       if (!audioJob || audioJob.status !== 'running') return
@@ -208,6 +343,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       push(`[timeout] 音频生成超过 ${Math.round(timeoutMs / 1000)} 秒，已自动终止`)
       terminateActiveChild(child)
       onAudit({ action: 'audio-generate', ok: false, summary: `音频生成超时终止（>${Math.round(timeoutMs / 1000)}s）` })
+      if (autoEnabled) scheduleAutoTick(DEFAULT_AUTO_REST_MS)
     }, timeoutMs)
     jobTimer.unref?.()
 
@@ -225,6 +361,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       audioJob.finishedAt = new Date().toISOString()
       push(`启动失败：${err.message}（请确认已安装 Python 并可用 ${python} 命令）`)
       onAudit({ action: 'audio-generate', ok: false, summary: `音频生成启动失败：${err.message}` })
+      if (autoEnabled) scheduleAutoTick(DEFAULT_AUTO_BACKOFF_MS)
     })
 
     child.on('close', (code) => {
@@ -234,11 +371,26 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       audioJob.exitCode = code
       audioJob.status = code === 0 ? 'done' : 'failed'
       audioJob.finishedAt = new Date().toISOString()
-      onAudit({
-        action: 'audio-generate',
-        ok: code === 0,
-        summary: `音频生成${code === 0 ? '完成' : `失败（退出码 ${code}）`} · ${force ? '强制全量' : '增量补齐'}`,
-      })
+      const parsed = parseSummary(audioJob.lines)
+      const tag = isAuto ? '自动补齐' : force ? '强制全量' : '增量补齐'
+      const summary = parsed
+        ? `音频${tag}${code === 0 ? '完成' : '异常'}：新生成 ${parsed.generated}，失败 ${parsed.failed}，待补齐 ${parsed.remaining}`
+        : `音频${tag}${code === 0 ? '完成' : `失败（退出码 ${code}）`}`
+      if (isAuto || parsed) autoLastSummary = summary
+      onAudit({ action: 'audio-generate', ok: code === 0, summary })
+      if (autoEnabled) {
+        if (parsed && parsed.remaining === 0) {
+          autoZeroStreak = 0
+          scheduleAutoTick(DEFAULT_AUTO_IDLE_MS)
+        } else if (parsed && parsed.generated > 0) {
+          autoZeroStreak = 0
+          scheduleAutoTick(DEFAULT_AUTO_REST_MS)
+        } else {
+          autoZeroStreak++
+          const waitMs = Math.min(30 * 60 * 1000, DEFAULT_AUTO_BACKOFF_MS * Math.min(2, autoZeroStreak))
+          scheduleAutoTick(waitMs)
+        }
+      }
     })
 
     return { job: jobSummary() }
@@ -252,15 +404,22 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     audioJob.status = 'failed'
     audioJob.exitCode = -3
     audioJob.finishedAt = new Date().toISOString()
-    audioJob.lines.push('[cancelled] 管理员已手动停止任务')
+    audioJob.lines.push('[cancelled] 管理员已手动停止任务（自动补齐暂停 30 分钟）')
     clearJobTimers()
     activeChild = null
     terminateActiveChild(child)
+    if (autoEnabled) {
+      autoPausedUntil = Date.now() + DEFAULT_AUTO_PAUSE_AFTER_CANCEL_MS
+      autoLastSummary = '管理员已手动停止，自动补齐暂停 30 分钟'
+      scheduleAutoTick(DEFAULT_AUTO_PAUSE_AFTER_CANCEL_MS)
+    }
     onAudit({ action: 'audio-cancel', ok: true, summary: `手动停止音频生成任务 #${audioJob.id}` })
     return { ok: true, job: jobSummary() }
   }
 
   function shutdown() {
+    autoEnabled = false
+    clearAutoTimer()
     clearJobTimers()
     if (activeChild && !activeChild.killed) {
       try {
@@ -269,5 +428,5 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
   }
 
-  return { buildStatus, startJob, cancelJob, jobSummary, jobDetail, shutdown }
+  return { buildStatus, startJob, cancelJob, startAutoFill, jobSummary, jobDetail, shutdown }
 }

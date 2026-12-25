@@ -405,3 +405,34 @@ test('流水线自动审核发布：时间窗调度、质量门禁、幂等防�
     await ctx.close()
   }
 })
+
+test('音频任务服务：默认低并发参数、autoFill 元信息与自动开关校验', async () => {
+  const ctx = await startTestServer()
+  const prevAuto = process.env.XIAOBU_AUDIO_AUTO_FILL
+  try {
+    const token = await login(ctx.baseUrl)
+    const res = await fetch(`${ctx.baseUrl}/manage-api/admin/audio/status`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    assert.equal(res.status, 200)
+    const data = await res.json()
+    assert.ok(data.autoFill, '应返回 autoFill 元信息')
+    assert.equal(data.autoFill.enabled, false, '测试服务不应默认开启后台定时器')
+    assert.equal(data.autoFill.concurrency, 1)
+    assert.equal(data.autoFill.delay, 1.2)
+    assert.equal(data.autoFill.retries, 6)
+    assert.equal(data.autoFill.batchSize, 80)
+
+    process.env.XIAOBU_AUDIO_AUTO_FILL = '0'
+    ctx.app.audioJobs.startAutoFill({ initialDelayMs: 100 })
+    const resOff = await fetch(`${ctx.baseUrl}/manage-api/admin/audio/status`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const offData = await resOff.json()
+    assert.equal(offData.autoFill.enabled, false, 'XIAOBU_AUDIO_AUTO_FILL=0 应禁止开启自动补齐')
+  } finally {
+    if (prevAuto === undefined) delete process.env.XIAOBU_AUDIO_AUTO_FILL
+    else process.env.XIAOBU_AUDIO_AUTO_FILL = prevAuto
+    await ctx.close()
+  }
+})

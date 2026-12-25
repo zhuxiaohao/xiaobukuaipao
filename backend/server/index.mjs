@@ -927,6 +927,7 @@ if (isMain) {
     safeEnsure({ respectSchedule: true, runIfEmpty: true })
     pipelineTimer = setInterval(() => safeEnsure({ respectSchedule: true }), 15 * 60 * 1000)
     pipelineTimer.unref?.()
+    app.audioJobs.startAutoFill()
   })
 
   const gracefulShutdown = (signal) => {

@@ -116,6 +116,15 @@
               <span class="font-mono text-xs bg-[#FBF7EF] border border-[#EDE3D3] rounded px-1 py-0.5">python scripts/gen_audio.py --refresh</span>。
               已存在的音频默认跳过；需要本机已安装 Python 与 <span class="font-mono text-xs">edge-tts</span>。
             </p>
+            <p v-if="status.autoFill" class="mt-2 text-xs text-stone-500">
+              后台自动补齐：
+              <span class="font-bold" :class="status.autoFill.enabled ? 'text-emerald-700' : 'text-stone-400'">
+                {{ status.autoFill.enabled ? '已开启' : '未开启' }}
+              </span>
+              （并发 {{ status.autoFill.concurrency }} · 间隔 {{ status.autoFill.delay }}s · 每批 {{ status.autoFill.batchSize }} 条，全部就绪后自动休眠）
+              <span v-if="status.autoFill.lastSummary" class="text-stone-400"> · {{ status.autoFill.lastSummary }}</span>
+              <span v-if="status.autoFill.nextRunAt && !running" class="text-stone-400"> · 下次巡检 {{ fmtClock(status.autoFill.nextRunAt) }}</span>
+            </p>
             <label class="mt-3 inline-flex items-start gap-2 text-sm text-stone-600 cursor-pointer select-none">
               <input v-model="force" type="checkbox" class="mt-0.5 w-4 h-4 accent-orange-500" :disabled="running" />
               <span>
@@ -253,9 +262,9 @@ const percent = computed(() => {
 
 const jobStatusLabel = computed(() => {
   if (!job.value) return ''
-  if (job.value.status === 'running') return '正在生成音频'
-  if (job.value.status === 'done') return '音频生成完成'
-  return '音频生成失败'
+  if (job.value.status === 'running') return job.value.source === 'auto' ? '正在自动补齐音频' : '正在生成音频'
+  if (job.value.status === 'done') return job.value.source === 'auto' ? '本批自动补齐完成' : '音频生成完成'
+  return job.value.source === 'auto' ? '本批自动补齐失败' : '音频生成失败'
 })
 const jobBoxClass = computed(() => {
   if (job.value?.status === 'running') return 'border-violet-200 bg-violet-50/70 text-violet-900'
