@@ -377,7 +377,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onDeactivated, onBeforeUnmount, ref } from 'vue'
 import PetStatusCard from './pet/PetStatusCard.vue'
 import {
   store,
@@ -405,7 +405,7 @@ function goQuick(tab, sub) {
   switchTab(tab)
   if (sub) switchSubTab(tab, sub)
 }
-import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { BADGES, hasBadge, ALL_QUESTS_BONUS_STARS } from '../utils/game.js'
 import { buildDailyQuestionsLocal, buildReviewQuestions, countDueWrong } from '../utils/daily.js'
 
@@ -592,4 +592,7 @@ function finishQuiz() {
 onMounted(() => {
   refreshPacks({ silent: true })
 })
+
+onDeactivated(stopSpeaking)
+onBeforeUnmount(stopSpeaking)
 </script>

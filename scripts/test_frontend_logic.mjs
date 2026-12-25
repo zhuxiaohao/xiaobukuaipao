@@ -485,6 +485,33 @@ test('家长端薄弱点诊断引擎 buildLearningDiagnosis', async () => {
   assert.equal(rep.weeklyTrend.thisWeekDays, 2)
   assert.equal(rep.weeklyTrend.lastWeekDays, 1)
   assert.equal(rep.weeklyTrend.thisWeekDone, 15)
+  assert.ok(rep.moduleSnapshots, '应返回 moduleSnapshots 4 维度快照')
+  assert.equal(rep.moduleSnapshots.reading.cnTotal, 60)
+  assert.equal(rep.moduleSnapshots.reading.enTotal, 48)
+  assert.equal(rep.moduleSnapshots.explore.totalCount, 160)
+
+  const extRep = buildLearningDiagnosis({
+    gradeTerm: 'g4_s1',
+    counters: { pinyinConfuseRight: 1, pinyinConfuseWrong: 4, phonicsRight: 8, phonicsWrong: 2, mathBrainRight: 6, mathBrainWrong: 3 },
+    wrongQuestions: [
+      { subject: 'math', type: '数学思维·鸡兔同笼', wrongCount: 2, review: { mastered: false } },
+      { subject: 'math', type: '数学思维·行程相遇', wrongCount: 1, review: { mastered: false } },
+    ],
+    exploreDone: ['science_1', 'science_2', 'science_3', 'science_4', 'science_5'],
+    chineseReadingDone: [],
+    englishReadingDone: [],
+    writingWorks: [{ id: 'w1' }],
+  }, '2026-12-25')
+  assert.equal(extRep.moduleSnapshots.reading.writingWorks, 1)
+  assert.equal(extRep.moduleSnapshots.phonicsAndPinyin.pinyinConfuseAccuracy, 20)
+  assert.equal(extRep.moduleSnapshots.phonicsAndPinyin.phonicsAccuracy, 80)
+  assert.equal(extRep.moduleSnapshots.mathBrain.weakCategories[0].name, '鸡兔同笼')
+  assert.equal(extRep.moduleSnapshots.explore.categoryCounts.science, 5)
+  const ids = extRep.weakItems.map((x) => x.id)
+  assert.ok(ids.includes('chinese:pinyin_confuse'), '应生成易混音诊断建议')
+  assert.ok(ids.includes('reading:not_started'), '三年级以上未读短文应生成阅读建议')
+  assert.ok(ids.includes('math:brain_weak'), '应生成思维拓展薄弱题型建议')
+  assert.ok(ids.includes('explore:unbalanced'), '探索偏科应生成拓展视野建议')
   assert.equal(rep.weeklyTrend.lastWeekDone, 5)
   assert.equal(rep.weeklyTrend.deltaDone, 10)
   assert.ok(rep.weakItems.length >= 3)

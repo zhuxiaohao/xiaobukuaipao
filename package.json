@@ -11,6 +11,8 @@
     "dev:admin": "vite --config frontend/admin/vite.config.js",
     "build:admin": "vite build --config frontend/admin/vite.config.js",
     "build:all": "npm run build && npm run build:admin",
+    "qa": "node scripts/qa-check-all.mjs",
+    "build:verify": "npm run qa && npm run build:all",
     "server": "node backend/server/index.mjs",
     "seed:server": "node backend/server/seed.mjs",
     "gen:data": "node scripts/build_term_data.mjs",

@@ -22,7 +22,7 @@
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
               class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
               :class="ui.sub.math === t.id ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800/80 hover:bg-amber-50'"
-              @click="switchSubTab('math', t.id)"
+              @click="selectMathTab(t.id)"
             >
               {{ t.label }}
             </button>
@@ -34,7 +34,7 @@
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
               class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
               :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
-              @click="switchSubTab('math', t.id)"
+              @click="selectMathTab(t.id)"
             >
               {{ t.label }}
             </button>
@@ -54,7 +54,13 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { store, gradeLabel, activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
+import { stopSpeaking } from '../utils/audio.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+
+function selectMathTab(id) {
+  stopSpeaking()
+  switchSubTab('math', id)
+}
 
 const SUB_COMPONENTS = {
   calc: defineAsyncComponent(() => import('./math/MathCalcPractice.vue')),

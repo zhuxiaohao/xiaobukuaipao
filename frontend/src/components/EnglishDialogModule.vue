@@ -290,9 +290,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import { store, recordStat, rewardStars } from '../store/app.js'
-import { speak, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
@@ -562,9 +562,13 @@ onMounted(async () => {
   nextPairQuiz()
 })
 
-onBeforeUnmount(() => {
+function clearDialogAudioAndTimers() {
+  stopSpeaking()
   clearTimeout(roleplayTimer)
   clearTimeout(scrambleTimer)
   clearTimeout(pairTimer)
-})
+}
+
+onDeactivated(clearDialogAudioAndTimers)
+onBeforeUnmount(clearDialogAudioAndTimers)
 </script>

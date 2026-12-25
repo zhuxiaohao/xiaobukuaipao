@@ -234,9 +234,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
-import { speak, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import { BRAIN_CATEGORIES, BRAIN_ADVANCED_CATS, generateBrainQuestion } from '../utils/mathBrainGen.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
@@ -314,7 +314,7 @@ function pickOption(opt) {
     playWrongSound()
     recordStat('math', false, 'math_brain')
     addWrongQuestion({
-      type: '数学思维',
+      type: `数学思维·${q.value.tag}`,
       subject: 'math',
       prompt: q.value.prompt.replace(/\n/g, ' '),
       answer: String(q.value.answer),
@@ -328,4 +328,7 @@ onMounted(() => {
   if (/^g[456]/.test(grade)) groupFilter.value = 'advanced'
   nextQuestion()
 })
+
+onDeactivated(stopSpeaking)
+onBeforeUnmount(stopSpeaking)
 </script>

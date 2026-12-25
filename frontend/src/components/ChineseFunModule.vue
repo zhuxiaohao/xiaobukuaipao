@@ -99,9 +99,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
-import { speak, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const CATEGORIES = ref([
@@ -208,4 +208,7 @@ onMounted(async () => {
   }
   nextQuestion()
 })
+
+onDeactivated(stopSpeaking)
+onBeforeUnmount(stopSpeaking)
 </script>

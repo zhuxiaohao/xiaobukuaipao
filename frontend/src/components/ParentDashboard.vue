@@ -210,6 +210,67 @@
         </div>
       </div>
 
+      <!-- 1.3 拓展能力全景（4 宫格） -->
+      <div class="bg-white border-2 border-teal-200 rounded-2xl p-4 space-y-3 break-inside-avoid">
+        <h4 class="font-extrabold text-teal-900">📈 拓展能力全景</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div class="bg-rose-50/70 border border-rose-100 rounded-2xl p-3 space-y-1.5">
+            <div class="font-extrabold text-rose-800">📖 阅读与写作</div>
+            <div class="text-stone-700 font-bold">语文阅读 <span class="text-rose-700 tabular-nums">{{ moduleSnapshots.reading.cnDone }} / {{ moduleSnapshots.reading.cnTotal }}</span></div>
+            <div class="text-stone-700 font-bold">英语阅读 <span class="text-rose-700 tabular-nums">{{ moduleSnapshots.reading.enDone }} / {{ moduleSnapshots.reading.enTotal }}</span></div>
+            <div class="text-stone-700 font-bold">已存小作文 <span class="text-rose-700 tabular-nums">{{ moduleSnapshots.reading.writingWorks }}</span> 篇</div>
+          </div>
+
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-3 space-y-1.5">
+            <div class="font-extrabold text-indigo-800">🎧 拼音与自然拼读</div>
+            <div class="text-stone-700 font-bold">
+              易混音正确率
+              <span class="text-indigo-700 tabular-nums">
+                {{ moduleSnapshots.phonicsAndPinyin.pinyinConfuseAccuracy === null ? '暂无' : `${moduleSnapshots.phonicsAndPinyin.pinyinConfuseAccuracy}%` }}
+              </span>
+            </div>
+            <div class="text-[11px] text-stone-500">对 {{ moduleSnapshots.phonicsAndPinyin.pinyinConfuseCorrect }} / 错 {{ moduleSnapshots.phonicsAndPinyin.pinyinConfuseWrong }}</div>
+            <div class="text-stone-700 font-bold pt-0.5">
+              自然拼读
+              <span class="text-indigo-700 tabular-nums">
+                {{ moduleSnapshots.phonicsAndPinyin.phonicsAccuracy === null ? '暂无' : `${moduleSnapshots.phonicsAndPinyin.phonicsAccuracy}%` }}
+              </span>
+            </div>
+            <div class="text-[11px] text-stone-500">对 {{ moduleSnapshots.phonicsAndPinyin.phonicsCorrect }} / 错 {{ moduleSnapshots.phonicsAndPinyin.phonicsWrong }}</div>
+          </div>
+
+          <div class="bg-purple-50/70 border border-purple-100 rounded-2xl p-3 space-y-1.5">
+            <div class="font-extrabold text-purple-800">🧠 数学思维拓展</div>
+            <div class="text-stone-700 font-bold">累计答对 <span class="text-purple-700 tabular-nums">{{ moduleSnapshots.mathBrain.brainCorrect }}</span> 题</div>
+            <div v-if="moduleSnapshots.mathBrain.brainWrong" class="text-[11px] text-stone-500">累计答错 {{ moduleSnapshots.mathBrain.brainWrong }} 题</div>
+            <div v-if="moduleSnapshots.mathBrain.weakCategories.length" class="flex flex-wrap gap-1 pt-0.5">
+              <span
+                v-for="cat in moduleSnapshots.mathBrain.weakCategories"
+                :key="cat.name"
+                class="bg-white border border-purple-200 text-purple-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full"
+              >
+                薄弱：{{ cat.name }}({{ cat.count }})
+              </span>
+            </div>
+            <div v-else class="text-[11px] font-bold text-emerald-600">暂无高频思维薄弱题型</div>
+          </div>
+
+          <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-3 space-y-1.5">
+            <div class="font-extrabold text-teal-800">🧭 知识探索馆</div>
+            <div class="text-stone-700 font-bold">已探索 <span class="text-teal-700 tabular-nums">{{ moduleSnapshots.explore.doneCount }} / {{ moduleSnapshots.explore.totalCount }}</span> 篇</div>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5">
+              <div v-for="ec in exploreSnapshotBars" :key="ec.key" class="flex items-center gap-1 text-[10px]">
+                <span class="w-6 shrink-0 text-stone-500">{{ ec.short }}</span>
+                <div class="flex-1 h-1.5 bg-teal-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-teal-500 rounded-full" :style="{ width: ec.pct + '%' }"></div>
+                </div>
+                <span class="w-4 text-right text-stone-500 tabular-nums">{{ ec.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- 1.5 本周学习报告 -->
       <div class="bg-white border-2 border-violet-200 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -748,6 +809,23 @@ const printPreset = ref(null)
 const showAllWeakItems = ref(false)
 
 const diagnosis = computed(() => buildLearningDiagnosis(store.profile, localDateStr()))
+const moduleSnapshots = computed(() => diagnosis.value.moduleSnapshots)
+const EXPLORE_BAR_DEFS = [
+  { key: 'science', short: '科学' },
+  { key: 'space', short: '天文' },
+  { key: 'history', short: '历史' },
+  { key: 'geo', short: '地理' },
+  { key: 'coding', short: '编程' },
+  { key: 'reading', short: '阅读' },
+  { key: 'art', short: '艺术' },
+  { key: 'life', short: '生活' },
+]
+const exploreSnapshotBars = computed(() =>
+  EXPLORE_BAR_DEFS.map((d) => {
+    const count = moduleSnapshots.value.explore.categoryCounts?.[d.key] || 0
+    return { ...d, count, pct: Math.min(100, Math.round((count / 20) * 100)) }
+  }),
+)
 const trendDayDelta = computed(() => diagnosis.value.weeklyTrend.thisWeekDays - diagnosis.value.weeklyTrend.lastWeekDays)
 const displayedWeakItems = computed(() =>
   showAllWeakItems.value ? diagnosis.value.weakItems : diagnosis.value.weakItems.slice(0, 6),
@@ -756,6 +834,7 @@ const displayedWeakItems = computed(() =>
 function weakItemCardClass(subject) {
   if (subject === 'math') return 'bg-sky-50/70 border-sky-200'
   if (subject === 'chinese') return 'bg-amber-50/70 border-amber-200'
+  if (subject === 'explore') return 'bg-teal-50/70 border-teal-200'
   return 'bg-violet-50/70 border-violet-200'
 }
 
@@ -772,8 +851,7 @@ function closePrintStudio() {
 
 function goWeakItemPractice(item) {
   ui.parentUnlocked = false
-  if (item.targetTab) switchTab(item.targetTab)
-  if (item.targetTab && item.targetSub) switchSubTab(item.targetTab, item.targetSub)
+  if (item.targetTab) switchTab(item.targetTab, item.targetSub || null)
 }
 
 const radarData = computed(() => buildRadarScores(store.profile))

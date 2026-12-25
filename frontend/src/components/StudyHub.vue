@@ -59,8 +59,8 @@ const activeSubject = computed(() => ui.sub.study || 'math')
 const currentComponent = computed(() => COMPONENTS[activeSubject.value] || COMPONENTS.math)
 
 function selectSubject(id) {
-  if (id === activeSubject.value) return
   stopSpeaking()
+  if (id === activeSubject.value) return
   switchSubTab('study', id)
 }
 </script>

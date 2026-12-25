@@ -54,6 +54,16 @@ export function recordStat(subject, isRight, knowledgeKey = null) {
     }
   } else {
     day[subject].wrong_count++
+    if (knowledgeKey === 'pinyin_confuse') {
+      if (!p.counters) p.counters = {}
+      p.counters.pinyinConfuseWrong = (p.counters.pinyinConfuseWrong || 0) + 1
+    } else if (knowledgeKey === 'phonics') {
+      if (!p.counters) p.counters = {}
+      p.counters.phonicsWrong = (p.counters.phonicsWrong || 0) + 1
+    } else if (knowledgeKey === 'math_brain') {
+      if (!p.counters) p.counters = {}
+      p.counters.mathBrainWrong = (p.counters.mathBrainWrong || 0) + 1
+    }
   }
   const dates = Object.keys(p.dailyRecords).sort()
   while (dates.length > 14) delete p.dailyRecords[dates.shift()]

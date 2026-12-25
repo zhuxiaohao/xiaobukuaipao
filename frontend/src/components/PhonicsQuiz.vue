@@ -136,10 +136,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import { recordStat, rewardStars } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
-import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 
 const mode = ref('combo')
 const loading = ref(true)
@@ -230,7 +230,7 @@ function answerCombo(opt) {
     comboTimer = setTimeout(() => nextComboQuestion(), 1200)
   } else {
     playWrongSound()
-    recordStat('english', false)
+    recordStat('english', false, 'phonics')
     comboFeedback.text = '💡 再听一遍发音，想想是哪个组合哦～'
     comboFeedback.cls = 'text-rose-500'
   }
@@ -322,7 +322,7 @@ function assignToFamily(fam) {
   } else {
     rhymeWrongFam.value = fam
     playWrongSound()
-    recordStat('english', false)
+    recordStat('english', false, 'phonics')
     rhymeFeedback.text = `💡 再读一遍「${card.word}」，尾音和 ${fam} 不一样哦`
     rhymeFeedback.cls = 'text-rose-500'
     setTimeout(() => {
@@ -348,8 +348,12 @@ onMounted(async () => {
   }
 })
 
-onBeforeUnmount(() => {
+function clearPhonicsAudioAndTimers() {
+  stopSpeaking()
   clearTimeout(comboTimer)
   clearTimeout(rhymeTimer)
-})
+}
+
+onDeactivated(clearPhonicsAudioAndTimers)
+onBeforeUnmount(clearPhonicsAudioAndTimers)
 </script>

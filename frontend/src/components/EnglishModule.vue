@@ -10,7 +10,7 @@
           :data-pill-active="ui.sub.english === 'vocab' ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
           :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'vocab')"
+          @click="onSwitchEnglishTab('vocab')"
         >
           📚 单词图卡
         </button>
@@ -18,7 +18,7 @@
           :data-pill-active="ui.sub.english === 'listen' ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
           :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'listen')"
+          @click="onSwitchEnglishTab('listen')"
         >
           🎧 听音选图
         </button>
@@ -42,7 +42,7 @@
           :data-pill-active="ui.sub.english === 'phonics' ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
           :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'phonics')"
+          @click="onSwitchEnglishTab('phonics')"
         >
           🔤 自然拼读
         </button>
@@ -50,7 +50,7 @@
           :data-pill-active="ui.sub.english === 'dialog' ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
           :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'dialog')"
+          @click="onSwitchEnglishTab('dialog')"
         >
           💬 日常句型
         </button>
@@ -58,7 +58,7 @@
           :data-pill-active="ui.sub.english === 'reader' ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
           :class="ui.sub.english === 'reader' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'reader')"
+          @click="onSwitchEnglishTab('reader')"
         >
           📖 分级阅读
         </button>
@@ -1077,6 +1077,7 @@ function clearSpellSlots() {
 }
 
 function onSwitchEnglishTab(tab) {
+  stopSpeaking()
   switchSubTab('english', tab)
   if (tab === 'match' && !matchLeft.value.length) initMatchRound()
   if (tab === 'spell' && !spellTarget.value) nextSpellWord()

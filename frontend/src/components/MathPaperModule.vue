@@ -579,7 +579,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import SpriteDefs from './math-paper/SpriteDefs.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 import RubyText from './math-paper/RubyText.vue'
@@ -616,7 +616,7 @@ import {
   saveProfile,
 } from '../store/app.js'
 import { launchConfetti, showToast, switchTab } from '../store/ui.js'
-import { speak, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 
 const phase = ref('lobby') // lobby | quiz | result
 const initialTerm = ALL_PAPER_TERMS.some((t) => t.id === store.profile?.gradeTerm) ? store.profile.gradeTerm : 'g1_s1'
@@ -988,4 +988,7 @@ function submitPaper() {
   }
   showToast(correct > 0 ? `交卷成功！得分 ${pct} 分` : '还没有答对题目哦，看看解析再试一次！')
 }
+
+onDeactivated(stopSpeaking)
+onBeforeUnmount(stopSpeaking)
 </script>

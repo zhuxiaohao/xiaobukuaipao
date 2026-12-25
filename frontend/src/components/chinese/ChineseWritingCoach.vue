@@ -88,7 +88,7 @@
                 v-for="chip in st.chips"
                 :key="chip"
                 type="button"
-                class="btn-bounce px-2.5 py-1 rounded-full bg-white border border-amber-300 text-[11px] font-bold text-stone-700 hover:bg-amber-100"
+                class="btn-bounce tablet-touch-btn px-3 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-bold text-stone-700 hover:bg-amber-100"
                 @click="insertChip(st.key, chip)"
               >
                 + {{ chip }}
@@ -152,8 +152,8 @@
             <div class="text-[10px] font-bold text-stone-400">{{ w.charCount }} 字</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" class="text-[11px] font-bold text-sky-700 px-2 py-1 rounded-lg bg-sky-50" @click="loadWork(w)">编辑</button>
-            <button type="button" class="text-[11px] font-bold text-rose-500 px-2 py-1 rounded-lg bg-rose-50" @click="deleteWritingWork(w.id)">删除</button>
+            <button type="button" class="tablet-touch-btn text-xs font-bold text-sky-700 px-3 py-2 rounded-xl bg-sky-50" @click="loadWork(w)">编辑</button>
+            <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-500 px-3 py-2 rounded-xl bg-rose-50" @click="deleteWritingWork(w.id)">删除</button>
           </div>
         </div>
       </div>

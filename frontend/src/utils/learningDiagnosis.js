@@ -14,6 +14,30 @@ function dayTotalDone(dailyRecords, dateStr) {
   return sum
 }
 
+const EXPLORE_CAT_LABELS = {
+  science: '科学探索',
+  space: '宇宙天文',
+  history: '历史文化',
+  geo: '地理世界',
+  coding: '编程创造',
+  reading: '阅读故事',
+  art: '艺术创意',
+  life: '生活百科',
+}
+const EXPLORE_CAT_KEYS = Object.keys(EXPLORE_CAT_LABELS)
+
+function calcAccuracy(right, wrong) {
+  const total = right + wrong
+  return total > 0 ? Math.round((right / total) * 100) : null
+}
+
+function extractMathBrainTag(q) {
+  const rawType = String(q?.type || '')
+  if (rawType.startsWith('数学思维·')) return rawType.slice('数学思维·'.length).trim() || '综合思维'
+  if (rawType === '数学思维' || rawType === 'math_brain') return String(q?.tag || '综合思维').trim() || '综合思维'
+  return ''
+}
+
 /**
  * 构建学情薄弱点诊断报告与 A4 巩固卷素材包
  *
@@ -186,6 +210,138 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
     })
   }
 
+  // 4.5 拓展模块快照与智能诊断建议（兼容旧档与 p.counters 计数）
+  const counters = p.counters && typeof p.counters === 'object' ? p.counters : {}
+  const cnDone = Array.isArray(p.chineseReadingDone) ? [...new Set(p.chineseReadingDone)].length : 0
+  const enDone = Array.isArray(p.englishReadingDone) ? [...new Set(p.englishReadingDone)].length : 0
+  const writingWorks = Array.isArray(p.writingWorks) ? p.writingWorks.length : 0
+
+  const pinyinConfuseCorrect = Math.max(0, Number(counters.pinyinConfuseRight) || 0)
+  const pinyinConfuseWrong = Math.max(0, Number(counters.pinyinConfuseWrong) || 0)
+  const phonicsCorrect = Math.max(0, Number(counters.phonicsRight) || 0)
+  const phonicsWrong = Math.max(0, Number(counters.phonicsWrong) || 0)
+
+  const brainCorrect = Math.max(0, Number(counters.mathBrainRight) || 0)
+  const brainWrong = Math.max(0, Number(counters.mathBrainWrong) || 0)
+  const brainWrongMap = new Map()
+  for (const q of activeWrongs) {
+    const tag = extractMathBrainTag(q)
+    if (!tag) continue
+    brainWrongMap.set(tag, (brainWrongMap.get(tag) || 0) + Math.max(1, Number(q?.wrongCount) || 1))
+  }
+  const weakCategories = [...brainWrongMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 2)
+    .map(([name, count]) => ({ name, count }))
+
+  const exploreIds = Array.isArray(p.exploreDone) ? [...new Set(p.exploreDone.map(String))] : []
+  const categoryCounts = Object.fromEntries(EXPLORE_CAT_KEYS.map((k) => [k, 0]))
+  for (const id of exploreIds) {
+    const prefix = id.split('_')[0]
+    if (prefix in categoryCounts) categoryCounts[prefix]++
+  }
+  const sortedCats = EXPLORE_CAT_KEYS.map((k) => ({ key: k, label: EXPLORE_CAT_LABELS[k], count: categoryCounts[k] }))
+  const leastCat = [...sortedCats].sort((a, b) => a.count - b.count)[0]
+  const topCat = [...sortedCats].sort((a, b) => b.count - a.count)[0]
+
+  const pinyinConfuseAccuracy = calcAccuracy(pinyinConfuseCorrect, pinyinConfuseWrong)
+  const phonicsAccuracy = calcAccuracy(phonicsCorrect, phonicsWrong)
+
+  if (pinyinConfuseWrong >= 3 && pinyinConfuseAccuracy !== null && pinyinConfuseAccuracy < 70) {
+    weakItems.push({
+      id: 'chinese:pinyin_confuse',
+      subject: 'chinese',
+      title: '语文 · 拼音平翘舌/前后鼻音易混',
+      reason: `易混音正确率 ${pinyinConfuseAccuracy}%（错 ${pinyinConfuseWrong} 题），建议去「语文 → 拼 → 易混音闯关」专项练习`,
+      severity: pinyinConfuseAccuracy < 50 ? 'high' : 'medium',
+      score: 80 + (70 - pinyinConfuseAccuracy),
+      actionType: 'go_module',
+      targetTab: 'chinese',
+      targetSub: 'pinyin',
+      payload: { pinyinConfuseCorrect, pinyinConfuseWrong, accuracy: pinyinConfuseAccuracy },
+    })
+  }
+
+  const gradeMatch = /^g(\d+)/i.exec(String(p.gradeTerm || ''))
+  const gradeNum = gradeMatch ? Number(gradeMatch[1]) : 0
+  if (cnDone + enDone === 0 && gradeNum >= 3) {
+    weakItems.push({
+      id: 'reading:not_started',
+      subject: 'chinese',
+      title: '阅读 · 尚未开启短文阅读理解',
+      reason: '建议每周完成 2 篇语文/英语阅读，循序提升长文理解力',
+      severity: 'medium',
+      score: 52,
+      actionType: 'go_module',
+      targetTab: 'chinese',
+      targetSub: 'reading',
+      payload: { cnDone, enDone, gradeNum },
+    })
+  }
+
+  if (weakCategories.length > 0) {
+    const topWeak = weakCategories[0]
+    weakItems.push({
+      id: 'math:brain_weak',
+      subject: 'math',
+      title: `数学 · 思维拓展薄弱题型（${weakCategories.map((c) => c.name).join('、')}）`,
+      reason: `待重点攻克：${weakCategories.map((c) => `${c.name} ${c.count} 次`).join('，')}`,
+      severity: topWeak.count >= 3 ? 'high' : 'medium',
+      score: (topWeak.count >= 3 ? 84 : 64) + Math.min(20, topWeak.count * 3),
+      actionType: 'go_module',
+      targetTab: 'math',
+      targetSub: 'brain',
+      payload: { weakCategories },
+    })
+  }
+
+  if (exploreIds.length >= 5 && leastCat && leastCat.count === 0 && topCat && topCat.count > 0) {
+    weakItems.push({
+      id: 'explore:unbalanced',
+      subject: 'explore',
+      title: '探索 · 科普视野可继续拓展',
+      reason: `孩子偏爱「${topCat.label}」类科普，可引导看看「${leastCat.label}」类拓展视野`,
+      severity: 'medium',
+      score: 45,
+      actionType: 'go_module',
+      targetTab: 'explore',
+      targetSub: null,
+      payload: { topCat: topCat.key, leastCat: leastCat.key },
+    })
+  }
+
+  const moduleSnapshots = {
+    reading: {
+      cnDone,
+      cnTotal: 60,
+      enDone,
+      enTotal: 48,
+      writingWorks,
+    },
+    phonicsAndPinyin: {
+      pinyinConfuseCorrect,
+      pinyinConfuseWrong,
+      pinyinConfuseAccuracy,
+      phonicsCorrect,
+      phonicsWrong,
+      phonicsAccuracy,
+    },
+    mathBrain: {
+      brainCorrect,
+      brainWrong,
+      weakCategories,
+    },
+    explore: {
+      doneCount: exploreIds.length,
+      totalCount: 160,
+      categoryCounts,
+      leastExploredCat: leastCat?.key || 'science',
+      leastExploredLabel: leastCat?.label || '科学探索',
+      topExploredCat: topCat?.key || '',
+      topExploredLabel: topCat?.label || '',
+    },
+  }
+
   weakItems.sort((a, b) => b.score - a.score)
 
   // 5. 一键巩固包：最多 8 道数学错题 + 8 个语文易错词 + 8 个英语待巩固词（共 <= 24 题）
@@ -211,5 +367,6 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
       englishWords: consolidationEnglish,
       totalCount: consolidationMath.length + consolidationChinese.length + consolidationEnglish.length,
     },
+    moduleSnapshots,
   }
 }

@@ -48,7 +48,7 @@
           <div class="h-full bg-amber-500 rounded-full transition-all" :style="{ width: lockedTip.pct + '%' }"></div>
         </div>
       </div>
-      <button type="button" class="text-xs font-extrabold text-stone-400 px-2 py-1 shrink-0" @click="lockedTip = null">知道了</button>
+      <button type="button" class="tablet-touch-btn text-xs font-extrabold text-stone-500 px-3 py-2 rounded-xl shrink-0" @click="lockedTip = null">知道了</button>
     </div>
 
     <div class="flex items-center gap-3.5">
