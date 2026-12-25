@@ -180,7 +180,10 @@ function playMp3(url, onFail) {
   }
 }
 
+let activeSpeechSession = 0
+
 export function stopSpeaking() {
+  activeSpeechSession++
   stopActiveMp3()
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
@@ -213,6 +216,49 @@ export function speak(text, lang = 'zh-CN', rate = 0.85, audioKey = null) {
     return
   }
   fallbackTTS(text, lang, rate)
+}
+
+/** 分句队列朗读（防安卓 WebView 长句截断），支持逐句回调高亮 */
+export function speakParagraphs(sentences, { lang = 'zh-CN', rate = 0.9, onIndex = null, onDone = null } = {}) {
+  const list = (Array.isArray(sentences) ? sentences : []).map((s) => String(s || '').trim()).filter(Boolean)
+  if (audioState.muted || !list.length) {
+    if (typeof onDone === 'function') onDone()
+    return
+  }
+  stopSpeaking()
+  const sessionId = activeSpeechSession
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (typeof onDone === 'function') onDone()
+    return
+  }
+
+  let idx = 0
+  const finish = () => {
+    if (sessionId !== activeSpeechSession) return
+    if (typeof onIndex === 'function') onIndex(-1)
+    if (typeof onDone === 'function') onDone()
+  }
+  const next = () => {
+    if (sessionId !== activeSpeechSession || audioState.muted) return
+    if (idx >= list.length) {
+      finish()
+      return
+    }
+    const curIdx = idx++
+    if (typeof onIndex === 'function') onIndex(curIdx)
+    try {
+      const u = new SpeechSynthesisUtterance(list[curIdx])
+      u.lang = lang
+      u.rate = rate
+      u.pitch = 1.05
+      u.onend = () => next()
+      u.onerror = () => next()
+      window.speechSynthesis.speak(u)
+    } catch {
+      next()
+    }
+  }
+  next()
 }
 
 /** 根据学段题库数据收集所有应预缓存的音频 URL（去重） */

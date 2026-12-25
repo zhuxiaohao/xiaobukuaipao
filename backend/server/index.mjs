@@ -25,6 +25,8 @@ import {
 } from './lib/term-format.mjs'
 import { validateTerm } from './lib/validate.mjs'
 import { createContentPipeline } from './lib/content-pipeline.mjs'
+import { createExploreStore } from './lib/explore-store.mjs'
+import { getSeasonalSpotlight } from './lib/seasonal-explore.mjs'
 import { isInside, readJsonBody, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
 import { createAuthService } from './middleware/auth.mjs'
 import { createAuditService } from './services/audit.mjs'
@@ -92,6 +94,7 @@ export function createAppServer(options = {}) {
     trustProxy: options.trustProxy ?? (process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true'),
   })
   const audit = createAuditService(AUDIT_FILE)
+  const exploreStore = createExploreStore(path.join(DATA_DIR, 'explore.json'))
 
   function loadCurriculum() {
     if (!existsSync(DATA_FILE)) {
@@ -387,6 +390,25 @@ export function createAppServer(options = {}) {
       if (termId && !state.terms[termId]) return sendJson(req, res, 404, { error: '学段不存在' })
       const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : undefined
       return sendJson(req, res, 200, pipeline.getPublished({ termId, date }))
+    }
+    if (pathname === '/manage-api/explore' && method === 'GET') {
+      const category = url.searchParams.get('category') || ''
+      const sinceRaw = url.searchParams.get('sinceRevision')
+      const sinceRevision = sinceRaw !== null && sinceRaw !== '' && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : null
+      const data = exploreStore.getPublicExplore({ category, sinceRevision })
+      return sendJson(req, res, 200, data, {
+        etag: `exp-r${data.revision}-${category || 'all'}`,
+        cacheControl: 'no-cache',
+      })
+    }
+    if (pathname === '/manage-api/explore/seasonal' && method === 'GET') {
+      const dateParam = url.searchParams.get('date') || ''
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : undefined
+      const pub = exploreStore.getPublicExplore()
+      const spotlight = getSeasonalSpotlight(date, { customItems: pub.items })
+      return sendJson(req, res, 200, spotlight, {
+        cacheControl: 'no-cache',
+      })
     }
 
     // ---- 登录 ----
@@ -741,6 +763,64 @@ export function createAppServer(options = {}) {
         message: action === 'approve' ? '已通过并发布，学生端将自动同步更新' : '已驳回该内容包',
         state: pipeline.getAdminState(),
       })
+    }
+
+    // ---- 探索馆内容管理 ----
+    if (pathname === '/manage-api/admin/explore' && method === 'GET') {
+      const category = url.searchParams.get('category') || ''
+      const status = url.searchParams.get('status') || ''
+      const q = url.searchParams.get('q') || ''
+      return sendJson(req, res, 200, exploreStore.getAdminExplore({ category, status, q }))
+    }
+    if (pathname === '/manage-api/admin/explore' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const r = exploreStore.upsertExploreItem(body)
+      if (!r.ok) return sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors })
+      audit.append({ action: r.created ? 'explore.create' : 'explore.update', summary: `${r.created ? '新建' : '更新'}探索科普「${r.item.title}」(${r.item.id})` })
+      return sendJson(req, res, r.created ? 201 : 200, { ok: true, item: r.item, revision: r.revision })
+    }
+    if (pathname === '/manage-api/admin/explore/import' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const items = Array.isArray(body) ? body : Array.isArray(body?.items) ? body.items : null
+      if (!items) return sendJson(req, res, 400, { error: '请求体需为数组或包含 items 数组' })
+      const mode = body?.mode === 'skip' ? 'skip' : 'merge'
+      const dryRun = Boolean(body?.dryRun)
+      const r = exploreStore.batchImportExploreItems(items, { mode, dryRun })
+      if (!dryRun && (r.summary.inserted > 0 || r.summary.updated > 0)) {
+        audit.append({ action: 'explore.import', summary: `批量导入探索科普：新增 ${r.summary.inserted}，更新 ${r.summary.updated}，跳过 ${r.summary.skipped}，失败 ${r.summary.invalid}` })
+      }
+      return sendJson(req, res, 200, r)
+    }
+    const exploreIdMatch = /^\/manage-api\/admin\/explore\/([a-z0-9_-]{3,64})$/.exec(pathname)
+    if (exploreIdMatch && method === 'PUT') {
+      const id = exploreIdMatch[1]
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const r = exploreStore.upsertExploreItem(body, { expectedId: id })
+      if (!r.ok) return sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors })
+      audit.append({ action: 'explore.update', summary: `更新探索科普「${r.item.title}」(${r.item.id})` })
+      return sendJson(req, res, 200, { ok: true, item: r.item, revision: r.revision })
+    }
+    if (exploreIdMatch && method === 'DELETE') {
+      const id = exploreIdMatch[1]
+      const r = exploreStore.deleteExploreItem(id)
+      if (!r.ok) return sendJson(req, res, 404, { error: '条目不存在' })
+      audit.append({ action: 'explore.delete', summary: `删除探索科普 ${id}` })
+      return sendJson(req, res, 200, { ok: true, revision: r.revision })
     }
 
     return sendJson(req, res, 404, { error: '接口不存在' })

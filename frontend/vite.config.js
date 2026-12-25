@@ -130,6 +130,11 @@ export default defineConfig({
           if (id.includes('data/englishDialogBank.js')) return 'data-english-dialog'
           if (id.includes('data/phonicsBank.js')) return 'data-english-phonics'
           if (id.includes('data/chineseFunBank.js')) return 'data-chinese-fun'
+          if (id.includes('data/explore/')) {
+            const m = /data\/explore\/([a-z]+)\.js/.exec(id.replace(/\\/g, '/'))
+            if (m && m[1] !== 'index') return `data-explore-${m[1]}`
+            return 'data-explore'
+          }
           if (id.includes('data/exploreCatalog.js')) return 'data-explore'
         },
       },

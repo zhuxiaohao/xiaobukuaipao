@@ -73,6 +73,7 @@ export function createEmptyProfile(username, overrides = {}) {
     rewardEventKeys: ['migration:initial'],
     skillPoints: { math: 0, language: 0, english: 0, science: 0, creative: 0 },
     exploreDone: [],
+    exploreCatsDone: [],
     exploreFavorites: [],
     mathPaperMastery: {},
   }
@@ -189,6 +190,7 @@ export function normalizeProfile(base, incoming) {
     ...(incoming?.skillPoints || {}),
   }
   merged.exploreDone = Array.isArray(incoming?.exploreDone) ? incoming.exploreDone : []
+  merged.exploreCatsDone = Array.isArray(incoming?.exploreCatsDone) ? incoming.exploreCatsDone : []
   merged.exploreFavorites = Array.isArray(incoming?.exploreFavorites) ? incoming.exploreFavorites : []
 
   const rawMastery = incoming?.mathPaperMastery && typeof incoming.mathPaperMastery === 'object' ? incoming.mathPaperMastery : {}

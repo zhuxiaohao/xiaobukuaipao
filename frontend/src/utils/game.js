@@ -50,6 +50,9 @@ export const BADGES = [
   { id: 'pet_lv3', name: '宠物好朋友', icon: '🦕', desc: '把宠物养到 3 级' },
   { id: 'challenge_1', name: '初露锋芒', icon: '🎮', desc: '在闯关乐园通过第 1 关' },
   { id: 'challenge_10', name: '闯关小达人', icon: '🚩', desc: '累计通过 10 个闯关关卡' },
+  { id: 'explore_10', name: '好奇小探险家', icon: '🔭', desc: '在知识探索馆完成 10 篇科普' },
+  { id: 'explore_30', name: '百科小博士', icon: '🎓', desc: '在知识探索馆完成 30 篇科普' },
+  { id: 'explore_all_cats', name: '全能小通才', icon: '🌍', desc: '8 大探索分类各完成至少 1 篇' },
 ]
 
 export function hasBadge(profile, badgeId) {
@@ -88,6 +91,19 @@ function badgeSatisfied(id, profile, streak) {
     case 'challenge_10': {
       const cleared = Object.values(profile?.challengeProgress || {}).filter((v) => (v?.stars || 0) >= 1).length
       return cleared >= 10
+    }
+    case 'explore_10':
+      return (Array.isArray(profile?.exploreDone) ? profile.exploreDone.length : 0) >= 10
+    case 'explore_30':
+      return (Array.isArray(profile?.exploreDone) ? profile.exploreDone.length : 0) >= 30
+    case 'explore_all_cats': {
+      const catSet = new Set(Array.isArray(profile?.exploreCatsDone) ? profile.exploreCatsDone : [])
+      const known = ['science', 'space', 'history', 'geo', 'coding', 'reading', 'art', 'life']
+      for (const id of Array.isArray(profile?.exploreDone) ? profile.exploreDone : []) {
+        const prefix = String(id || '').split('_')[0]
+        if (known.includes(prefix)) catSet.add(prefix)
+      }
+      return known.every((k) => catSet.has(k))
     }
     default:
       return false

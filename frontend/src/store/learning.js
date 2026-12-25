@@ -79,6 +79,10 @@ export function completeExploreItem(item) {
   if (!Array.isArray(p.exploreDone)) p.exploreDone = []
   const alreadyDone = p.exploreDone.includes(item.id)
   if (!alreadyDone) p.exploreDone.push(item.id)
+  if (item.category) {
+    if (!Array.isArray(p.exploreCatsDone)) p.exploreCatsDone = []
+    if (!p.exploreCatsDone.includes(item.category)) p.exploreCatsDone.push(item.category)
+  }
   const reward = Number(item.rewardStars) || 3
   const granted = rewardStars(reward, null, {
     refKey,

@@ -55,7 +55,7 @@ const SOLAR_TERM_C = [
   8.44, 23.822, 9.098, 24.218, 8.218, 23.08, 7.9, 22.6,
 ]
 
-function solarTermsOfYear(year) {
+export function solarTermsOfYear(year) {
   const y = year % 100
   const out = []
   for (let i = 0; i < 24; i++) {

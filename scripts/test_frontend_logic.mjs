@@ -151,9 +151,13 @@ test('知识探索馆 24 篇内容完整性：8 分类全覆盖、含来源说�
     ids.add(item.id)
     assert.ok(item.title && item.summary && item.grades && item.source, `元数据不完整: ${item.id}`)
     assert.ok(Array.isArray(item.points) && item.points.length >= 2, `要点不足: ${item.id}`)
-    assert.ok(item.challenge && (item.challenge.type === 'order' || item.challenge.type === 'quiz'), `缺少互动挑战: ${item.id}`)
+    assert.ok(item.challenge && ['order', 'quiz', 'judge', 'match'].includes(item.challenge.type), `缺少互动挑战: ${item.id}`)
     if (item.challenge.type === 'order') {
       assert.ok(Array.isArray(item.challenge.items) && item.challenge.items.length >= 3, `排序题选项不足: ${item.id}`)
+    } else if (item.challenge.type === 'judge') {
+      assert.ok(Array.isArray(item.challenge.statements) && item.challenge.statements.length >= 2 && item.challenge.statements.every((s) => s?.text && typeof s.isTrue === 'boolean'), `判断题字段不合法: ${item.id}`)
+    } else if (item.challenge.type === 'match') {
+      assert.ok(Array.isArray(item.challenge.pairs) && item.challenge.pairs.length >= 2 && item.challenge.pairs.every((p) => p?.left && p?.right), `配对题字段不合法: ${item.id}`)
     } else {
       assert.ok(item.challenge.options.includes(item.challenge.answer), `选择题选项不含答案: ${item.id}`)
     }
