@@ -110,6 +110,7 @@ export function createEmptyProfile(username, overrides = {}) {
     exploreCatsDone: [],
     exploreFavorites: [],
     mathPaperMastery: {},
+    paperHistory: {},
   }
 }
 
@@ -258,6 +259,9 @@ export function normalizeProfile(base, incoming) {
   merged.exploreDone = Array.isArray(incoming?.exploreDone) ? incoming.exploreDone : []
   merged.exploreCatsDone = Array.isArray(incoming?.exploreCatsDone) ? incoming.exploreCatsDone : []
   merged.exploreFavorites = Array.isArray(incoming?.exploreFavorites) ? incoming.exploreFavorites : []
+  merged.paperHistory = incoming?.paperHistory && typeof incoming.paperHistory === 'object' && !Array.isArray(incoming.paperHistory)
+    ? incoming.paperHistory
+    : {}
 
   const rawMastery = incoming?.mathPaperMastery && typeof incoming.mathPaperMastery === 'object' ? incoming.mathPaperMastery : {}
   const migratedMastery = {}

@@ -33,6 +33,7 @@
       <component
         :is="activeSubComponent"
         :key="`${activeTerm}:${ui.sub.chinese}`"
+        :subject="ui.sub.chinese === 'paper' ? 'chinese' : undefined"
         :pinyin-view="pinyinView"
         @update:view="(v) => (pinyinView = v)"
       />
@@ -54,6 +55,7 @@ const SUB_COMPONENTS = {
   poem: defineAsyncComponent(() => import('./chinese/ChinesePoemVault.vue')),
   fun: defineAsyncComponent(() => import('./ChineseFunModule.vue')),
   reading: defineAsyncComponent(() => import('./chinese/ChineseReadingHub.vue')),
+  paper: defineAsyncComponent(() => import('./papers/SubjectPaperHall.vue')),
 }
 
 const pinyinView = ref('lab')
@@ -65,6 +67,7 @@ const learningSteps = [
   { key: 'practice', label: '练', sub: 'dictation' },
   { key: 'fun', label: '拓', sub: 'fun' },
   { key: 'reading', label: '阅', sub: 'reading' },
+  { key: 'paper', label: '卷', sub: 'paper' },
 ]
 
 function isStepActive(step) {

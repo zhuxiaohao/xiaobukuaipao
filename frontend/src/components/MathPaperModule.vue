@@ -14,11 +14,18 @@
               {{ hasTermEngine(selectedTerm) ? '按人教版真实单元参数化出题 · 难度梯队 · 分步解析 · 内置大按键键盘支持小数与负数' : '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' }}
             </p>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-xs"
+              @click="builderOpen = true"
+            >
+              🎛️ 自定义组卷
+            </button>
             <button
               v-if="selectedTerm.startsWith('g1_') || selectedTerm.startsWith('g2_')"
               type="button"
-              class="btn-bounce px-3 py-2 rounded-xl text-xs font-extrabold border-2"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold border-2"
               :class="showRuby ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
               @click="showRuby = !showRuby"
             >
@@ -26,6 +33,25 @@
             </button>
           </div>
         </div>
+
+        <!-- 试卷分类筛选条 -->
+        <ScrollPillBar
+          :active-key="catalogFilter"
+          fade-from-class="from-indigo-50"
+          track-class="flex items-center gap-1.5 pt-1"
+        >
+          <button
+            v-for="tab in CATALOG_TABS"
+            :key="tab.id"
+            type="button"
+            :data-pill-active="catalogFilter === tab.id ? 'true' : undefined"
+            class="btn-bounce tablet-touch-btn min-h-[44px] shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition"
+            :class="catalogFilter === tab.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-stone-600 border-stone-200 hover:border-indigo-300'"
+            @click="catalogFilter = tab.id"
+          >
+            {{ tab.label }}
+          </button>
+        </ScrollPillBar>
 
         <!-- 单元专项题量档位（仅参数化引擎学期生效） -->
         <div v-if="hasTermEngine(selectedTerm)" class="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-100">
@@ -41,6 +67,73 @@
             {{ p.label }}
           </button>
           <span class="text-[10px] font-bold text-stone-400">期中 16 题 · 期末 24 题自动组卷</span>
+        </div>
+      </div>
+
+      <!-- 阶梯标准套卷库（16+ 套 + 远程真题精选） -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1 gap-2 flex-wrap">
+          <h4 class="font-extrabold text-stone-700 text-sm">{{ currentTermLabel }} · 标准套卷库（{{ filteredCatalog.length }} 套）</h4>
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-extrabold"
+            @click="openMistakeVault"
+          >
+            👾 错题本（{{ paperMistakeCount }}）
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div
+            v-for="item in filteredCatalog"
+            :key="item.id"
+            class="bg-white border-2 rounded-3xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition"
+            :class="item.isRemote ? 'border-amber-300 bg-amber-50/30' : 'border-stone-200 hover:border-indigo-300'"
+          >
+            <div class="space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-2xl shrink-0">{{ item.icon || '📄' }}</span>
+                  <div class="flex flex-wrap items-center gap-1">
+                    <span v-if="item.isRemote" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                      🏛️ 真题精选
+                    </span>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
+                      {{ item.tier === 'C' ? 'C 卷·冲刺' : item.tier === 'B' ? 'B 卷·培优' : 'A 卷·基础' }}
+                    </span>
+                    <span v-if="paperRecOf(item.id).perfect" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                      💯 满分印章
+                    </span>
+                  </div>
+                </div>
+                <span v-if="paperRecOf(item.id).attempts" class="text-xs font-extrabold text-amber-600 shrink-0 tabular-nums">
+                  🏆 {{ paperRecOf(item.id).bestScore }} 分
+                </span>
+              </div>
+              <div>
+                <h5 class="font-extrabold text-stone-800 text-sm sm:text-base leading-snug">{{ item.title }}</h5>
+                <p class="text-[11px] font-bold text-stone-500 mt-1 leading-relaxed">{{ item.subtitle }}</p>
+              </div>
+              <div v-if="paperRecOf(item.id).attempts" class="text-[11px] font-bold text-emerald-700">
+                {{ '⭐'.repeat(paperRecOf(item.id).bestStars) }}{{ '☆'.repeat(3 - paperRecOf(item.id).bestStars) }} · 已考 {{ paperRecOf(item.id).attempts }} 次
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn flex-1 min-h-[44px] px-3 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold"
+                @click="startCatalogPaper(item)"
+              >
+                ✍️ 开始作答
+              </button>
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-2 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-extrabold shrink-0"
+                @click="printCatalogPaper(item)"
+              >
+                🖨️ 打印 A4 卷
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -136,10 +229,25 @@
           </button>
           <span class="font-extrabold text-indigo-900 text-sm truncate">{{ paperTitle }}</span>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button
+            v-if="activeCatalogItem && !activeCatalogItem.isRemote"
+            type="button"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-2.5 py-1.5 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 text-xs font-extrabold"
+            @click="reshuffleActivePaper"
+          >
+            🎲 换一组新数字重考
+          </button>
           <button
             type="button"
-            class="btn-bounce px-2.5 py-1.5 rounded-xl text-xs font-bold border"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold"
+            @click="printCurrentQuizPaper"
+          >
+            🖨️ 打印
+          </button>
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-2.5 py-1.5 rounded-xl text-xs font-bold border"
             :class="showRuby ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-stone-50 text-stone-500 border-stone-200'"
             @click="showRuby = !showRuby"
           >
@@ -147,7 +255,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow-xs"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-extrabold shadow-xs"
             @click="submitPaper"
           >
             交卷 ✓
@@ -546,7 +654,7 @@
               正确答案：{{ formatCorrectAnswer(r.q) }}
             </span>
           </div>
-          <div class="text-xs font-bold text-stone-600 bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 leading-relaxed">
+          <div v-if="r.q.explanation" class="text-xs font-bold text-stone-600 bg-stone-50 border border-stone-100 rounded-xl px-3 py-2 leading-relaxed">
             💡 {{ r.q.explanation }}
           </div>
           <ol v-if="r.q.steps?.length" class="list-decimal list-inside space-y-1 text-xs font-bold text-indigo-800 bg-indigo-50/60 border border-indigo-100 rounded-xl px-3 py-2 leading-relaxed">
@@ -555,13 +663,31 @@
         </div>
       </div>
     </template>
+
+    <CustomPaperBuilderModal
+      :open="builderOpen"
+      default-subject="math"
+      @close="builderOpen = false"
+      @start="onCustomMathStart"
+      @print="onCustomMathPrint"
+    />
+    <PrintWorksheetModal
+      :open="printOpen"
+      :custom-paper="printPaperData"
+      @close="printOpen = false; printPaperData = null"
+    />
   </section>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import SpriteDefs from './math-paper/SpriteDefs.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
+import PrintWorksheetModal from './PrintWorksheetModal.vue'
+import { fetchPublishedPapers } from '../api/papers.js'
+import { getPaperRecord, savePaperRecord } from '../utils/papers/paperHistory.js'
+import { buildTermPaperCatalog, generateCatalogMathPaper, adaptRemoteMathPaper } from '../utils/papers/mathPaperCatalog.js'
 import RubyText from './math-paper/RubyText.vue'
 import CounterSVG from './math-paper/CounterSVG.vue'
 import SceneVisuals from './math-paper/SceneVisuals.vue'
@@ -621,6 +747,114 @@ const PAPER_SIZE_PRESETS = [
   { id: 'standard', label: '标准 10 题' },
   { id: 'challenge', label: '冲A 15 题' },
 ]
+const CATALOG_TABS = [
+  { id: 'all', label: '全部' },
+  { id: 'unit', label: '单元卷' },
+  { id: 'monthly', label: '月考' },
+  { id: 'midterm', label: '期中' },
+  { id: 'final', label: '期末' },
+  { id: 'remote', label: '🏛️ 真题' },
+  { id: 'wrong', label: '错题卷' },
+]
+const catalogFilter = ref('all')
+const remotePapers = ref([])
+const activeCatalogItem = ref(null)
+const attemptCounter = ref(0)
+const builderOpen = ref(false)
+const printOpen = ref(false)
+const printPaperData = ref(null)
+
+const catalogItems = computed(() => buildTermPaperCatalog(selectedTerm.value))
+const remoteCatalogItems = computed(() =>
+  remotePapers.value.map((r) => ({
+    id: r.id,
+    subject: 'math',
+    termId: r.termId,
+    category: r.paperType || 'final',
+    tier: r.difficulty === '培优' ? 'C' : r.difficulty === '基础' ? 'A' : 'B',
+    icon: '🏛️',
+    title: r.title,
+    subtitle: `${r.source || '真题精选'} · ${r.questionCount || 0} 题 / ${r.totalScore || 100} 分`,
+    isRemote: true,
+    raw: r,
+  })),
+)
+const allCatalogItems = computed(() => [...remoteCatalogItems.value, ...catalogItems.value])
+const filteredCatalog = computed(() => {
+  if (catalogFilter.value === 'all') return allCatalogItems.value
+  if (catalogFilter.value === 'remote') return remoteCatalogItems.value
+  return allCatalogItems.value.filter((it) => it.category === catalogFilter.value)
+})
+
+function paperRecOf(paperId) {
+  return getPaperRecord(store.profile, paperId)
+}
+function tierBadgeClass(tier) {
+  if (tier === 'C') return 'bg-rose-50 text-rose-700 border border-rose-200'
+  if (tier === 'B') return 'bg-amber-50 text-amber-700 border border-amber-200'
+  return 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+}
+async function loadRemotePapers() {
+  const res = await fetchPublishedPapers({ subject: 'math', termId: selectedTerm.value })
+  remotePapers.value = res.papers || []
+}
+function launchLoadedPaper(paper, modeId) {
+  currentModeId.value = modeId || paper.id
+  isRetryWrongMode.value = false
+  paperTitle.value = paper.title
+  paperAttemptId.value = `${paper.id}_${Date.now()}`
+  questions.value = paper.questions
+  for (const k of Object.keys(answers)) delete answers[k]
+  for (const q of paper.questions) initQuestionAnswer(q)
+  currentIndex.value = 0
+  showMethodTip.value = false
+  focusFirstEditableSlot(paper.questions[0])
+  phase.value = 'quiz'
+}
+function startCatalogPaper(item) {
+  playClickSfx()
+  activeCatalogItem.value = item
+  attemptCounter.value = 0
+  const paper = item.isRemote
+    ? adaptRemoteMathPaper(item.raw)
+    : generateCatalogMathPaper(item, 'std', store.profile)
+  if (!paper?.questions?.length) {
+    showToast('这套试卷暂时没有题目')
+    return
+  }
+  launchLoadedPaper(paper, item.id)
+}
+function reshuffleActivePaper() {
+  if (!activeCatalogItem.value || activeCatalogItem.value.isRemote) return
+  attemptCounter.value++
+  const paper = generateCatalogMathPaper(activeCatalogItem.value, `r${attemptCounter.value}`, store.profile)
+  launchLoadedPaper(paper, activeCatalogItem.value.id)
+  showToast('🎲 已换一组新数字重考')
+}
+function printCatalogPaper(item) {
+  const paper = item.isRemote
+    ? adaptRemoteMathPaper(item.raw)
+    : generateCatalogMathPaper(item, 'std', store.profile)
+  if (!paper?.questions?.length) return
+  printPaperData.value = paper
+  printOpen.value = true
+}
+function printCurrentQuizPaper() {
+  printPaperData.value = { title: paperTitle.value, totalScore: 100, questions: questions.value }
+  printOpen.value = true
+}
+function onCustomMathStart(paper) {
+  builderOpen.value = false
+  activeCatalogItem.value = null
+  launchLoadedPaper(paper, paper.id)
+}
+function onCustomMathPrint(paper) {
+  builderOpen.value = false
+  printPaperData.value = paper
+  printOpen.value = true
+}
+watch(selectedTerm, () => loadRemotePapers())
+onMounted(() => loadRemotePapers())
 
 function difficultyLabel(d) {
   return d === 3 ? '🔥 冲A' : d === 2 ? '⭐ 变式' : '🌱 基础'
@@ -915,6 +1149,11 @@ function submitPaper() {
   // 错题重做模式不覆盖原整卷掌握度，防止重做 1 题刷成 100% 3★
   if (!isRetryWrongMode.value) {
     recordMathPaperResult(masteryKey(currentModeId.value), pct, stars, questions.value.length)
+    savePaperRecord(store.profile, currentModeId.value, pct, {
+      subject: 'math',
+      termId: selectedTerm.value,
+      title: paperTitle.value,
+    })
   }
 
   // 防刷保护：0 分不发星、不发经验、不掉食物；非重做模式且 >= 60 分才掉数学小果（每日最多 3 颗）

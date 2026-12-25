@@ -277,6 +277,7 @@
           <h4 class="font-extrabold text-violet-900">📅 本周学习报告（最近 7 天）</h4>
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[11px] font-bold text-violet-500">🔥 连续打卡 {{ weeklyReport.streak }} 天</span>
+            <button type="button" class="no-print btn-bounce tablet-touch-btn min-h-[44px] bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-[11px] font-extrabold" @click="customBuilderOpen = true">🎛️ 自定义组卷</button>
             <button type="button" class="no-print btn-bounce tablet-touch-btn bg-amber-50 border border-amber-200 text-amber-700 px-3.5 py-2 rounded-xl text-[11px] font-bold" @click="printStudioOpen = true">
               📄 印刷工坊
             </button>
@@ -566,12 +567,20 @@ Star=星星"
         <div v-if="precacheStatus && !precacheBusy" class="text-[11px] font-bold text-sky-700">{{ precacheStatus }}</div>
       </div>
     </div>
-    <PrintWorksheetModal :open="printStudioOpen" :preset="printPreset" @close="closePrintStudio" />
+    <CustomPaperBuilderModal
+      :open="customBuilderOpen"
+      default-subject="math"
+      @close="customBuilderOpen = false"
+      @start="onParentCustomStart"
+      @print="onParentCustomPrint"
+    />
+    <PrintWorksheetModal :open="printStudioOpen" :preset="printPreset" :custom-paper="customPrintPaper" @close="closePrintStudio" />
   </section>
 </template>
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
+import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
 import { GRADE_LABELS } from '../data/curriculum.js'
 import {
   store,
@@ -596,6 +605,28 @@ import {
 const pendingRedeems = computed(() =>
   (store.profile?.redeemHistory || []).filter((r) => r.status === 'pending'),
 )
+const customBuilderOpen = ref(false)
+const customPrintPaper = ref(null)
+
+function onParentCustomStart(paper) {
+  customBuilderOpen.value = false
+  if (paper?.subject === 'chinese') {
+    switchTab('chinese', 'paper')
+    showToast('已打开语文模拟卷大厅')
+  } else if (paper?.subject === 'english') {
+    switchTab('english', 'paper')
+    showToast('已打开英语模拟卷大厅')
+  } else {
+    switchTab('math', 'paper')
+    showToast('已打开数学互动卷大厅')
+  }
+}
+
+function onParentCustomPrint(paper) {
+  customBuilderOpen.value = false
+  customPrintPaper.value = paper
+  printStudioOpen.value = true
+}
 
 const mathPaperRows = computed(() => {
   const m = store.profile?.mathPaperMastery || {}

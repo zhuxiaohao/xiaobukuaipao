@@ -21,6 +21,16 @@ import {
   generateGeometryCutQuestion,
   generateEquationQuestion,
 } from '../frontend/src/components/math-interactive/labGenerators.js'
+import { buildTermPaperCatalog, generateCatalogMathPaper } from '../frontend/src/utils/papers/mathPaperCatalog.js'
+import { buildChinesePaperCatalog, generateChinesePaper } from '../frontend/src/utils/papers/chinesePaperGen.js'
+import { buildEnglishPaperCatalog, generateEnglishPaper } from '../frontend/src/utils/papers/englishPaperGen.js'
+import { getPaperRecord, summarizePaperHistory } from '../frontend/src/utils/papers/paperHistory.js'
+import { LOW_READINGS } from '../frontend/src/data/chinese-reading/low.js'
+import { MID_READINGS } from '../frontend/src/data/chinese-reading/mid.js'
+import { HIGH_READINGS } from '../frontend/src/data/chinese-reading/high.js'
+import { L1_READERS } from '../frontend/src/data/english-readers/level1.js'
+import { L2_READERS } from '../frontend/src/data/english-readers/level2.js'
+import { L3_READERS } from '../frontend/src/data/english-readers/level3.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -222,6 +232,92 @@ runGate('8/8', '玩算理 7 大新互动实验室压力测试', () => {
     assert.ok(eq.x > 0 && Number.isInteger(eq.x) && eq.k * eq.x + eq.b === eq.c && eq.options.includes(eq.x))
   }
   return '11 玩法排序正确，7 类 × 200 题 = 1400 题零异常'
+})
+
+// 9. 三科标准套卷压力测试（12 学期 × 3 科 × 期中/期末 = 72 套，严格 100 分 + 确定性种子校验）
+const ALL_12_TERMS = ['g1_s1', 'g1_s2', 'g2_s1', 'g2_s2', 'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2', 'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2']
+async function runAsyncGate(id, title, fn) {
+  try {
+    const detail = await fn()
+    results.push({ id, title, ok: true, detail })
+    console.log(`✅ [${id}] ${title}${detail ? ` — ${detail}` : ''}`)
+  } catch (err) {
+    results.push({ id, title, ok: false, detail: err?.message || String(err) })
+    console.error(`❌ [${id}] ${title} — ${err?.message || err}`)
+  }
+}
+
+await runAsyncGate('9/9', '语数英三科标准套卷压力测试', async () => {
+  const curAll = JSON.parse(readFileSync(path.join(ROOT, 'backend/data/curriculum.json'), 'utf8')).terms
+  let checked = 0
+  for (const termId of ALL_12_TERMS) {
+    const grade = Number(termId[1])
+    const readings = grade <= 2 ? LOW_READINGS : grade <= 4 ? MID_READINGS : HIGH_READINGS
+    const readers = grade <= 2 ? L1_READERS : grade <= 4 ? L2_READERS : L3_READERS
+    const termData = curAll[termId]
+
+    // 数学：期中 A + 期末 C（含思维压轴题）
+    const mCat = buildTermPaperCatalog(termId)
+    assert.ok(mCat.length >= 16, `${termId} 数学标准卷少于 16 套`)
+    for (const meta of [mCat.find((p) => p.id.endsWith('_mid_a')), mCat.find((p) => p.id.endsWith('_final_c'))]) {
+      const p1 = generateCatalogMathPaper(meta, 'std')
+      const p2 = generateCatalogMathPaper(meta, 'std')
+      const pAlt = generateCatalogMathPaper(meta, 'r1')
+      const sum = p1.questions.reduce((s, q) => s + Number(q.score || 0), 0)
+      assert.equal(sum, 100, `${meta.id} 满分不为 100（实际 ${sum}）`)
+      assert.deepEqual(p1.questions.map((q) => q.title), p2.questions.map((q) => q.title), `${meta.id} 同种子两次结果不一致`)
+      assert.notDeepEqual(p1.questions.map((q) => q.title), pAlt.questions.map((q) => q.title), `${meta.id} 换种子结果未变化`)
+      for (const q of p1.questions) {
+        assert.ok(String(q.title || '').trim().length > 0, `${meta.id} 存在空题干`)
+        if (q.interaction?.kind === 'choice') {
+          const vals = q.interaction.options.map((o) => o.label ?? o.value)
+          assert.equal(new Set(vals).size, vals.length, `${meta.id} 选择题选项重复`)
+        }
+      }
+      checked++
+    }
+
+    // 语文：期中 A + 期末 C
+    const cCat = buildChinesePaperCatalog(termId)
+    assert.ok(cCat.length >= 10, `${termId} 语文标准卷少于 10 套`)
+    for (const meta of [cCat.find((p) => p.id.endsWith('_mid_a')), cCat.find((p) => p.id.endsWith('_final_c'))]) {
+      const p1 = await generateChinesePaper(meta, 'std', { termData, poems: termData?.poems || [], readings })
+      const p2 = await generateChinesePaper(meta, 'std', { termData, poems: termData?.poems || [], readings })
+      const pAlt = await generateChinesePaper(meta, 'r1', { termData, poems: termData?.poems || [], readings })
+      assert.equal(p1.questions.reduce((s, q) => s + q.score, 0), 100, `${meta.id} 满分不为 100`)
+      assert.deepEqual(p1.questions.map((q) => q.prompt), p2.questions.map((q) => q.prompt), `${meta.id} 同种子两次不一致`)
+      assert.notDeepEqual(p1.questions.map((q) => q.prompt), pAlt.questions.map((q) => q.prompt), `${meta.id} 换种子未变化`)
+      for (const q of p1.questions) {
+        assert.ok(q.prompt.trim().length > 0 && q.options.length >= 2, `${meta.id} 空题干或选项不足`)
+        assert.equal(new Set(q.options).size, q.options.length, `${meta.id} 选项重复: ${q.options}`)
+        assert.ok(q.answer >= 0 && q.answer < q.options.length, `${meta.id} 答案索引越界`)
+      }
+      checked++
+    }
+
+    // 英语：期中 A + 期末 C
+    const eCat = buildEnglishPaperCatalog(termId)
+    assert.ok(eCat.length >= 10, `${termId} 英语标准卷少于 10 套`)
+    for (const meta of [eCat.find((p) => p.id.endsWith('_mid_a')), eCat.find((p) => p.id.endsWith('_final_c'))]) {
+      const p1 = await generateEnglishPaper(meta, 'std', { termData, readers })
+      const p2 = await generateEnglishPaper(meta, 'std', { termData, readers })
+      const pAlt = await generateEnglishPaper(meta, 'r1', { termData, readers })
+      assert.equal(p1.questions.reduce((s, q) => s + q.score, 0), 100, `${meta.id} 满分不为 100`)
+      assert.deepEqual(p1.questions.map((q) => q.prompt + '|' + q.audioText), p2.questions.map((q) => q.prompt + '|' + q.audioText), `${meta.id} 同种子两次不一致`)
+      assert.notDeepEqual(p1.questions.map((q) => q.prompt + '|' + q.audioText), pAlt.questions.map((q) => q.prompt + '|' + q.audioText), `${meta.id} 换种子未变化`)
+      for (const q of p1.questions) {
+        assert.ok(q.prompt.trim().length > 0 && q.options.length >= 2, `${meta.id} 空题干或选项不足`)
+        assert.equal(new Set(q.options).size, q.options.length, `${meta.id} 选项重复: ${q.options}`)
+        assert.ok(q.answer >= 0 && q.answer < q.options.length, `${meta.id} 答案索引越界`)
+      }
+      checked++
+    }
+  }
+
+  // 旧存档缺少 paperHistory 字段不报错
+  assert.equal(getPaperRecord({}, 'any_id').bestScore, 0)
+  assert.equal(summarizePaperHistory({}).count, 0)
+  return `12 学期 × 3 科 × 期中/期末 = ${checked} 套卷满分严格 100 分、确定性/变种与旧存档兼容全通过`
 })
 
 const passed = results.filter((r) => r.ok).length

@@ -80,6 +80,10 @@
               <span class="text-base w-5 text-center">🧭</span>
               <span class="font-bold">探索馆内容</span>
             </button>
+            <button type="button" class="side-item" :class="activeView === 'papers' ? 'side-item-active' : ''" @click="activeView = 'papers'; drawerOpen = false">
+              <span class="text-base w-5 text-center">📝</span>
+              <span class="font-bold">试卷管理</span>
+            </button>
             <button type="button" class="side-item" :class="activeView === 'audio' ? 'side-item-active' : ''" @click="activeView = 'audio'; drawerOpen = false">
               <span class="text-base w-5 text-center">🔊</span>
               <span class="font-bold">音频中心</span>
@@ -143,6 +147,7 @@
           <option v-for="t in navTerms" :key="t.id" :value="`term:${t.id}`" class="text-stone-800">{{ t.emoji }} {{ t.label }}{{ t.dirty ? '（未保存）' : '' }}</option>
           <option value="pipeline" class="text-stone-800">🛠️ 内容流水线</option>
           <option value="explore" class="text-stone-800">🧭 探索馆内容</option>
+          <option value="papers" class="text-stone-800">📝 试卷管理</option>
           <option value="audio" class="text-stone-800">🔊 音频中心</option>
           <option value="data" class="text-stone-800">🗂️ 导入导出与日志</option>
         </select>
@@ -169,6 +174,7 @@
 
           <PipelinePanel v-else-if="activeView === 'pipeline'" />
           <ExplorePanel v-else-if="activeView === 'explore'" />
+          <PapersPanel v-else-if="activeView === 'papers'" />
           <AudioPanel v-else-if="activeView === 'audio'" />
           <DataPanel v-else-if="activeView === 'data'" :data="adminData" @changed="onExternalChange" />
         </div>
@@ -206,6 +212,7 @@ import OverviewPanel from './components/OverviewPanel.vue'
 import TermEditor from './components/TermEditor.vue'
 import PipelinePanel from './components/PipelinePanel.vue'
 import ExplorePanel from './components/ExplorePanel.vue'
+import PapersPanel from './components/PapersPanel.vue'
 import AudioPanel from './components/AudioPanel.vue'
 import DataPanel from './components/DataPanel.vue'
 

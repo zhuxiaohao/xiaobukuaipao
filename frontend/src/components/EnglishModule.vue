@@ -62,6 +62,14 @@
         >
           📖 分级阅读
         </button>
+        <button
+          :data-pill-active="ui.sub.english === 'paper' ? 'true' : undefined"
+          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
+          :class="ui.sub.english === 'paper' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="onSwitchEnglishTab('paper')"
+        >
+          📝 英语模拟卷
+        </button>
       </ScrollPillBar>
     </div>
 
@@ -518,6 +526,9 @@
 
     <!-- ==================== 6. L1-L3 分级小短文阅读 ==================== -->
     <EnglishReaderModule v-if="ui.sub.english === 'reader'" />
+
+    <!-- ==================== 7. 英语 100 分模拟卷 ==================== -->
+    <SubjectPaperHall v-if="ui.sub.english === 'paper'" subject="english" />
   </section>
 </template>
 
@@ -538,6 +549,7 @@ import EnglishVocabBank from './EnglishVocabBank.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const EnglishReaderModule = defineAsyncComponent(() => import('./EnglishReaderModule.vue'))
+const SubjectPaperHall = defineAsyncComponent(() => import('./papers/SubjectPaperHall.vue'))
 
 // =========================================================================
 // 共享词源与懒加载 635 词图卡库

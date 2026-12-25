@@ -91,6 +91,18 @@
           </div>
         </template>
 
+        <template v-else-if="kind === 'custom_paper'">
+          <div class="w-full flex flex-wrap items-center gap-3 pt-1 border-t border-stone-100 mt-1">
+            <label class="inline-flex items-center gap-1.5 font-bold text-stone-700 cursor-pointer">
+              <input v-model="showAnswerKey" type="checkbox" class="accent-emerald-500" />
+              末页附带参考答案与解析
+            </label>
+            <span class="text-[11px] font-bold text-stone-400">
+              共 {{ customPaperGroups.reduce((s, g) => s + g.items.length, 0) }} 题 · 满分 {{ props.customPaper?.totalScore || 100 }} 分
+            </span>
+          </div>
+        </template>
+
         <template v-else-if="kind === 'calc'">
           <div class="ml-auto flex items-center gap-2">
             <select v-model.number="calcRange" class="border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
@@ -122,7 +134,45 @@
           </div>
 
           <!-- 1. 田字格听写空白纸 -->
-          <div v-if="kind === 'hanzi'" class="space-y-4">
+          <div v-if="kind === 'custom_paper' && props.customPaper" class="space-y-5">
+            <div v-for="(grp, gIdx) in customPaperGroups" :key="gIdx" class="space-y-3">
+              <div class="text-sm font-extrabold text-stone-900 border-l-4 border-stone-800 pl-2.5">
+                {{ grp.title }}
+              </div>
+              <div v-if="grp.passage" class="bg-stone-50 border border-stone-300 rounded-lg p-3 text-xs leading-relaxed text-stone-800 whitespace-pre-wrap">
+                {{ grp.passage }}
+              </div>
+              <div class="space-y-3">
+                <div v-for="q in grp.items" :key="q.no" class="break-inside-avoid space-y-1.5 text-sm">
+                  <div class="font-bold text-stone-900 whitespace-pre-wrap">
+                    {{ q.no }}. {{ q.prompt }}
+                    <span class="text-xs font-normal text-stone-500">（{{ q.score }} 分）</span>
+                  </div>
+                  <div v-if="q.options.length" class="grid grid-cols-2 gap-x-6 gap-y-1 pl-5 text-xs text-stone-800">
+                    <div v-for="(opt, oi) in q.options" :key="oi">
+                      {{ OPTION_LETTERS[oi] || oi + 1 }}. {{ opt }}
+                    </div>
+                  </div>
+                  <div v-else class="pl-5 pt-1 text-xs text-stone-400">
+                    答：__________________________________
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div v-if="showAnswerKey" class="pt-4 mt-6 border-t-2 border-dashed border-stone-400 break-before-page space-y-2">
+              <div class="text-sm font-extrabold text-stone-800">参考答案与解析（家长可剪下或折起）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-stone-700">
+                <div v-for="q in customPaperFlat" :key="`ans-${q.no}`" class="break-inside-avoid">
+                  <span class="font-extrabold">{{ q.no }}.</span> {{ q.answerText }}
+                  <span v-if="q.explain" class="text-stone-500">（{{ q.explain }}）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1. 田字格听写空白纸 -->
+          <div v-else-if="kind === 'hanzi'" class="space-y-4">
             <div v-if="hanziChars.length" class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 print:grid-cols-8 gap-2 sm:gap-3">
               <div v-for="(ch, idx) in hanziChars" :key="idx" class="flex flex-col items-center gap-1">
                 <div v-if="showPinyinGrid" class="w-12 sm:w-14 h-5 border border-stone-400 border-b-0 bg-stone-50/40"></div>
@@ -350,8 +400,12 @@ import { hashSeed, mulberry32, randInt } from '../../../shared/date-rng.mjs'
 const props = defineProps({
   open: { type: Boolean, default: false },
   preset: { type: Object, default: null },
+  customPaper: { type: Object, default: null },
 })
 const emit = defineEmits(['close'])
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
+const showAnswerKey = ref(true)
 
 const baseTabs = [
   { id: 'hanzi', label: '✍️ 田字格单字纸' },
@@ -377,11 +431,12 @@ const calcRange = ref(20)
 const seed = ref(Math.floor(Math.random() * 9000) + 1000)
 const bankWords = ref([])
 
-const visibleTabs = computed(() =>
-  activePack.value?.totalCount > 0
-    ? [...baseTabs, { id: 'consolidation', label: '🎯 薄弱项巩固卷' }]
-    : baseTabs,
-)
+const visibleTabs = computed(() => {
+  const tabs = [...baseTabs]
+  if (props.customPaper) tabs.unshift({ id: 'custom_paper', label: '📋 当前试卷 A4 版' })
+  if (activePack.value?.totalCount > 0) tabs.push({ id: 'consolidation', label: '🎯 薄弱项巩固卷' })
+  return tabs
+})
 
 function buildPinyinItem(word) {
   const chars = Array.from(String(word || '').trim())
@@ -400,11 +455,15 @@ async function ensureBankWordsLoaded() {
 }
 
 watch(
-  () => [props.open, props.preset],
-  ([open, preset]) => {
+  () => [props.open, props.preset, props.customPaper],
+  ([open, preset, customPaper]) => {
     if (!open) {
       activePack.value = null
-      if (kind.value === 'consolidation') kind.value = 'hanzi'
+      if (kind.value === 'consolidation' || kind.value === 'custom_paper') kind.value = 'hanzi'
+      return
+    }
+    if (customPaper) {
+      kind.value = 'custom_paper'
       return
     }
     if (preset?.kind === 'consolidation' && preset?.pack) {
@@ -415,6 +474,49 @@ watch(
   },
   { immediate: true },
 )
+
+const customPaperFlat = computed(() => {
+  const p = props.customPaper
+  if (!p || !Array.isArray(p.questions)) return []
+  return p.questions.map((q, idx) => {
+    const isMath = Boolean(q.interaction)
+    const prompt = isMath ? (q.title || '') : (q.prompt || '')
+    const opts = isMath
+      ? (q.interaction?.kind === 'choice' ? (q.interaction.options || []).map((o) => o.label ?? o.value ?? String(o)) : [])
+      : (Array.isArray(q.options) ? q.options.map(String) : [])
+    const ansText = isMath
+      ? ((q.answer?.validSets?.[0] || []).join(' / ') || '')
+      : q.type === 'fill'
+        ? ((q.fillAnswers || [])[0] || '')
+        : `${OPTION_LETTERS[Number(q.answer)] || ''}. ${opts[Number(q.answer)] ?? ''}`
+    return {
+      no: idx + 1,
+      section: q.section || (isMath ? `第 ${q.unit || 1} 单元` : '综合题'),
+      passage: q.passage || '',
+      prompt,
+      options: opts,
+      score: Number(q.score) || 0,
+      answerText: ansText,
+      explain: q.explanation || q.explain || '',
+    }
+  })
+})
+
+const customPaperGroups = computed(() => {
+  const groups = []
+  const map = new Map()
+  for (const q of customPaperFlat.value) {
+    if (!map.has(q.section)) {
+      const g = { title: q.section, passage: q.passage || '', items: [] }
+      map.set(q.section, g)
+      groups.push(g)
+    }
+    const grp = map.get(q.section)
+    if (!grp.passage && q.passage) grp.passage = q.passage
+    grp.items.push(q)
+  }
+  return groups
+})
 
 watch(enWordSource, (src) => {
   if (src === 'bank' || src === 'bookmarked' || src === 'due') ensureBankWordsLoaded()
@@ -545,6 +647,7 @@ const calcQuestions = computed(() => {
 })
 
 const sheetTitle = computed(() => {
+  if (kind.value === 'custom_paper' && props.customPaper) return props.customPaper.title || '标准综合练习卷'
   if (kind.value === 'hanzi') {
     const u = chineseUnits.value[selectedUnitIdx.value]
     return `听写练习纸 · ${u?.title || '本单元'}`

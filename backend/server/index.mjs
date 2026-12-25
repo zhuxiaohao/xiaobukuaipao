@@ -26,6 +26,7 @@ import {
 import { validateTerm } from './lib/validate.mjs'
 import { createContentPipeline } from './lib/content-pipeline.mjs'
 import { createExploreStore } from './lib/explore-store.mjs'
+import { createPapersStore } from './lib/papers-store.mjs'
 import { getSeasonalSpotlight } from './lib/seasonal-explore.mjs'
 import { isInside, readJsonBody, safeDecode, sendJson, sendText, serveStaticFile } from './lib/http.mjs'
 import { createAuthService } from './middleware/auth.mjs'
@@ -95,6 +96,7 @@ export function createAppServer(options = {}) {
   })
   const audit = createAuditService(AUDIT_FILE)
   const exploreStore = createExploreStore(path.join(DATA_DIR, 'explore.json'))
+  const papersStore = createPapersStore(path.join(DATA_DIR, 'papers.json'))
 
   function loadCurriculum() {
     if (!existsSync(DATA_FILE)) {
@@ -407,6 +409,17 @@ export function createAppServer(options = {}) {
       const pub = exploreStore.getPublicExplore()
       const spotlight = getSeasonalSpotlight(date, { customItems: pub.items })
       return sendJson(req, res, 200, spotlight, {
+        cacheControl: 'no-cache',
+      })
+    }
+    if (pathname === '/manage-api/papers' && method === 'GET') {
+      const subject = url.searchParams.get('subject') || ''
+      const termId = url.searchParams.get('termId') || ''
+      const sinceRaw = url.searchParams.get('sinceRevision')
+      const sinceRevision = sinceRaw !== null && sinceRaw !== '' && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : null
+      const data = papersStore.getPublicPapers({ subject, termId, sinceRevision })
+      return sendJson(req, res, 200, data, {
+        etag: `pap-r${data.revision}-${subject || 'all'}-${termId || 'all'}`,
         cacheControl: 'no-cache',
       })
     }
@@ -842,6 +855,64 @@ export function createAppServer(options = {}) {
       const r = exploreStore.deleteExploreItem(id)
       if (!r.ok) return sendJson(req, res, 404, { error: '条目不存在' })
       audit.append({ action: 'explore.delete', summary: `删除探索科普 ${id}` })
+      return sendJson(req, res, 200, { ok: true, revision: r.revision })
+    }
+
+    // ---- 固定真题试卷库管理接口 ----
+    if (pathname === '/manage-api/admin/papers' && method === 'GET') {
+      const subject = url.searchParams.get('subject') || ''
+      const termId = url.searchParams.get('termId') || ''
+      const status = url.searchParams.get('status') || ''
+      return sendJson(req, res, 200, papersStore.listAdminPapers({ subject, termId, status }))
+    }
+    if (pathname === '/manage-api/admin/papers' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const r = papersStore.upsertPaper(body)
+      if (!r.ok) return sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors })
+      audit.append({ action: r.created ? 'papers.create' : 'papers.update', summary: `${r.created ? '新建' : '更新'}真题卷「${r.paper.title}」(${r.paper.id})` })
+      return sendJson(req, res, r.created ? 201 : 200, { ok: true, paper: r.paper, revision: r.revision })
+    }
+    if (pathname === '/manage-api/admin/papers/import' && method === 'POST') {
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const items = Array.isArray(body) ? body : Array.isArray(body?.papers) ? body.papers : null
+      if (!items) return sendJson(req, res, 400, { error: '请求体需为数组或包含 papers 数组' })
+      const mode = body?.mode === 'skip' ? 'skip' : 'merge'
+      const dryRun = Boolean(body?.dryRun)
+      const r = papersStore.batchImportPapers(items, { mode, dryRun })
+      if (!dryRun && (r.summary.inserted > 0 || r.summary.updated > 0)) {
+        audit.append({ action: 'papers.import', summary: `批量导入真题卷：新增 ${r.summary.inserted}，更新 ${r.summary.updated}，跳过 ${r.summary.skipped}，失败 ${r.summary.invalid}` })
+      }
+      return sendJson(req, res, 200, r)
+    }
+    const paperIdMatch = /^\/manage-api\/admin\/papers\/([a-z0-9_-]{3,64})$/.exec(pathname)
+    if (paperIdMatch && method === 'PUT') {
+      const id = paperIdMatch[1]
+      let body
+      try {
+        body = await readJsonBody(req)
+      } catch (err) {
+        return sendJson(req, res, err.status || 400, { error: err.message })
+      }
+      const r = papersStore.upsertPaper(body, { expectedId: id })
+      if (!r.ok) return sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors })
+      audit.append({ action: 'papers.update', summary: `更新真题卷「${r.paper.title}」(${r.paper.id})` })
+      return sendJson(req, res, 200, { ok: true, paper: r.paper, revision: r.revision })
+    }
+    if (paperIdMatch && method === 'DELETE') {
+      const id = paperIdMatch[1]
+      const r = papersStore.deletePaper(id)
+      if (!r.ok) return sendJson(req, res, 404, { error: '试卷不存在' })
+      audit.append({ action: 'papers.delete', summary: `删除真题卷 ${id}` })
       return sendJson(req, res, 200, { ok: true, revision: r.revision })
     }
 
