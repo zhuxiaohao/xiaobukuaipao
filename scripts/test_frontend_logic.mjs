@@ -311,15 +311,95 @@ test('小步龙成长进化系统：跨级进化、心情衰减保底 40、1.2x 
   assert.ok(res.toStage >= 2)
 })
 
-test('常见英语单词图卡库：9 大分类 108 词、含音标/中文/配图/双语例句', async () => {
+test('常见英语单词图卡库：20 大主题 600+ 词、分级字段完整、同主题无重词', async () => {
   const { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } = await import('../frontend/src/data/englishBank.js')
-  assert.equal(VOCAB_CATEGORIES.length, 10, '应包含全部 + 9 大主题分类')
-  assert.ok(ENGLISH_VOCAB_BANK.length >= 100, '词库至少 100 词')
+  assert.ok(VOCAB_CATEGORIES.length >= 21, '应包含全部 + 20 大新课标主题分类')
   const catIds = new Set(VOCAB_CATEGORIES.map((c) => c.id))
-  for (const w of ENGLISH_VOCAB_BANK) {
-    assert.ok(catIds.has(w.cat), `未知分类: ${w.cat}`)
-    assert.ok(w.word && w.ipa && w.cn && w.emoji && w.ex && w.exCn, `字段不完整: ${w.word}`)
+  const legacyIds = ['food', 'animals', 'colors', 'numbers', 'body', 'school', 'family', 'transport', 'nature']
+  for (const id of legacyIds) {
+    assert.ok(catIds.has(id), `缺少历史保留主题分类: ${id}`)
   }
+  assert.ok(ENGLISH_VOCAB_BANK.length >= 600, '词库至少 600 词')
+  const seen = new Set()
+  const wordRe = /^[A-Za-z0-9'\- ]+$/
+  const validPos = new Set(['n.', 'v.', 'adj.', 'adv.', 'num.', 'prep.', 'phr.'])
+  for (const w of ENGLISH_VOCAB_BANK) {
+    assert.ok(catIds.has(w.cat) && w.cat !== 'all', `未知分类: ${w.cat}`)
+    assert.ok([1, 2, 3].includes(w.level), `非法难度等级: ${w.word} (${w.level})`)
+    assert.ok(validPos.has(w.pos), `非法词性: ${w.word} (${w.pos})`)
+    assert.ok(w.word && w.ipa && w.cn && w.emoji && w.ex && w.exCn, `字段不完整: ${w.word}`)
+    assert.ok(w.ipa.startsWith('/') && w.ipa.endsWith('/'), `音标格式不合法: ${w.word} (${w.ipa})`)
+    assert.ok(wordRe.test(w.word), `单词含非法字符: ${w.word}`)
+    assert.ok(!/[A-Za-z]/.test(w.exCn), `中文例句含英文字母: ${w.word} (${w.exCn})`)
+    const dedupeKey = `${w.cat}::${w.word.toLowerCase()}`
+    assert.ok(!seen.has(dedupeKey), `同主题重复词条: ${dedupeKey}`)
+    seen.add(dedupeKey)
+  }
+})
+
+test('英语教材与自定义词库聚合层：mergeVocabWithCurriculum 标注与去重', async () => {
+  const { mergeVocabWithCurriculum, normalizeEnglishAudioKey } = await import('../frontend/src/utils/englishVocabMerger.js')
+  const staticBank = [
+    { cat: 'animals', level: 1, pos: 'n.', word: 'cat', ipa: '/kæt/', cn: '猫', emoji: '🐱', ex: 'The cat is cute.', exCn: '小猫很可爱。' },
+    { cat: 'festivals', level: 2, pos: 'phr.', word: 'New Year', ipa: '/ˌnjuː ˈjɪər/', cn: '新年', emoji: '🎆', ex: 'Happy New Year.', exCn: '新年快乐。' },
+  ]
+  const remoteTerms = {
+    g1_s1: {
+      englishUnits: [
+        { title: 'Unit 1', words: [{ word: 'cat', cn: '猫', emoji: '🐱' }, { word: 'hello', cn: '你好', emoji: '👋' }, { word: 'new year', cn: '新年', emoji: '🧨' }] },
+      ],
+    },
+    g3_s1: {
+      english: [{ word: 'astronaut', cn: '宇航员', emoji: '🧑‍🚀' }],
+    },
+  }
+  const customCurriculum = {
+    g1_s1: {
+      english: [
+        { word: 'crayonbox', cn: '蜡笔盒', emoji: '🧰' },
+        { word: 'Hello', cn: '你好', emoji: '👋' },
+      ],
+    },
+  }
+  const res = mergeVocabWithCurriculum(staticBank, {
+    remoteTerms,
+    customCurriculum,
+    currentTermId: 'g1_s1',
+  })
+
+  assert.equal(res.stats.staticCount, 2)
+  assert.equal(res.stats.textbookExtraCount, 3, '应新增 hello / astronaut / crayonbox 三个去重教材词')
+  assert.equal(res.stats.total, 5)
+  assert.equal(res.stats.currentTermCount, 4)
+
+  const cat = res.words.find((w) => w.word === 'cat')
+  assert.equal(cat.source, 'bank')
+  assert.equal(cat.inTextbook, true)
+  assert.equal(cat.inCurrentTerm, true)
+  assert.equal(cat.ipa, '/kæt/')
+  assert.equal(cat.ex, 'The cat is cute.')
+
+  const ny = res.words.find((w) => w.word === 'New Year')
+  assert.equal(ny.source, 'bank')
+  assert.equal(ny.inTextbook, true)
+  assert.equal(ny.inCurrentTerm, true)
+  assert.equal(ny.audioKey, 'en_new year')
+
+  const hello = res.words.find((w) => w.word.toLowerCase() === 'hello')
+  assert.equal(hello.cat, 'textbook')
+  assert.equal(hello.source, 'textbook')
+  assert.equal(hello.level, 1)
+  assert.equal(hello.inCurrentTerm, true)
+  assert.equal(res.words.filter((w) => w.word.toLowerCase() === 'hello').length, 1, '家长自定义重复词不得重复追加')
+
+  const astro = res.words.find((w) => w.word === 'astronaut')
+  assert.equal(astro.level, 2, 'g3_s1 独有词应推断为 L2')
+  assert.equal(astro.inCurrentTerm, false)
+
+  const customWord = res.words.find((w) => w.word === 'crayonbox')
+  assert.equal(customWord.source, 'textbook')
+  assert.equal(customWord.inCurrentTerm, true)
+  assert.equal(normalizeEnglishAudioKey(' New Year '), 'en_new year')
 })
 
 test('P0/P1 回归：toWrongQuestionEntry、pet 跨多阶不漏中间阶段、daily 无泄题与变式', async () => {

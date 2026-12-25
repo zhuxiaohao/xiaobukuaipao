@@ -1,145 +1,16 @@
 // =========================================================================
-// 小学常见英语高频单词图卡库（零外链依赖，搭配 emoji 图示 + 音标 + 例句 + 朗读）
-// 涵盖 9 大生活高频主题，共 108 个核心基础词汇，离线同样可用
+// 小学常见英语高频单词图卡库兼容出口（T2）
+// - 保持 VOCAB_CATEGORIES / ENGLISH_VOCAB_BANK 同步导出，兼容脚本与单测
+// - 新增 VOCAB_LEVELS 与 loadEnglishVocabBank() 供页面异步分包加载
 // =========================================================================
 
-export const VOCAB_CATEGORIES = [
-  { id: 'all', label: '全部', emoji: '🌟' },
-  { id: 'food', label: '水果食物', emoji: '🍎' },
-  { id: 'animals', label: '动物朋友', emoji: '🐼' },
-  { id: 'colors', label: '缤纷颜色', emoji: '🎨' },
-  { id: 'numbers', label: '趣味数字', emoji: '🔢' },
-  { id: 'body', label: '身体部位', emoji: '👀' },
-  { id: 'school', label: '文具校园', emoji: '🎒' },
-  { id: 'family', label: '温暖家庭', emoji: '👨‍👩‍👧' },
-  { id: 'transport', label: '交通工具', emoji: '🚗' },
-  { id: 'nature', label: '自然天气', emoji: '☀️' },
-]
+export { VOCAB_CATEGORIES, VOCAB_LEVELS, TEXTBOOK_CATEGORY, LEGACY_CATEGORY_IDS } from './englishBank/categories.js'
+export { ENGLISH_VOCAB_BANK } from './englishBank/index.js'
 
-export const ENGLISH_VOCAB_BANK = [
-  // ---- 水果食物 (12) ----
-  { cat: 'food', word: 'apple', ipa: '/ˈæp.əl/', cn: '苹果', emoji: '🍎', ex: 'I like red apples.', exCn: '我喜欢红苹果。' },
-  { cat: 'food', word: 'banana', ipa: '/bəˈnɑː.nə/', cn: '香蕉', emoji: '🍌', ex: 'The banana is yellow.', exCn: '香蕉是黄色的。' },
-  { cat: 'food', word: 'orange', ipa: '/ˈɒr.ɪndʒ/', cn: '橙子', emoji: '🍊', ex: 'I eat an orange.', exCn: '我吃一个橙子。' },
-  { cat: 'food', word: 'grape', ipa: '/ɡreɪp/', cn: '葡萄', emoji: '🍇', ex: 'Sweet purple grapes.', exCn: '甜甜的紫葡萄。' },
-  { cat: 'food', word: 'pear', ipa: '/peər/', cn: '梨', emoji: '🍐', ex: 'This pear is juicy.', exCn: '这个梨很多汁。' },
-  { cat: 'food', word: 'watermelon', ipa: '/ˈwɔː.tə.mel.ən/', cn: '西瓜', emoji: '🍉', ex: 'We love watermelon.', exCn: '我们喜欢西瓜。' },
-  { cat: 'food', word: 'strawberry', ipa: '/ˈstrɔː.bər.i/', cn: '草莓', emoji: '🍓', ex: 'A red strawberry.', exCn: '一颗红草莓。' },
-  { cat: 'food', word: 'milk', ipa: '/mɪlk/', cn: '牛奶', emoji: '🥛', ex: 'Drink some milk.', exCn: '喝点牛奶吧。' },
-  { cat: 'food', word: 'egg', ipa: '/eɡ/', cn: '鸡蛋', emoji: '🥚', ex: 'I have an egg.', exCn: '我有一个鸡蛋。' },
-  { cat: 'food', word: 'bread', ipa: '/bred/', cn: '面包', emoji: '🍞', ex: 'Soft warm bread.', exCn: '松软温热的面包。' },
-  { cat: 'food', word: 'cake', ipa: '/keɪk/', cn: '蛋糕', emoji: '🎂', ex: 'Happy birthday cake!', exCn: '生日快乐蛋糕！' },
-  { cat: 'food', word: 'noodles', ipa: '/ˈnuː.dəlz/', cn: '面条', emoji: '🍜', ex: 'I like noodles.', exCn: '我喜欢吃面条。' },
-
-  // ---- 动物朋友 (12) ----
-  { cat: 'animals', word: 'cat', ipa: '/kæt/', cn: '猫', emoji: '🐱', ex: 'The cat is cute.', exCn: '小猫很可爱。' },
-  { cat: 'animals', word: 'dog', ipa: '/dɒɡ/', cn: '狗', emoji: '🐶', ex: 'My dog can run.', exCn: '我的小狗会跑。' },
-  { cat: 'animals', word: 'rabbit', ipa: '/ˈræb.ɪt/', cn: '兔子', emoji: '🐰', ex: 'A rabbit has long ears.', exCn: '兔子有长耳朵。' },
-  { cat: 'animals', word: 'bird', ipa: '/bɜːd/', cn: '小鸟', emoji: '🐦', ex: 'The bird can fly.', exCn: '小鸟会飞。' },
-  { cat: 'animals', word: 'fish', ipa: '/fɪʃ/', cn: '鱼', emoji: '🐟', ex: 'Fish swim in water.', exCn: '鱼在水里游。' },
-  { cat: 'animals', word: 'duck', ipa: '/dʌk/', cn: '鸭子', emoji: '🦆', ex: 'Quack says the duck.', exCn: '鸭子嘎嘎叫。' },
-  { cat: 'animals', word: 'panda', ipa: '/ˈpæn.də/', cn: '熊猫', emoji: '🐼', ex: 'Pandas eat bamboo.', exCn: '熊猫吃竹子。' },
-  { cat: 'animals', word: 'monkey', ipa: '/ˈmʌŋ.ki/', cn: '猴子', emoji: '🐵', ex: 'The monkey is funny.', exCn: '猴子很有趣。' },
-  { cat: 'animals', word: 'tiger', ipa: '/ˈtaɪ.ɡər/', cn: '老虎', emoji: '🐯', ex: 'A strong tiger.', exCn: '一只强壮的老虎。' },
-  { cat: 'animals', word: 'elephant', ipa: '/ˈel.ɪ.fənt/', cn: '大象', emoji: '🐘', ex: 'The elephant is big.', exCn: '大象很大。' },
-  { cat: 'animals', word: 'lion', ipa: '/ˈlaɪ.ən/', cn: '狮子', emoji: '🦁', ex: 'The lion roars loudly.', exCn: '狮子大声吼叫。' },
-  { cat: 'animals', word: 'bear', ipa: '/beər/', cn: '熊', emoji: '🐻', ex: 'A brown bear.', exCn: '一只棕熊。' },
-
-  // ---- 缤纷颜色 (12) ----
-  { cat: 'colors', word: 'red', ipa: '/red/', cn: '红色', emoji: '🔴', ex: 'Apples are red.', exCn: '苹果是红色的。' },
-  { cat: 'colors', word: 'blue', ipa: '/bluː/', cn: '蓝色', emoji: '🔵', ex: 'The sky is blue.', exCn: '天空是蓝色的。' },
-  { cat: 'colors', word: 'yellow', ipa: '/ˈjel.əʊ/', cn: '黄色', emoji: '🟡', ex: 'The sun is yellow.', exCn: '太阳是黄色的。' },
-  { cat: 'colors', word: 'green', ipa: '/ɡriːn/', cn: '绿色', emoji: '🟢', ex: 'Grass is green.', exCn: '草是绿色的。' },
-  { cat: 'colors', word: 'orange', ipa: '/ˈɒr.ɪndʒ/', cn: '橙色', emoji: '🟠', ex: 'An orange ball.', exCn: '一个橙色的球。' },
-  { cat: 'colors', word: 'purple', ipa: '/ˈpɜː.pəl/', cn: '紫色', emoji: '🟣', ex: 'Purple flowers.', exCn: '紫色的花。' },
-  { cat: 'colors', word: 'pink', ipa: '/pɪŋk/', cn: '粉色', emoji: '🩷', ex: 'A pink dress.', exCn: '一条粉色裙子。' },
-  { cat: 'colors', word: 'black', ipa: '/blæk/', cn: '黑色', emoji: '⚫', ex: 'A black hat.', exCn: '一顶黑帽子。' },
-  { cat: 'colors', word: 'white', ipa: '/waɪt/', cn: '白色', emoji: '⚪', ex: 'Snow is white.', exCn: '雪是白色的。' },
-  { cat: 'colors', word: 'brown', ipa: '/braʊn/', cn: '棕色', emoji: '🟤', ex: 'A brown desk.', exCn: '一张棕色书桌。' },
-  { cat: 'colors', word: 'gray', ipa: '/ɡreɪ/', cn: '灰色', emoji: '🩶', ex: 'A gray cloud.', exCn: '一朵灰色的云。' },
-  { cat: 'colors', word: 'gold', ipa: '/ɡəʊld/', cn: '金色', emoji: '⭐', ex: 'A gold star.', exCn: '一颗金星星。' },
-
-  // ---- 趣味数字 (12) ----
-  { cat: 'numbers', word: 'one', ipa: '/wʌn/', cn: '一', emoji: '1️⃣', ex: 'One sun in the sky.', exCn: '天上有一个太阳。' },
-  { cat: 'numbers', word: 'two', ipa: '/tuː/', cn: '二', emoji: '2️⃣', ex: 'Two hands to clap.', exCn: '两只手拍拍掌。' },
-  { cat: 'numbers', word: 'three', ipa: '/θriː/', cn: '三', emoji: '3️⃣', ex: 'Three little ducks.', exCn: '三只小鸭子。' },
-  { cat: 'numbers', word: 'four', ipa: '/fɔːr/', cn: '四', emoji: '4️⃣', ex: 'Four seasons in a year.', exCn: '一年有四个季节。' },
-  { cat: 'numbers', word: 'five', ipa: '/faɪv/', cn: '五', emoji: '5️⃣', ex: 'Give me five!', exCn: '击个掌吧！' },
-  { cat: 'numbers', word: 'six', ipa: '/sɪks/', cn: '六', emoji: '6️⃣', ex: 'Six red pens.', exCn: '六支红笔。' },
-  { cat: 'numbers', word: 'seven', ipa: '/ˈsev.ən/', cn: '七', emoji: '7️⃣', ex: 'Seven days a week.', exCn: '一周有七天。' },
-  { cat: 'numbers', word: 'eight', ipa: '/eɪt/', cn: '八', emoji: '8️⃣', ex: 'Eight yummy grapes.', exCn: '八颗美味的葡萄。' },
-  { cat: 'numbers', word: 'nine', ipa: '/naɪn/', cn: '九', emoji: '9️⃣', ex: 'I see nine stars.', exCn: '我看见九颗星星。' },
-  { cat: 'numbers', word: 'ten', ipa: '/ten/', cn: '十', emoji: '🔟', ex: 'Ten little fingers.', exCn: '十根小手指。' },
-  { cat: 'numbers', word: 'eleven', ipa: '/ɪˈlev.ən/', cn: '十一', emoji: '🔢', ex: 'Eleven books.', exCn: '十一本书。' },
-  { cat: 'numbers', word: 'twelve', ipa: '/twelv/', cn: '十二', emoji: '🕛', ex: 'Twelve months.', exCn: '十二个月。' },
-
-  // ---- 身体部位 (12) ----
-  { cat: 'body', word: 'eye', ipa: '/aɪ/', cn: '眼睛', emoji: '👀', ex: 'Open your eyes.', exCn: '睁开你的眼睛。' },
-  { cat: 'body', word: 'ear', ipa: '/ɪər/', cn: '耳朵', emoji: '👂', ex: 'Touch your ear.', exCn: '摸摸你的耳朵。' },
-  { cat: 'body', word: 'nose', ipa: '/nəʊz/', cn: '鼻子', emoji: '👃', ex: 'I smell with my nose.', exCn: '我用鼻子闻气味。' },
-  { cat: 'body', word: 'mouth', ipa: '/maʊθ/', cn: '嘴巴', emoji: '👄', ex: 'Open your mouth.', exCn: '张开你的嘴巴。' },
-  { cat: 'body', word: 'face', ipa: '/feɪs/', cn: '脸', emoji: '😊', ex: 'Wash your face.', exCn: '洗洗你的脸。' },
-  { cat: 'body', word: 'hand', ipa: '/hænd/', cn: '手', emoji: '✋', ex: 'Clap your hands.', exCn: '拍拍你的手。' },
-  { cat: 'body', word: 'foot', ipa: '/fʊt/', cn: '脚', emoji: '🦶', ex: 'Stamp your foot.', exCn: '跺跺你的脚。' },
-  { cat: 'body', word: 'leg', ipa: '/leɡ/', cn: '腿', emoji: '🦵', ex: 'Strong legs to run.', exCn: '强壮的腿跑步。' },
-  { cat: 'body', word: 'arm', ipa: '/ɑːm/', cn: '手臂', emoji: '💪', ex: 'Raise your arm.', exCn: '举起你的手臂。' },
-  { cat: 'body', word: 'tooth', ipa: '/tuːθ/', cn: '牙齿', emoji: '🦷', ex: 'Brush your teeth.', exCn: '刷刷你的牙齿。' },
-  { cat: 'body', word: 'brain', ipa: '/breɪn/', cn: '大脑', emoji: '🧠', ex: 'Use your brain.', exCn: '动动你的小脑瓜。' },
-  { cat: 'body', word: 'heart', ipa: '/hɑːt/', cn: '心脏', emoji: '❤️', ex: 'A kind heart.', exCn: '一颗善良的心。' },
-
-  // ---- 文具校园 (12) ----
-  { cat: 'school', word: 'book', ipa: '/bʊk/', cn: '书本', emoji: '📖', ex: 'Read a good book.', exCn: '读一本好书。' },
-  { cat: 'school', word: 'pencil', ipa: '/ˈpen.səl/', cn: '铅笔', emoji: '✏️', ex: 'I have a pencil.', exCn: '我有一支铅笔。' },
-  { cat: 'school', word: 'pen', ipa: '/pen/', cn: '钢笔', emoji: '🖊️', ex: 'A blue pen.', exCn: '一支蓝钢笔。' },
-  { cat: 'school', word: 'ruler', ipa: '/ˈruː.lər/', cn: '尺子', emoji: '📏', ex: 'Use a long ruler.', exCn: '用一把长尺子。' },
-  { cat: 'school', word: 'bag', ipa: '/bæɡ/', cn: '书包', emoji: '🎒', ex: 'Pack your school bag.', exCn: '收拾好书包。' },
-  { cat: 'school', word: 'eraser', ipa: '/ɪˈreɪ.zər/', cn: '橡皮', emoji: '🧽', ex: 'Borrow an eraser.', exCn: '借一块橡皮。' },
-  { cat: 'school', word: 'crayon', ipa: '/ˈkreɪ.ən/', cn: '蜡笔', emoji: '🖍️', ex: 'Draw with crayons.', exCn: '用蜡笔画画。' },
-  { cat: 'school', word: 'scissors', ipa: '/ˈsɪz.əz/', cn: '剪刀', emoji: '✂️', ex: 'Cut with scissors.', exCn: '用剪刀剪纸。' },
-  { cat: 'school', word: 'chair', ipa: '/tʃeər/', cn: '椅子', emoji: '🪑', ex: 'Sit on the chair.', exCn: '坐在椅子上。' },
-  { cat: 'school', word: 'clock', ipa: '/klɒk/', cn: '时钟', emoji: '⏰', ex: 'Look at the clock.', exCn: '看看时钟。' },
-  { cat: 'school', word: 'globe', ipa: '/ɡləʊb/', cn: '地球仪', emoji: '🌍', ex: 'Find China on the globe.', exCn: '在地球仪上找中国。' },
-  { cat: 'school', word: 'school', ipa: '/skuːl/', cn: '学校', emoji: '🏫', ex: 'I go to school.', exCn: '我去上学。' },
-
-  // ---- 温暖家庭 (12) ----
-  { cat: 'family', word: 'father', ipa: '/ˈfɑː.ðər/', cn: '爸爸', emoji: '👨', ex: 'My father is tall.', exCn: '我爸爸很高。' },
-  { cat: 'family', word: 'mother', ipa: '/ˈmʌð.ər/', cn: '妈妈', emoji: '👩', ex: 'I love my mother.', exCn: '我爱我妈妈。' },
-  { cat: 'family', word: 'baby', ipa: '/ˈbeɪ.bi/', cn: '宝宝', emoji: '👶', ex: 'The baby smiles.', exCn: '宝宝笑了。' },
-  { cat: 'family', word: 'brother', ipa: '/ˈbrʌð.ər/', cn: '哥哥/弟弟', emoji: '👦', ex: 'Play with my brother.', exCn: '和弟弟一起玩。' },
-  { cat: 'family', word: 'sister', ipa: '/ˈsɪs.tər/', cn: '姐姐/妹妹', emoji: '👧', ex: 'My sister reads books.', exCn: '姐姐在看书。' },
-  { cat: 'family', word: 'grandpa', ipa: '/ˈɡræn.pɑː/', cn: '爷爷/外公', emoji: '👴', ex: 'Grandpa tells stories.', exCn: '爷爷讲故事。' },
-  { cat: 'family', word: 'grandma', ipa: '/ˈɡræn.mɑː/', cn: '奶奶/外婆', emoji: '👵', ex: 'Grandma cooks well.', exCn: '奶奶做饭很好吃。' },
-  { cat: 'family', word: 'teacher', ipa: '/ˈtiː.tʃər/', cn: '老师', emoji: '👩‍🏫', ex: 'Hello, teacher!', exCn: '老师好！' },
-  { cat: 'family', word: 'friend', ipa: '/frend/', cn: '朋友', emoji: '🧑‍🤝‍🧑', ex: 'You are my friend.', exCn: '你是我的朋友。' },
-  { cat: 'family', word: 'family', ipa: '/ˈfæm.əl.i/', cn: '家庭', emoji: '👨‍👩‍👧‍👦', ex: 'A happy family.', exCn: '幸福的一家人。' },
-  { cat: 'family', word: 'home', ipa: '/həʊm/', cn: '家', emoji: '🏠', ex: 'Welcome home!', exCn: '欢迎回家！' },
-  { cat: 'family', word: 'smile', ipa: '/smaɪl/', cn: '微笑', emoji: '😄', ex: 'Give a big smile.', exCn: '露一个大大的微笑。' },
-
-  // ---- 交通工具 (12) ----
-  { cat: 'transport', word: 'car', ipa: '/kɑːr/', cn: '小汽车', emoji: '🚗', ex: 'A red car.', exCn: '一辆红色小汽车。' },
-  { cat: 'transport', word: 'bus', ipa: '/bʌs/', cn: '公交车', emoji: '🚌', ex: 'Take the school bus.', exCn: '坐校车去上学。' },
-  { cat: 'transport', word: 'bike', ipa: '/baɪk/', cn: '自行车', emoji: '🚲', ex: 'Ride a bike.', exCn: '骑自行车。' },
-  { cat: 'transport', word: 'train', ipa: '/treɪn/', cn: '火车', emoji: '🚄', ex: 'The train is fast.', exCn: '火车很快。' },
-  { cat: 'transport', word: 'plane', ipa: '/pleɪn/', cn: '飞机', emoji: '✈️', ex: 'The plane flies high.', exCn: '飞机飞得很高。' },
-  { cat: 'transport', word: 'ship', ipa: '/ʃɪp/', cn: '轮船', emoji: '🚢', ex: 'A big ship at sea.', exCn: '大海上的大轮船。' },
-  { cat: 'transport', word: 'boat', ipa: '/bəʊt/', cn: '小船', emoji: '⛵', ex: 'Row the little boat.', exCn: '划小船。' },
-  { cat: 'transport', word: 'taxi', ipa: '/ˈtæk.si/', cn: '出租车', emoji: '🚕', ex: 'A yellow taxi.', exCn: '一辆黄色出租车。' },
-  { cat: 'transport', word: 'truck', ipa: '/trʌk/', cn: '卡车', emoji: '🚚', ex: 'A big delivery truck.', exCn: '一辆大货车。' },
-  { cat: 'transport', word: 'rocket', ipa: '/ˈrɒk.ɪt/', cn: '火箭', emoji: '🚀', ex: 'Rocket to the moon!', exCn: '坐火箭去月球！' },
-  { cat: 'transport', word: 'metro', ipa: '/ˈmet.rəʊ/', cn: '地铁', emoji: '🚇', ex: 'Go by metro.', exCn: '坐地铁出发。' },
-  { cat: 'transport', word: 'helicopter', ipa: '/ˈhel.ɪ.kɒp.tər/', cn: '直升机', emoji: '🚁', ex: 'Look at the helicopter.', exCn: '看那架直升机。' },
-
-  // ---- 自然天气 (12) ----
-  { cat: 'nature', word: 'sun', ipa: '/sʌn/', cn: '太阳', emoji: '☀️', ex: 'The sun is warm.', exCn: '太阳暖暖的。' },
-  { cat: 'nature', word: 'moon', ipa: '/muːn/', cn: '月亮', emoji: '🌙', ex: 'The moon shines bright.', exCn: '月亮亮晶晶。' },
-  { cat: 'nature', word: 'star', ipa: '/stɑːr/', cn: '星星', emoji: '🌟', ex: 'Twinkle little star.', exCn: '一闪一闪亮晶晶。' },
-  { cat: 'nature', word: 'cloud', ipa: '/klaʊd/', cn: '云朵', emoji: '☁️', ex: 'Soft white clouds.', exCn: '软软的白云。' },
-  { cat: 'nature', word: 'rain', ipa: '/reɪn/', cn: '雨', emoji: '🌧️', ex: 'Bring an umbrella in rain.', exCn: '下雨要带伞。' },
-  { cat: 'nature', word: 'snow', ipa: '/snəʊ/', cn: '雪', emoji: '❄️', ex: 'Make a snowman in snow.', exCn: '下雪堆雪人。' },
-  { cat: 'nature', word: 'rainbow', ipa: '/ˈreɪn.bəʊ/', cn: '彩虹', emoji: '🌈', ex: 'A colorful rainbow.', exCn: '一道七色彩虹。' },
-  { cat: 'nature', word: 'tree', ipa: '/triː/', cn: '大树', emoji: '🌳', ex: 'A tall green tree.', exCn: '一棵高大的绿树。' },
-  { cat: 'nature', word: 'flower', ipa: '/ˈflaʊ.ər/', cn: '花朵', emoji: '🌸', ex: 'Pretty spring flowers.', exCn: '美丽的春花。' },
-  { cat: 'nature', word: 'wind', ipa: '/wɪnd/', cn: '风', emoji: '💨', ex: 'The wind blows gently.', exCn: '微风轻轻吹。' },
-  { cat: 'nature', word: 'mountain', ipa: '/ˈmaʊn.tɪn/', cn: '大山', emoji: '⛰️', ex: 'Climb the mountain.', exCn: '爬上大山。' },
-  { cat: 'nature', word: 'water', ipa: '/ˈwɔː.tər/', cn: '水', emoji: '💧', ex: 'Save clean water.', exCn: '节约干净的水。' },
-]
+let cachedBankPromise = null
+export function loadEnglishVocabBank() {
+  if (!cachedBankPromise) {
+    cachedBankPromise = import('./englishBank/index.js').then((m) => m.ENGLISH_VOCAB_BANK)
+  }
+  return cachedBankPromise
+}

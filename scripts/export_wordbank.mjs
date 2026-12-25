@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { DEFAULT_CURRICULUM, buildChineseUnits, buildEnglishUnits } from '../frontend/src/data/curriculum.js'
 import { ENGLISH_VOCAB_BANK } from '../frontend/src/data/englishBank.js'
-import { expectedAudioEntries, TERM_ORDER } from '../backend/server/lib/term-format.mjs'
+import { expectedAudioEntries, TERM_ORDER, EN_VOICE } from '../backend/server/lib/term-format.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
@@ -49,10 +49,12 @@ const baseEntries = expectedAudioEntries(terms).map(({ key, text, voice }) => ({
 const seenKeys = new Set(baseEntries.map((e) => e.key))
 const extraEngEntries = []
 for (const w of ENGLISH_VOCAB_BANK) {
-  const key = `en_${w.word.toLowerCase()}`
+  const word = String(w.word || '').trim()
+  if (!word) continue
+  const key = `en_${word.toLowerCase()}`
   if (seenKeys.has(key)) continue
   seenKeys.add(key)
-  extraEngEntries.push({ key, text: w.word, voice: 'en-US-AriaNeural' })
+  extraEngEntries.push({ key, text: word, voice: EN_VOICE })
 }
 const entries = [...baseEntries, ...extraEngEntries]
 

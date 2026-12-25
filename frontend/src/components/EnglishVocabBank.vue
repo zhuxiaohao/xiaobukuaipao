@@ -1,27 +1,97 @@
 <template>
   <section class="space-y-4">
-    <!-- 顶部说明 + 搜索 + 小测入口 -->
+    <!-- 顶部说明 + 三层筛选 + 搜索 + 小测入口 -->
     <div class="bg-gradient-to-r from-violet-50 via-purple-50 to-pink-50 border-3 border-violet-200 rounded-3xl p-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div>
-          <h3 class="text-lg font-extrabold text-violet-950">📚 常见英语单词图卡（108 词）</h3>
+        <div class="min-w-0">
+          <h3 class="text-lg font-extrabold text-violet-950">📚 常见英语单词图卡（{{ loading ? '加载中…' : `${mergedStats.total} 词` }}）</h3>
           <p class="text-xs font-bold text-stone-500 mt-0.5">
-            9 大生活高频主题 · 大图标 · 音标 · 双语例句 · 点击卡片即可听发音
+            {{ categoryCount }} 大新课标核心主题 · 教材同步 · 难度分级 · 点击卡片听发音
           </p>
         </div>
+        <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+          <div
+            v-if="filteredWords.length >= 20"
+            class="inline-flex bg-white border-2 border-violet-200 rounded-xl p-0.5 text-[11px] font-extrabold"
+          >
+            <button
+              type="button"
+              class="px-2 py-1 rounded-lg transition"
+              :class="quizLength === 5 ? 'bg-violet-600 text-white' : 'text-violet-700'"
+              @click="quizLength = 5"
+            >
+              5题快测
+            </button>
+            <button
+              type="button"
+              class="px-2 py-1 rounded-lg transition"
+              :class="quizLength === 10 ? 'bg-violet-600 text-white' : 'text-violet-700'"
+              @click="quizLength = 10"
+            >
+              10题挑战
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn-bounce shrink-0 px-4 py-2.5 rounded-2xl bg-violet-600 text-white text-xs sm:text-sm font-extrabold shadow-xs disabled:opacity-50"
+            :disabled="loading || !allMergedWords.length"
+            @click="startQuiz"
+          >
+            🎧 本主题小测 (掉英语糖果)
+          </button>
+        </div>
+      </div>
+
+      <!-- 第一层：来源切换（全部 / 当前学期教材 / 全部教材） -->
+      <div class="flex items-center gap-1.5 flex-wrap">
         <button
           type="button"
-          class="btn-bounce shrink-0 px-4 py-2.5 rounded-2xl bg-violet-600 text-white text-xs sm:text-sm font-extrabold shadow-xs"
-          @click="startQuiz"
+          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+          :class="activeSource === 'all' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
+          @click="activeSource = 'all'"
         >
-          🎧 本主题小测 (掉英语糖果)
+          全部词库
+        </button>
+        <button
+          v-if="mergedStats.currentTermCount > 0"
+          type="button"
+          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+          :class="activeSource === 'current_term' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'"
+          @click="activeSource = 'current_term'"
+        >
+          当前学期教材
+          <span class="ml-1 opacity-85">{{ mergedStats.currentTermCount }}</span>
+        </button>
+        <button
+          v-if="mergedStats.textbookTotal > 0"
+          type="button"
+          class="btn-bounce px-3 py-1 rounded-full text-xs font-extrabold border-2 transition"
+          :class="activeSource === 'textbook' ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-sky-700 border-sky-200'"
+          @click="activeSource = 'textbook'"
+        >
+          全部教材词
+          <span class="ml-1 opacity-85">{{ mergedStats.textbookTotal }}</span>
         </button>
       </div>
 
-      <!-- 分类筛选胶囊 -->
+      <!-- 第二层：难度分级胶囊 -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <button
+          v-for="lv in VOCAB_LEVELS"
+          :key="lv.id"
+          type="button"
+          class="btn-bounce shrink-0 px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
+          :class="activeLevel === lv.id ? levelActiveClass(lv.id) : 'bg-white text-stone-600 border-stone-200'"
+          @click="activeLevel = lv.id"
+        >
+          {{ lv.short }}
+        </button>
+      </div>
+
+      <!-- 第三层：20 大主题横向滚动胶囊（带动态词数） -->
       <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
         <button
-          v-for="c in VOCAB_CATEGORIES"
+          v-for="c in displayCategories"
           :key="c.id"
           type="button"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
@@ -29,6 +99,7 @@
           @click="activeCat = c.id"
         >
           {{ c.emoji }} {{ c.label }}
+          <span class="ml-0.5 text-[10px] opacity-75">{{ categoryCounts[c.id] || 0 }}</span>
         </button>
       </div>
 
@@ -37,70 +108,131 @@
         <input
           v-model="keyword"
           type="search"
-          placeholder="搜索英文或中文，如 apple / 苹果..."
-          class="flex-1 bg-white border-2 border-violet-200 rounded-2xl px-3.5 py-2 text-sm font-bold outline-none focus:border-violet-400"
+          placeholder="搜索英文、中文、例句或词性，如 apple / 苹果 / n. ..."
+          class="flex-1 min-w-0 bg-white border-2 border-violet-200 rounded-2xl px-3.5 py-2 text-sm font-bold outline-none focus:border-violet-400"
         />
         <span class="text-xs font-extrabold text-violet-600 shrink-0">{{ filteredWords.length }} 个</span>
       </div>
     </div>
 
-    <!-- 单词图卡网格 -->
-    <div v-if="filteredWords.length" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+    <!-- 异步加载骨架态 -->
+    <div v-if="loading" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
       <div
-        v-for="w in filteredWords"
-        :key="`${w.cat}-${w.word}`"
-        class="bg-white border-2 rounded-3xl p-3.5 shadow-2xs transition flex flex-col justify-between gap-2 select-none"
-        :class="playingKey === `${w.cat}-${w.word}` ? 'border-violet-500 ring-2 ring-violet-300/60 scale-[1.02]' : 'border-violet-100 hover:border-violet-300'"
+        v-for="n in 8"
+        :key="n"
+        class="bg-white border-2 border-violet-100 rounded-3xl p-3.5 h-52 animate-pulse flex flex-col items-center justify-between"
       >
-        <!-- 正面：点击读单词 -->
-        <button
-          type="button"
-          class="btn-bounce w-full text-center space-y-1 focus:outline-none"
-          @click="speakWord(w)"
-        >
-          <div class="text-5xl leading-none py-1">{{ w.emoji }}</div>
-          <div class="text-lg font-extrabold text-violet-950 tracking-wide">{{ w.word }}</div>
-          <div class="text-[11px] font-bold text-stone-400 font-mono">{{ w.ipa }}</div>
-          <div class="text-sm font-extrabold text-violet-700">{{ w.cn }}</div>
-        </button>
-
-        <!-- 例句折叠展开 -->
-        <div v-if="expandedKey === `${w.cat}-${w.word}`" class="bg-violet-50/80 border border-violet-100 rounded-2xl p-2 text-left space-y-1">
-          <div class="text-[11px] font-extrabold text-violet-900 leading-snug">{{ w.ex }}</div>
-          <div class="text-[10px] font-bold text-stone-500">{{ w.exCn }}</div>
-          <button
-            type="button"
-            class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700"
-            @click="speakSentence(w)"
-          >
-            🔊 读例句
-          </button>
-        </div>
-
-        <!-- 底部操作 -->
-        <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-stone-100">
-          <button
-            type="button"
-            class="btn-bounce py-1.5 rounded-xl bg-violet-100 text-violet-800 text-[11px] font-extrabold"
-            @click="speakWord(w)"
-          >
-            🔊 发音
-          </button>
-          <button
-            type="button"
-            class="btn-bounce py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-extrabold"
-            @click="toggleExpand(`${w.cat}-${w.word}`)"
-          >
-            {{ expandedKey === `${w.cat}-${w.word}` ? '收起' : '例句' }}
-          </button>
-        </div>
+        <div class="w-14 h-14 rounded-2xl bg-violet-100/80"></div>
+        <div class="w-24 h-4 rounded-full bg-violet-100/80"></div>
+        <div class="w-16 h-3 rounded-full bg-stone-100"></div>
+        <div class="w-20 h-3.5 rounded-full bg-violet-50"></div>
+        <div class="w-full h-7 rounded-xl bg-stone-100"></div>
       </div>
     </div>
+
+    <!-- 单词图卡网格（每页 24 张渐进渲染） -->
+    <template v-else-if="filteredWords.length">
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+        <div
+          v-for="w in displayedWords"
+          :key="cardKey(w)"
+          class="relative bg-white border-2 rounded-3xl p-3.5 shadow-2xs transition flex flex-col justify-between gap-2 select-none"
+          :class="playingKey === cardKey(w) ? 'border-violet-500 ring-2 ring-violet-300/60 scale-[1.02]' : 'border-violet-100 hover:border-violet-300'"
+        >
+          <!-- 右上角等级与教材小徽标 -->
+          <div class="flex items-center justify-end gap-1 -mt-1 -mr-0.5 min-h-[18px]">
+            <span
+              v-if="w.inCurrentTerm"
+              class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
+            >
+              教材
+            </span>
+            <span
+              v-if="w.level"
+              class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none"
+              :class="levelBadgeClass(w.level)"
+            >
+              L{{ w.level }}
+            </span>
+          </div>
+
+          <!-- 正面：点击读单词 -->
+          <button
+            type="button"
+            class="btn-bounce w-full text-center space-y-1 focus:outline-none"
+            @click="speakWord(w)"
+          >
+            <div class="text-5xl leading-none py-1">{{ w.emoji || '📘' }}</div>
+            <div class="text-lg font-extrabold text-violet-950 tracking-wide break-words">{{ w.word }}</div>
+            <div class="text-[11px] font-bold text-stone-400 font-mono min-h-[16px]">
+              <template v-if="w.ipa">{{ w.ipa }}</template>
+            </div>
+            <div class="text-sm font-extrabold text-violet-700">{{ w.cn }}</div>
+          </button>
+
+          <!-- 例句折叠展开 -->
+          <div v-if="w.ex && expandedKey === cardKey(w)" class="bg-violet-50/80 border border-violet-100 rounded-2xl p-2 text-left space-y-1">
+            <div class="text-[11px] font-extrabold text-violet-900 leading-snug">{{ w.ex }}</div>
+            <div class="text-[10px] font-bold text-stone-500">{{ w.exCn }}</div>
+            <button
+              type="button"
+              class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700"
+              @click="speakSentence(w)"
+            >
+              🔊 读例句
+            </button>
+          </div>
+
+          <!-- 底部操作：无例句时发音按钮占满整行 -->
+          <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-stone-100">
+            <button
+              type="button"
+              class="btn-bounce py-1.5 rounded-xl bg-violet-100 text-violet-800 text-[11px] font-extrabold"
+              :class="w.ex ? '' : 'col-span-2'"
+              @click="speakWord(w)"
+            >
+              🔊 发音
+            </button>
+            <button
+              v-if="w.ex"
+              type="button"
+              class="btn-bounce py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-extrabold"
+              @click="toggleExpand(cardKey(w))"
+            >
+              {{ expandedKey === cardKey(w) ? '收起' : '例句' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 渐进加载更多 -->
+      <div
+        v-if="displayedWords.length < filteredWords.length"
+        class="flex flex-wrap items-center justify-center gap-2 pt-1"
+      >
+        <button
+          type="button"
+          class="btn-bounce px-5 py-3 rounded-2xl bg-violet-600 text-white text-xs sm:text-sm font-extrabold shadow-xs"
+          @click="loadMore"
+        >
+          展开更多单词（已显示 {{ displayedWords.length }} / {{ filteredWords.length }}，再加载 {{ PAGE_SIZE }} 个）
+        </button>
+        <button
+          v-if="remainingCount <= 120"
+          type="button"
+          class="btn-bounce px-4 py-3 rounded-2xl bg-white border-2 border-violet-200 text-violet-700 text-xs sm:text-sm font-extrabold"
+          @click="visibleCount = filteredWords.length"
+        >
+          查看全部
+        </button>
+      </div>
+    </template>
+
     <div v-else class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
-      没有找到匹配的单词，换个关键词试试吧～
+      没有找到匹配的单词，换个筛选条件或关键词试试吧～
     </div>
 
-    <!-- 本主题 5 题听音小测弹窗 -->
+    <!-- 本主题听音小测弹窗 -->
     <div
       v-if="quiz"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
@@ -121,18 +253,18 @@
               🔊
             </button>
             <div class="text-xl font-extrabold text-violet-950">{{ quiz.items[quiz.idx].target.word }}</div>
-            <div class="text-xs font-bold text-stone-400">{{ quiz.items[quiz.idx].target.ipa }}</div>
+            <div v-if="quiz.items[quiz.idx].target.ipa" class="text-xs font-bold text-stone-400">{{ quiz.items[quiz.idx].target.ipa }}</div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <button
               v-for="opt in quiz.items[quiz.idx].options"
-              :key="`${opt.cat}-${opt.word}`"
+              :key="cardKey(opt)"
               type="button"
               class="btn-bounce rounded-2xl border-3 py-4 px-2 flex flex-col items-center gap-1 transition"
               :class="quizOptClass(opt)"
               @click="answerQuiz(opt)"
             >
-              <span class="text-4xl">{{ opt.emoji }}</span>
+              <span class="text-4xl">{{ opt.emoji || '📘' }}</span>
               <span class="text-xs font-extrabold text-stone-700">{{ opt.cn }}</span>
             </button>
           </div>
@@ -140,7 +272,7 @@
 
         <template v-else>
           <div class="text-center space-y-3">
-            <div class="text-5xl">{{ quiz.correct >= 4 ? '🏆' : '🎉' }}</div>
+            <div class="text-5xl">{{ quiz.correct >= Math.ceil(quiz.items.length * 0.8) ? '🏆' : '🎉' }}</div>
             <h4 class="text-2xl font-extrabold text-stone-800">答对 {{ quiz.correct }} / {{ quiz.items.length }} 题！</h4>
             <div class="text-sm font-extrabold text-violet-700">
               {{ quiz.reward > 0 ? `奖励 +${quiz.reward}⭐` : quiz.limitReached ? '今日该主题奖励已领满，练习真认真！' : '再多练练就能拿星星哦！' }}
@@ -161,35 +293,140 @@
 </template>
 
 <script setup>
-import { ref, computed, onDeactivated, onBeforeUnmount } from 'vue'
-import { VOCAB_CATEGORIES, ENGLISH_VOCAB_BANK } from '../data/englishBank.js'
-import { store, recordStat, rewardStars, rewardPetFromActivity, todayStr, ensureDailyExtra, addWrongQuestion, saveProfile } from '../store/app.js'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { VOCAB_CATEGORIES, VOCAB_LEVELS, TEXTBOOK_CATEGORY } from '../data/englishBank/categories.js'
+import { DEFAULT_CURRICULUM } from '../data/curriculum.js'
+import { mergeVocabWithCurriculum, normalizeEnglishAudioKey } from '../utils/englishVocabMerger.js'
+import { store, activeTerm, recordStat, rewardStars, rewardPetFromActivity, todayStr, ensureDailyExtra, addWrongQuestion, saveProfile } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 
+const PAGE_SIZE = 24
+let cachedBankPromise = null
+function loadBankChunk() {
+  if (!cachedBankPromise) {
+    cachedBankPromise = import('../data/englishBank/index.js').then((m) => m.ENGLISH_VOCAB_BANK)
+  }
+  return cachedBankPromise
+}
+
+const staticBank = ref([])
+const loading = ref(true)
+const activeSource = ref('all')
+const activeLevel = ref(0)
 const activeCat = ref('all')
 const keyword = ref('')
 const expandedKey = ref('')
 const playingKey = ref('')
+const visibleCount = ref(PAGE_SIZE)
+const quizLength = ref(5)
 let playTimer = null
 
-const filteredWords = computed(() => {
+const categoryCount = computed(() => VOCAB_CATEGORIES.filter((c) => c.id !== 'all').length)
+
+const mergedResult = computed(() =>
+  mergeVocabWithCurriculum(staticBank.value, {
+    remoteTerms: store.remoteTerms,
+    defaultCurriculum: DEFAULT_CURRICULUM,
+    customCurriculum: store.profile?.customCurriculum,
+    currentTermId: activeTerm.value,
+  }),
+)
+
+const allMergedWords = computed(() => mergedResult.value.words)
+const mergedStats = computed(() => mergedResult.value.stats)
+
+function matchSource(w) {
+  if (activeSource.value === 'current_term') return w.inCurrentTerm
+  if (activeSource.value === 'textbook') return w.inTextbook
+  return true
+}
+
+function matchKeyword(w, kw) {
+  if (!kw) return true
+  return (
+    String(w.word || '').toLowerCase().includes(kw)
+    || String(w.cn || '').includes(kw)
+    || String(w.ex || '').toLowerCase().includes(kw)
+    || String(w.pos || '').toLowerCase().includes(kw)
+  )
+}
+
+const baseFilteredWords = computed(() => {
   const kw = keyword.value.trim().toLowerCase()
-  return ENGLISH_VOCAB_BANK.filter((w) => {
-    if (activeCat.value !== 'all' && w.cat !== activeCat.value) return false
-    if (!kw) return true
-    return w.word.toLowerCase().includes(kw) || w.cn.includes(kw)
+  return allMergedWords.value.filter((w) => {
+    if (!matchSource(w)) return false
+    if (activeLevel.value && w.level !== activeLevel.value) return false
+    return matchKeyword(w, kw)
   })
 })
 
+const categoryCounts = computed(() => {
+  const counts = { all: baseFilteredWords.value.length }
+  for (const w of baseFilteredWords.value) {
+    counts[w.cat] = (counts[w.cat] || 0) + 1
+  }
+  return counts
+})
+
+const showTextbookCatPill = computed(
+  () => (activeSource.value === 'all' || activeSource.value === 'textbook') && mergedStats.value.textbookExtraCount > 0,
+)
+
+const displayCategories = computed(() =>
+  showTextbookCatPill.value ? [...VOCAB_CATEGORIES, TEXTBOOK_CATEGORY] : VOCAB_CATEGORIES,
+)
+
+const filteredWords = computed(() => {
+  if (activeCat.value === 'all') return baseFilteredWords.value
+  return baseFilteredWords.value.filter((w) => w.cat === activeCat.value)
+})
+
+const displayedWords = computed(() => filteredWords.value.slice(0, visibleCount.value))
+const remainingCount = computed(() => Math.max(0, filteredWords.value.length - displayedWords.value.length))
+
+watch([activeSource, activeLevel, activeCat, keyword], () => {
+  visibleCount.value = PAGE_SIZE
+  expandedKey.value = ''
+})
+
+watch(() => mergedStats.value.currentTermCount, (cnt) => {
+  if (cnt === 0 && activeSource.value === 'current_term') activeSource.value = 'all'
+})
+
+watch(showTextbookCatPill, (show) => {
+  if (!show && activeCat.value === 'textbook') activeCat.value = 'all'
+})
+
+function cardKey(w) {
+  return `${w.source || 'bank'}-${w.cat}-${w.word}`
+}
+
+function levelBadgeClass(level) {
+  if (level === 1) return 'bg-emerald-100 text-emerald-700'
+  if (level === 2) return 'bg-sky-100 text-sky-700'
+  return 'bg-violet-100 text-violet-700'
+}
+
+function levelActiveClass(level) {
+  if (level === 1) return 'bg-emerald-600 text-white border-emerald-600'
+  if (level === 2) return 'bg-sky-600 text-white border-sky-600'
+  if (level === 3) return 'bg-violet-600 text-white border-violet-600'
+  return 'bg-stone-700 text-white border-stone-700'
+}
+
+function loadMore() {
+  visibleCount.value = Math.min(filteredWords.value.length, visibleCount.value + PAGE_SIZE)
+}
+
 function speakWord(w) {
   if (!w) return
-  playingKey.value = `${w.cat}-${w.word}`
+  playingKey.value = cardKey(w)
   clearTimeout(playTimer)
   playTimer = setTimeout(() => {
     playingKey.value = ''
   }, 900)
-  speak(w.word, 'en-US', 0.85, `en_${w.word.toLowerCase()}`)
+  speak(w.word, 'en-US', 0.85, w.audioKey || normalizeEnglishAudioKey(w.word))
 }
 
 function speakSentence(w) {
@@ -203,6 +440,7 @@ function toggleExpand(key) {
 
 // ---- 本主题听音小测 ----
 const quiz = ref(null)
+const quizScopeKey = computed(() => (activeSource.value === 'current_term' ? 'current_term' : activeCat.value))
 let quizTimer = null
 
 function closeQuiz() {
@@ -226,16 +464,51 @@ function dedupeByWord(list) {
   return out
 }
 
+function pickDistractors(target, preferredPool, globalPool) {
+  const picked = []
+  const usedWords = new Set([String(target.word || '').toLowerCase()])
+  const usedCns = new Set([String(target.cn || '').trim()])
+  const tryAddFrom = (candidates) => {
+    for (const cand of shuffle(candidates)) {
+      if (picked.length >= 3) break
+      const wKey = String(cand.word || '').toLowerCase()
+      const cnKey = String(cand.cn || '').trim()
+      if (!wKey || usedWords.has(wKey)) continue
+      if (cnKey && usedCns.has(cnKey)) continue
+      usedWords.add(wKey)
+      if (cnKey) usedCns.add(cnKey)
+      picked.push(cand)
+    }
+  }
+  tryAddFrom(preferredPool.filter((x) => x.cat === target.cat && x.level === target.level))
+  if (picked.length < 3) tryAddFrom(preferredPool.filter((x) => x.cat === target.cat || x.level === target.level))
+  if (picked.length < 3) tryAddFrom(preferredPool)
+  if (picked.length < 3) tryAddFrom(globalPool)
+  return picked
+}
+
 function startQuiz() {
   clearTimeout(quizTimer)
-  const rawPool = filteredWords.value.length >= 4 ? filteredWords.value : ENGLISH_VOCAB_BANK
+  const globalPool = dedupeByWord(allMergedWords.value)
+  if (globalPool.length < 2) return
+  const rawPool = filteredWords.value.length >= 4 ? filteredWords.value : globalPool
   const pool = dedupeByWord(rawPool)
-  const targets = shuffle(pool).slice(0, Math.min(5, pool.length))
+  const count = Math.min(pool.length >= 20 ? quizLength.value : 5, pool.length)
+  const targets = shuffle(pool).slice(0, count)
   const items = targets.map((t) => {
-    const distractors = shuffle(pool.filter((x) => x.word.toLowerCase() !== t.word.toLowerCase())).slice(0, 3)
+    const distractors = pickDistractors(t, pool, globalPool)
     return { target: t, options: shuffle([t, ...distractors]) }
   })
-  quiz.value = { idx: 0, items, correct: 0, locked: false, selected: null, done: false, reward: 0 }
+  quiz.value = {
+    idx: 0,
+    scopeKey: quizScopeKey.value,
+    items,
+    correct: 0,
+    locked: false,
+    selected: null,
+    done: false,
+    reward: 0,
+  }
   speakWord(items[0].target)
 }
 
@@ -266,8 +539,8 @@ function answerQuiz(opt) {
       type: '英语单词',
       subject: 'english',
       prompt: `"${target.word}" 的意思是？`,
-      answer: `${target.emoji} ${target.cn}`,
-      options: item.options.map((o) => `${o.emoji} ${o.cn}`),
+      answer: `${target.emoji || '📘'} ${target.cn}`,
+      options: item.options.map((o) => `${o.emoji || '📘'} ${o.cn}`),
     })
   }
   clearTimeout(quizTimer)
@@ -276,19 +549,20 @@ function answerQuiz(opt) {
     if (qz.idx + 1 >= qz.items.length) {
       qz.done = true
       // 防刷：0 分不给星星与糖果；每个主题每日最多领 2 次奖励
+      const scope = qz.scopeKey || 'all'
       const today = todayStr()
       const extra = ensureDailyExtra(store.profile)
-      const used = Number(extra?.engVocabCounts?.[activeCat.value]) || 0
+      const used = Number(extra?.engVocabCounts?.[scope]) || 0
       const stars = qz.correct > 0 && used < 2 ? qz.correct : 0
       qz.reward = stars
       qz.limitReached = qz.correct > 0 && used >= 2
       qz.droppedCandy = false
       if (stars > 0) {
         const attemptNo = used + 1
-        if (extra?.engVocabCounts) extra.engVocabCounts[activeCat.value] = attemptNo
+        if (extra?.engVocabCounts) extra.engVocabCounts[scope] = attemptNo
         saveProfile()
         rewardStars(stars, 'english', {
-          refKey: `eng_vocab_quiz:${activeCat.value}:${today}:${attemptNo}`,
+          refKey: `eng_vocab_quiz:${scope}:${today}:${attemptNo}`,
           reason: `英语单词图卡小测（${qz.correct}/${qz.items.length}）`,
           skillTrack: 'english',
           skipPetExp: true,
@@ -319,6 +593,14 @@ function answerQuiz(opt) {
     }
   }, 700)
 }
+
+onMounted(async () => {
+  try {
+    staticBank.value = await loadBankChunk()
+  } finally {
+    loading.value = false
+  }
+})
 
 onDeactivated(() => {
   clearTimeout(playTimer)

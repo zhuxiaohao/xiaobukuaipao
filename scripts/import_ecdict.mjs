@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // =========================================================================
 // T1-03｜英语开源词典（skywind3000/ECDICT）清洗与转换脚本
+// 注意：仅用于离线词表扩充参考，学生端默认词库以 frontend/src/data/englishBank/ 精编数据为准。
 // 用法：
 //   node scripts/import_ecdict.mjs           # 读取 scripts/.cache/ecdict.csv
 //   node scripts/import_ecdict.mjs --fetch   # 尝试从 GitHub 拉取精简版并转换
@@ -25,16 +26,17 @@ const CAT_KEYWORDS = [
   ['body', /头|眼|耳|鼻|嘴|口|手|脚|腿|臂|身|心|发|牙|脸|背|指|颈/],
   ['clothes', /衣|裤|裙|帽|鞋|袜|衫|外套|围巾|手套|戴|穿/],
   ['nature', /天|地|山|水|河|海|湖|树|花|草|叶|林|石|风|云|雨|雪|日|月|星|土|沙/],
-  ['color_num', /红|黄|蓝|绿|白|黑|紫|橙|粉|棕|灰|色|一|二|三|四|五|六|七|八|九|十|百|千/],
+  ['colors', /红|黄|蓝|绿|白|黑|紫|橙|粉|棕|灰|色/],
+  ['numbers', /一|二|三|四|五|六|七|八|九|十|百|千/],
   ['transport', /车|船|机|飞|骑|开|路|桥|站|票/],
-  ['weather', /晴|阴|冷|热|暖|凉|温|湿|干|雾|雷|电/],
+  ['nature', /晴|阴|冷|热|暖|凉|温|湿|干|雾|雷|电/],
   ['home', /房|门|窗|床|灯|锅|碗|杯|勺|电视|电话|沙发|厨房|客厅|屋|家/],
 ]
 
 const CAT_EMOJI = {
   animals: '🐾', food: '🍽️', family: '👨‍👩‍👧', school: '🎒', body: '🧍',
-  clothes: '👕', nature: '🌿', color_num: '🎨', transport: '🚗', weather: '🌤️',
-  home: '🏠', action: '⚡',
+  clothes: '👕', nature: '🌿', colors: '🎨', numbers: '🔢', transport: '🚗',
+  home: '🏠', verbs: '⚡',
 }
 
 function parseCsvLine(line) {
@@ -60,7 +62,7 @@ function inferCat(cn) {
   for (const [cat, re] of CAT_KEYWORDS) {
     if (re.test(cn)) return cat
   }
-  return 'action'
+  return 'verbs'
 }
 
 function cleanCn(trans) {
@@ -74,7 +76,8 @@ function buildExample(word, cat) {
     food: [`I like ${word}.`, `我喜欢 ${word}。`],
     school: [`This is my ${word}.`, `这是我的 ${word}。`],
     nature: [`Look at the ${word}!`, `快看这个 ${word}！`],
-    color_num: [`It is ${word}.`, `它是 ${word}。`],
+    colors: [`It is ${word}.`, `它是 ${word}。`],
+    numbers: [`I count ${word}.`, `我数到了 ${word}。`],
   }
   return templates[cat] || [`Let's learn the word ${word}.`, `我们一起来学 ${word}。`]
 }

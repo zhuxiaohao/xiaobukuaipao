@@ -94,7 +94,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'xiaobu-audio-v1',
-              expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 60 },
               cacheableResponse: { statuses: [0, 200] }
             }
           },
@@ -124,6 +124,9 @@ export default defineConfig({
             return
           }
           if (id.includes('utils/math-engine/terms/')) return 'math-engine-terms'
+          if (id.includes('data/englishBank/') && !id.includes('categories.js')) {
+            return 'english-vocab-bank'
+          }
         },
       },
     },

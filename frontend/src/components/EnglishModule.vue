@@ -48,7 +48,7 @@
       <div class="pointer-events-none sm:hidden absolute right-0 top-0 bottom-0 w-8 rounded-r-2xl bg-gradient-to-l from-violet-100 via-violet-100/80 to-transparent"></div>
     </div>
 
-    <!-- ==================== 0. 常见英语单词图卡库（108 词） ==================== -->
+    <!-- ==================== 0. 常见英语单词图卡库 ==================== -->
     <EnglishVocabBank v-if="ui.sub.english === 'vocab'" />
 
     <!-- ==================== 1. 听音选图（防瞎蒙锁） ==================== -->

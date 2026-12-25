@@ -6485,6 +6485,11 @@
     "voice": "en-US-AnaNeural"
   },
   {
+    "key": "en_new year",
+    "text": "New Year",
+    "voice": "en-US-AnaNeural"
+  },
+  {
     "key": "en_merry",
     "text": "merry",
     "voice": "en-US-AnaNeural"
@@ -6548,5 +6553,2575 @@
     "key": "poem_夜宿山寺",
     "text": "《夜宿山寺》，李白。危楼高百尺，手可摘星辰。不敢高声语，恐惊天上人。",
     "voice": "zh-CN-XiaoxiaoNeural"
+  },
+  {
+    "key": "en_grape",
+    "text": "grape",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_watermelon",
+    "text": "watermelon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_strawberry",
+    "text": "strawberry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bread",
+    "text": "bread",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_soup",
+    "text": "soup",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_meat",
+    "text": "meat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_beef",
+    "text": "beef",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pork",
+    "text": "pork",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_coffee",
+    "text": "coffee",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pizza",
+    "text": "pizza",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hamburger",
+    "text": "hamburger",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sandwich",
+    "text": "sandwich",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_salad",
+    "text": "salad",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cheese",
+    "text": "cheese",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_butter",
+    "text": "butter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cookie",
+    "text": "cookie",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_candy",
+    "text": "candy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ice cream",
+    "text": "ice cream",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_peach",
+    "text": "peach",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mango",
+    "text": "mango",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lemon",
+    "text": "lemon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cherry",
+    "text": "cherry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tomato",
+    "text": "tomato",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_potato",
+    "text": "potato",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_carrot",
+    "text": "carrot",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_onion",
+    "text": "onion",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bean",
+    "text": "bean",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chocolate",
+    "text": "chocolate",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_honey",
+    "text": "honey",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_corn",
+    "text": "corn",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cabbage",
+    "text": "cabbage",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rabbit",
+    "text": "rabbit",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_duck",
+    "text": "duck",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_panda",
+    "text": "panda",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_elephant",
+    "text": "elephant",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lion",
+    "text": "lion",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cow",
+    "text": "cow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sheep",
+    "text": "sheep",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_horse",
+    "text": "horse",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hen",
+    "text": "hen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rooster",
+    "text": "rooster",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_goat",
+    "text": "goat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mouse",
+    "text": "mouse",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_frog",
+    "text": "frog",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_snake",
+    "text": "snake",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fox",
+    "text": "fox",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wolf",
+    "text": "wolf",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_deer",
+    "text": "deer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_giraffe",
+    "text": "giraffe",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_zebra",
+    "text": "zebra",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_kangaroo",
+    "text": "kangaroo",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_whale",
+    "text": "whale",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dolphin",
+    "text": "dolphin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shark",
+    "text": "shark",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_turtle",
+    "text": "turtle",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bee",
+    "text": "bee",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_butterfly",
+    "text": "butterfly",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ant",
+    "text": "ant",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_spider",
+    "text": "spider",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_owl",
+    "text": "owl",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eagle",
+    "text": "eagle",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_penguin",
+    "text": "penguin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_parrot",
+    "text": "parrot",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_squirrel",
+    "text": "squirrel",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_crab",
+    "text": "crab",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_snail",
+    "text": "snail",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_purple",
+    "text": "purple",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pink",
+    "text": "pink",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_brown",
+    "text": "brown",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_gray",
+    "text": "gray",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_gold",
+    "text": "gold",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_silver",
+    "text": "silver",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_golden",
+    "text": "golden",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dark",
+    "text": "dark",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eleven",
+    "text": "eleven",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_twelve",
+    "text": "twelve",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_zero",
+    "text": "zero",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thirteen",
+    "text": "thirteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fourteen",
+    "text": "fourteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fifteen",
+    "text": "fifteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sixteen",
+    "text": "sixteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_seventeen",
+    "text": "seventeen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eighteen",
+    "text": "eighteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_nineteen",
+    "text": "nineteen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_twenty",
+    "text": "twenty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thirty",
+    "text": "thirty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_forty",
+    "text": "forty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fifty",
+    "text": "fifty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sixty",
+    "text": "sixty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_seventy",
+    "text": "seventy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eighty",
+    "text": "eighty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ninety",
+    "text": "ninety",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hundred",
+    "text": "hundred",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thousand",
+    "text": "thousand",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_first",
+    "text": "first",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_second",
+    "text": "second",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_third",
+    "text": "third",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hand",
+    "text": "hand",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_foot",
+    "text": "foot",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_leg",
+    "text": "leg",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_arm",
+    "text": "arm",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tooth",
+    "text": "tooth",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_brain",
+    "text": "brain",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_heart",
+    "text": "heart",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_head",
+    "text": "head",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hair",
+    "text": "hair",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_neck",
+    "text": "neck",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shoulder",
+    "text": "shoulder",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_back",
+    "text": "back",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chest",
+    "text": "chest",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_stomach",
+    "text": "stomach",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_finger",
+    "text": "finger",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thumb",
+    "text": "thumb",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_knee",
+    "text": "knee",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_toe",
+    "text": "toe",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_skin",
+    "text": "skin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_blood",
+    "text": "blood",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bone",
+    "text": "bone",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cheek",
+    "text": "cheek",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bag",
+    "text": "bag",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eraser",
+    "text": "eraser",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_crayon",
+    "text": "crayon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_scissors",
+    "text": "scissors",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_clock",
+    "text": "clock",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_globe",
+    "text": "globe",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_notebook",
+    "text": "notebook",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_textbook",
+    "text": "textbook",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dictionary",
+    "text": "dictionary",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_marker",
+    "text": "marker",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sharpener",
+    "text": "sharpener",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_glue",
+    "text": "glue",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_paper",
+    "text": "paper",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_classroom",
+    "text": "classroom",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_library",
+    "text": "library",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_playground",
+    "text": "playground",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_gym",
+    "text": "gym",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_office",
+    "text": "office",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_homework",
+    "text": "homework",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_class",
+    "text": "class",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lesson",
+    "text": "lesson",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_subject",
+    "text": "subject",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_math",
+    "text": "math",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_music",
+    "text": "music",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_art",
+    "text": "art",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_science",
+    "text": "science",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_student",
+    "text": "student",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chalk",
+    "text": "chalk",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bell",
+    "text": "bell",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_baby",
+    "text": "baby",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_grandpa",
+    "text": "grandpa",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_grandma",
+    "text": "grandma",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_family",
+    "text": "family",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_home",
+    "text": "home",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_smile",
+    "text": "smile",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mom",
+    "text": "mom",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_uncle",
+    "text": "uncle",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_aunt",
+    "text": "aunt",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cousin",
+    "text": "cousin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_son",
+    "text": "son",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_daughter",
+    "text": "daughter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_parent",
+    "text": "parent",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_child",
+    "text": "child",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_neighbor",
+    "text": "neighbor",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_guest",
+    "text": "guest",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ship",
+    "text": "ship",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_taxi",
+    "text": "taxi",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_truck",
+    "text": "truck",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rocket",
+    "text": "rocket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_metro",
+    "text": "metro",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_helicopter",
+    "text": "helicopter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_subway",
+    "text": "subway",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_van",
+    "text": "van",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_jeep",
+    "text": "jeep",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_motorcycle",
+    "text": "motorcycle",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_scooter",
+    "text": "scooter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ambulance",
+    "text": "ambulance",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fire truck",
+    "text": "fire truck",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ferry",
+    "text": "ferry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_spaceship",
+    "text": "spaceship",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_traffic",
+    "text": "traffic",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_coat",
+    "text": "coat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_jacket",
+    "text": "jacket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sweater",
+    "text": "sweater",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pants",
+    "text": "pants",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_jeans",
+    "text": "jeans",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shoes",
+    "text": "shoes",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_boots",
+    "text": "boots",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cap",
+    "text": "cap",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_scarf",
+    "text": "scarf",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_gloves",
+    "text": "gloves",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_glasses",
+    "text": "glasses",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_watch",
+    "text": "watch",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_belt",
+    "text": "belt",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pocket",
+    "text": "pocket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_uniform",
+    "text": "uniform",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_umbrella",
+    "text": "umbrella",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_raincoat",
+    "text": "raincoat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_slippers",
+    "text": "slippers",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pajamas",
+    "text": "pajamas",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_button",
+    "text": "button",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_zipper",
+    "text": "zipper",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_house",
+    "text": "house",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_room",
+    "text": "room",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bedroom",
+    "text": "bedroom",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_kitchen",
+    "text": "kitchen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bathroom",
+    "text": "bathroom",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_living room",
+    "text": "living room",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_window",
+    "text": "window",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wall",
+    "text": "wall",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_floor",
+    "text": "floor",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_roof",
+    "text": "roof",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pillow",
+    "text": "pillow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_blanket",
+    "text": "blanket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sofa",
+    "text": "sofa",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_table",
+    "text": "table",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lamp",
+    "text": "lamp",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fan",
+    "text": "fan",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fridge",
+    "text": "fridge",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_oven",
+    "text": "oven",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bowl",
+    "text": "bowl",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_plate",
+    "text": "plate",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_spoon",
+    "text": "spoon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fork",
+    "text": "fork",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chopsticks",
+    "text": "chopsticks",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_knife",
+    "text": "knife",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_soap",
+    "text": "soap",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_towel",
+    "text": "towel",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_toothbrush",
+    "text": "toothbrush",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mirror",
+    "text": "mirror",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_key",
+    "text": "key",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_phone",
+    "text": "phone",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_computer",
+    "text": "computer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tv",
+    "text": "TV",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_basket",
+    "text": "basket",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_run",
+    "text": "run",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_walk",
+    "text": "walk",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_jump",
+    "text": "jump",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_swim",
+    "text": "swim",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fly",
+    "text": "fly",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_climb",
+    "text": "climb",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_stand",
+    "text": "stand",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sleep",
+    "text": "sleep",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wake",
+    "text": "wake",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_eat",
+    "text": "eat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_drink",
+    "text": "drink",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cook",
+    "text": "cook",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wash",
+    "text": "wash",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_clean",
+    "text": "clean",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_open",
+    "text": "open",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_close",
+    "text": "close",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_push",
+    "text": "push",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pull",
+    "text": "pull",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_read",
+    "text": "read",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_write",
+    "text": "write",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_draw",
+    "text": "draw",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_paint",
+    "text": "paint",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sing",
+    "text": "sing",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dance",
+    "text": "dance",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_listen",
+    "text": "listen",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_speak",
+    "text": "speak",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_talk",
+    "text": "talk",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_say",
+    "text": "say",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tell",
+    "text": "tell",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ask",
+    "text": "ask",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_answer",
+    "text": "answer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_see",
+    "text": "see",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hear",
+    "text": "hear",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_smell",
+    "text": "smell",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_taste",
+    "text": "taste",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_touch",
+    "text": "touch",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_feel",
+    "text": "feel",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_play",
+    "text": "play",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_work",
+    "text": "work",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_study",
+    "text": "study",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_learn",
+    "text": "learn",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_teach",
+    "text": "teach",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_help",
+    "text": "help",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_give",
+    "text": "give",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_take",
+    "text": "take",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_buy",
+    "text": "buy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sell",
+    "text": "sell",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_make",
+    "text": "make",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_build",
+    "text": "build",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_find",
+    "text": "find",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_keep",
+    "text": "keep",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wait",
+    "text": "wait",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_stop",
+    "text": "stop",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_come",
+    "text": "come",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bring",
+    "text": "bring",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_carry",
+    "text": "carry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_small",
+    "text": "small",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_long",
+    "text": "long",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fat",
+    "text": "fat",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_heavy",
+    "text": "heavy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fast",
+    "text": "fast",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_slow",
+    "text": "slow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_old",
+    "text": "old",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_young",
+    "text": "young",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_good",
+    "text": "good",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bad",
+    "text": "bad",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_nice",
+    "text": "nice",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fine",
+    "text": "fine",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hot",
+    "text": "hot",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cold",
+    "text": "cold",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dry",
+    "text": "dry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dirty",
+    "text": "dirty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hard",
+    "text": "hard",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_soft",
+    "text": "soft",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sweet",
+    "text": "sweet",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sour",
+    "text": "sour",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bitter",
+    "text": "bitter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_salty",
+    "text": "salty",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_loud",
+    "text": "loud",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_quiet",
+    "text": "quiet",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bright",
+    "text": "bright",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_high",
+    "text": "high",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_low",
+    "text": "low",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wide",
+    "text": "wide",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_narrow",
+    "text": "narrow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_strong",
+    "text": "strong",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_weak",
+    "text": "weak",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rich",
+    "text": "rich",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_poor",
+    "text": "poor",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_easy",
+    "text": "easy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_difficult",
+    "text": "difficult",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_early",
+    "text": "early",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_late",
+    "text": "late",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_right",
+    "text": "right",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wrong",
+    "text": "wrong",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_football",
+    "text": "football",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_basketball",
+    "text": "basketball",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_volleyball",
+    "text": "volleyball",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tennis",
+    "text": "tennis",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ping-pong",
+    "text": "ping-pong",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_badminton",
+    "text": "badminton",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_baseball",
+    "text": "baseball",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_swimming",
+    "text": "swimming",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_running",
+    "text": "running",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_skating",
+    "text": "skating",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_skiing",
+    "text": "skiing",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cycling",
+    "text": "cycling",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_chess",
+    "text": "chess",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_piano",
+    "text": "piano",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_guitar",
+    "text": "guitar",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_violin",
+    "text": "violin",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_drum",
+    "text": "drum",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_game",
+    "text": "game",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_toy",
+    "text": "toy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_kite",
+    "text": "kite",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_puzzle",
+    "text": "puzzle",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_camera",
+    "text": "camera",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_picnic",
+    "text": "picnic",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sad",
+    "text": "sad",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_angry",
+    "text": "angry",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_afraid",
+    "text": "afraid",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_scared",
+    "text": "scared",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tired",
+    "text": "tired",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_full",
+    "text": "full",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sick",
+    "text": "sick",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_excited",
+    "text": "excited",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_surprised",
+    "text": "surprised",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_proud",
+    "text": "proud",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shy",
+    "text": "shy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_brave",
+    "text": "brave",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_kind",
+    "text": "kind",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_polite",
+    "text": "polite",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_clever",
+    "text": "clever",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lazy",
+    "text": "lazy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_busy",
+    "text": "busy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_moon",
+    "text": "moon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_star",
+    "text": "star",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cloud",
+    "text": "cloud",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rain",
+    "text": "rain",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_snow",
+    "text": "snow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rainbow",
+    "text": "rainbow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wind",
+    "text": "wind",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mountain",
+    "text": "mountain",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sky",
+    "text": "sky",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_earth",
+    "text": "earth",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_river",
+    "text": "river",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sea",
+    "text": "sea",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ocean",
+    "text": "ocean",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_island",
+    "text": "island",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_forest",
+    "text": "forest",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_leaf",
+    "text": "leaf",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_stone",
+    "text": "stone",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sand",
+    "text": "sand",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_fire",
+    "text": "fire",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_ice",
+    "text": "ice",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_air",
+    "text": "air",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sunny",
+    "text": "sunny",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_rainy",
+    "text": "rainy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_windy",
+    "text": "windy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cloudy",
+    "text": "cloudy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_snowy",
+    "text": "snowy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_foggy",
+    "text": "foggy",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_warm",
+    "text": "warm",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cool",
+    "text": "cool",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_year",
+    "text": "year",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_month",
+    "text": "month",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_week",
+    "text": "week",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_day",
+    "text": "day",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hour",
+    "text": "hour",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_minute",
+    "text": "minute",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_morning",
+    "text": "morning",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_noon",
+    "text": "noon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_afternoon",
+    "text": "afternoon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_evening",
+    "text": "evening",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_night",
+    "text": "night",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_today",
+    "text": "today",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tomorrow",
+    "text": "tomorrow",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_yesterday",
+    "text": "yesterday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_spring",
+    "text": "spring",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_summer",
+    "text": "summer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_autumn",
+    "text": "autumn",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_winter",
+    "text": "winter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_monday",
+    "text": "Monday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_tuesday",
+    "text": "Tuesday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_wednesday",
+    "text": "Wednesday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_thursday",
+    "text": "Thursday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_friday",
+    "text": "Friday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_saturday",
+    "text": "Saturday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_sunday",
+    "text": "Sunday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_january",
+    "text": "January",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_february",
+    "text": "February",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_march",
+    "text": "March",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_april",
+    "text": "April",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_may",
+    "text": "May",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_june",
+    "text": "June",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_july",
+    "text": "July",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_august",
+    "text": "August",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_september",
+    "text": "September",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_october",
+    "text": "October",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_november",
+    "text": "November",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_december",
+    "text": "December",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_doctor",
+    "text": "doctor",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_nurse",
+    "text": "nurse",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_driver",
+    "text": "driver",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_farmer",
+    "text": "farmer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_worker",
+    "text": "worker",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_policeman",
+    "text": "policeman",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_firefighter",
+    "text": "firefighter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_baker",
+    "text": "baker",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_singer",
+    "text": "singer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dancer",
+    "text": "dancer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_painter",
+    "text": "painter",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_writer",
+    "text": "writer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_pilot",
+    "text": "pilot",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_scientist",
+    "text": "scientist",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_engineer",
+    "text": "engineer",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_astronaut",
+    "text": "astronaut",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_postman",
+    "text": "postman",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cleaner",
+    "text": "cleaner",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dentist",
+    "text": "dentist",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_vet",
+    "text": "vet",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_coach",
+    "text": "coach",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_actor",
+    "text": "actor",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_soldier",
+    "text": "soldier",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_city",
+    "text": "city",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_town",
+    "text": "town",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_village",
+    "text": "village",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_street",
+    "text": "street",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_road",
+    "text": "road",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_farm",
+    "text": "farm",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bank",
+    "text": "bank",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_shop",
+    "text": "shop",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_store",
+    "text": "store",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_market",
+    "text": "market",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_cinema",
+    "text": "cinema",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_museum",
+    "text": "museum",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_station",
+    "text": "station",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_airport",
+    "text": "airport",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_hotel",
+    "text": "hotel",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_restaurant",
+    "text": "restaurant",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bakery",
+    "text": "bakery",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bookstore",
+    "text": "bookstore",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_post office",
+    "text": "post office",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_bridge",
+    "text": "bridge",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_garden",
+    "text": "garden",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_beach",
+    "text": "beach",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_factory",
+    "text": "factory",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_church",
+    "text": "church",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_beside",
+    "text": "beside",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_between",
+    "text": "between",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_above",
+    "text": "above",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_below",
+    "text": "below",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_inside",
+    "text": "inside",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_outside",
+    "text": "outside",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_front",
+    "text": "front",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_left",
+    "text": "left",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_up",
+    "text": "up",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_down",
+    "text": "down",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_north",
+    "text": "north",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_south",
+    "text": "south",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_east",
+    "text": "east",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_west",
+    "text": "west",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_here",
+    "text": "here",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_with",
+    "text": "with",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_without",
+    "text": "without",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_festival",
+    "text": "festival",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_holiday",
+    "text": "holiday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_birthday",
+    "text": "birthday",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_party",
+    "text": "party",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_gift",
+    "text": "gift",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_lantern",
+    "text": "lantern",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_firework",
+    "text": "firework",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dragon",
+    "text": "dragon",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_dumpling",
+    "text": "dumpling",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_mooncake",
+    "text": "mooncake",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_spring festival",
+    "text": "Spring Festival",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_children's day",
+    "text": "Children's Day",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_teachers' day",
+    "text": "Teachers' Day",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_flag",
+    "text": "flag",
+    "voice": "en-US-AnaNeural"
+  },
+  {
+    "key": "en_china",
+    "text": "China",
+    "voice": "en-US-AnaNeural"
   }
 ]
