@@ -15,18 +15,21 @@
           style="background: conic-gradient(from 0deg, #FDE68A, transparent 25%, #FCD34D 50%, transparent 75%, #FDE68A);"
         ></div>
         <img
+          v-if="!imgFailed"
           :src="stageConfig.assetUrl"
           :alt="stageConfig.title"
           class="relative z-10 w-36 h-36 object-contain pet-pop-in drop-shadow-md"
+          @error="onImgError"
         />
+        <span v-else class="relative z-10 text-7xl pet-pop-in">{{ stageConfig.emoji }}</span>
       </div>
 
       <div>
         <h3 class="text-2xl font-extrabold text-emerald-900">
           进化成「{{ stageConfig.title }}」！
         </h3>
-        <div class="text-xs font-extrabold text-amber-700 mt-1">{{ stageConfig.tagline }} · {{ stageConfig.periodLabel }}</div>
-        <p class="text-sm font-bold text-stone-500 mt-2">{{ stageConfig.quote }}</p>
+        <div class="text-xs font-extrabold text-amber-700 mt-1">{{ stageConfig.tagline }} · {{ stageConfig.periodLabel || activeSpeciesName }}</div>
+        <p class="text-sm font-bold text-stone-500 mt-2">{{ stageConfig.quote || stageConfig.description }}</p>
       </div>
 
       <button
@@ -41,22 +44,36 @@
 </template>
 
 <script setup>
-import { computed, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 import './petAnimations.css'
-import { store, clearPetEvolutionCelebration } from '../../store/app.js'
-import { getStageConfig } from '../../utils/petEngine.js'
+import { store, petState, clearPetEvolutionCelebration } from '../../store/app.js'
+import { getStageConfig, getSpeciesConfig, getPetAssetUrl } from '../../utils/petEngine.js'
 import { launchConfetti } from '../../store/ui.js'
 import { speak, playCelebrateSound } from '../../utils/audio.js'
 
+const imgFailed = ref(false)
+const activeSpeciesId = computed(() => petState.value?.activeSpecies || 'dino')
+const activeSpeciesName = computed(() => getSpeciesConfig(activeSpeciesId.value).name)
 const stageConfig = computed(() =>
-  store.petEvolutionStage ? getStageConfig(store.petEvolutionStage) : null,
+  store.petEvolutionStage ? getStageConfig(store.petEvolutionStage, activeSpeciesId.value) : null,
 )
+
+function onImgError(e) {
+  const img = e.target
+  if (!img.dataset.fallbackStage1) {
+    img.dataset.fallbackStage1 = '1'
+    img.src = getPetAssetUrl(activeSpeciesId.value, 1)
+  } else {
+    imgFailed.value = true
+  }
+}
 
 watch(stageConfig, (cfg) => {
   if (!cfg) return
+  imgFailed.value = false
   playCelebrateSound()
   launchConfetti()
-  speak(`太棒啦！你的小步龙进化成${cfg.title}啦！`, 'zh-CN', 0.9)
+  speak(`太棒啦！你的${activeSpeciesName.value}进化成${cfg.title}啦！`, 'zh-CN', 0.9)
 })
 
 function onClose() {

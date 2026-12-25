@@ -4,7 +4,7 @@
     <div class="bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm">
       <div class="flex items-center gap-4">
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-b border-2 flex items-center justify-center p-1 shrink-0" :class="pet.speciesGradient || 'from-amber-50 to-emerald-50 border-emerald-200'">
-          <img v-if="pet.assetUrl" :src="pet.assetUrl" :alt="pet.title" class="w-full h-full object-contain pet-idle-float" draggable="false" />
+          <img v-if="pet.assetUrl && !petImgFailed" :src="pet.assetUrl" :alt="pet.title" class="w-full h-full object-contain pet-idle-float" draggable="false" @error="onPetImgError" />
           <span v-else class="text-4xl pet-idle-float">{{ pet.emoji }}</span>
         </div>
         <div class="flex-1 min-w-0">
@@ -177,14 +177,26 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import './pet/petAnimations.css'
 import EvolutionGalleryModal from './pet/EvolutionGalleryModal.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 import { store, petState, streakDays } from '../store/app.js'
 import { BADGES, BADGE_CATEGORIES, hasBadge, getBadgeProgress } from '../utils/game.js'
+import { getPetAssetUrl } from '../utils/petEngine.js'
 
 const pet = petState
+const petImgFailed = ref(false)
+watch(() => pet.value?.assetUrl, () => { petImgFailed.value = false })
+function onPetImgError(e) {
+  const img = e.target
+  if (!img.dataset.fallbackStage1) {
+    img.dataset.fallbackStage1 = '1'
+    img.src = getPetAssetUrl(pet.value?.activeSpecies || 'dino', 1)
+  } else {
+    petImgFailed.value = true
+  }
+}
 const showPetGallery = ref(false)
 const badgeCat = ref('all')
 const badgeStatus = ref('all')

@@ -100,11 +100,11 @@ export const PET_SPECIES_CATALOG = [
     bonusLabel: '数学/编程经验 +15%',
     gradient: 'from-amber-100 to-orange-50 border-amber-300',
     stages: [
-      { stage: 1, emoji: '🥚', title: '绒毛小狮蛋', minLevel: 1, maxLevel: 5, tagline: '暖暖孵化', description: '金色蛋壳里传来小呼噜声', assetUrl: '' },
-      { stage: 2, emoji: '🐱', title: '奶萌幼狮', minLevel: 6, maxLevel: 15, tagline: '初学算数', description: '甩着小尾巴爱玩加减法', assetUrl: '' },
-      { stage: 3, emoji: '🦁', title: '阳光探险狮', minLevel: 16, maxLevel: 30, tagline: '勇往直前', description: '戴上披风挑战奥数迷宫', assetUrl: '' },
-      { stage: 4, emoji: '🌟', title: '智慧星辰狮', minLevel: 31, maxLevel: 50, tagline: '星辉闪耀', description: '思路敏捷，最擅长逻辑推理', assetUrl: '' },
-      { stage: 5, emoji: '👑', title: '荣耀黄金狮王', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '守护整片阳光草原的王者', assetUrl: '' },
+      { stage: 1, emoji: '🥚', title: '绒毛小狮蛋', minLevel: 1, maxLevel: 5, tagline: '暖暖孵化', description: '金色蛋壳里传来小呼噜声', assetUrl: '/assets/pets/lion_stage_1.png' },
+      { stage: 2, emoji: '🐱', title: '奶萌幼狮', minLevel: 6, maxLevel: 15, tagline: '初学算数', description: '甩着小尾巴爱玩加减法', assetUrl: '/assets/pets/lion_stage_2.png' },
+      { stage: 3, emoji: '🦁', title: '阳光探险狮', minLevel: 16, maxLevel: 30, tagline: '勇往直前', description: '戴上草帽拿着指南针去探险', assetUrl: '/assets/pets/lion_stage_3.png' },
+      { stage: 4, emoji: '🌟', title: '智慧星辰狮', minLevel: 31, maxLevel: 50, tagline: '星辉闪耀', description: '披上暖橙斗篷挑战逻辑推理', assetUrl: '/assets/pets/lion_stage_4.png' },
+      { stage: 5, emoji: '👑', title: '荣耀黄金狮王', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '守护整片阳光草原的王者', assetUrl: '/assets/pets/lion_stage_5.png' },
     ],
     quotes: [
       '吼吼！今天又是元气满满的一天！',
@@ -127,11 +127,11 @@ export const PET_SPECIES_CATALOG = [
     bonusLabel: '语文/英语阅读经验 +15%',
     gradient: 'from-sky-50 to-indigo-50 border-indigo-200',
     stages: [
-      { stage: 1, emoji: '🥚', title: '羽毛暖蛋', minLevel: 1, maxLevel: 5, tagline: '书香孕育', description: '静静躺在诗集旁边的小蛋', assetUrl: '' },
-      { stage: 2, emoji: '🐤', title: '瞌睡小雏鹰', minLevel: 6, maxLevel: 15, tagline: '爱听故事', description: '听着睡前故事眨巴大眼睛', assetUrl: '' },
-      { stage: 3, emoji: '🦉', title: '博学眼镜枭', minLevel: 16, maxLevel: 30, tagline: '爱读好书', description: '认识好多成语和英语小故事', assetUrl: '' },
-      { stage: 4, emoji: '📚', title: '星空吟诗枭', minLevel: 31, maxLevel: 50, tagline: '出口成章', description: '会在月光下轻轻朗诵古诗', assetUrl: '' },
-      { stage: 5, emoji: '🏛️', title: '图书馆大贤者', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '掌管万千书卷的智慧学者', assetUrl: '' },
+      { stage: 1, emoji: '🥚', title: '羽毛暖蛋', minLevel: 1, maxLevel: 5, tagline: '书香孕育', description: '戴上圆眼镜，开始自己读绘本啦', assetUrl: '/assets/pets/owl_stage_1.png' },
+      { stage: 2, emoji: '🐤', title: '瞌睡小雏鹰', minLevel: 6, maxLevel: 15, tagline: '爱听故事', description: '系上红领结拿着羽毛笔写故事', assetUrl: '/assets/pets/owl_stage_2.png' },
+      { stage: 3, emoji: '🦉', title: '博学眼镜枭', minLevel: 16, maxLevel: 30, tagline: '爱读好书', description: '戴贝雷帽抱起一摞彩色课本', assetUrl: '/assets/pets/owl_stage_3.png' },
+      { stage: 4, emoji: '📚', title: '星空吟诗枭', minLevel: 31, maxLevel: 50, tagline: '出口成章', description: '提着小星灯在月光下吟诵古诗', assetUrl: '/assets/pets/owl_stage_4.png' },
+      { stage: 5, emoji: '🏛️', title: '图书馆大贤者', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '掌管万千书卷的智慧学者', assetUrl: '/assets/pets/owl_stage_5.png' },
     ],
     quotes: [
       '咕咕～今天想读哪一篇小故事？',
@@ -154,11 +154,11 @@ export const PET_SPECIES_CATALOG = [
     bonusLabel: '探索/专注经验 +15%',
     gradient: 'from-pink-50 to-violet-50 border-pink-200',
     stages: [
-      { stage: 1, emoji: '💎', title: '水晶星蛋', minLevel: 1, maxLevel: 5, tagline: '七彩微光', description: '泛着柔和彩虹光晕的魔法蛋', assetUrl: '' },
-      { stage: 2, emoji: '🐴', title: '粉嫩小驹', minLevel: 6, maxLevel: 15, tagline: '爱问为啥', description: '每天都会问十个为什么', assetUrl: '' },
-      { stage: 3, emoji: '🦄', title: '云朵独角兽', minLevel: 16, maxLevel: 30, tagline: '踏云飞奔', description: '喜欢探索星空、海洋与科学', assetUrl: '' },
-      { stage: 4, emoji: '🌈', title: '极光飞马', minLevel: 31, maxLevel: 50, tagline: '闪耀天际', description: '带着好奇心飞过彩虹桥', assetUrl: '' },
-      { stage: 5, emoji: '✨', title: '银河守护神兽', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '点亮知识银河的神奇伙伴', assetUrl: '' },
+      { stage: 1, emoji: '💎', title: '水晶星蛋', minLevel: 1, maxLevel: 5, tagline: '七彩微光', description: '奶白小独角兽甩着彩虹鬃毛', assetUrl: '/assets/pets/unicorn_stage_1.png' },
+      { stage: 2, emoji: '🐴', title: '粉嫩小驹', minLevel: 6, maxLevel: 15, tagline: '爱问为啥', description: '戴上花环在阳光下欢快小跑', assetUrl: '/assets/pets/unicorn_stage_2.png' },
+      { stage: 3, emoji: '🦄', title: '云朵独角兽', minLevel: 16, maxLevel: 30, tagline: '踏云飞奔', description: '踏着云朵探索星空与科学', assetUrl: '/assets/pets/unicorn_stage_3.png' },
+      { stage: 4, emoji: '🌈', title: '极光飞马', minLevel: 31, maxLevel: 50, tagline: '闪耀天际', description: '带着好奇心飞过彩虹极光桥', assetUrl: '/assets/pets/unicorn_stage_4.png' },
+      { stage: 5, emoji: '✨', title: '银河守护神兽', minLevel: 51, maxLevel: 999, tagline: '终极形态', description: '点亮知识银河的神奇伙伴', assetUrl: '/assets/pets/unicorn_stage_5.png' },
     ],
     quotes: [
       '哇！你又学会了一个酷酷的知识！',
@@ -205,6 +205,80 @@ export const PET_ACCESSORIES = [
 ]
 
 export const PET_TOUCH_QUOTES = PET_SPECIES_CATALOG[0].quotes
+
+export const PET_SPECIES_THEMES = {
+  dino: {
+    name: '薄荷森林',
+    cardCls: 'border-emerald-200 bg-gradient-to-br from-white via-emerald-50/40 to-teal-50/50',
+    pillActiveCls: 'bg-emerald-500 text-white border-emerald-500',
+    pillIdleCls: 'bg-white text-emerald-800 border-emerald-200 hover:bg-emerald-50',
+    barCls: 'bg-gradient-to-r from-emerald-400 to-teal-500',
+    titleCls: 'text-emerald-900',
+    badgeCls: 'text-emerald-700 bg-emerald-50 border-emerald-200',
+  },
+  lion: {
+    name: '暖阳金辉',
+    cardCls: 'border-amber-200 bg-gradient-to-br from-white via-amber-50/50 to-orange-50/50',
+    pillActiveCls: 'bg-amber-500 text-white border-amber-500',
+    pillIdleCls: 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50',
+    barCls: 'bg-gradient-to-r from-amber-400 to-orange-500',
+    titleCls: 'text-amber-950',
+    badgeCls: 'text-amber-800 bg-amber-50 border-amber-200',
+  },
+  owl: {
+    name: '书卷奶茶',
+    cardCls: 'border-stone-300 bg-gradient-to-br from-white via-amber-50/30 to-stone-100/60',
+    pillActiveCls: 'bg-amber-800 text-amber-50 border-amber-800',
+    pillIdleCls: 'bg-white text-stone-800 border-stone-300 hover:bg-stone-50',
+    barCls: 'bg-gradient-to-r from-amber-600 to-stone-700',
+    titleCls: 'text-stone-900',
+    badgeCls: 'text-amber-900 bg-amber-50 border-stone-300',
+  },
+  unicorn: {
+    name: '星云幻彩',
+    cardCls: 'border-fuchsia-200 bg-gradient-to-br from-white via-fuchsia-50/40 to-violet-50/50',
+    pillActiveCls: 'bg-gradient-to-r from-fuchsia-500 to-violet-500 text-white border-fuchsia-400',
+    pillIdleCls: 'bg-white text-fuchsia-800 border-fuchsia-200 hover:bg-fuchsia-50',
+    barCls: 'bg-gradient-to-r from-pink-400 via-fuchsia-400 to-violet-500',
+    titleCls: 'text-fuchsia-950',
+    badgeCls: 'text-fuchsia-800 bg-fuchsia-50 border-fuchsia-200',
+  },
+}
+
+/** 标准化宠物 20 张立绘 URL：/assets/pets/<species>_stage_<1..5>.png */
+export function getPetAssetUrl(speciesId = 'dino', stage = 1) {
+  const sp = PET_SPECIES_CATALOG.some((s) => s.id === speciesId) ? speciesId : 'dino'
+  const st = Math.max(1, Math.min(5, Math.floor(Number(stage) || 1)))
+  return `/assets/pets/${sp}_stage_${st}.png`
+}
+
+export function getSpeciesTheme(speciesId = 'dino') {
+  return PET_SPECIES_THEMES[speciesId] || PET_SPECIES_THEMES.dino
+}
+
+/** 计算指定物种的解锁进度说明（用于未解锁胶囊弹窗/气泡） */
+export function getSpeciesUnlockProgress(speciesId, profile = {}, streak = 0) {
+  const owned = new Set(normalizePetState(profile?.pet || {}).unlockedSpecies)
+  if (speciesId === 'dino' || owned.has(speciesId)) {
+    return { unlocked: true, text: '已领养', pct: 100 }
+  }
+  const totalStars = Math.max(Number(profile?.counters?.totalStars) || 0, Number(profile?.stars) || 0)
+  const mathRight = Number(profile?.stats?.math?.right) || 0
+  const langRight = (Number(profile?.stats?.chinese?.right) || 0) + (Number(profile?.stats?.english?.right) || 0)
+  if (speciesId === 'lion') {
+    const pct = Math.max(Math.min(100, Math.round((totalStars / 60) * 100)), Math.min(100, Math.round((mathRight / 15) * 100)))
+    return { unlocked: false, text: `累计星星 ${totalStars}/60⭐ 或 数学答对 ${mathRight}/15 题`, pct }
+  }
+  if (speciesId === 'owl') {
+    const pct = Math.max(Math.min(100, Math.round((totalStars / 100) * 100)), Math.min(100, Math.round((langRight / 20) * 100)))
+    return { unlocked: false, text: `累计星星 ${totalStars}/100⭐ 或 语文/英语答对 ${langRight}/20 题`, pct }
+  }
+  if (speciesId === 'unicorn') {
+    const pct = Math.max(Math.min(100, Math.round((streak / 7) * 100)), Math.min(100, Math.round((totalStars / 180) * 100)))
+    return { unlocked: false, text: `连续打卡 ${streak}/7 天 或 累计星星 ${totalStars}/180⭐`, pct }
+  }
+  return { unlocked: false, text: '继续学习解锁', pct: 0 }
+}
 
 export function getSpeciesConfig(speciesId = 'dino') {
   return PET_SPECIES_CATALOG.find((s) => s.id === speciesId) || PET_SPECIES_CATALOG[0]
@@ -414,6 +488,7 @@ export function buildPetView(rawState, now = new Date()) {
     speciesName: species.name,
     speciesEmoji: species.emoji,
     speciesGradient: species.gradient,
+    themeConfig: getSpeciesTheme(st.activeSpecies),
     personality: species.personality,
     bonusLabel: species.bonusLabel,
     quotes: species.quotes,

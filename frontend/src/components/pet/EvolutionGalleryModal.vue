@@ -21,22 +21,38 @@
         </button>
       </div>
 
-      <!-- 4 大物种切换栏 -->
-      <div class="flex flex-wrap gap-2">
+      <!-- 4 大物种迷你头像切换 Tab -->
+      <ScrollPillBar
+        :active-key="viewingId"
+        fade-from-class="from-[#FAF6ED]"
+        track-class="flex items-center gap-2 pb-0.5"
+      >
         <button
           v-for="sp in PET_SPECIES_CATALOG"
           :key="sp.id"
           type="button"
-          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 flex items-center gap-1.5 transition"
-          :class="viewingId === sp.id ? 'bg-emerald-500 border-emerald-600 text-white shadow-xs' : isSpeciesUnlocked(sp.id) ? 'bg-white border-emerald-200 text-emerald-800' : 'bg-stone-100 border-stone-200 text-stone-500'"
+          :data-pill-active="viewingId === sp.id ? 'true' : undefined"
+          class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 flex items-center gap-2 transition whitespace-nowrap"
+          :class="tabClass(sp.id)"
           @click="viewingId = sp.id"
         >
-          <span>{{ sp.emoji }}</span>
+          <span class="w-7 h-7 rounded-full bg-white/90 border border-black/5 overflow-hidden flex items-center justify-center shrink-0">
+            <img
+              v-if="!failedTabs[sp.id]"
+              :src="getPetAssetUrl(sp.id, 1)"
+              :alt="sp.name"
+              class="w-6 h-6 object-contain"
+              :class="isSpeciesUnlocked(sp.id) ? '' : 'grayscale opacity-60'"
+              draggable="false"
+              @error="onImgError($event, sp.id, () => (failedTabs[sp.id] = true))"
+            />
+            <span v-else class="text-base leading-none">{{ sp.emoji }}</span>
+          </span>
           <span>{{ sp.name }}</span>
           <span v-if="pet.activeSpecies === sp.id" class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
           <span v-else-if="!isSpeciesUnlocked(sp.id)" class="text-[10px]">🔒</span>
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 物种信息 + 切换出战 -->
       <div class="rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r" :class="currentSpecies.gradient">
@@ -60,12 +76,14 @@
       </div>
 
       <!-- 5 阶段卡片 -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-        <div
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <button
           v-for="s in currentSpecies.stages"
-          :key="s.stage"
+          :key="`${currentSpecies.id}-${s.stage}`"
+          type="button"
           class="rounded-3xl p-3 text-center flex flex-col justify-between gap-2 border-3 transition relative"
           :class="cardCls(s.stage)"
+          @click="onClickStageCard(s)"
         >
           <span
             v-if="isSpeciesUnlocked(currentSpecies.id) && speciesDerived.stage === s.stage"
@@ -80,14 +98,17 @@
 
           <div class="w-24 h-24 mx-auto flex items-center justify-center">
             <img
-              v-if="s.assetUrl"
-              :src="s.assetUrl"
+              v-if="!failedCards[`${currentSpecies.id}-${s.stage}`]"
+              :src="s.assetUrl || getPetAssetUrl(currentSpecies.id, s.stage)"
               :alt="isUnlocked(s.stage) ? s.title : '未解锁形态'"
               class="w-full h-full object-contain select-none pointer-events-none"
-              :class="isUnlocked(s.stage) ? 'pet-idle-float' : 'pet-silhouette'"
+              :class="[
+                isUnlocked(s.stage) ? (bounceStage === s.stage ? 'pet-happy-hop' : 'pet-idle-breathe') : 'grayscale opacity-45 blur-[0.5px]',
+              ]"
               draggable="false"
+              @error="onImgError($event, currentSpecies.id, () => (failedCards[`${currentSpecies.id}-${s.stage}`] = true))"
             />
-            <span v-else class="text-5xl select-none" :class="isUnlocked(s.stage) ? 'pet-idle-float' : 'grayscale opacity-30'">{{ s.emoji }}</span>
+            <span v-else class="text-5xl select-none" :class="isUnlocked(s.stage) ? 'pet-idle-breathe' : 'grayscale opacity-35'">{{ s.emoji }}</span>
           </div>
 
           <div>
@@ -104,7 +125,7 @@
               {{ isUnlocked(s.stage) ? s.description : '继续学习和喂养就能解锁哦！' }}
             </p>
           </div>
-        </div>
+        </button>
       </div>
 
       <!-- 8 种食物背包 -->
@@ -125,10 +146,20 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import './petAnimations.css'
-import { PET_SPECIES_CATALOG, PET_FOOD_DEFS, getSpeciesConfig, derivePetFromTotalExp } from '../../utils/petEngine.js'
+import ScrollPillBar from '../common/ScrollPillBar.vue'
+import {
+  PET_SPECIES_CATALOG,
+  PET_FOOD_DEFS,
+  getSpeciesConfig,
+  getSpeciesTheme,
+  getPetAssetUrl,
+  derivePetFromTotalExp,
+} from '../../utils/petEngine.js'
 import { switchPetSpecies } from '../../store/app.js'
+import { launchConfetti, showToast } from '../../store/ui.js'
+import { playClickSfx } from '../../utils/audio.js'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -137,6 +168,10 @@ const props = defineProps({
 defineEmits(['close'])
 
 const viewingId = ref(props.pet?.activeSpecies || 'dino')
+const failedTabs = reactive({})
+const failedCards = reactive({})
+const bounceStage = ref(0)
+
 watch(() => props.visible, (v) => {
   if (v) viewingId.value = props.pet?.activeSpecies || 'dino'
 })
@@ -148,6 +183,23 @@ const speciesDerived = computed(() => {
   return derivePetFromTotalExp(exp)
 })
 
+function tabClass(id) {
+  const theme = getSpeciesTheme(id)
+  if (viewingId.value === id) return theme.pillActiveCls + ' shadow-xs'
+  if (isSpeciesUnlocked(id)) return theme.pillIdleCls
+  return 'bg-stone-100 border-stone-200 text-stone-500'
+}
+
+function onImgError(e, speciesId, onFinalFail) {
+  const img = e.target
+  if (!img.dataset.fallbackStage1) {
+    img.dataset.fallbackStage1 = '1'
+    img.src = getPetAssetUrl(speciesId, 1)
+  } else if (typeof onFinalFail === 'function') {
+    onFinalFail()
+  }
+}
+
 function isUnlocked(stageId) {
   if (!isSpeciesUnlocked(viewingId.value)) return false
   return speciesDerived.value.unlockedStages.includes(stageId)
@@ -155,8 +207,19 @@ function isUnlocked(stageId) {
 
 function cardCls(stageId) {
   if (isSpeciesUnlocked(viewingId.value) && speciesDerived.value.stage === stageId) return 'bg-white border-emerald-400 shadow-md'
-  if (isUnlocked(stageId)) return 'bg-white border-amber-200'
-  return 'bg-stone-100/80 border-stone-200'
+  if (isUnlocked(stageId)) return 'bg-white border-amber-200 hover:border-amber-300'
+  return 'bg-stone-100/80 border-stone-200 cursor-default'
+}
+
+function onClickStageCard(s) {
+  if (!isUnlocked(s.stage)) {
+    showToast(`🔒 升到 Lv.${s.minLevel} 就能解锁该形态哦！`)
+    return
+  }
+  playClickSfx()
+  bounceStage.value = s.stage
+  setTimeout(() => { if (bounceStage.value === s.stage) bounceStage.value = 0 }, 500)
+  if (s.stage === 5) launchConfetti()
 }
 
 function onSwitchSpecies(id) {
