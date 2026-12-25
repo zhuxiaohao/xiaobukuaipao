@@ -18,7 +18,7 @@
 | **T3** | 学生端横屏矮视口未分栏 / 纵向堆叠 | `FocusModule` 单列竖排导致复盘区滚出首屏；`OnboardingView` / `AuthView` 锁死 `max-w-md`；`StudyHub` 未接入紧凑头部 | `1024×768`、`1180×820`、`1280×800` | 6 个文件 | 已完成 | `3b514f9`；`FocusModule` `1024` `dx=527px`、`1280` `dx=658px`、`hasSelect=0`；`Onboarding`/`Auth`/`StudyHub` 零溢出零回归 |
 | **T4** | 全站 24 处小按钮触控热区不足 | 学生端 13 处 + 管理后台 11 处 `<button>` 使用 `py-0.5` / `py-1` / `py-1.5` 且未挂载触控热区类 | 全平板触屏（`pointer: coarse`） | 17 个文件 | 已完成 | `3b514f9`；`test:tablet:v2` 开启 `setTouchEmulationEnabled` 遍历全部可见 `.tablet-touch-btn` / `.admin-touch-btn`，68/68 通过（零 `<44px`） |
 | **T5** | 自动化平板回归覆盖不全 | 现有验收未覆盖管理后台竖屏、专注时刻、成长勋章、单词图卡骨架态及全站 `< 44px` 按钮巡检 | 4 组标准平板视口 | 1 个测试脚本 | 已完成 | `3b514f9`；新增 `scripts/verify_tablet_v2.mjs`（`npm run test:tablet:v2`），`npm run test` 39/39、`build:all`、`check:bundle`、`test:tablet` 24/24、`test:tablet:v2` 68/68 全通过 |
-| **部署** | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 线上环境 | — | 未完成（待用户确认） | 已在部署前暂停并汇报改动、数据库/配置影响（均无）与回滚方案；确认前不执行线上发布 |
+| **部署** | 线上发布与健康检查 | `https://xbkp.21weixiao.com/`（容器 `xiaobu-backend`） | 线上环境 | — | 已完成 | `3b514f9` 已上线；镜像 `sha256:e1c9beebe1bd8449f0e330422c32b1a07481dfe23c817c5f87d95503b4c44205`；容器 `Up 31 seconds (healthy)`；双端资源与 `/manage-api/*` 均 200；音频抽检 16/16 为 200 |
 
 ---
 
@@ -251,4 +251,8 @@
   - `npm run check:bundle`：通过（退出码 0）。
   - `npm run test:tablet`：V1 4 视口 **24/24 通过**（退出码 0）。
   - `npm run test:tablet:v2`：V2 4 视口 × 学生端/管理后台 **68/68 通过**，0 控制台错误、0 pageerror、0 横向溢出、0 `<44px` 触控按钮。
-- **线上部署状态**：未执行（等待用户确认后执行 `python scripts/publish.py --skip-audio` 并做健康检查、日志与核心接口核验）。
+- **线上部署状态**：已完成（`python scripts/publish.py --skip-audio`，耗时 56s，生效地址 `https://xbkp.21weixiao.com/`）
+  - 线上运行镜像：`sha256:e1c9beebe1bd8449f0e330422c32b1a07481dfe23c817c5f87d95503b4c44205`（与构建机一致；上一版回滚镜像 `sha256:9ef63eb7f19e45801991eb1c61a0e32f56282dea50c14c53888b2832286e91e2`）
+  - 资源与同步：学生端 `assets/index-D0UTTYmp.js` / `assets/index-DzbK-6h-.css`（200），管理后台 `assets/index-C8EWpYfj.js` / `assets/index-CbCfSLRD.css`（200），音频 1827 个 MP3（抽检 16/16 为 200）
+  - 接口与容器核验：容器 `xiaobu-backend` 状态 `Up 31 seconds (healthy)`；`/`（200）、`/admin/`（200）、`/manage-api/health`（200，`{"ok":true,"service":"xiaobu-admin","revision":4,...}`）、`/manage-api/sync/manifest`（200）、`/manage-api/curriculum`（200）、`/manage-api/packs`（200）
+  - 日志附加发现（既有非本次改动问题）：`[warn] 写入 packs.json 失败： EACCES: permission denied, open '/app/backend/data/packs.json.tmp'`（宿主机挂载目录权限告警，未影响本次前端上线与接口 200）
