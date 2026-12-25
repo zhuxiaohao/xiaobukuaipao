@@ -1,6 +1,6 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-    <div class="bg-white border-4 border-amber-200 rounded-3xl p-5 flex flex-col items-center shadow-sm">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+    <div class="tablet-compact-card bg-white border-4 border-amber-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
       <div class="flex gap-2 mb-3">
         <button
           class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2"
@@ -17,7 +17,7 @@
           🖐️ 自由拨一拨
         </button>
       </div>
-      <ClockSVG :hour="clockHour" :minute="clockMinute" svg-class="w-44 h-44 xs:w-52 xs:h-52 sm:w-64 sm:h-64 drop-shadow-sm" />
+      <ClockSVG :hour="clockHour" :minute="clockMinute" svg-class="w-56 h-56 sm:w-64 sm:h-64 lg:w-72 lg:h-72 max-w-full drop-shadow-sm" />
       <div class="flex items-center gap-4 text-xs font-bold mt-2">
         <span class="flex items-center gap-1 text-red-500">
           <span class="w-3 h-1.5 bg-red-500 rounded-full inline-block"></span> 短针时针
@@ -28,14 +28,14 @@
       </div>
     </div>
 
-    <div>
+    <div class="flex flex-col justify-center">
       <div v-show="clockMode === 'quiz'" class="space-y-3">
         <div class="text-center font-bold min-h-[24px] text-base" :class="clockFeedback.cls">{{ clockFeedback.text }}</div>
         <div class="grid grid-cols-2 gap-3">
           <button
             v-for="opt in clockOptions"
             :key="opt"
-            class="btn-bounce bg-white border-2 border-amber-200 rounded-2xl py-4 text-xl font-extrabold text-stone-700 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-white border-2 border-amber-200 rounded-2xl py-4 text-xl font-extrabold text-stone-700 shadow-sm"
             @click="answerClock(opt)"
           >
             {{ opt }}
@@ -49,13 +49,13 @@
         </div>
         <div class="grid grid-cols-2 gap-3">
           <button
-            class="btn-bounce bg-blue-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-blue-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-sm"
             @click="adjustFreeClock(30)"
           >
             + 30 分钟
           </button>
           <button
-            class="btn-bounce bg-red-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-red-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-sm"
             @click="adjustFreeClock(60)"
           >
             + 1 小时

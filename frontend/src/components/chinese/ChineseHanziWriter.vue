@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
     <div ref="hanziCardRef" class="bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
       <div class="text-xs font-bold text-amber-700 text-center">一笔一划描红练习（完成 +2⭐）</div>
       <div
@@ -84,11 +84,11 @@
           {{ u.short }}
         </button>
       </ScrollPillBar>
-      <div class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-4 lg:grid-cols-5 gap-2">
+      <div class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-5 gap-2.5">
         <button
           v-for="ch in hanziPageChars"
           :key="ch"
-          class="btn-bounce py-3 rounded-2xl border-2 text-2xl font-extrabold"
+          class="btn-bounce tablet-touch-btn min-h-[52px] py-3 rounded-2xl border-2 text-2xl font-extrabold"
           :class="ch === currentHanzi ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-stone-800 border-amber-200'"
           @click="selectHanziChar(ch)"
         >
@@ -135,7 +135,9 @@ let cardObserver = null
 function updateBoxSize() {
   const el = hanziCardRef.value
   if (!el) return
-  const next = Math.round(Math.min(260, Math.max(196, el.getBoundingClientRect().width - 40)))
+  const isShortLandscape = typeof window !== 'undefined' && window.innerWidth >= 900 && window.innerHeight <= 840
+  const maxBox = isShortLandscape ? 260 : 300
+  const next = Math.round(Math.min(maxBox, Math.max(220, el.getBoundingClientRect().width - 48)))
   if (Math.abs(next - boxSize.value) >= 8) {
     boxSize.value = next
     if (hanziWriter && !hanziFallback.value) nextTick(renderCurrentHanzi)

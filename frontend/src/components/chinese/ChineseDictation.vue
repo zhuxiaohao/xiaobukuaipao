@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
     <div class="bg-white border-4 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
       <!-- 单元选择 -->
       <ScrollPillBar
@@ -47,7 +47,7 @@
           <button
             v-for="s in [3, 5, 8]"
             :key="s"
-            class="px-2 py-0.5 rounded-lg border"
+            class="tablet-touch-btn px-2 py-0.5 rounded-lg border"
             :class="dictationIntervalSec === s ? 'border-rose-500 bg-rose-500 text-white' : 'border-rose-200 bg-white text-rose-700'"
             @click="dictationIntervalSec = s"
           >
@@ -78,10 +78,10 @@
         <div class="text-sm font-bold text-orange-600">{{ dictationProgressText }}</div>
         <div class="text-5xl sm:text-6xl my-2 sm:my-3">{{ dictationPlaying ? '🔊' : '🎧' }}</div>
         <div v-if="dictationHintMode === 'idle'" class="text-sm font-extrabold text-stone-700">
-          点击“开始报”，纸上写完后在<span class="md:hidden">下方</span><span class="hidden md:inline">右侧</span>自查批改
+          点击“开始报”，纸上写完后在<span class="lg:hidden">下方</span><span class="hidden lg:inline">右侧</span>自查批改
         </div>
         <div v-else-if="dictationHintMode === 'done'" class="text-sm font-extrabold text-stone-700">
-          🎉 全部报完啦！请在<span class="md:hidden">下方</span><span class="hidden md:inline">右侧</span>核对答案！
+          🎉 全部报完啦！请在<span class="lg:hidden">下方</span><span class="hidden lg:inline">右侧</span>核对答案！
         </div>
         <div v-else class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
       </div>
@@ -114,7 +114,7 @@
         </button>
       </div>
 
-      <div v-show="showAnswers" class="space-y-2 max-h-[340px] overflow-y-auto pr-1">
+      <div v-show="showAnswers" class="space-y-2 max-h-[340px] lg:max-h-[calc(100dvh-260px)] overflow-y-auto pr-1">
         <div
           v-for="(w, i) in dictationWords"
           :key="w + '-' + i"

@@ -56,7 +56,7 @@
         <div class="font-extrabold text-emerald-700">太棒了！目前没有错题怪兽！</div>
       </div>
 
-      <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
         <div
           v-for="q in wrongQuestions"
           :key="q.id"

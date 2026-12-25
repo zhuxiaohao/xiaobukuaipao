@@ -131,7 +131,7 @@
     </div>
 
     <!-- 下方：首字母 & 词尾积木盘 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
         <div class="text-xs font-extrabold text-sky-800">① 选首字母</div>
         <div class="flex flex-wrap gap-2">

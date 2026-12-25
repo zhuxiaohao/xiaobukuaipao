@@ -43,8 +43,8 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-      <div class="bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+      <div class="tablet-compact-card bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2">
           <div class="flex items-center gap-2">
             <span class="text-xl">🏪</span>
@@ -104,7 +104,7 @@
               商品总价 <span class="text-amber-700">{{ formatJiao(marketTotalJiao) }}</span>，{{ shopCustomer.name }} 付了：
             </div>
             <div class="text-2xl font-extrabold text-sky-900">{{ formatJiao(customerPaidJiao) }}</div>
-            <div class="text-[11px] font-bold text-sky-600">请在右侧凑出要找给客人的钱</div>
+            <div class="text-[11px] font-bold text-sky-600">请在<span class="lg:hidden">下方</span><span class="hidden lg:inline">右侧</span>凑出要找给客人的钱</div>
           </div>
         </div>
 
@@ -144,7 +144,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button
             type="button"
-            class="btn-bounce bg-purple-50 border-2 border-purple-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-purple-50 border-2 border-purple-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
             @click="addMoney(50)"
           >
             <svg viewBox="0 0 64 36" class="w-12 h-7">
@@ -156,7 +156,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce bg-emerald-50 border-2 border-emerald-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-emerald-50 border-2 border-emerald-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
             @click="addMoney(10)"
           >
             <svg viewBox="0 0 64 36" class="w-12 h-7">
@@ -168,7 +168,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce bg-amber-50 border-2 border-amber-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-amber-50 border-2 border-amber-400 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
             @click="addMoney(5)"
           >
             <svg viewBox="0 0 40 40" class="w-8 h-8">

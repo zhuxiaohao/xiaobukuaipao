@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
     <div class="space-y-3">
       <div class="flex flex-wrap items-center gap-2">
         <button
@@ -21,7 +21,7 @@
       </div>
 
       <div
-        class="bg-white border-4 border-sky-200 rounded-3xl p-6 text-center shadow-sm"
+        class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-6 text-center shadow-sm"
         :class="{ 'animate-shake': shaking }"
       >
         <div class="text-xs font-bold text-sky-500 mb-1">答对 +2⭐ · 答错展示算理图解并收录错题</div>
@@ -131,30 +131,30 @@
     </div>
 
     <!-- 右侧：大号自定义数字键盘 -->
-    <div class="bg-white/80 border-2 border-sky-100 rounded-3xl p-3 sm:p-4">
+    <div class="tablet-compact-card bg-white/80 border-2 border-sky-100 rounded-3xl p-3 sm:p-4 flex flex-col justify-center">
       <div class="grid grid-cols-3 gap-2.5">
         <button
           v-for="n in ['1', '2', '3', '4', '5', '6', '7', '8', '9']"
           :key="n"
-          class="btn-bounce bg-white border-2 border-sky-100 shadow-sm rounded-2xl py-4 sm:py-5 text-2xl sm:text-3xl font-extrabold text-stone-700 active:bg-sky-100"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-white border-2 border-sky-100 shadow-sm rounded-2xl py-4 lg:py-3.5 text-2xl sm:text-3xl font-extrabold text-stone-700 active:bg-sky-100"
           @click="keyInput(n)"
         >
           {{ n }}
         </button>
         <button
-          class="btn-bounce bg-rose-50 border-2 border-rose-200 shadow-sm rounded-2xl py-4 sm:py-5 text-xl font-extrabold text-rose-600 active:bg-rose-100"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-rose-50 border-2 border-rose-200 shadow-sm rounded-2xl py-4 lg:py-3.5 text-xl font-extrabold text-rose-600 active:bg-rose-100"
           @click="keyDelete"
         >
           ⌫ 删除
         </button>
         <button
-          class="btn-bounce bg-white border-2 border-sky-100 shadow-sm rounded-2xl py-4 sm:py-5 text-2xl sm:text-3xl font-extrabold text-stone-700 active:bg-sky-100"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-white border-2 border-sky-100 shadow-sm rounded-2xl py-4 lg:py-3.5 text-2xl sm:text-3xl font-extrabold text-stone-700 active:bg-sky-100"
           @click="keyInput('0')"
         >
           0
         </button>
         <button
-          class="btn-bounce bg-emerald-500 border-2 border-emerald-600 shadow-sm rounded-2xl py-4 sm:py-5 text-xl font-extrabold text-white active:bg-emerald-600"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-emerald-500 border-2 border-emerald-600 shadow-sm rounded-2xl py-4 lg:py-3.5 text-xl font-extrabold text-white active:bg-emerald-600"
           @click="keySubmit"
         >
           ✓ 确定

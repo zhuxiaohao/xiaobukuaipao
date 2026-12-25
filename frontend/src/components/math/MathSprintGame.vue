@@ -1,17 +1,17 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-white border-4 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm max-w-xl mx-auto text-center space-y-4">
+    <div class="tablet-compact-card bg-white border-4 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm max-w-4xl mx-auto text-center space-y-4">
       <div class="flex items-center justify-between text-xs font-extrabold">
         <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">⚡ 60秒闪电冲刺</span>
         <span class="text-stone-500">最高纪录：{{ sprintBest }} 题</span>
       </div>
 
       <template v-if="sprintState === 'idle'">
-        <div class="text-6xl py-2 animate-float">🚀</div>
+        <div class="tablet-compact-emoji text-6xl py-2 animate-float">🚀</div>
         <h3 class="text-xl font-extrabold text-stone-800">准备好挑战手速和脑速了吗？</h3>
         <p class="text-xs text-stone-500">60 秒内连续答对越多，连击越高，结算按成绩奖励星星（最高 +8⭐）！</p>
         <button
-          class="btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-base shadow-md"
+          class="btn-bounce tablet-touch-btn w-full max-w-md mx-auto py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-base shadow-md"
           @click="startSprint"
         >
           🔥 开始 60 秒挑战
@@ -19,29 +19,33 @@
       </template>
 
       <template v-else-if="sprintState === 'running'">
-        <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5">
-          <span class="text-base font-extrabold tabular-nums" :class="sprintTime <= 10 ? 'text-rose-600 animate-pulse' : 'text-sky-700'">
-            ⏱️ {{ sprintTime }}s
-          </span>
-          <span v-if="sprintCombo >= 2" class="bg-amber-100 text-amber-700 border border-amber-300 px-2.5 py-0.5 rounded-full text-xs font-extrabold animate-pop">
-            🔥 连击 ×{{ sprintCombo }}
-          </span>
-          <span class="text-base font-extrabold text-emerald-700">✅ {{ sprintScore }} 题</span>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between bg-sky-50 border border-sky-200 rounded-2xl px-4 py-2.5">
+              <span class="text-base font-extrabold tabular-nums" :class="sprintTime <= 10 ? 'text-rose-600 animate-pulse' : 'text-sky-700'">
+                ⏱️ {{ sprintTime }}s
+              </span>
+              <span v-if="sprintCombo >= 2" class="bg-amber-100 text-amber-700 border border-amber-300 px-2.5 py-0.5 rounded-full text-xs font-extrabold animate-pop">
+                🔥 连击 ×{{ sprintCombo }}
+              </span>
+              <span class="text-base font-extrabold text-emerald-700">✅ {{ sprintScore }} 题</span>
+            </div>
 
-        <div class="text-3xl xs:text-4xl sm:text-5xl font-extrabold text-stone-800 py-4 break-words">{{ sprintQ.prompt }}</div>
+            <div class="text-3xl xs:text-4xl lg:text-5xl font-extrabold text-stone-800 py-3 lg:py-6 break-words">{{ sprintQ.prompt }}</div>
+            <div class="min-h-[22px] text-xs font-extrabold" :class="sprintFeedbackCls">{{ sprintFeedback }}</div>
+          </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <button
-            v-for="opt in sprintQ.options"
-            :key="opt"
-            class="btn-bounce bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl font-extrabold text-sky-900"
-            @click="answerSprint(opt)"
-          >
-            {{ opt }}
-          </button>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              v-for="opt in sprintQ.options"
+              :key="opt"
+              class="btn-bounce tablet-touch-btn min-h-[64px] bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl lg:text-3xl font-extrabold text-sky-900"
+              @click="answerSprint(opt)"
+            >
+              {{ opt }}
+            </button>
+          </div>
         </div>
-        <div class="min-h-[22px] text-xs font-extrabold" :class="sprintFeedbackCls">{{ sprintFeedback }}</div>
       </template>
 
       <template v-else>

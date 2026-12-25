@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white/95 border-2 border-indigo-200 rounded-3xl p-2 sm:p-3 shadow-sm max-w-md mx-auto space-y-2 sm:space-y-2.5 select-none touch-manipulation">
+  <div class="bg-white/95 border-2 border-indigo-200 rounded-3xl p-2 sm:p-3 shadow-sm max-w-md lg:max-w-none w-full mx-auto space-y-2 sm:space-y-2.5 select-none touch-manipulation">
     <!-- 运算符行（比大小 / 完整算式 / 小数与负数） -->
     <div v-if="keyboardType === 'compare'" class="grid grid-cols-3 gap-1.5 sm:gap-2.5">
       <button

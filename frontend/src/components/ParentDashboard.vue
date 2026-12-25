@@ -10,11 +10,12 @@
         <input
           v-model="lockInput"
           type="number"
+          inputmode="numeric"
           placeholder="输入答案"
-          class="w-32 text-center text-xl font-bold border-2 border-stone-300 rounded-xl px-3 py-2 outline-none focus:border-amber-500"
+          class="w-32 min-h-[48px] text-center text-xl font-bold border-2 border-stone-300 rounded-xl px-3 py-2 outline-none focus:border-amber-500"
           @keyup.enter="verifyLock"
         />
-        <button class="btn-bounce bg-amber-500 text-white font-extrabold px-5 py-2 rounded-xl" @click="verifyLock">解锁</button>
+        <button class="btn-bounce min-h-[48px] bg-amber-500 text-white font-extrabold px-5 py-2 rounded-xl" @click="verifyLock">解锁</button>
       </div>
       <div class="text-sm font-bold text-red-500 h-5">{{ lockMsg }}</div>
     </div>
@@ -29,7 +30,7 @@
       <!-- 1. 学情小看板 -->
       <div class="bg-white border-2 border-sky-200 rounded-2xl p-4 space-y-4">
         <h4 class="font-extrabold text-sky-900">📊 学情小看板</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <!-- 最近7天打卡日历 -->
           <div class="bg-sky-50/70 rounded-2xl p-2.5 sm:p-3 border border-sky-100 overflow-x-auto">
             <div class="text-xs font-bold text-sky-700 mb-2">最近 7 天学习打卡</div>
@@ -376,7 +377,7 @@
           </div>
           <div>
             <label class="text-xs font-bold text-stone-500">护眼时长 (分钟)</label>
-            <input v-model="form.eyeLimitMin" type="number" min="1" max="60" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-sky-400" />
+            <input v-model="form.eyeLimitMin" type="number" inputmode="numeric" min="1" max="60" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-sky-400" />
           </div>
         </div>
         <div class="flex flex-wrap gap-2 pt-1">
@@ -398,7 +399,7 @@
       <!-- 3. 去 JSON 化极简题库录入 -->
       <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
         <h4 class="font-extrabold text-emerald-800">📝 极简题库录入（免手写 JSON）</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <div class="space-y-2">
             <label class="text-xs font-bold text-stone-600">批量追加听写词（每行一个词）</label>
             <textarea
@@ -464,7 +465,7 @@ Star=星星"
       <!-- 5. 自建音频服务器 + PocketBase + JSON 备份 -->
       <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-3">
         <h4 class="font-extrabold text-stone-700">☁️ 音频服务器、PocketBase 与档案备份</h4>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
           <div>
             <label class="text-xs font-bold text-stone-500">自托管 MP3 音频基础 URL（默认 /audio/，留空则用系统 TTS）</label>
             <input

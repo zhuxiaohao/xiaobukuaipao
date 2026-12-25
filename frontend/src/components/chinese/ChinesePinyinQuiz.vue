@@ -21,7 +21,7 @@
 
     <PinyinLab v-if="pinyinView === 'lab'" />
 
-    <div v-show="pinyinView === 'quiz'" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+    <div v-show="pinyinView === 'quiz'" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
       <div class="bg-white border-4 border-pink-200 rounded-3xl p-6 text-center shadow-sm">
         <div class="text-xs font-bold text-pink-500 mb-2">听声音选汉字 (+2⭐ · 错超过1次不给星)</div>
         <button

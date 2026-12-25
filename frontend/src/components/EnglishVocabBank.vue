@@ -173,7 +173,7 @@
 
     <!-- 单词图卡网格（每页 24 张渐进渲染） -->
     <template v-else-if="filteredWords.length">
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
         <div
           v-for="w in displayedWords"
           :key="cardKey(w)"
@@ -248,7 +248,7 @@
           <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-stone-100">
             <button
               type="button"
-              class="btn-bounce py-1.5 rounded-xl bg-violet-100 text-violet-800 text-[11px] font-extrabold"
+              class="btn-bounce tablet-touch-btn py-1.5 rounded-xl bg-violet-100 text-violet-800 text-[11px] font-extrabold"
               :class="w.ex ? '' : 'col-span-2'"
               @click="speakWord(w)"
             >
@@ -257,7 +257,7 @@
             <button
               v-if="w.ex"
               type="button"
-              class="btn-bounce py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-extrabold"
+              class="btn-bounce tablet-touch-btn py-1.5 rounded-xl bg-stone-100 text-stone-600 text-[11px] font-extrabold"
               @click="toggleExpand(cardKey(w))"
             >
               {{ expandedKey === cardKey(w) ? '收起' : '例句' }}
@@ -299,35 +299,37 @@
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeQuiz"
     >
-      <div class="bg-white border-4 border-violet-200 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="bg-white border-4 border-violet-200 rounded-3xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl">
         <template v-if="!quiz.done">
-          <div class="flex items-center justify-between text-xs font-extrabold text-violet-600">
+          <div class="flex items-center justify-between text-xs font-extrabold text-violet-600 shrink-0 pb-3">
             <span>听音小测 · 第 {{ quiz.idx + 1 }} / {{ quiz.items.length }} 题</span>
-            <button type="button" class="text-stone-400 font-bold" @click="closeQuiz">关闭</button>
+            <button type="button" class="tablet-touch-btn text-stone-400 font-bold px-2" @click="closeQuiz">关闭</button>
           </div>
-          <div class="text-center space-y-2">
-            <button
-              type="button"
-              class="btn-bounce w-20 h-20 rounded-full bg-violet-500 text-white text-3xl shadow-md mx-auto flex items-center justify-center"
-              @click="speakWord(quiz.items[quiz.idx].target)"
-            >
-              🔊
-            </button>
-            <div class="text-xl font-extrabold text-violet-950">{{ quiz.items[quiz.idx].target.word }}</div>
-            <div v-if="quiz.items[quiz.idx].target.ipa" class="text-xs font-bold text-stone-400">{{ quiz.items[quiz.idx].target.ipa }}</div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button
-              v-for="opt in quiz.items[quiz.idx].options"
-              :key="cardKey(opt)"
-              type="button"
-              class="btn-bounce rounded-2xl border-3 py-4 px-2 flex flex-col items-center gap-1 transition"
-              :class="quizOptClass(opt)"
-              @click="answerQuiz(opt)"
-            >
-              <span class="text-4xl">{{ opt.emoji || '📘' }}</span>
-              <span class="text-xs font-extrabold text-stone-700">{{ opt.cn }}</span>
-            </button>
+          <div class="flex-1 overflow-y-auto space-y-4">
+            <div class="text-center space-y-2">
+              <button
+                type="button"
+                class="btn-bounce w-20 h-20 rounded-full bg-violet-500 text-white text-3xl shadow-md mx-auto flex items-center justify-center"
+                @click="speakWord(quiz.items[quiz.idx].target)"
+              >
+                🔊
+              </button>
+              <div class="text-xl font-extrabold text-violet-950">{{ quiz.items[quiz.idx].target.word }}</div>
+              <div v-if="quiz.items[quiz.idx].target.ipa" class="text-xs font-bold text-stone-400">{{ quiz.items[quiz.idx].target.ipa }}</div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                v-for="opt in quiz.items[quiz.idx].options"
+                :key="cardKey(opt)"
+                type="button"
+                class="btn-bounce tablet-touch-btn rounded-2xl border-3 py-4 px-2 flex flex-col items-center gap-1 transition"
+                :class="quizOptClass(opt)"
+                @click="answerQuiz(opt)"
+              >
+                <span class="text-4xl">{{ opt.emoji || '📘' }}</span>
+                <span class="text-xs font-extrabold text-stone-700">{{ opt.cn }}</span>
+              </button>
+            </div>
           </div>
         </template>
 

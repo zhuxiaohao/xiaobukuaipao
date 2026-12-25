@@ -44,50 +44,55 @@
     </div>
 
     <!-- 主答题区 -->
-    <div v-if="q" class="bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div v-if="q" class="tablet-compact-card bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex items-center justify-between text-xs font-extrabold">
         <span class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full">{{ q.tag }}</span>
         <span class="text-amber-600">已答对 {{ solved }} 题 · 答对 +2⭐</span>
       </div>
 
-      <div class="bg-rose-50/60 border-2 border-rose-100 rounded-2xl p-5 text-center space-y-2">
-        <div class="text-xl sm:text-2xl font-extrabold text-stone-800 leading-relaxed">{{ q.prompt }}</div>
-        <button type="button" class="text-xs font-bold text-rose-600 hover:underline" @click="speakPrompt">
-          🔊 听一听题目
-        </button>
-      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:items-center">
+        <div class="space-y-3">
+          <div class="bg-rose-50/60 border-2 border-rose-100 rounded-2xl p-5 text-center space-y-2">
+            <div class="text-xl sm:text-2xl font-extrabold text-stone-800 leading-relaxed">{{ q.prompt }}</div>
+            <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-600 hover:underline px-2" @click="speakPrompt">
+              🔊 听一听题目
+            </button>
+          </div>
+          <div
+            v-if="answered"
+            class="rounded-2xl border-2 p-4 space-y-1"
+            :class="isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'"
+          >
+            <div class="text-sm font-extrabold">{{ isRight ? '🎉 答对啦！+2⭐' : '💡 再试试看，小提示：' }}</div>
+            <div class="text-xs sm:text-sm font-bold leading-relaxed">{{ q.explain }}</div>
+          </div>
+        </div>
 
-      <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
-        <button
-          v-for="opt in q.options"
-          :key="opt"
-          type="button"
-          class="btn-bounce py-4 px-2 rounded-2xl border-2 text-lg sm:text-xl font-extrabold transition"
-          :class="optionClass(opt)"
-          :disabled="answered && isRight"
-          @click="pickOption(opt)"
-        >
-          {{ opt }}
-        </button>
-      </div>
+        <div class="space-y-3">
+          <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
+            <button
+              v-for="opt in q.options"
+              :key="opt"
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[56px] py-4 px-2 rounded-2xl border-2 text-lg sm:text-xl font-extrabold transition"
+              :class="optionClass(opt)"
+              :disabled="answered && isRight"
+              @click="pickOption(opt)"
+            >
+              {{ opt }}
+            </button>
+          </div>
 
-      <div
-        v-if="answered"
-        class="rounded-2xl border-2 p-4 space-y-1"
-        :class="isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'"
-      >
-        <div class="text-sm font-extrabold">{{ isRight ? '🎉 答对啦！+2⭐' : '💡 再试试看，小提示：' }}</div>
-        <div class="text-xs sm:text-sm font-bold leading-relaxed">{{ q.explain }}</div>
-      </div>
-
-      <div class="flex justify-center pt-1">
-        <button
-          type="button"
-          class="btn-bounce bg-rose-500 text-white font-extrabold px-6 py-3 rounded-2xl text-sm shadow-sm"
-          @click="nextQuestion"
-        >
-          {{ isRight ? '🚀 下一题' : '🎲 换一题' }}
-        </button>
+          <div class="flex justify-center pt-1">
+            <button
+              type="button"
+              class="btn-bounce tablet-touch-btn bg-rose-500 text-white font-extrabold px-6 py-3 rounded-2xl text-sm shadow-sm"
+              @click="nextQuestion"
+            >
+              {{ isRight ? '🚀 下一题' : '🎲 换一题' }}
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </section>

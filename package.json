@@ -24,6 +24,7 @@
     "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs scripts/test_math_engine.mjs scripts/test_challenge_engine.mjs",
     "test:smoke": "node scripts/smoke_test.mjs",
     "test:responsive": "node scripts/test_responsive.mjs",
+    "test:tablet": "node scripts/verify_tablet_layout.mjs",
     "typecheck": "tsc --noEmit -p jsconfig.json",
     "deploy": "python scripts/deploy_remote.py",
     "publish": "python scripts/publish.py",

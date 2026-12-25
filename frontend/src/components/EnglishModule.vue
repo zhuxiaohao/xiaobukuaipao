@@ -142,8 +142,8 @@
 
     <!-- ==================== 1. 听音选图（防瞎蒙锁 + 快捷键 1-4 / Space） ==================== -->
     <div v-show="ui.sub.english === 'listen'" class="space-y-3">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
-        <div class="bg-white border-4 border-violet-200 rounded-3xl p-5 text-center shadow-sm">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+        <div class="tablet-compact-card bg-white border-4 border-violet-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
           <div class="flex justify-between items-center gap-2 flex-wrap mb-2">
             <span class="text-xs font-bold text-violet-500">听英文选图 · {{ currentSourceLabel }} (+2⭐)</span>
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -188,7 +188,7 @@
             v-for="(opt, idx) in engOptions"
             :key="opt.word"
             type="button"
-            class="relative btn-bounce bg-white border-2 border-violet-200 rounded-3xl py-5 px-2 flex flex-col items-center justify-center gap-1 shadow-sm hover:border-violet-400"
+            class="relative btn-bounce tablet-touch-btn bg-white border-2 border-violet-200 rounded-3xl py-5 lg:py-6 px-2 flex flex-col items-center justify-center gap-1 shadow-sm hover:border-violet-400"
             @click="answerEnglish(opt)"
           >
             <span class="hidden sm:inline-block absolute top-2 left-2.5 text-[10px] font-mono font-bold text-stone-400">{{ idx + 1 }}</span>
@@ -244,62 +244,67 @@
             {{ st.label }}
           </button>
         </div>
-        <div v-if="phonicsCard" class="bg-white border-4 border-indigo-200 rounded-3xl p-6 text-center shadow-sm space-y-5 max-w-xl mx-auto">
-          <div class="text-xs font-bold text-indigo-500">点击字母听自然拼读，点击麦克风跟读对比</div>
-          <div class="text-7xl animate-float">{{ phonicsCard.emoji }}</div>
-          <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
-            <template v-for="(l, i) in phonicsCard.letters" :key="l + i">
-              <span v-if="i > 0" class="text-lg font-bold text-stone-300">-</span>
+        <div v-if="phonicsCard" class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+          <div class="space-y-3">
+            <div class="text-xs font-bold text-indigo-500">点击字母听自然拼读，点击麦克风跟读对比</div>
+            <div class="tablet-compact-emoji text-7xl animate-float">{{ phonicsCard.emoji }}</div>
+            <div class="flex flex-wrap justify-center gap-2.5">
               <button
-                class="btn-bounce w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 font-extrabold text-2xl sm:text-3xl shadow-sm"
-                :class="letterColors[i % letterColors.length]"
-                @click="playLetter(l)"
+                class="btn-bounce tablet-touch-btn bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-extrabold text-2xl px-7 py-3 rounded-2xl shadow-md tracking-widest"
+                @click="playPhonicsWhole"
               >
-                {{ l }}
+                {{ phonicsCard.word }} 🔊
               </button>
-            </template>
+              <button
+                class="btn-bounce tablet-touch-btn font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
+                :class="
+                  phonicsRec.state.recording
+                    ? 'animate-pulse bg-rose-500 text-white border-rose-500'
+                    : 'bg-rose-50 text-rose-700 border-rose-300'
+                "
+                @click="phonicsRec.toggle"
+              >
+                {{ phonicsRec.state.recording ? '⏹️ 停止录音' : '🎙️ 跟读' }}
+              </button>
+              <button
+                v-show="phonicsRec.state.hasUrl"
+                class="btn-bounce tablet-touch-btn bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-3 rounded-2xl text-sm"
+                @click="phonicsRec.play"
+              >
+                ▶️ 回放
+              </button>
+            </div>
+            <div class="text-base font-bold text-stone-500">{{ phonicsCard.cn }}</div>
           </div>
-          <div class="flex flex-wrap justify-center gap-2.5">
-            <button
-              class="btn-bounce bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-extrabold text-2xl px-7 py-3.5 rounded-2xl shadow-md tracking-widest"
-              @click="playPhonicsWhole"
-            >
-              {{ phonicsCard.word }} 🔊
-            </button>
-            <button
-              class="btn-bounce font-extrabold px-4 py-3.5 rounded-2xl text-sm border-2"
-              :class="
-                phonicsRec.state.recording
-                  ? 'animate-pulse bg-rose-500 text-white border-rose-500'
-                  : 'bg-rose-50 text-rose-700 border-rose-300'
-              "
-              @click="phonicsRec.toggle"
-            >
-              {{ phonicsRec.state.recording ? '⏹️ 停止录音' : '🎙️ 跟读' }}
-            </button>
-            <button
-              v-show="phonicsRec.state.hasUrl"
-              class="btn-bounce bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-3.5 rounded-2xl text-sm"
-              @click="phonicsRec.play"
-            >
-              ▶️ 回放
-            </button>
-          </div>
-          <div class="text-base font-bold text-stone-500">{{ phonicsCard.cn }}</div>
-          <div class="flex justify-between pt-2">
-            <button
-              class="btn-bounce bg-indigo-50 text-indigo-700 font-bold px-5 py-3 rounded-2xl border-2 border-indigo-200"
-              @click="changePhonicsCard(-1)"
-            >
-              ⬅️ 上一个
-            </button>
-            <span class="self-center font-bold text-stone-500 text-sm">{{ phonicsCounter }}</span>
-            <button
-              class="btn-bounce bg-indigo-50 text-indigo-700 font-bold px-5 py-3 rounded-2xl border-2 border-indigo-200"
-              @click="changePhonicsCard(1)"
-            >
-              下一个 ➡️
-            </button>
+
+          <div class="space-y-4">
+            <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+              <template v-for="(l, i) in phonicsCard.letters" :key="l + i">
+                <span v-if="i > 0" class="text-lg font-bold text-stone-300">-</span>
+                <button
+                  class="btn-bounce tablet-touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 font-extrabold text-2xl sm:text-3xl shadow-sm"
+                  :class="letterColors[i % letterColors.length]"
+                  @click="playLetter(l)"
+                >
+                  {{ l }}
+                </button>
+              </template>
+            </div>
+            <div class="flex justify-between pt-2">
+              <button
+                class="btn-bounce tablet-touch-btn bg-indigo-50 text-indigo-700 font-bold px-5 py-3 rounded-2xl border-2 border-indigo-200"
+                @click="changePhonicsCard(-1)"
+              >
+                ⬅️ 上一个
+              </button>
+              <span class="self-center font-bold text-stone-500 text-sm">{{ phonicsCounter }}</span>
+              <button
+                class="btn-bounce tablet-touch-btn bg-indigo-50 text-indigo-700 font-bold px-5 py-3 rounded-2xl border-2 border-indigo-200"
+                @click="changePhonicsCard(1)"
+              >
+                下一个 ➡️
+              </button>
+            </div>
           </div>
         </div>
         <div v-else class="text-center text-sm font-bold text-stone-400 py-10">当前拼读阶段暂无卡片</div>
@@ -359,27 +364,27 @@
           </div>
         </div>
 
-        <div v-if="matchLeft.length" class="grid grid-cols-2 gap-3">
-          <div class="space-y-2.5">
+        <div v-if="matchLeft.length" class="grid grid-cols-2 gap-3 lg:gap-4">
+          <div :class="matchSize === 8 ? 'space-y-2' : 'space-y-2.5'">
             <button
               v-for="(item, idx) in matchLeft"
               :key="'L-' + item.word"
               type="button"
-              class="btn-bounce w-full py-3.5 px-3 rounded-2xl border-2 font-extrabold text-sm sm:text-lg transition-all"
-              :class="matchLeftClass(item)"
+              class="btn-bounce w-full px-3 rounded-2xl border-2 font-extrabold text-sm sm:text-lg transition-all"
+              :class="[matchLeftClass(item), matchSize === 8 ? 'py-2 lg:py-2.5' : 'py-3.5']"
               :disabled="matchSolved.includes(item.word)"
               @click="pickMatchLeft(item)"
             >
               {{ matchMode === 'audio' && !matchSolved.includes(item.word) ? `🔊 词 ${idx + 1}` : item.word }}
             </button>
           </div>
-          <div class="space-y-2.5">
+          <div :class="matchSize === 8 ? 'space-y-2' : 'space-y-2.5'">
             <button
               v-for="item in matchRight"
               :key="'R-' + item.word"
               type="button"
-              class="btn-bounce w-full py-3.5 px-3 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition-all flex items-center justify-center gap-1.5"
-              :class="matchRightClass(item)"
+              class="btn-bounce w-full px-3 rounded-2xl border-2 font-extrabold text-xs sm:text-base transition-all flex items-center justify-center gap-1.5"
+              :class="[matchRightClass(item), matchSize === 8 ? 'py-2 lg:py-2.5' : 'py-3.5']"
               :disabled="matchSolved.includes(item.word)"
               @click="pickMatchRight(item)"
             >
@@ -395,101 +400,105 @@
 
     <!-- ==================== 4. 字母拼词挑战（缺字母填空 / 全拼 + 提示 + 键盘输入） ==================== -->
     <div v-show="ui.sub.english === 'spell'" class="space-y-3">
-      <div v-if="spellTarget" class="bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm space-y-4 max-w-xl mx-auto">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-600">
-          <span>✏️ 看图听音拼单词 ({{ spellHintsUsed > 0 ? '+1⭐' : '+3⭐' }})</span>
-          <button type="button" class="bg-sky-50 border border-sky-200 px-3 py-1 rounded-full" @click="nextSpellWord">换一个 ↻</button>
+      <div v-if="spellTarget" class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-600">
+            <span>✏️ 看图听音拼单词 ({{ spellHintsUsed > 0 ? '+1⭐' : '+3⭐' }})</span>
+            <button type="button" class="tablet-touch-btn bg-sky-50 border border-sky-200 px-3 py-1 rounded-full" @click="nextSpellWord">换一个 ↻</button>
+          </div>
+
+          <!-- 拼词模式与长度筛选 -->
+          <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold">
+            <div class="flex bg-sky-50 p-1 rounded-xl gap-1">
+              <button
+                type="button"
+                class="px-2.5 py-1 rounded-lg transition"
+                :class="spellMode === 'blank' ? 'bg-sky-600 text-white' : 'text-sky-700'"
+                @click="selectSpellMode('blank')"
+              >
+                🌱 缺字母填空
+              </button>
+              <button
+                type="button"
+                class="px-2.5 py-1 rounded-lg transition"
+                :class="spellMode === 'full' ? 'bg-sky-600 text-white' : 'text-sky-700'"
+                @click="selectSpellMode('full')"
+              >
+                🔥 全字母拼写
+              </button>
+            </div>
+            <div class="flex bg-stone-100 p-1 rounded-xl gap-1">
+              <button
+                v-for="lf in SPELL_LEN_FILTERS"
+                :key="lf.id"
+                type="button"
+                class="px-2 py-1 rounded-lg transition"
+                :class="spellLenFilter === lf.id ? 'bg-white text-stone-800 shadow-2xs' : 'text-stone-500'"
+                @click="selectSpellLen(lf.id)"
+              >
+                {{ lf.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="tablet-compact-emoji text-6xl animate-float">{{ spellTarget.emoji || '📘' }}</div>
+          <div class="text-lg font-extrabold text-stone-700">{{ spellTarget.cn }}</div>
+          <div v-if="spellTarget.ipa" class="text-xs font-mono text-stone-400">{{ spellTarget.ipa }}</div>
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn mx-auto px-5 py-2 rounded-2xl bg-sky-100 text-sky-700 font-extrabold text-sm border border-sky-200"
+            @click="playSpellAudio"
+          >
+            🔊 听发音
+          </button>
         </div>
 
-        <!-- 拼词模式与长度筛选 -->
-        <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold">
-          <div class="flex bg-sky-50 p-1 rounded-xl gap-1">
+        <div class="space-y-3">
+          <!-- 拼词槽位 -->
+          <div class="flex items-center justify-center gap-2 flex-wrap py-2">
             <button
+              v-for="(ch, idx) in spellChars"
+              :key="idx"
               type="button"
-              class="px-2.5 py-1 rounded-lg transition"
-              :class="spellMode === 'blank' ? 'bg-sky-600 text-white' : 'text-sky-700'"
-              @click="selectSpellMode('blank')"
+              class="w-11 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 font-extrabold text-xl sm:text-2xl flex items-center justify-center transition"
+              :class="spellSlotClass(idx)"
+              @click="removeSpellSlot(idx)"
             >
-              🌱 缺字母填空
-            </button>
-            <button
-              type="button"
-              class="px-2.5 py-1 rounded-lg transition"
-              :class="spellMode === 'full' ? 'bg-sky-600 text-white' : 'text-sky-700'"
-              @click="selectSpellMode('full')"
-            >
-              🔥 全字母拼写
+              {{ spellSlots[idx] ? spellSlots[idx].ch : '_' }}
             </button>
           </div>
-          <div class="flex bg-stone-100 p-1 rounded-xl gap-1">
+
+          <!-- 候选字母池 -->
+          <div class="flex items-center justify-center gap-2 flex-wrap">
             <button
-              v-for="lf in SPELL_LEN_FILTERS"
-              :key="lf.id"
+              v-for="tile in spellTiles"
+              :key="tile.id"
               type="button"
-              class="px-2 py-1 rounded-lg transition"
-              :class="spellLenFilter === lf.id ? 'bg-white text-stone-800 shadow-2xs' : 'text-stone-500'"
-              @click="selectSpellLen(lf.id)"
+              class="btn-bounce tablet-touch-btn w-11 h-11 sm:w-12 sm:h-12 lg:w-[52px] lg:h-[52px] rounded-2xl border-2 font-extrabold text-xl shadow-xs"
+              :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-300' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
+              :disabled="tile.used || spellLocked"
+              @click="pickSpellTile(tile)"
             >
-              {{ lf.label }}
+              {{ tile.ch }}
             </button>
           </div>
-        </div>
 
-        <div class="text-6xl animate-float">{{ spellTarget.emoji || '📘' }}</div>
-        <div class="text-lg font-extrabold text-stone-700">{{ spellTarget.cn }}</div>
-        <div v-if="spellTarget.ipa" class="text-xs font-mono text-stone-400">{{ spellTarget.ipa }}</div>
-        <button
-          type="button"
-          class="btn-bounce mx-auto px-5 py-2 rounded-2xl bg-sky-100 text-sky-700 font-extrabold text-sm border border-sky-200"
-          @click="playSpellAudio"
-        >
-          🔊 听发音
-        </button>
-
-        <!-- 拼词槽位 -->
-        <div class="flex items-center justify-center gap-2 flex-wrap py-2">
-          <button
-            v-for="(ch, idx) in spellChars"
-            :key="idx"
-            type="button"
-            class="w-11 h-12 sm:w-12 sm:h-14 rounded-2xl border-2 font-extrabold text-xl sm:text-2xl flex items-center justify-center transition"
-            :class="spellSlotClass(idx)"
-            @click="removeSpellSlot(idx)"
-          >
-            {{ spellSlots[idx] ? spellSlots[idx].ch : '_' }}
-          </button>
+          <div class="flex justify-center flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              class="btn-bounce tablet-touch-btn px-4 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold disabled:opacity-50"
+              :disabled="spellLocked || spellHintsUsed >= 2"
+              @click="hintOneSpellLetter"
+            >
+              💡 提示一个字母 ({{ 2 - spellHintsUsed }})
+            </button>
+            <button type="button" class="btn-bounce tablet-touch-btn px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold" @click="clearSpellSlots">
+              清空重拼
+            </button>
+          </div>
+          <div class="min-h-[24px] text-sm font-extrabold" :class="spellFeedback.cls">{{ spellFeedback.text }}</div>
+          <div class="hidden sm:block text-[10px] font-bold text-stone-400">支持键盘直接输入字母 a–z，Backspace 退格</div>
         </div>
-
-        <!-- 候选字母池 -->
-        <div class="flex items-center justify-center gap-2 flex-wrap">
-          <button
-            v-for="tile in spellTiles"
-            :key="tile.id"
-            type="button"
-            class="btn-bounce w-11 h-11 sm:w-12 sm:h-12 rounded-2xl border-2 font-extrabold text-xl shadow-xs"
-            :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-300' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
-            :disabled="tile.used || spellLocked"
-            @click="pickSpellTile(tile)"
-          >
-            {{ tile.ch }}
-          </button>
-        </div>
-
-        <div class="flex justify-center flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            class="btn-bounce px-4 py-2 rounded-xl bg-amber-100 text-amber-800 text-xs font-extrabold disabled:opacity-50"
-            :disabled="spellLocked || spellHintsUsed >= 2"
-            @click="hintOneSpellLetter"
-          >
-            💡 提示一个字母 ({{ 2 - spellHintsUsed }})
-          </button>
-          <button type="button" class="btn-bounce px-4 py-2 rounded-xl bg-stone-100 text-stone-600 text-xs font-bold" @click="clearSpellSlots">
-            清空重拼
-          </button>
-        </div>
-        <div class="min-h-[24px] text-sm font-extrabold" :class="spellFeedback.cls">{{ spellFeedback.text }}</div>
-        <div class="hidden sm:block text-[10px] font-bold text-stone-400">支持键盘直接输入字母 a–z，Backspace 退格</div>
       </div>
       <div v-else class="text-center text-sm font-bold text-stone-400 py-10">当前词源暂无可拼写的单词</div>
     </div>

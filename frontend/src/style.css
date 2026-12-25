@@ -199,3 +199,33 @@ rt {
     padding-bottom: 0.3rem;
   }
 }
+
+/* 平板横屏矮视口紧凑模式（1024×768 / 1180×820 / 1280×800）：确保做题区一屏内零滚动 */
+@media (min-width: 900px) and (max-height: 840px) {
+  .tablet-compact-header {
+    padding-top: 0.45rem !important;
+    padding-bottom: 0.45rem !important;
+  }
+  .tablet-compact-card {
+    padding: 1rem !important;
+  }
+  .tablet-compact-emoji {
+    font-size: 3.25rem !important;
+    line-height: 1 !important;
+  }
+  .nav-brand {
+    margin-bottom: 0.25rem !important;
+  }
+  .nav-btn {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+  }
+}
+
+/* 平板触屏设备强制加大主交互按钮触控热区（>= 44px） */
+@media (pointer: coarse) and (min-width: 768px) {
+  .tablet-touch-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

@@ -1,10 +1,10 @@
 <template>
-  <header class="safe-top-header bg-white/90 backdrop-blur shadow-xs border-b border-amber-200/70 px-1.5 xs:px-2.5 sm:px-5 pb-2 flex items-center justify-between gap-1 xs:gap-1.5 z-30 shrink-0 min-w-0">
+  <header class="safe-top-header bg-white/90 backdrop-blur shadow-xs border-b border-amber-200/70 px-1.5 xs:px-2.5 sm:px-5 pb-2 md:pb-1.5 flex items-center justify-between gap-1 xs:gap-1.5 z-30 shrink-0 min-w-0">
     <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2 relative min-w-0">
       <!-- 孩子头像快捷切换 -->
       <div class="relative shrink-0">
         <button
-          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0"
           title="切换小朋友档案"
           @click="childMenuOpen = !childMenuOpen"
         >
@@ -74,7 +74,7 @@
       </div>
       <!-- 年级学期标签 -->
       <button
-        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 shrink"
+        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 shrink"
         @click="requestGradeSwitch"
       >
         <span class="max-w-[4rem] xs:max-w-none truncate">{{ gradeLabel }}</span>
@@ -82,7 +82,7 @@
       </button>
       <!-- 星星余额 -->
       <button
-        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-amber-50 border-2 border-amber-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 rounded-full shrink-0"
+        class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-amber-50 border-2 border-amber-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0"
         @click="switchTab('vault', 'shop')"
       >
         <span class="text-xs xs:text-base leading-none">⭐</span>
@@ -90,7 +90,7 @@
       </button>
       <!-- 连续打卡（< 420px 隐藏，乐园首页已有大号连签卡） -->
       <button
-        class="hidden xs:flex btn-bounce items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full shrink-0"
+        class="hidden xs:flex btn-bounce items-center gap-1 bg-orange-50 border-2 border-orange-200 px-2 py-0.5 sm:px-2.5 sm:py-1 md:min-h-[38px] rounded-full shrink-0"
         title="连续学习打卡天数"
         @click="switchTab('today')"
       >
@@ -117,7 +117,7 @@
 
       <!-- 护眼主题切换 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
         :title="themeTitle"
         @click="onCycleTheme"
       >
@@ -126,7 +126,7 @@
 
       <!-- 一键静音开关 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
         title="静音/开启声音"
         @click="onToggleMute"
       >
@@ -134,7 +134,7 @@
       </button>
 
       <!-- 护眼倒计时（不可由孩子直接暂停，防绕过） -->
-      <div class="flex items-center gap-0.5 xs:gap-1 bg-emerald-50 border-2 border-emerald-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 rounded-full shrink-0">
+      <div class="flex items-center gap-0.5 xs:gap-1 bg-emerald-50 border-2 border-emerald-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0">
         <button
           class="flex items-center gap-0.5 xs:gap-1 text-emerald-700 font-bold text-[11px] xs:text-xs sm:text-sm btn-bounce"
           title="护眼计时中（调整请前往家长后台）"
@@ -148,7 +148,7 @@
       <!-- 家长后台入口（从底部主导航收拢至右上角，降低孩子误触） -->
       <button
         type="button"
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 rounded-full border flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full border flex items-center justify-center text-xs sm:text-sm shrink-0"
         :class="ui.tab === 'parent' ? 'bg-amber-500 border-amber-500 text-white shadow-xs' : 'bg-stone-100 border-stone-200 text-stone-600'"
         title="家长后台"
         @click="switchTab('parent')"

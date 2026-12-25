@@ -4,30 +4,32 @@
     class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="closeModal"
   >
-    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
-      <div class="text-5xl">{{ ui.modal.emoji }}</div>
-      <h3 class="text-xl font-extrabold text-stone-800">{{ ui.modal.title }}</h3>
-      <div v-if="ui.modal.bodyParts?.length" class="text-sm text-stone-600 font-medium break-words">
-        <template v-for="(part, idx) in ui.modal.bodyParts" :key="idx">
-          <b v-if="part.bold">{{ part.text }}</b>
-          <span v-else>{{ part.text }}</span>
-        </template>
+    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop">
+      <div class="flex-1 overflow-y-auto space-y-4">
+        <div class="text-5xl">{{ ui.modal.emoji }}</div>
+        <h3 class="text-xl font-extrabold text-stone-800">{{ ui.modal.title }}</h3>
+        <div v-if="ui.modal.bodyParts?.length" class="text-sm text-stone-600 font-medium break-words">
+          <template v-for="(part, idx) in ui.modal.bodyParts" :key="idx">
+            <b v-if="part.bold">{{ part.text }}</b>
+            <span v-else>{{ part.text }}</span>
+          </template>
+        </div>
+        <div v-else-if="ui.modal.bodyText" class="text-sm text-stone-600 font-medium break-words">
+          {{ ui.modal.bodyText }}
+        </div>
+        <textarea
+          v-if="ui.modal.textarea"
+          v-model="ui.modal.textarea.value"
+          rows="4"
+          class="w-full border-2 border-stone-200 rounded-xl p-2 text-xs font-mono"
+          :placeholder="ui.modal.textarea.placeholder"
+        ></textarea>
       </div>
-      <div v-else-if="ui.modal.bodyText" class="text-sm text-stone-600 font-medium break-words">
-        {{ ui.modal.bodyText }}
-      </div>
-      <textarea
-        v-if="ui.modal.textarea"
-        v-model="ui.modal.textarea.value"
-        rows="4"
-        class="w-full border-2 border-stone-200 rounded-xl p-2 text-xs font-mono"
-        :placeholder="ui.modal.textarea.placeholder"
-      ></textarea>
-      <div class="flex justify-center gap-3 pt-2">
+      <div class="flex justify-center gap-3 pt-4 shrink-0">
         <button
           v-for="(b, i) in ui.modal.buttons"
           :key="i"
-          class="btn-bounce font-extrabold px-5 py-2.5 rounded-2xl text-sm"
+          class="btn-bounce tablet-touch-btn font-extrabold px-5 py-2.5 rounded-2xl text-sm"
           :class="b.cls || 'bg-amber-500 text-white'"
           @click="handleClick(b)"
         >

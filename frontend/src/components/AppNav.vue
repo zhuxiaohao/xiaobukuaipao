@@ -1,16 +1,16 @@
 <template>
   <nav
-    class="fixed bottom-0 left-0 right-0 md:static md:w-24 lg:w-28 md:h-full md:overflow-y-auto no-scrollbar bg-white/95 backdrop-blur border-t-2 md:border-t-0 md:border-r-2 border-amber-200/80 px-1 py-1.5 md:py-5 flex md:flex-col justify-around md:justify-start md:gap-1.5 lg:gap-3 items-center z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:shadow-none shrink-0 safe-bottom-nav"
+    class="fixed bottom-0 left-0 right-0 md:static md:w-20 lg:w-24 md:h-full md:overflow-y-auto no-scrollbar bg-white/95 backdrop-blur border-t-2 md:border-t-0 md:border-r-2 border-amber-200/80 px-1 py-1.5 md:py-4 md:pl-[max(0.25rem,env(safe-area-inset-left))] flex md:flex-col justify-around md:justify-start md:gap-1.5 lg:gap-2.5 items-center z-40 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] md:shadow-none shrink-0 safe-bottom-nav"
   >
     <div class="nav-brand hidden md:flex flex-col items-center mb-3 shrink-0">
       <span class="text-3xl">🦁</span>
-      <span class="text-[11px] font-extrabold text-amber-800 mt-1">小步成长乐园</span>
+      <span class="text-[10px] lg:text-[11px] font-extrabold text-amber-800 mt-1 text-center leading-tight">小步乐园</span>
     </div>
 
     <button
       v-for="t in tabs"
       :key="t.id"
-      class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-20 py-1 md:py-2.5 rounded-2xl shrink-0"
+      class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0"
       :class="[
         isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-400',
       ]"

@@ -45,12 +45,18 @@
     <!-- 3. 凑十法 / 分合图解 -->
     <div v-else-if="activeTool === 'bond'" class="bg-white border-2 border-stone-200 rounded-3xl p-6 text-center space-y-4">
       <div class="flex flex-wrap justify-center items-center gap-3 text-sm font-bold">
-        <label class="flex items-center gap-1.5">加数 A
-          <input v-model.number="bondA" type="number" min="1" max="9" class="w-14 border-2 border-stone-200 rounded-lg px-2 py-1 text-center" />
-        </label>
-        <label class="flex items-center gap-1.5">加数 B
-          <input v-model.number="bondB" type="number" min="1" max="9" class="w-14 border-2 border-stone-200 rounded-lg px-2 py-1 text-center" />
-        </label>
+        <div class="flex items-center gap-1.5">
+          <span>加数 A</span>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-lg font-extrabold" @click="bondA = Math.max(1, (bondA || 1) - 1)">−</button>
+          <input v-model.number="bondA" type="number" inputmode="numeric" min="1" max="9" class="w-12 h-10 border-2 border-stone-200 rounded-lg px-1 py-1 text-center" />
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-lg font-extrabold" @click="bondA = Math.min(9, (bondA || 1) + 1)">+</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span>加数 B</span>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-lg font-extrabold" @click="bondB = Math.max(1, (bondB || 1) - 1)">−</button>
+          <input v-model.number="bondB" type="number" inputmode="numeric" min="1" max="9" class="w-12 h-10 border-2 border-stone-200 rounded-lg px-1 py-1 text-center" />
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-lg font-extrabold" @click="bondB = Math.min(9, (bondB || 1) + 1)">+</button>
+        </div>
       </div>
       <NumberBondSVG
         variant="make10"
@@ -83,13 +89,21 @@
     <!-- 6. 竖式草稿板 -->
     <div v-else-if="activeTool === 'vertical'" class="bg-white border-2 border-stone-200 rounded-3xl p-6 text-center space-y-4">
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold">
-        <input v-model.number="vA" type="number" class="w-20 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
-        <select v-model="vOp" class="border-2 border-stone-200 rounded-xl px-2 py-1.5 font-extrabold">
+        <div class="flex items-center gap-1">
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-base font-extrabold" @click="vA = Math.max(0, (vA || 0) - 1)">−</button>
+          <input v-model.number="vA" type="number" inputmode="numeric" class="w-16 h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-base font-extrabold" @click="vA = Math.min(999, (vA || 0) + 1)">+</button>
+        </div>
+        <select v-model="vOp" class="h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 font-extrabold">
           <option value="+">+</option>
           <option value="-">−</option>
           <option value="×">×</option>
         </select>
-        <input v-model.number="vB" type="number" class="w-20 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
+        <div class="flex items-center gap-1">
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-base font-extrabold" @click="vB = Math.max(0, (vB || 0) - 1)">−</button>
+          <input v-model.number="vB" type="number" inputmode="numeric" class="w-16 h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-base font-extrabold" @click="vB = Math.min(999, (vB || 0) + 1)">+</button>
+        </div>
       </div>
       <VerticalCalcBoard :a="vA" :b="vB" :op="vOp" />
       <p class="text-[11px] text-stone-400">上方圆点可点击标记进位 / 退位小圆点</p>

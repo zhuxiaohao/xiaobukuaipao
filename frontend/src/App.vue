@@ -22,7 +22,7 @@
 
         <main
           id="main-content"
-          class="flex-1 overflow-y-auto no-scrollbar p-3 sm:p-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-8 max-w-5xl w-full mx-auto"
+          class="@container flex-1 overflow-y-auto no-scrollbar p-3 sm:p-4 lg:p-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6 pr-[max(0.75rem,env(safe-area-inset-right))] sm:pr-[max(1rem,env(safe-area-inset-right))] lg:pr-[max(1.25rem,env(safe-area-inset-right))] max-w-6xl w-full mx-auto"
         >
           <KeepAlive :max="4">
             <component :is="activeTabComponent" :key="ui.tab" />

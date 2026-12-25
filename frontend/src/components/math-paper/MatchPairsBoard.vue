@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-md mx-auto select-none space-y-3">
+  <div class="max-w-md lg:max-w-none w-full mx-auto select-none space-y-3">
     <div ref="boardRef" class="relative">
       <div class="grid grid-cols-2 gap-6 xs:gap-8 sm:gap-12 items-center relative z-10">
         <!-- 左侧卡片 -->

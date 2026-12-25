@@ -337,7 +337,7 @@
           </div>
 
         <!-- 2. 大圆角选择题 -->
-        <div v-else-if="currentQ.interaction.kind === 'choice'" class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3 max-w-md mx-auto">
+        <div v-else-if="currentQ.interaction.kind === 'choice'" class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3 max-w-md lg:max-w-none w-full mx-auto">
           <button
             v-for="opt in currentQ.interaction.options"
             :key="opt.value"
@@ -364,7 +364,7 @@
         />
 
         <!-- 4. 画一画（+ 添一个 / - 减一个） -->
-        <div v-else-if="currentQ.interaction.kind === 'draw_count'" class="space-y-4 max-w-md mx-auto text-center">
+        <div v-else-if="currentQ.interaction.kind === 'draw_count'" class="space-y-4 max-w-md lg:max-w-none w-full mx-auto text-center">
           <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 min-h-[84px] flex items-center justify-center flex-wrap gap-2">
             <svg
               v-for="i in drawCurrentCount"
@@ -396,7 +396,7 @@
         </div>
 
         <!-- 5. 涂一涂 / 圈一圈（几和第几） -->
-        <div v-else-if="currentQ.interaction.kind === 'paint_ordinal'" class="space-y-3 max-w-md mx-auto text-center">
+        <div v-else-if="currentQ.interaction.kind === 'paint_ordinal'" class="space-y-3 max-w-md lg:max-w-none w-full mx-auto text-center">
           <div class="flex items-center justify-center gap-3 flex-wrap bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4">
             <button
               v-for="idx in currentQ.interaction.count"
@@ -423,7 +423,7 @@
         </div>
 
         <!-- 6. 计数器拨珠 -->
-        <div v-else-if="currentQ.interaction.kind === 'counter_build'" class="max-w-md mx-auto">
+        <div v-else-if="currentQ.interaction.kind === 'counter_build'" class="max-w-md lg:max-w-none w-full mx-auto">
           <CounterSVG
             :tens="getCounterVal()[0]"
             :ones="getCounterVal()[1]"
@@ -435,7 +435,7 @@
         </div>
 
         <!-- 「难点突破」折叠锦囊（纯文本插值，不剧透套路） -->
-        <div v-if="currentQ.methodTip" class="max-w-md mx-auto">
+        <div v-if="currentQ.methodTip" class="max-w-md lg:max-w-none w-full mx-auto">
           <button
             type="button"
             class="btn-bounce w-full px-4 py-2.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-xs font-extrabold text-amber-800"

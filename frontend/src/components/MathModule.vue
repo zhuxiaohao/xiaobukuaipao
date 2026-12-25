@@ -1,36 +1,45 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部信息条 -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-sky-100 to-blue-50 border-2 border-sky-200 rounded-3xl px-4 py-3">
-      <div>
+    <div class="tablet-compact-header flex flex-col lg:flex-row lg:items-center justify-between gap-2 bg-gradient-to-r from-sky-100 to-blue-50 border-2 border-sky-200 rounded-3xl px-4 py-3">
+      <div class="shrink-0">
         <div class="text-xs font-bold text-sky-600">{{ store.profile?.nickname }} · {{ gradeLabel }}数学</div>
-        <div class="text-base sm:text-lg font-extrabold text-sky-900">
+        <div class="text-base sm:text-lg font-extrabold text-sky-900 whitespace-nowrap">
           今日数学打卡：<span>{{ store.profile?.dailyTasks?.math || 0 }}</span> / 5
         </div>
       </div>
-      <div class="flex flex-wrap items-center gap-1.5">
-        <div class="flex bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
-          <button
-            v-for="t in playTabs"
-            :key="t.id"
-            class="px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
-            :class="ui.sub.math === t.id ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800/80 hover:bg-amber-50'"
-            @click="switchSubTab('math', t.id)"
-          >
-            {{ t.label }}
-          </button>
-        </div>
-        <div class="flex bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
-          <button
-            v-for="t in drillTabs"
-            :key="t.id"
-            class="px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
-            :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
-            @click="switchSubTab('math', t.id)"
-          >
-            {{ t.label }}
-          </button>
-        </div>
+      <div class="min-w-0 flex-1 lg:max-w-[70%]">
+        <ScrollPillBar
+          :active-key="ui.sub.math"
+          fade-left-class="from-sky-100"
+          fade-right-class="from-blue-50"
+          track-class="flex items-center gap-1.5"
+        >
+          <div class="flex shrink-0 bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
+            <button
+              v-for="t in playTabs"
+              :key="t.id"
+              :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
+              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
+              :class="ui.sub.math === t.id ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800/80 hover:bg-amber-50'"
+              @click="switchSubTab('math', t.id)"
+            >
+              {{ t.label }}
+            </button>
+          </div>
+          <div class="flex shrink-0 bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
+            <button
+              v-for="t in drillTabs"
+              :key="t.id"
+              :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
+              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition"
+              :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
+              @click="switchSubTab('math', t.id)"
+            >
+              {{ t.label }}
+            </button>
+          </div>
+        </ScrollPillBar>
       </div>
     </div>
 
@@ -45,6 +54,7 @@
 import { computed, defineAsyncComponent } from 'vue'
 import { store, gradeLabel, activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const SUB_COMPONENTS = {
   calc: defineAsyncComponent(() => import('./math/MathCalcPractice.vue')),

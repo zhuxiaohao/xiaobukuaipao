@@ -3,7 +3,8 @@
     v-if="ui.eyeLock.visible"
     class="fixed inset-0 z-[100] bg-[#FAF6ED]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-3 sm:space-y-4 animate-pop">
+    <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-2xl animate-pop">
+      <div class="flex-1 overflow-y-auto space-y-3 sm:space-y-4">
       <div class="text-4xl sm:text-6xl animate-float">🌿</div>
       <h2 class="text-2xl font-extrabold text-emerald-800">眼睛累啦，休息一下吧！</h2>
       <p class="text-sm font-bold text-stone-600">
@@ -14,11 +15,12 @@
         <input
           v-model="inputVal"
           type="number"
+          inputmode="numeric"
           placeholder="答案"
-          class="w-28 text-center text-xl font-bold border-2 border-emerald-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-500"
+          class="w-28 min-h-[48px] text-center text-xl font-bold border-2 border-emerald-300 rounded-xl px-3 py-2 outline-none focus:border-emerald-500"
           @keyup.enter="verify"
         />
-        <button class="btn-bounce bg-emerald-500 text-white font-extrabold px-5 py-2 rounded-xl" @click="verify">解锁续时</button>
+        <button class="btn-bounce tablet-touch-btn min-h-[48px] bg-emerald-500 text-white font-extrabold px-5 py-2 rounded-xl" @click="verify">解锁续时</button>
       </div>
       <div class="text-xs font-bold text-rose-500 min-h-[16px]">{{ msg }}</div>
       <div class="pt-1 border-t border-stone-100">
@@ -39,6 +41,7 @@
             <input
               v-model="skipInput"
               type="number"
+              inputmode="numeric"
               placeholder="答案"
               class="w-24 text-center text-sm font-bold border-2 border-stone-300 rounded-xl px-2 py-1.5 outline-none focus:border-amber-500"
               @keyup.enter="confirmSkip"
@@ -51,6 +54,7 @@
             </button>
           </div>
         </div>
+      </div>
       </div>
     </div>
   </div>

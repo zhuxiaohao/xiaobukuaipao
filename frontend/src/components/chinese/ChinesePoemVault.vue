@@ -44,10 +44,15 @@
       </button>
     </div>
 
-    <div v-if="poem" class="bg-white border-4 border-orange-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm">
+    <div
+      v-if="poem"
+      class="bg-white border-4 border-orange-200 rounded-3xl p-5 sm:p-6 shadow-sm"
+      :class="poemNoteOpen || poemRetellOpen ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 lg:items-start' : 'text-center'"
+    >
+      <div class="text-center">
       <div class="text-2xl font-extrabold text-stone-800">{{ poem.title }}</div>
       <div class="text-sm font-bold text-stone-500 mt-1 mb-4">{{ poem.author }}</div>
-      <div class="space-y-2.5 sm:space-y-3 text-lg xs:text-xl sm:text-3xl font-extrabold text-stone-800 leading-loose">
+      <div class="space-y-2.5 sm:space-y-3 text-lg xs:text-xl md:text-2xl lg:text-3xl font-extrabold text-stone-800 leading-loose">
         <div v-for="(line, li) in poem.lines" :key="li">
           <template v-for="([ch, py], ci) in line" :key="ci">
             <span v-if="!py">{{ ch }}</span>
@@ -63,18 +68,18 @@
         </div>
       </div>
       <div class="mt-6 flex flex-wrap justify-center gap-2.5">
-        <button class="btn-bounce bg-orange-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="readCurrentPoem">
+        <button class="btn-bounce tablet-touch-btn bg-orange-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="readCurrentPoem">
           🔊 整首朗读
         </button>
         <button
-          class="btn-bounce font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
+          class="btn-bounce tablet-touch-btn font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
           :class="poemBlankMode ? 'bg-orange-100 text-orange-800 border-orange-300' : 'bg-amber-100 text-amber-800 border-amber-300'"
           @click="togglePoemBlankMode"
         >
           {{ poemBlankMode ? '📖 显示全文' : '🧩 挖空背诵' }}
         </button>
         <button
-          class="btn-bounce font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
+          class="btn-bounce tablet-touch-btn font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
           :class="poemRec.state.recording ? 'animate-pulse bg-rose-500 text-white border-rose-500' : 'bg-rose-50 text-rose-700 border-rose-300'"
           @click="poemRec.toggle"
         >
@@ -82,34 +87,36 @@
         </button>
         <button
           v-show="poemRec.state.hasUrl"
-          class="btn-bounce bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-3 rounded-2xl text-sm"
+          class="btn-bounce tablet-touch-btn bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-3 rounded-2xl text-sm"
           @click="poemRec.play"
         >
           ▶️ 听我读的
         </button>
-        <button class="btn-bounce bg-emerald-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="completePoemCheckin">
+        <button class="btn-bounce tablet-touch-btn bg-emerald-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="completePoemCheckin">
           ✅ 打卡 (+2⭐)
         </button>
       </div>
 
       <div class="mt-4 flex flex-wrap justify-center gap-2.5">
         <button
-          class="btn-bounce font-extrabold px-4 py-2 rounded-2xl text-sm border-2"
+          class="btn-bounce tablet-touch-btn font-extrabold px-4 py-2 rounded-2xl text-sm border-2"
           :class="poemNoteOpen ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-white text-sky-700 border-sky-200'"
           @click="poemNoteOpen = !poemNoteOpen"
         >
           {{ poemNoteOpen ? '📕 收起讲解' : '📖 看讲解' }}
         </button>
         <button
-          class="btn-bounce font-extrabold px-4 py-2 rounded-2xl text-sm border-2"
+          class="btn-bounce tablet-touch-btn font-extrabold px-4 py-2 rounded-2xl text-sm border-2"
           :class="poemRetellOpen ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-white text-rose-700 border-rose-200'"
           @click="poemRetellOpen = !poemRetellOpen"
         >
           {{ poemRetellOpen ? '🙈 收起提示' : '🗣️ 我讲给你听' }}
         </button>
       </div>
+      </div>
 
-      <div v-if="poemNoteOpen" class="mt-4 text-left bg-sky-50/60 border-2 border-sky-100 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div v-if="poemNoteOpen || poemRetellOpen" class="space-y-4">
+      <div v-if="poemNoteOpen" class="text-left bg-sky-50/60 border-2 border-sky-100 rounded-2xl p-4 sm:p-5 space-y-3">
         <template v-if="poemNote">
           <div v-if="poemNote.translation">
             <div class="text-sm font-extrabold text-sky-800 mb-1">这首诗在说什么</div>
@@ -144,12 +151,13 @@
         <p v-else class="text-sm text-stone-500">这首诗暂时还没有讲解，先大声读几遍吧！</p>
       </div>
 
-      <div v-if="poemRetellOpen" class="mt-4 text-left bg-rose-50/60 border-2 border-rose-100 rounded-2xl p-4 sm:p-5">
+      <div v-if="poemRetellOpen" class="text-left bg-rose-50/60 border-2 border-rose-100 rounded-2xl p-4 sm:p-5">
         <div class="text-sm font-extrabold text-rose-800 mb-2">合上书，讲给爸爸妈妈听：</div>
         <ol class="list-decimal list-inside space-y-2 text-sm text-stone-700">
           <li v-for="(q, qi) in retellQuestions" :key="qi">{{ q }}</li>
         </ol>
         <p class="text-xs text-stone-400 mt-3">讲完再打卡，记得更牢哦</p>
+      </div>
       </div>
     </div>
   </div>

@@ -28,52 +28,84 @@
     <div v-if="loading" class="text-center py-8 text-sm font-bold text-stone-400">正在加载拼读题库…</div>
 
     <!-- 模式 A：听音选字母组合 -->
-    <div v-else-if="mode === 'combo' && comboQ" class="space-y-4 text-center max-w-lg mx-auto">
-      <div class="text-xs font-bold text-indigo-500">听发音，选出缺掉的字母组合 (+2⭐)</div>
-      <div class="text-6xl leading-none">{{ comboQ.item.emoji }}</div>
-      <div class="flex items-center justify-center gap-3">
-        <button
-          type="button"
-          class="btn-bounce w-14 h-14 rounded-full bg-indigo-500 text-white text-2xl shadow-md flex items-center justify-center"
-          @click="playComboAudio"
-        >
-          🔊
-        </button>
-        <div class="text-left">
-          <div class="text-3xl font-extrabold tracking-widest text-indigo-950 font-mono">{{ comboQ.masked }}</div>
-          <div class="text-xs font-bold text-stone-500 mt-0.5">{{ comboQ.item.cn }} <span v-if="comboQ.item.ipa" class="font-mono text-stone-400">{{ comboQ.item.ipa }}</span></div>
+    <div v-else-if="mode === 'combo' && comboQ" class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-center text-center">
+      <div class="space-y-3">
+        <div class="text-xs font-bold text-indigo-500">听发音，选出缺掉的字母组合 (+2⭐)</div>
+        <div class="tablet-compact-emoji text-6xl leading-none">{{ comboQ.item.emoji }}</div>
+        <div class="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn w-14 h-14 rounded-full bg-indigo-500 text-white text-2xl shadow-md flex items-center justify-center"
+            @click="playComboAudio"
+          >
+            🔊
+          </button>
+          <div class="text-left">
+            <div class="text-3xl font-extrabold tracking-widest text-indigo-950 font-mono">{{ comboQ.masked }}</div>
+            <div class="text-xs font-bold text-stone-500 mt-0.5">{{ comboQ.item.cn }} <span v-if="comboQ.item.ipa" class="font-mono text-stone-400">{{ comboQ.item.ipa }}</span></div>
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-2.5">
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button
+            v-for="opt in comboQ.options"
+            :key="opt"
+            type="button"
+            class="btn-bounce tablet-touch-btn min-h-[56px] py-3.5 rounded-2xl border-2 text-xl font-extrabold font-mono transition"
+            :class="comboOptClass(opt)"
+            :disabled="comboLocked"
+            @click="answerCombo(opt)"
+          >
+            {{ opt }}
+          </button>
+        </div>
+
+        <div class="min-h-[22px] text-sm font-extrabold" :class="comboFeedback.cls">{{ comboFeedback.text }}</div>
         <button
-          v-for="opt in comboQ.options"
-          :key="opt"
           type="button"
-          class="btn-bounce py-3.5 rounded-2xl border-2 text-xl font-extrabold font-mono transition"
-          :class="comboOptClass(opt)"
-          :disabled="comboLocked"
-          @click="answerCombo(opt)"
+          class="btn-bounce tablet-touch-btn px-5 py-2 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-extrabold"
+          @click="nextComboQuestion"
         >
-          {{ opt }}
+          换一题 ↻
         </button>
       </div>
-
-      <div class="min-h-[22px] text-sm font-extrabold" :class="comboFeedback.cls">{{ comboFeedback.text }}</div>
-      <button
-        type="button"
-        class="btn-bounce px-5 py-2 rounded-xl bg-indigo-100 text-indigo-700 text-xs font-extrabold"
-        @click="nextComboQuestion"
-      >
-        换一题 ↻
-      </button>
     </div>
 
     <!-- 模式 B：押韵词家族分类 -->
-    <div v-else-if="mode === 'rhyme' && rhymeRound" class="space-y-4">
-      <div class="text-center space-y-1">
-        <div class="text-xs font-bold text-emerald-700">把每个单词放进正确的押韵家族（全部放对 +3⭐）</div>
-        <div class="text-[11px] font-bold text-stone-400">进度：{{ rhymeSolvedCount }} / {{ rhymeRound.cards.length }}</div>
+    <div v-else-if="mode === 'rhyme' && rhymeRound" class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+      <div class="space-y-3">
+        <div class="text-center lg:text-left space-y-1">
+          <div class="text-xs font-bold text-emerald-700">把每个单词放进正确的押韵家族（全部放对 +3⭐）</div>
+          <div class="text-[11px] font-bold text-stone-400">进度：{{ rhymeSolvedCount }} / {{ rhymeRound.cards.length }}</div>
+        </div>
+
+        <!-- 待分类单词卡 -->
+        <div v-if="pendingRhymeCards.length" class="flex flex-wrap justify-center lg:justify-start gap-2">
+          <button
+            v-for="card in pendingRhymeCards"
+            :key="card.word"
+            type="button"
+            class="btn-bounce tablet-touch-btn px-3.5 py-2.5 rounded-2xl border-2 text-sm font-extrabold flex items-center gap-1.5 transition"
+            :class="selectedRhyme?.word === card.word ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white border-indigo-200 text-indigo-900 hover:bg-indigo-50'"
+            @click="selectRhymeCard(card)"
+          >
+            <span class="text-lg">{{ card.emoji }}</span>
+            <span>{{ card.word }}</span>
+          </button>
+        </div>
+
+        <div class="min-h-[22px] text-center lg:text-left text-sm font-extrabold" :class="rhymeFeedback.cls">{{ rhymeFeedback.text }}</div>
+        <div class="flex justify-center lg:justify-start">
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn px-5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold"
+            @click="initRhymeRound"
+          >
+            🔄 换两组押韵家族
+          </button>
+        </div>
       </div>
 
       <!-- 两个家族篮子 -->
@@ -82,7 +114,7 @@
           v-for="fam in rhymeRound.families"
           :key="fam"
           type="button"
-          class="btn-bounce rounded-2xl border-3 p-3 text-center transition space-y-2 min-h-[112px]"
+          class="btn-bounce rounded-2xl border-3 p-3 text-center transition space-y-2 min-h-[132px]"
           :class="activeBucketClass(fam)"
           @click="assignToFamily(fam)"
         >
@@ -97,32 +129,6 @@
               {{ cw.emoji }} {{ cw.word }}
             </span>
           </div>
-        </button>
-      </div>
-
-      <!-- 待分类单词卡 -->
-      <div v-if="pendingRhymeCards.length" class="flex flex-wrap justify-center gap-2">
-        <button
-          v-for="card in pendingRhymeCards"
-          :key="card.word"
-          type="button"
-          class="btn-bounce px-3.5 py-2.5 rounded-2xl border-2 text-sm font-extrabold flex items-center gap-1.5 transition"
-          :class="selectedRhyme?.word === card.word ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white border-indigo-200 text-indigo-900 hover:bg-indigo-50'"
-          @click="selectRhymeCard(card)"
-        >
-          <span class="text-lg">{{ card.emoji }}</span>
-          <span>{{ card.word }}</span>
-        </button>
-      </div>
-
-      <div class="min-h-[22px] text-center text-sm font-extrabold" :class="rhymeFeedback.cls">{{ rhymeFeedback.text }}</div>
-      <div class="flex justify-center">
-        <button
-          type="button"
-          class="btn-bounce px-5 py-2 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-extrabold"
-          @click="initRhymeRound"
-        >
-          🔄 换两组押韵家族
         </button>
       </div>
     </div>

@@ -300,7 +300,7 @@
 
     <!-- 答题弹窗 -->
     <div v-if="quiz" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-      <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-4 border-amber-200 space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-4 border-amber-200 space-y-4 max-h-[92dvh] overflow-y-auto">
         <template v-if="!quiz.finished">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-full" :class="quiz.mode === 'daily' ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-700'">

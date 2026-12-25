@@ -63,12 +63,12 @@
             这个板块暂时没有可闯的关卡
           </div>
 
-          <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             <button
               v-for="lv in g.items"
               :key="lv.key"
               :data-level="lv.key"
-              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[76px] flex flex-col justify-between transition-colors"
+              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[84px] flex flex-col justify-between transition-colors"
               :class="cardClass(lv)"
               @click="onLevelClick(lv)"
             >
@@ -132,12 +132,12 @@
           </ScrollPillBar>
 
           <div v-if="extraPoemLoading" class="text-center text-xs font-bold text-orange-500 py-4">加载古诗中...</div>
-          <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
+          <div v-else class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
             <button
               v-for="(lv, idx) in extraPoemLevels"
               :key="lv.key"
               type="button"
-              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[76px] flex flex-col justify-between transition-colors"
+              class="btn-bounce text-left rounded-2xl border-2 p-3 min-h-[84px] flex flex-col justify-between transition-colors"
               :class="starsOf(lv) >= 1 ? 'bg-amber-50 border-amber-300 text-stone-800' : 'bg-orange-50/40 border-orange-200 text-stone-800 hover:border-orange-400'"
               @click="startExtraPoemLevel(lv)"
             >

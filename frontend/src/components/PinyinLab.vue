@@ -175,7 +175,7 @@
     </div>
 
     <!-- 下方：声母 & 韵母积木盘（支持复韵母） -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
         <div class="text-xs font-extrabold text-sky-800">① 选声母</div>
         <div class="flex flex-wrap gap-2">
