@@ -8,7 +8,7 @@
       <div class="bg-gradient-to-r from-indigo-50 via-sky-50 to-amber-50 border-3 border-indigo-200 rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div class="text-xs font-extrabold text-indigo-600">人教版小学数学（1~6 年级全册）· 平板触控专属</div>
+            <div class="text-xs font-extrabold text-indigo-600">人教版小学数学 · 跟随顶部当前学期 · 平板触控专属</div>
             <h3 class="text-lg sm:text-xl font-extrabold text-indigo-950 mt-0.5">📝 交互试卷 · {{ currentTermLabel }}</h3>
             <p class="text-xs font-bold text-stone-500 mt-1">
               {{ hasTermEngine(selectedTerm) ? '按人教版真实单元参数化出题 · 难度梯队 · 分步解析 · 内置大按键键盘支持小数与负数' : '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' }}
@@ -26,26 +26,6 @@
             </button>
           </div>
         </div>
-
-        <!-- 1~6 年级上下册切换栏 -->
-        <ScrollPillBar
-          :active-key="selectedTerm"
-          fade-left-class="from-indigo-50"
-          fade-right-class="from-amber-50"
-          track-class="flex items-center gap-1.5 pb-0.5"
-        >
-          <button
-            v-for="t in ALL_PAPER_TERMS"
-            :key="t.id"
-            type="button"
-            :data-pill-active="selectedTerm === t.id ? 'true' : undefined"
-            class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
-            :class="selectedTerm === t.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white/90 text-stone-600 border-indigo-100 hover:border-indigo-300'"
-            @click="selectedTerm = t.id"
-          >
-            {{ t.label }}
-          </button>
-        </ScrollPillBar>
 
         <!-- 单元专项题量档位（仅参数化引擎学期生效） -->
         <div v-if="hasTermEngine(selectedTerm)" class="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-100">
