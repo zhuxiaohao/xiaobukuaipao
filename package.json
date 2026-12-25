@@ -32,7 +32,7 @@
     "test:explore-api": "node --test scripts/test_explore_api.mjs",
     "test:papers-api": "node --test scripts/test_papers_api.mjs",
     "test:explore:e2e": "node scripts/verify_explore_e2e.mjs",
-    "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs scripts/test_math_engine.mjs scripts/test_challenge_engine.mjs scripts/test_papers_api.mjs scripts/test_migrate_terms.mjs",
+    "test": "node scripts/test_unit.mjs && node --test scripts/test_frontend_logic.mjs scripts/test_backend.mjs scripts/test_math_engine.mjs scripts/test_challenge_engine.mjs scripts/test_papers_api.mjs scripts/test_explore_api.mjs scripts/test_migrate_terms.mjs",
     "test:smoke": "node scripts/smoke_test.mjs",
     "test:responsive": "node scripts/test_responsive.mjs",
     "test:tablet": "node scripts/verify_tablet_layout.mjs",

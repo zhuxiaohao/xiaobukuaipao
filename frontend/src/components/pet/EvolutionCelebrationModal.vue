@@ -1,6 +1,9 @@
 <template>
   <div
     v-if="stageConfig"
+    role="dialog"
+    aria-modal="true"
+    aria-label="萌宠进化庆典"
     class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="bg-gradient-to-b from-amber-50 via-white to-emerald-50 border-4 border-amber-300 rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-4 relative">
@@ -50,6 +53,7 @@ import { store, petState, clearPetEvolutionCelebration } from '../../store/app.j
 import { getStageConfig, getSpeciesConfig, getPetAssetUrl } from '../../utils/petEngine.js'
 import { launchConfetti } from '../../store/ui.js'
 import { speak, playCelebrateSound } from '../../utils/audio.js'
+import { useDialogA11y } from '../../composables/useDialogA11y.js'
 
 const imgFailed = ref(false)
 const activeSpeciesId = computed(() => petState.value?.activeSpecies || 'dino')
@@ -79,4 +83,5 @@ watch(stageConfig, (cfg) => {
 function onClose() {
   clearPetEvolutionCelebration()
 }
+useDialogA11y(computed(() => Boolean(stageConfig.value)), onClose)
 </script>

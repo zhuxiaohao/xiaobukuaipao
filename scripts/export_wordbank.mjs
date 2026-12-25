@@ -46,7 +46,7 @@ function loadTerms() {
 }
 
 const { source, terms } = loadTerms()
-const baseEntries = expectedAudioEntries(terms).map(({ key, text, voice }) => ({ key, text, voice }))
+const baseEntries = expectedAudioEntries(terms).map(({ key, text, voice, kind }) => ({ key, text, voice, kind }))
 const seenKeys = new Set(baseEntries.map((e) => e.key))
 const extraEngEntries = []
 for (const w of ENGLISH_VOCAB_BANK) {
@@ -55,7 +55,7 @@ for (const w of ENGLISH_VOCAB_BANK) {
   const key = `en_${word.toLowerCase()}`
   if (seenKeys.has(key)) continue
   seenKeys.add(key)
-  extraEngEntries.push({ key, text: word, voice: EN_VOICE })
+  extraEngEntries.push({ key, text: word, voice: EN_VOICE, kind: 'english' })
 }
 for (const ph of PHONICS_BANK) {
   const word = String(ph.word || '').trim()
@@ -63,7 +63,7 @@ for (const ph of PHONICS_BANK) {
     const key = `en_${word.toLowerCase()}`
     if (!seenKeys.has(key)) {
       seenKeys.add(key)
-      extraEngEntries.push({ key, text: word, voice: EN_VOICE })
+      extraEngEntries.push({ key, text: word, voice: EN_VOICE, kind: 'phonics' })
     }
   }
   for (const ch of ph.letters || []) {
@@ -72,7 +72,7 @@ for (const ph of PHONICS_BANK) {
     const pKey = `ph_${letter}`
     if (!seenKeys.has(pKey)) {
       seenKeys.add(pKey)
-      extraEngEntries.push({ key: pKey, text: letter, voice: EN_VOICE })
+      extraEngEntries.push({ key: pKey, text: letter, voice: EN_VOICE, kind: 'phonics' })
     }
   }
 }

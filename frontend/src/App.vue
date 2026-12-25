@@ -20,11 +20,46 @@
       <div class="flex-1 flex flex-col h-full overflow-hidden min-w-0">
         <AppHeader :eye-formatted="eyeFormatted" :eye-running="eyeRunning" @toggle-eye="toggleEye" />
 
+        <div
+          v-if="isOffline"
+          role="status"
+          class="bg-amber-100 border-b border-amber-300 text-amber-900 px-3 py-1.5 text-center text-xs font-extrabold shrink-0"
+        >
+          📡 当前离线模式 · 做题进度已安全保存在本机
+        </div>
+
         <main
           id="main-content"
           class="@container flex-1 overflow-y-auto no-scrollbar p-3 sm:p-4 lg:p-5 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6 pr-[max(0.75rem,env(safe-area-inset-right))] sm:pr-[max(1rem,env(safe-area-inset-right))] lg:pr-[max(1.25rem,env(safe-area-inset-right))] max-w-6xl w-full mx-auto"
         >
-          <KeepAlive :max="4">
+          <div
+            v-if="tabCrash"
+            class="bg-white border-4 border-amber-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-6"
+            role="alert"
+          >
+            <div class="text-5xl">😴</div>
+            <div class="space-y-1">
+              <h3 class="text-lg font-extrabold text-stone-800">哎呀，这一页刚才打了个盹</h3>
+              <p class="text-xs font-bold text-stone-500">别担心，星星和学习记录都好好的</p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2.5 rounded-2xl bg-amber-500 text-white text-sm font-extrabold shadow-xs"
+                @click="recoverCurrentTab"
+              >
+                🔄 重新打开这一页
+              </button>
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2.5 rounded-2xl bg-emerald-50 border-2 border-emerald-200 text-emerald-800 text-sm font-extrabold"
+                @click="recoverToToday"
+              >
+                🏠 回到今日成长
+              </button>
+            </div>
+          </div>
+          <KeepAlive v-else :max="4">
             <component :is="activeTabComponent" :key="ui.tab" />
           </KeepAlive>
         </main>
@@ -50,7 +85,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount, onErrorCaptured } from 'vue'
 import { registerSW } from 'virtual:pwa-register'
 import AuthView from './components/AuthView.vue'
 import OnboardingView from './components/OnboardingView.vue'
@@ -62,9 +97,10 @@ import AppModal from './components/AppModal.vue'
 import EvolutionCelebrationModal from './components/pet/EvolutionCelebrationModal.vue'
 import ToastHost from './components/ToastHost.vue'
 
-import { store, initStore, checkDayRollover, todayStr } from './store/app.js'
-import { ui, openEyeLock, showToast } from './store/ui.js'
+import { store, initStore, checkDayRollover, todayStr, syncNow, checkContentSync } from './store/app.js'
+import { ui, openEyeLock, showToast, switchTab } from './store/ui.js'
 import { speak, stopSpeaking, unlockAudio } from './utils/audio.js'
+import { defineResilientAsyncTab } from './utils/asyncTab.js'
 
 // PWA 温和更新提示：避免做题中途静默刷新丢失状态
 const needRefresh = ref(false)
@@ -83,19 +119,69 @@ function applyPwaUpdate() {
   else window.location.reload()
 }
 
-// 首屏仅静态加载 DailyHub，其余重型模块按需异步加载，配合 KeepAlive 兼顾首屏速度与切换状态
+// 首屏仅静态加载 DailyHub，其余重型模块按需异步加载，配合防白屏错误边界与 KeepAlive
 const TAB_COMPONENTS = {
   today: DailyHub,
-  challenge: defineAsyncComponent(() => import('./components/ChallengeModule.vue')),
-  explore: defineAsyncComponent(() => import('./components/ExploreModule.vue')),
-  growth: defineAsyncComponent(() => import('./components/GrowthCenter.vue')),
-  study: defineAsyncComponent(() => import('./components/StudyHub.vue')),
-  math: defineAsyncComponent(() => import('./components/MathModule.vue')),
-  chinese: defineAsyncComponent(() => import('./components/ChineseModule.vue')),
-  english: defineAsyncComponent(() => import('./components/EnglishModule.vue')),
-  focus: defineAsyncComponent(() => import('./components/FocusModule.vue')),
-  vault: defineAsyncComponent(() => import('./components/VaultModule.vue')),
-  parent: defineAsyncComponent(() => import('./components/ParentDashboard.vue')),
+  challenge: defineResilientAsyncTab(() => import('./components/ChallengeModule.vue')),
+  explore: defineResilientAsyncTab(() => import('./components/ExploreModule.vue')),
+  growth: defineResilientAsyncTab(() => import('./components/GrowthCenter.vue')),
+  study: defineResilientAsyncTab(() => import('./components/StudyHub.vue')),
+  math: defineResilientAsyncTab(() => import('./components/MathModule.vue')),
+  chinese: defineResilientAsyncTab(() => import('./components/ChineseModule.vue')),
+  english: defineResilientAsyncTab(() => import('./components/EnglishModule.vue')),
+  focus: defineResilientAsyncTab(() => import('./components/FocusModule.vue')),
+  vault: defineResilientAsyncTab(() => import('./components/VaultModule.vue')),
+  parent: defineResilientAsyncTab(() => import('./components/ParentDashboard.vue')),
+}
+
+const tabCrash = ref(null)
+const isOffline = ref(typeof navigator !== 'undefined' ? !navigator.onLine : false)
+let reconnectSyncTimer = null
+
+onErrorCaptured((err, _instance, info) => {
+  const payload = {
+    tab: ui.tab,
+    message: err?.message || '未知错误',
+    info: String(info || ''),
+    time: new Date().toISOString(),
+  }
+  try {
+    sessionStorage.setItem('xiaobu_last_error', JSON.stringify(payload))
+  } catch {}
+  stopSpeaking()
+  tabCrash.value = payload
+  return false
+})
+
+function recoverCurrentTab() {
+  tabCrash.value = null
+}
+
+function recoverToToday() {
+  tabCrash.value = null
+  switchTab('today')
+}
+
+function onNetworkOffline() {
+  isOffline.value = true
+  clearTimeout(reconnectSyncTimer)
+}
+
+function onNetworkOnline() {
+  isOffline.value = false
+  clearTimeout(reconnectSyncTimer)
+  reconnectSyncTimer = setTimeout(async () => {
+    if (!store.session) return
+    try {
+      const jobs = []
+      if (store.pendingSync > 0) jobs.push(syncNow(true))
+      jobs.push(checkContentSync({ silent: true }))
+      const results = await Promise.allSettled(jobs)
+      if (results.some((r) => r.status === 'fulfilled')) {
+        showToast('网络已恢复，学习进度已同步')
+      }
+    } catch {}
+  }, 1500)
 }
 
 const activeTabComponent = computed(() => TAB_COMPONENTS[ui.tab] || DailyHub)
@@ -261,9 +347,10 @@ watch(
   },
 )
 
-// 切换功能模块时立即停止上一个模块的朗读/音频
+// 切换功能模块时立即停止上一个模块的朗读/音频并重置异常恢复态
 watch(() => ui.tab, () => {
   stopSpeaking()
+  tabCrash.value = null
 })
 
 // =========================================================================
@@ -279,14 +366,19 @@ onMounted(() => {
   window.addEventListener('pointerdown', onFirstGesture)
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('focus', onWindowFocus)
+  window.addEventListener('online', onNetworkOnline)
+  window.addEventListener('offline', onNetworkOffline)
   eyeTimer = setInterval(syncEyeTick, 1000)
 })
 
 onBeforeUnmount(() => {
   persistEyeState()
   clearInterval(eyeTimer)
+  clearTimeout(reconnectSyncTimer)
   window.removeEventListener('pointerdown', onFirstGesture)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   window.removeEventListener('focus', onWindowFocus)
+  window.removeEventListener('online', onNetworkOnline)
+  window.removeEventListener('offline', onNetworkOffline)
 })
 </script>

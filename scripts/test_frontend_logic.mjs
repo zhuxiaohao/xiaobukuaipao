@@ -40,7 +40,7 @@ import {
   verifyLocalPassword,
 } from '../frontend/src/store/profileUtils.js'
 import { enqueueSnapshot, flushQueue, readQueue, clearQueue } from '../frontend/src/api/pb.js'
-import { speak, stopSpeaking, toggleMute, audioState, getMp3CacheSize } from '../frontend/src/utils/audio.js'
+import { speak, stopSpeaking, toggleMute, audioState, getMp3CacheSize, collectTermAudioUrls } from '../frontend/src/utils/audio.js'
 
 test('自定义题库增量 Overlay：不锁死远端更新，且无损兼容迁移旧全量快照', () => {
   const builtin = {
@@ -139,6 +139,70 @@ test('音频引擎静音/切页立即停止 MP3，且 MP3 缓存受 LRU 上限�
   }
   stopSpeaking()
   assert.ok(getMp3CacheSize() <= 50, `MP3 缓存应受 LRU 上限 50 控制，实际 ${getMp3CacheSize()}`)
+})
+
+test('V2.3 音频竞态与预缓存：过期 playMp3 失败不触发兜底 TTS，且 collectTermAudioUrls 覆盖三类新内容', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { gardenAudioKey, sentenceAudioKey } = await import('../shared/audio-keys.mjs')
+
+  audioState.muted = false
+  let rejectFirst = null
+  let ttsCalled = []
+  const origAudio = globalThis.Audio
+  const origWin = globalThis.window
+  const origUtter = globalThis.SpeechSynthesisUtterance
+
+  globalThis.SpeechSynthesisUtterance = class MockUtter {
+    constructor(text) { this.text = text }
+  }
+  globalThis.window = {
+    speechSynthesis: {
+      cancel() {},
+      speak(u) { ttsCalled.push(u.text) },
+    },
+  }
+  let callCount = 0
+  globalThis.Audio = class RaceMockAudio {
+    constructor(url) { this.src = url; this.paused = true; this.currentTime = 0 }
+    play() {
+      callCount++
+      if (callCount === 1) {
+        return new Promise((_res, rej) => { rejectFirst = rej })
+      }
+      this.paused = false
+      return Promise.resolve()
+    }
+    pause() { this.paused = true }
+    removeAttribute() {}
+    load() {}
+  }
+
+  try {
+    speak('旧词条', 'zh-CN', 0.85, 'race_old_1')
+    speak('新词条', 'zh-CN', 0.85, 'race_new_2')
+    assert.ok(typeof rejectFirst === 'function', '应捕获到第一次播放的 reject')
+    rejectFirst(new Error('network fail'))
+    await new Promise((r) => setTimeout(r, 20))
+    assert.deepEqual(ttsCalled, [], '会话切换后过期 markFail 不得触发旧文本 fallbackTTS')
+  } finally {
+    globalThis.Audio = origAudio
+    globalThis.window = origWin
+    globalThis.SpeechSynthesisUtterance = origUtter
+    stopSpeaking()
+  }
+
+  const curAll = JSON.parse(readFileSync('backend/data/curriculum.json', 'utf8')).terms
+  const g3s1 = curAll.g3_s1
+  assert.ok(g3s1, 'curriculum.json 应存在 g3_s1')
+  const urls = collectTermAudioUrls(g3s1)
+  const expectedRec = g3s1.chineseUnits.flatMap((u) => (u.lessons || []).flatMap((l) => l.recognizeChars || []))[0]
+  const expectedGarden = g3s1.chineseUnits.flatMap((u) => u.garden || [])[0]
+  const expectedSent = g3s1.englishUnits.flatMap((u) => u.keySentences || [])[0]
+  assert.ok(urls.some((u) => u.includes('/garden_')), 'collectTermAudioUrls 应包含 garden_ 音频')
+  assert.ok(urls.some((u) => u.includes('/sent_')), 'collectTermAudioUrls 应包含 sent_ 音频')
+  assert.ok(urls.some((u) => u.includes(encodeURIComponent(`hz_${expectedRec}`))), '应包含二类识字 hz_ 音频')
+  assert.ok(urls.some((u) => u.includes(gardenAudioKey(expectedGarden.text))), 'garden Key 应与 shared/audio-keys 一致')
+  assert.ok(urls.some((u) => u.includes(sentenceAudioKey(expectedSent.en))), 'sentence Key 应与 shared/audio-keys 一致')
 })
 
 test('知识探索馆 24 篇内容完整性：8 分类全覆盖、含来源说明与合法互动挑战', async () => {

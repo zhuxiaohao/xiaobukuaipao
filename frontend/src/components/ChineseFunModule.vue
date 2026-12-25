@@ -123,7 +123,7 @@
                   type="button"
                   class="btn-bounce tablet-touch-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-sm shrink-0"
                   title="朗读"
-                  @click="speak(g.text, 'zh-CN', 0.85)"
+                  @click="speak(g.text, 'zh-CN', 0.85, gardenAudioKey(g.text))"
                 >
                   🔊
                 </button>
@@ -150,6 +150,7 @@
 import { ref, computed, reactive, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { gardenAudioKey } from '../../../shared/audio-keys.mjs'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const CATEGORIES = ref([

@@ -142,6 +142,7 @@ async def main():
     parser.add_argument("--retries", type=int, default=6, help="单条最大重试次数（默认 6）")
     parser.add_argument("--max-items", type=int, default=0, help="本次最多处理的新增/缺失条数（0 表示不限制）")
     parser.add_argument("--shuffle", action="store_true", help="打乱待生成顺序，避免连续卡在同一批失败词条")
+    parser.add_argument("--kinds", default="", help="仅生成指定分类（逗号分隔，如 garden,sentence）")
     args = parser.parse_args()
 
     out_dir = args.out if os.path.isabs(args.out) else os.path.join(BASE_DIR, args.out)
@@ -154,6 +155,7 @@ async def main():
     with open(WORD_BANK, "r", encoding="utf-8") as f:
         entries = json.load(f)
 
+    kind_filter = {k.strip() for k in str(args.kinds or "").split(",") if k.strip()}
     prev_files = load_existing_manifest(out_dir)
     manifest_files = {}
     todo = []
@@ -162,6 +164,13 @@ async def main():
         key = entry["key"]
         filename = f"{key}.mp3"
         path = os.path.join(out_dir, filename)
+        in_scope = (not kind_filter) or (entry.get("kind") in kind_filter)
+        if not in_scope:
+            if os.path.exists(path) and os.path.getsize(path) > 0:
+                prev = prev_files.get(key)
+                manifest_files[key] = prev if isinstance(prev, dict) and prev.get("file") == filename else {"file": filename, "text": entry["text"], "voice": entry["voice"]}
+            skipped += 1
+            continue
         if os.path.exists(path) and not args.force and os.path.getsize(path) > 0:
             prev = prev_files.get(key)
             text_changed = isinstance(prev, dict) and prev.get("text") != entry["text"]

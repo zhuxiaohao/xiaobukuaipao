@@ -197,8 +197,16 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (vHtmlHits.length) errs.push(`禁用 v-html: ${vHtmlHits.join(', ')}`)
   if (dynTwHits.length) errs.push(`动态 Tailwind 拼接: ${dynTwHits.join(', ')}`)
   if (t4TouchHits.length) errs.push(`T4 目标文件小按钮缺失热区类: ${t4TouchHits.join(', ')}`)
+  const modalA11yMissing = []
+  for (const rel of walkFiles('frontend/src', ['.vue'])) {
+    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    if (txt.includes('fixed inset-0') && !/role="(dialog|alertdialog)"/.test(txt)) {
+      modalA11yMissing.push(rel)
+    }
+  }
+  if (modalA11yMissing.length) errs.push(`弹窗缺失 role="dialog"/"alertdialog": ${modalA11yMissing.join(', ')}`)
   assert.equal(errs.length, 0, errs.join(' | '))
-  return `零 v-html / 零动态 Tailwind 拼接 / T4 目标文件全达标（存量紧凑按钮待专项清理: ${legacyTouchWarnings} 处）`
+  return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 目标文件全达标（存量紧凑按钮待专项清理: ${legacyTouchWarnings} 处）`
 })
 
 // 8. 玩算理 7 大新互动实验室生成器与年级排序压力测试（7 × 200 = 1400 题）

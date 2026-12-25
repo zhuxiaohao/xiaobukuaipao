@@ -66,7 +66,16 @@
 
     <!-- 全局指标 -->
     <section class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div v-for="card in metricCards" :key="card.label" class="card p-4 flex items-center gap-3">
+      <div
+        v-for="card in metricCards"
+        :key="card.label"
+        class="card p-4 flex items-center gap-3"
+        :class="card.target ? 'cursor-pointer transition hover:border-orange-300 hover:shadow-sm' : ''"
+        :role="card.target ? 'button' : undefined"
+        :tabindex="card.target ? 0 : undefined"
+        @click="card.target && $emit('navigate', card.target)"
+        @keydown.enter="card.target && $emit('navigate', card.target)"
+      >
         <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-xl shrink-0" :class="card.bg">{{ card.emoji }}</div>
         <div class="min-w-0">
           <div class="text-[11px] font-bold text-stone-400">{{ card.label }}</div>
@@ -213,13 +222,17 @@ async function createTerm() {
 }
 
 const totals = computed(() => {
-  const t = { chars: 0, poems: 0, words: 0, phonics: 0 }
+  if (props.data.totals) return props.data.totals
+  const t = { chars: 0, recognizeChars: 0, garden: 0, poems: 0, words: 0, keySentences: 0, phonics: 0 }
   for (const id of props.data.order) {
     const s = props.data.terms[id].stats
-    t.chars += s.chars
-    t.poems += s.poems
-    t.words += s.words
-    t.phonics += s.phonics
+    t.chars += s.chars || 0
+    t.recognizeChars += s.recognizeChars || 0
+    t.garden += s.garden || 0
+    t.poems += s.poems || 0
+    t.words += s.words || 0
+    t.keySentences += s.keySentences || 0
+    t.phonics += s.phonics || 0
   }
   return t
 })
@@ -229,14 +242,34 @@ const metricCards = computed(() => {
   const stale = audio.value?.staleCount ?? 0
   return [
     { label: '在管学段', value: `${props.data.order.length} 个`, sub: props.data.order.map((id) => props.data.terms[id]?.shortLabel || id).join(' / '), emoji: '🗂️', bg: 'bg-amber-50' },
-    { label: '语文生字', value: totals.value.chars, sub: `${totals.value.poems} 首古诗随堂跟读`, emoji: '✍️', bg: 'bg-rose-50' },
+    { label: '语文写字表', value: totals.value.chars, sub: `${totals.value.poems} 首古诗随堂跟读`, emoji: '✍️', bg: 'bg-rose-50' },
+    { label: '二类识字', value: totals.value.recognizeChars || 0, sub: '全学段会认生字去重合计', emoji: '👀', bg: 'bg-orange-50' },
+    { label: '语文园地', value: totals.value.garden || 0, sub: '日积月累名言与成语条数', emoji: '🌱', bg: 'bg-emerald-50' },
     { label: '英语词汇', value: totals.value.words, sub: `${totals.value.phonics} 张自然拼读卡`, emoji: '🔤', bg: 'bg-sky-50' },
+    { label: 'PEP 核心句型', value: totals.value.keySentences || 0, sub: '3–6 年级教材核心句数', emoji: '💬', bg: 'bg-indigo-50' },
+    {
+      label: '自定义试卷库',
+      value: props.data.papersCount ?? 0,
+      sub: '点击管理真题与导入试卷 →',
+      emoji: '📝',
+      bg: 'bg-teal-50',
+      target: 'papers',
+    },
+    {
+      label: '探索馆科普',
+      value: props.data.exploreCount ?? 0,
+      sub: '点击管理后台科普内容 →',
+      emoji: '🧭',
+      bg: 'bg-cyan-50',
+      target: 'explore',
+    },
     {
       label: '朗读音频',
       value: audio.value ? `${audio.value.ready} / ${audio.value.total}` : '—',
       sub: audio.value ? (missing ? `缺失 ${missing} 条${stale ? ` · 待更新 ${stale}` : ''}` : stale ? `待更新 ${stale} 条` : '全部已就绪') : '加载中...',
       emoji: '🔊',
       bg: 'bg-violet-50',
+      target: 'audio',
     },
   ]
 })

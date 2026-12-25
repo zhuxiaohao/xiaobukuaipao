@@ -282,6 +282,9 @@
     <!-- 讲题录音弹窗：孩子口头讲思路，家长后台可回放 -->
     <div
       v-if="retelling"
+      role="dialog"
+      aria-modal="true"
+      aria-label="讲讲这道题"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeRetell"
     >
@@ -334,6 +337,9 @@
     <!-- 战斗弹窗（选择正确选项消灭错题怪兽） -->
     <div
       v-if="fighting"
+      role="dialog"
+      aria-modal="true"
+      aria-label="消灭错题怪兽"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="fighting = null"
     >
@@ -397,11 +403,13 @@ function onBuyFood(f) {
 }
 import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const FocusModule = defineAsyncComponent(() => import('./FocusModule.vue'))
 
 const fighting = ref(null)
+useDialogA11y(computed(() => Boolean(fighting.value)), () => { fighting.value = null })
 const wrongQuestions = computed(() => store.profile?.wrongQuestions || [])
 const shopItems = computed(() => store.profile?.shopItems || [])
 const redeemHistory = computed(() => store.profile?.redeemHistory || [])
@@ -409,6 +417,7 @@ const starLedger = computed(() => store.profile?.starLedger || [])
 
 // ---- 讲题录音 ----
 const retelling = ref(null)
+useDialogA11y(computed(() => Boolean(retelling.value)), closeRetell)
 const retellRecording = ref(false)
 const retellUrl = ref('')
 const retellSeconds = ref(0)

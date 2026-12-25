@@ -1,6 +1,9 @@
 <template>
   <div
     v-if="ui.eyeLock.visible"
+    role="alertdialog"
+    aria-modal="true"
+    aria-label="护眼休息锁屏"
     class="fixed inset-0 z-[100] bg-[#FAF6ED]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-2xl animate-pop">
@@ -61,9 +64,12 @@
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { ui, closeEyeLock } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
+
+useDialogA11y(computed(() => ui.eyeLock.visible), null, { allowEscape: false })
 
 const emit = defineEmits(['unlocked'])
 const inputVal = ref('')

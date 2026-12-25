@@ -277,7 +277,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     }
   }
 
-  function startJob({ force = false, source = 'manual', maxItems = 0, concurrency = null, delay = null, retries = null, shuffle = false } = {}) {
+  function startJob({ force = false, source = 'manual', maxItems = 0, concurrency = null, delay = null, retries = null, shuffle = false, kinds = null } = {}) {
     if (audioJob && audioJob.status === 'running') return { conflict: true, job: jobSummary() }
 
     const cfg = defaultGenConfig()
@@ -285,6 +285,9 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     const effDelay = delay ?? cfg.delay
     const effRetries = retries ?? cfg.retries
     const isAuto = source === 'auto'
+    const validKinds = Array.isArray(kinds)
+      ? [...new Set(kinds.map((k) => String(k || '').trim()).filter((k) => Object.hasOwn(AUDIO_KIND_LABELS, k)))]
+      : []
 
     const id = crypto.randomBytes(4).toString('hex')
     audioJob = {
@@ -295,6 +298,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
       finishedAt: null,
       exitCode: null,
       force: !!force,
+      kinds: validKinds,
       lines: [],
     }
 
@@ -323,7 +327,8 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     if (force) args.push('--force')
     if (maxItems > 0) args.push('--max-items', String(maxItems))
     if (shuffle) args.push('--shuffle')
-    push(`[config] source=${audioJob.source} concurrency=${effConcurrency} delay=${effDelay}s retries=${effRetries}${maxItems > 0 ? ` batch=${maxItems}` : ''}`)
+    if (validKinds.length) args.push('--kinds', validKinds.join(','))
+    push(`[config] source=${audioJob.source} concurrency=${effConcurrency} delay=${effDelay}s retries=${effRetries}${maxItems > 0 ? ` batch=${maxItems}` : ''}${validKinds.length ? ` kinds=${validKinds.join(',')}` : ''}`)
 
     let child
     try {

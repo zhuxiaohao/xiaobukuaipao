@@ -15,10 +15,14 @@
         <div
           v-if="childMenuOpen"
           class="fixed inset-0 z-40"
+          aria-hidden="true"
           @click="childMenuOpen = false; addingChild = false"
         ></div>
         <div
           v-if="childMenuOpen"
+          role="dialog"
+          aria-modal="true"
+          aria-label="切换学习小朋友"
           class="absolute left-0 top-full mt-1.5 w-56 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1"
         >
           <div class="px-2 py-1 text-[11px] font-bold text-stone-400">切换学习小朋友</div>
@@ -86,10 +90,14 @@
         <div
           v-if="gradeMenuOpen"
           class="fixed inset-0 z-40"
+          aria-hidden="true"
           @click="gradeMenuOpen = false"
         ></div>
         <div
           v-if="gradeMenuOpen"
+          role="dialog"
+          aria-modal="true"
+          aria-label="切换当前年级学期"
           class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5"
         >
           <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-400">切换当前年级学期（全站同步）</div>
@@ -191,12 +199,18 @@ import { computed, reactive, ref } from 'vue'
 import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm, termOptions, saveParentSettings } from '../store/app.js'
 import { ui, switchTab, showToast, cycleTheme } from '../store/ui.js'
 import { audioState, toggleMute, stopSpeaking } from '../utils/audio.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
 
 const AVATARS = ['🦁', '🐰', '🐼', '🦊', '🐯', '🦄']
 const childMenuOpen = ref(false)
 const gradeMenuOpen = ref(false)
 const addingChild = ref(false)
 const newChild = reactive({ nickname: '', avatar: '🐰' })
+useDialogA11y(computed(() => childMenuOpen.value || gradeMenuOpen.value), () => {
+  childMenuOpen.value = false
+  gradeMenuOpen.value = false
+  addingChild.value = false
+})
 
 async function onPickChild(childId) {
   childMenuOpen.value = false

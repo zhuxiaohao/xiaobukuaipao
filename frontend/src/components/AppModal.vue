@@ -1,6 +1,9 @@
 <template>
   <div
     v-show="ui.modal.visible"
+    role="dialog"
+    aria-modal="true"
+    :aria-label="ui.modal.title || '提示弹窗'"
     class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="closeModal"
   >
@@ -41,7 +44,11 @@
 </template>
 
 <script setup>
+import { computed } from 'vue'
 import { ui, closeModal } from '../store/ui.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
+
+useDialogA11y(computed(() => ui.modal.visible), closeModal)
 
 function handleClick(b) {
   const inputValue = ui.modal.textarea ? ui.modal.textarea.value : undefined

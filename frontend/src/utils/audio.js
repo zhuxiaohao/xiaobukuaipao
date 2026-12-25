@@ -3,6 +3,7 @@
 // 内置 Web Audio 交互音效（点击 / 答对 / 答错 / 庆祝）与全局静音
 // =========================================================================
 import { reactive } from 'vue'
+import { gardenAudioKey, sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 
 const AUDIO_URL_KEY = 'xiaobu_v2_audio_url'
 const MAX_MP3_CACHE = 50
@@ -153,6 +154,7 @@ function playMp3(url, onFail) {
   const { audio } = entry
   // 先停止上一段正在播放的 MP3 或 TTS，防止连点叠音
   stopSpeaking()
+  const sessionId = activeSpeechSession
   activeAudio = audio
 
   let failed = false
@@ -162,6 +164,8 @@ function playMp3(url, onFail) {
     audio.onerror = null
     entry.failedAt = Date.now()
     if (activeAudio === audio) activeAudio = null
+    // 若期间已发起新的朗读会话，丢弃过期的失败兜底
+    if (sessionId !== activeSpeechSession) return
     onFail()
   }
   audio.onerror = markFail
@@ -181,9 +185,12 @@ function playMp3(url, onFail) {
 }
 
 let activeSpeechSession = 0
+// 保持当前 SpeechSynthesisUtterance 强引用，防止 iOS Safari / Android Chrome GC 导致 onend 不触发
+let activeUtterance = null
 
 export function stopSpeaking() {
   activeSpeechSession++
+  activeUtterance = null
   stopActiveMp3()
   try {
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel()
@@ -199,6 +206,13 @@ function fallbackTTS(text, lang, rate) {
     u.lang = lang
     u.rate = rate
     u.pitch = 1.05
+    u.onend = () => {
+      if (activeUtterance === u) activeUtterance = null
+    }
+    u.onerror = () => {
+      if (activeUtterance === u) activeUtterance = null
+    }
+    activeUtterance = u
     window.speechSynthesis.speak(u)
   } catch {}
 }
@@ -251,10 +265,18 @@ export function speakParagraphs(sentences, { lang = 'zh-CN', rate = 0.9, onIndex
       u.lang = lang
       u.rate = rate
       u.pitch = 1.05
-      u.onend = () => next()
-      u.onerror = () => next()
+      u.onend = () => {
+        if (activeUtterance === u) activeUtterance = null
+        next()
+      }
+      u.onerror = () => {
+        if (activeUtterance === u) activeUtterance = null
+        next()
+      }
+      activeUtterance = u
       window.speechSynthesis.speak(u)
     } catch {
+      activeUtterance = null
       next()
     }
   }
@@ -270,13 +292,22 @@ export function collectTermAudioUrls(termData) {
   for (const u of termData.chineseUnits || []) {
     for (const l of u.lessons || []) {
       for (const c of l.chars || []) if (c) keys.add(`hz_${c}`)
+      for (const c of l.recognizeChars || []) if (c) keys.add(`hz_${c}`)
       for (const w of l.words || []) if (w) keys.add(`dict_${w}`)
+    }
+    for (const g of u.garden || []) {
+      const text = String(g?.text || '').trim()
+      if (text) keys.add(gardenAudioKey(text))
     }
   }
   for (const p of termData.poems || []) if (p?.title) keys.add(`poem_${p.title}`)
   for (const e of termData.english || []) if (e?.word) keys.add(`en_${String(e.word).toLowerCase()}`)
   for (const u of termData.englishUnits || []) {
     for (const e of u.words || []) if (e?.word) keys.add(`en_${String(e.word).toLowerCase()}`)
+    for (const s of u.keySentences || []) {
+      const en = String(s?.en || '').trim()
+      if (en) keys.add(sentenceAudioKey(en))
+    }
   }
   for (const ph of termData.phonics || []) {
     if (ph?.word) keys.add(`en_${String(ph.word).toLowerCase()}`)

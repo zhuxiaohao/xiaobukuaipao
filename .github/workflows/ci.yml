@@ -27,8 +27,14 @@ jobs:
       - name: Run unit & integration tests
         run: npm run test
 
+      - name: Run full QA gate
+        run: npm run qa
+
       - name: Build student & admin apps
         run: npm run build:all
+
+      - name: Check bundle size budget
+        run: npm run check:bundle
 
       - name: Verify build artifacts
         run: |

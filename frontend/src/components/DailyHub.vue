@@ -313,7 +313,13 @@
     </div>
 
     <!-- 答题弹窗 -->
-    <div v-if="quiz" class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+    <div
+      v-if="quiz"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="quiz.mode === 'daily' ? '每日一练' : '错题变式练'"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    >
       <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-4 border-amber-200 space-y-4 max-h-[92dvh] overflow-y-auto">
         <template v-if="!quiz.finished">
           <div class="flex items-center justify-between">
@@ -408,6 +414,7 @@ function goQuick(tab, sub) {
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { BADGES, hasBadge, ALL_QUESTS_BONUS_STARS } from '../utils/game.js'
 import { buildDailyQuestionsLocal, buildReviewQuestions, countDueWrong } from '../utils/daily.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
 
 const quests = dailyQuests
 const allQuestsDone = allDailyQuestsDone
@@ -469,6 +476,7 @@ function speakWord(w) {
 // 答题流程（每日一练 / 错题变式练共用）
 // -------------------------------------------------------------------------
 const quiz = ref(null)
+useDialogA11y(computed(() => Boolean(quiz.value)), () => { quiz.value = null })
 
 const currentQ = computed(() => quiz.value?.questions?.[quiz.value.index] || null)
 

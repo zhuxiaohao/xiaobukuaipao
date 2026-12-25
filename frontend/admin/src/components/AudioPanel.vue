@@ -125,6 +125,45 @@
               <span v-if="status.autoFill.lastSummary" class="text-stone-400"> · {{ status.autoFill.lastSummary }}</span>
               <span v-if="status.autoFill.nextRunAt && !running" class="text-stone-400"> · 下次巡检 {{ fmtClock(status.autoFill.nextRunAt) }}</span>
             </p>
+            <div class="mt-3 space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-stone-600">
+                <span>按分类筛选生成（不选则处理全部）：</span>
+                <button
+                  type="button"
+                  class="text-[11px] font-bold text-orange-600 hover:underline"
+                  :disabled="running"
+                  @click="selectNewKinds"
+                >
+                  只勾语文园地/核心句型
+                </button>
+                <button
+                  v-if="selectedKinds.length"
+                  type="button"
+                  class="text-[11px] font-bold text-stone-400 hover:text-stone-600"
+                  :disabled="running"
+                  @click="selectedKinds = []"
+                >
+                  清空（全分类）
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <label
+                  v-for="[kind, label] in kindOptions"
+                  :key="kind"
+                  class="inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold cursor-pointer select-none transition"
+                  :class="selectedKinds.includes(kind) ? 'bg-orange-50 border-orange-300 text-orange-800' : 'bg-white border-[#EADFCB] text-stone-600 hover:border-orange-200'"
+                >
+                  <input
+                    v-model="selectedKinds"
+                    type="checkbox"
+                    :value="kind"
+                    class="w-3.5 h-3.5 accent-orange-500"
+                    :disabled="running"
+                  />
+                  <span>{{ label }}</span>
+                </label>
+              </div>
+            </div>
             <label class="mt-3 inline-flex items-start gap-2 text-sm text-stone-600 cursor-pointer select-none">
               <input v-model="force" type="checkbox" class="mt-0.5 w-4 h-4 accent-orange-500" :disabled="running" />
               <span>
@@ -209,15 +248,15 @@
           <span class="text-[11px] font-mono text-stone-400">命名规则：&lt;key&gt;.mp3</span>
         </div>
         <div class="max-h-80 overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
-          <div v-for="m in status.missing.slice(0, 120)" :key="m.key" class="grid grid-cols-[1fr_auto] sm:grid-cols-[8rem_auto_1fr_auto] gap-x-3 gap-y-0.5 items-center px-5 py-2 text-sm">
+          <div v-for="m in filteredMissing.slice(0, 120)" :key="m.key" class="grid grid-cols-[1fr_auto] sm:grid-cols-[8rem_auto_1fr_auto] gap-x-3 gap-y-0.5 items-center px-5 py-2 text-sm">
             <span class="text-xs font-bold text-stone-500">{{ status.kindLabels?.[m.kind] || m.kind }}</span>
             <span class="font-semibold text-stone-800 truncate">{{ m.text }}</span>
             <span class="hidden sm:inline text-[11px] font-mono text-stone-400 truncate">{{ m.key }}</span>
             <span class="hidden sm:inline text-[11px] text-stone-400">{{ termShort(m.term) }}</span>
           </div>
         </div>
-        <div v-if="status.missingCount > 120" class="px-5 py-2.5 text-xs text-stone-400 border-t border-[#F4EDE0] bg-[#FCFAF6]">
-          仅展示前 120 条，共缺失 {{ status.missingCount }} 条
+        <div v-if="filteredMissing.length > 120" class="px-5 py-2.5 text-xs text-stone-400 border-t border-[#F4EDE0] bg-[#FCFAF6]">
+          仅展示前 120 条，当前筛选共 {{ filteredMissing.length }} 条（总缺失 {{ status.missingCount }} 条）
         </div>
       </section>
 
@@ -248,11 +287,24 @@ const loading = ref(false)
 const error = ref('')
 const generating = ref(false)
 const force = ref(false)
+const selectedKinds = ref([])
 const job = ref(null)
 const playingKey = ref('')
 let pollTimer = null
 let player = null
 let lastJobStatus = ''
+
+const kindOptions = computed(() => Object.entries(status.value?.kindLabels || {}))
+const filteredMissing = computed(() => {
+  const list = status.value?.missing || []
+  if (!selectedKinds.value.length) return list
+  const set = new Set(selectedKinds.value)
+  return list.filter((m) => set.has(m.kind))
+})
+function selectNewKinds() {
+  const available = Object.keys(status.value?.kindLabels || {})
+  selectedKinds.value = ['garden', 'sentence'].filter((k) => available.includes(k))
+}
 
 const running = computed(() => job.value?.status === 'running')
 const percent = computed(() => {
@@ -345,11 +397,22 @@ async function generate() {
   generating.value = true
   error.value = ''
   try {
-    const res = await api('/admin/audio/generate', { method: 'POST', body: { force: force.value } })
+    const payload = {
+      force: force.value,
+      ...(selectedKinds.value.length ? { kinds: selectedKinds.value } : {}),
+    }
+    const res = await api('/admin/audio/generate', { method: 'POST', body: payload })
     job.value = res.job
     lastJobStatus = res.job?.status === 'running' ? '' : res.job?.status || ''
     startPolling()
-    notify(force.value ? '已提交全量重新生成任务' : '已提交音频生成任务', 'info')
+    notify(
+      selectedKinds.value.length
+        ? `已提交指定分类（${selectedKinds.value.map((k) => status.value?.kindLabels?.[k] || k).join('、')}）音频生成任务`
+        : force.value
+          ? '已提交全量重新生成任务'
+          : '已提交音频生成任务',
+      'info',
+    )
   } catch (err) {
     if (err.status === 409 && err.data?.job) {
       job.value = err.data.job

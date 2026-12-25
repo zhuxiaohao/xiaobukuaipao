@@ -273,12 +273,38 @@ export function createAppServer(options = {}) {
   function buildAdminCurriculum() {
     const order = termOrder()
     const terms = {}
-    for (const id of order) terms[id] = adminTerm(id)
+    const totals = {
+      chars: 0,
+      recognizeChars: 0,
+      garden: 0,
+      poems: 0,
+      words: 0,
+      keySentences: 0,
+      phonics: 0,
+      pinyin: 0,
+    }
+    for (const id of order) {
+      const t = adminTerm(id)
+      terms[id] = t
+      totals.chars += t.stats.chars || 0
+      totals.recognizeChars += t.stats.recognizeChars || 0
+      totals.garden += t.stats.garden || 0
+      totals.poems += t.stats.poems || 0
+      totals.words += t.stats.words || 0
+      totals.keySentences += t.stats.keySentences || 0
+      totals.phonics += t.stats.phonics || 0
+      totals.pinyin += t.stats.pinyin || 0
+    }
+    const papersCount = papersStore.listAdminPapers({}).papers.length
+    const exploreCount = exploreStore.getAdminExplore({}).items.length
     return {
       revision: state.revision,
       updatedAt: state.updatedAt,
       order,
       terms,
+      totals,
+      papersCount,
+      exploreCount,
       passwordIsDefault: auth.isDefaultPassword,
     }
   }
@@ -740,7 +766,8 @@ export function createAppServer(options = {}) {
           return sendJson(req, res, err.status || 400, { error: err.message })
         }
       }
-      const resJob = audioJobs.startJob({ force: !!body?.force })
+      const kinds = Array.isArray(body?.kinds) ? body.kinds : null
+      const resJob = audioJobs.startJob({ force: !!body?.force, kinds })
       if (resJob.conflict) {
         return sendJson(req, res, 409, { error: '已有音频生成任务正在进行中，请稍候', job: resJob.job })
       }

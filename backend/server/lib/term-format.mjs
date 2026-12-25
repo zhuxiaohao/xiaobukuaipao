@@ -5,6 +5,7 @@
 // - 由当前题库推导出应具备的音频词条（与 scripts/export_wordbank.mjs 对齐）
 // =========================================================================
 import { TEXTBOOK_TOC } from '../../../shared/textbookToc.js'
+import { gardenAudioKey, sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 export {
   TERM_ORDER,
   TERM_LABELS,
@@ -57,14 +58,26 @@ export function termStats(term) {
   const englishUnits = term?.englishUnits || []
   const lessons = chineseUnits.flatMap((u) => u.lessons || [])
   const chars = lessons.flatMap((l) => l.chars || [])
+  const recognizeSet = new Set()
+  for (const l of lessons) {
+    for (const ch of l.recognizeChars || []) {
+      const s = String(ch || '').trim()
+      if (s) recognizeSet.add(s)
+    }
+  }
+  const garden = chineseUnits.reduce((sum, u) => sum + (Array.isArray(u.garden) ? u.garden.length : 0), 0)
   const words = englishUnits.flatMap((u) => u.words || [])
+  const keySentences = englishUnits.reduce((sum, u) => sum + (Array.isArray(u.keySentences) ? u.keySentences.length : 0), 0)
   return {
     chineseUnits: chineseUnits.length,
     lessons: lessons.length,
     chars: chars.length,
+    recognizeChars: recognizeSet.size,
+    garden,
     poems: (term?.poems || []).length,
     englishUnits: englishUnits.length,
     words: words.length,
+    keySentences,
     phonics: (term?.phonics || []).length,
     pinyin: (term?.pinyin || []).length,
   }
@@ -72,7 +85,7 @@ export function termStats(term) {
 
 /**
  * 按学生端音频命名规则推导当前题库应具备的全部音频词条。
- * key 命名：dict_词、hz_字、py_答案、en_小写单词、ph_字母、poem_诗名
+ * key 命名：dict_词、hz_字、py_答案、en_小写单词、ph_字母、poem_诗名、garden_哈希、sent_哈希
  */
 export function expectedAudioEntries(terms) {
   const entries = []
@@ -89,6 +102,18 @@ export function expectedAudioEntries(terms) {
     if (!cur) continue
     for (const w of cur.dictation) add(`dict_${w}`, `${w}，${w}`, CN_VOICE, 'dict', id)
     for (const ch of cur.hanzi) add(`hz_${ch}`, ch, CN_VOICE, 'hanzi', id)
+    for (const u of cur.chineseUnits || []) {
+      for (const l of u.lessons || []) {
+        for (const ch of l.recognizeChars || []) {
+          const s = String(ch || '').trim()
+          if (s) add(`hz_${s}`, s, CN_VOICE, 'hanzi', id)
+        }
+      }
+      for (const g of u.garden || []) {
+        const text = String(g?.text || '').trim()
+        if (text) add(gardenAudioKey(text), text, CN_VOICE, 'garden', id)
+      }
+    }
     // 教材目录里自带认读字的板块（我上学了 / 快乐读书吧 / 天地人）也需要音频
     for (const g of TEXTBOOK_TOC[id]?.chinese?.groups || []) {
       for (const it of g.items || []) {
@@ -99,6 +124,12 @@ export function expectedAudioEntries(terms) {
       if (p?.answer) add(`py_${p.answer}`, p.audio || p.answer, CN_VOICE, 'pinyin', id)
     }
     for (const e of cur.english) add(`en_${String(e.word || '').toLowerCase()}`, e.word, EN_VOICE, 'english', id)
+    for (const u of cur.englishUnits || []) {
+      for (const s of u.keySentences || []) {
+        const en = String(s?.en || '').trim()
+        if (en) add(sentenceAudioKey(en), en, EN_VOICE, 'sentence', id)
+      }
+    }
     for (const ph of cur.phonics || []) {
       for (const l of ph.letters || []) add(`ph_${l}`, l, EN_VOICE, 'phonics', id)
       add(`en_${String(ph.word || '').toLowerCase()}`, ph.word, EN_VOICE, 'phonics', id)
@@ -115,4 +146,6 @@ export const AUDIO_KIND_LABELS = {
   english: '英语单词',
   phonics: '自然拼读',
   poem: '古诗朗读',
+  garden: '语文园地',
+  sentence: '核心句型',
 }

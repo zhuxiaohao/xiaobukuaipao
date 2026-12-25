@@ -176,7 +176,7 @@
           <div class="text-[11px] font-extrabold text-emerald-800">{{ u.title }}</div>
           <div v-for="(s, si) in u.keySentences" :key="si" class="flex items-center justify-between gap-2 text-xs">
             <span class="font-bold text-stone-700 min-w-0 break-words">{{ s.en }} <span class="text-stone-400">({{ s.cn }})</span></span>
-            <button type="button" class="tablet-touch-btn min-w-[36px] min-h-[36px] rounded-lg bg-emerald-50 text-emerald-700 shrink-0" @click="speak(s.en, 'en-US', 0.85)">🔊</button>
+            <button type="button" class="tablet-touch-btn min-w-[36px] min-h-[36px] rounded-lg bg-emerald-50 text-emerald-700 shrink-0" @click="speak(s.en, 'en-US', 0.85, sentenceAudioKey(s.en))">🔊</button>
           </div>
         </div>
       </div>
@@ -322,6 +322,9 @@
     <!-- 本主题听音小测弹窗 -->
     <div
       v-if="quiz"
+      role="dialog"
+      aria-modal="true"
+      aria-label="英语单词听音小测"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeQuiz"
     >
@@ -329,7 +332,7 @@
         <template v-if="!quiz.done">
           <div class="flex items-center justify-between text-xs font-extrabold text-violet-600 shrink-0 pb-3">
             <span>听音小测 · 第 {{ quiz.idx + 1 }} / {{ quiz.items.length }} 题</span>
-            <button type="button" class="tablet-touch-btn text-stone-400 font-bold px-2" @click="closeQuiz">关闭</button>
+            <button type="button" aria-label="关闭" class="tablet-touch-btn min-w-[44px] min-h-[44px] text-stone-400 font-bold px-2" @click="closeQuiz">关闭</button>
           </div>
           <div class="flex-1 overflow-y-auto space-y-4">
             <div class="text-center space-y-2">
@@ -407,6 +410,8 @@ import {
 } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const PAGE_SIZE = 24
@@ -606,6 +611,7 @@ function toggleExpand(key) {
 const quiz = ref(null)
 const quizScopeKey = computed(() => (activeSource.value === 'current_term' ? 'current_term' : activeCat.value))
 let quizTimer = null
+useDialogA11y(computed(() => Boolean(quiz.value)), closeQuiz)
 
 function closeQuiz() {
   clearTimeout(quizTimer)

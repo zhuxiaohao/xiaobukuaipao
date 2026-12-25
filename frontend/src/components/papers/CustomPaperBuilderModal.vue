@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-3 sm:p-5">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="自定义组卷器" class="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-3 sm:p-5">
     <div class="bg-white rounded-3xl border-3 border-indigo-200 shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2">
         <div>
@@ -8,6 +8,7 @@
         </div>
         <button
           type="button"
+          aria-label="关闭"
           class="btn-bounce tablet-touch-btn min-w-[44px] min-h-[44px] rounded-xl text-stone-500 hover:bg-white text-xl font-bold"
           @click="emit('close')"
         >
@@ -143,6 +144,7 @@ import { showToast } from '../../store/ui.js'
 import { getMathUnitsForTerm, buildCustomMathPaper } from '../../utils/papers/mathPaperCatalog.js'
 import { buildCustomChinesePaper } from '../../utils/papers/chinesePaperGen.js'
 import { buildCustomEnglishPaper } from '../../utils/papers/englishPaperGen.js'
+import { useDialogA11y } from '../../composables/useDialogA11y.js'
 
 const SUBJECTS = [
   { id: 'math', label: '🧮 数学' },
@@ -173,6 +175,7 @@ const props = defineProps({
   defaultSubject: { type: String, default: 'math' },
 })
 const emit = defineEmits(['close', 'start', 'print'])
+useDialogA11y(computed(() => props.open), () => emit('close'))
 
 const subject = ref(props.defaultSubject || 'math')
 const selectedMathUnits = ref([])

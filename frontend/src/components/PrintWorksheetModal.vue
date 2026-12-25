@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="混合学习印刷工坊" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
     <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
       <!-- 顶部控制栏（打印时隐藏） -->
       <div class="no-print px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/60">
@@ -11,7 +11,7 @@
           <button type="button" class="btn-bounce tablet-touch-btn bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold" @click="doPrint">
             🖨️ 打印当前练习纸
           </button>
-          <button type="button" class="text-stone-400 hover:text-stone-700 font-bold text-xl px-2" @click="emit('close')">×</button>
+          <button type="button" aria-label="关闭" class="tablet-touch-btn min-w-[44px] min-h-[44px] text-stone-400 hover:text-stone-700 font-bold text-xl px-2" @click="emit('close')">×</button>
         </div>
       </div>
 
@@ -396,6 +396,7 @@ import { pinyin } from 'pinyin-pro'
 import { store, curriculum, gradeLabel, todayStr } from '../store/app.js'
 import { normalizeVocabKey, normalizeVocabRecord, isVocabDue } from '../utils/vocabSrs.js'
 import { hashSeed, mulberry32, randInt } from '../../../shared/date-rng.mjs'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -403,6 +404,7 @@ const props = defineProps({
   customPaper: { type: Object, default: null },
 })
 const emit = defineEmits(['close'])
+useDialogA11y(computed(() => props.open), () => emit('close'))
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 const showAnswerKey = ref(true)

@@ -15,6 +15,43 @@ const BASE_SECURITY_HEADERS = {
   'Permissions-Policy': 'camera=(), geolocation=(), microphone=(self)',
 }
 
+function resolvePbOrigin() {
+  const raw = String(process.env.XIAOBU_PB_ORIGIN || '').trim()
+  if (!raw) return ''
+  try {
+    const u = new URL(raw)
+    if (u.protocol === 'http:' || u.protocol === 'https:') return u.origin
+  } catch {}
+  return ''
+}
+
+function buildCspHeader() {
+  const mode = String(process.env.XIAOBU_CSP_MODE || 'enforce').trim().toLowerCase()
+  if (mode === 'off') return null
+  const pbOrigin = resolvePbOrigin()
+  const connectSrc = ["'self'", 'https://cdn.jsdelivr.net', ...(pbOrigin ? [pbOrigin] : [])].join(' ')
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "media-src 'self' blob: data:",
+    `connect-src ${connectSrc}`,
+    "worker-src 'self'",
+    "frame-ancestors 'self'",
+  ].join('; ')
+  return {
+    name: mode === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy',
+    value: policy,
+  }
+}
+
+function htmlSecurityHeaders() {
+  const csp = buildCspHeader()
+  if (!csp) return BASE_SECURITY_HEADERS
+  return { ...BASE_SECURITY_HEADERS, [csp.name]: csp.value }
+}
+
 function compressBuffer(rawBuf, acceptEnc) {
   if (rawBuf.length < GZIP_THRESHOLD) return { body: rawBuf, encoding: null }
   if (/\bbr\b/i.test(acceptEnc)) {
@@ -162,7 +199,7 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
     const acceptEnc = String(req.headers['accept-encoding'] || '')
     const { body, encoding } = compressBuffer(rawBuf, acceptEnc)
     res.writeHead(200, {
-      ...BASE_SECURITY_HEADERS,
+      ...htmlSecurityHeaders(),
       'Content-Type': 'text/html; charset=utf-8',
       'Content-Length': body.length,
       'Cache-Control': cacheControl,
@@ -172,9 +209,10 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
     return true
   }
 
+  const contentType = mimeOf(file)
   const headers = {
-    ...BASE_SECURITY_HEADERS,
-    'Content-Type': mimeOf(file),
+    ...(contentType.startsWith('text/html') ? htmlSecurityHeaders() : BASE_SECURITY_HEADERS),
+    'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
     'Cache-Control': cacheControl,
   }

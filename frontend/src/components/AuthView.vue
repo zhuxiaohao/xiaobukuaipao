@@ -1,5 +1,10 @@
 <template>
-  <div class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="登录或注册"
+    class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+  >
     <div class="w-full max-w-md lg:max-w-3xl bg-white border-4 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-pop my-auto">
       <div class="text-center lg:col-span-5 lg:space-y-3">
         <div class="text-5xl lg:text-6xl mb-2 animate-float">🦁</div>
@@ -104,6 +109,9 @@
 <script setup>
 import { ref } from 'vue'
 import { submitAuth, guestLogin, store } from '../store/app.js'
+import { useDialogA11y } from '../composables/useDialogA11y.js'
+
+useDialogA11y(ref(true), null, { allowEscape: false })
 
 const authMode = ref('login')
 const username = ref('')

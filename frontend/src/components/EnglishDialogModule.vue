@@ -56,7 +56,7 @@
                 type="button"
                 class="btn-bounce tablet-touch-btn min-w-[44px] min-h-[44px] rounded-xl bg-emerald-50 text-emerald-700 text-sm shrink-0"
                 title="朗读句型"
-                @click="speak(s.en, 'en-US', 0.85)"
+                @click="speak(s.en, 'en-US', 0.85, sentenceAudioKey(s.en))"
               >
                 🔊
               </button>
@@ -342,6 +342,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import { store, curriculum, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
+import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 

@@ -1,6 +1,9 @@
 <template>
   <div
     v-if="visible"
+    role="dialog"
+    aria-modal="true"
+    aria-label="萌宠图鉴与成长进化"
     class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="$emit('close')"
   >
@@ -14,6 +17,7 @@
         </div>
         <button
           type="button"
+          aria-label="关闭"
           class="btn-bounce tablet-touch-btn w-11 h-11 rounded-2xl bg-white border-2 border-stone-200 text-stone-600 font-extrabold text-lg shrink-0"
           @click="$emit('close')"
         >
@@ -160,12 +164,14 @@ import {
 import { switchPetSpecies } from '../../store/app.js'
 import { launchConfetti, showToast } from '../../store/ui.js'
 import { playClickSfx } from '../../utils/audio.js'
+import { useDialogA11y } from '../../composables/useDialogA11y.js'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
   pet: { type: Object, required: true },
 })
-defineEmits(['close'])
+const emit = defineEmits(['close'])
+useDialogA11y(computed(() => props.visible), () => emit('close'))
 
 const viewingId = ref(props.pet?.activeSpecies || 'dino')
 const failedTabs = reactive({})
