@@ -2,73 +2,19 @@
   <section class="space-y-4">
     <div class="bg-violet-100/80 p-1.5 rounded-2xl">
       <ScrollPillBar
-        :active-key="ui.sub.english"
+        :active-key="`${currentGradeNum}:${ui.sub.english}`"
         fade-from-class="from-violet-100"
         track-class="flex gap-1 snap-x snap-mandatory"
       >
         <button
-          :data-pill-active="ui.sub.english === 'vocab' ? 'true' : undefined"
+          v-for="tab in englishTabs"
+          :key="tab.id"
+          :data-pill-active="ui.sub.english === tab.id ? 'true' : undefined"
           class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('vocab')"
+          :class="ui.sub.english === tab.id ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          @click="onSwitchEnglishTab(tab.id)"
         >
-          📚 单词图卡
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'listen' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('listen')"
-        >
-          🎧 听音选图
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'match' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'match' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('match')"
-        >
-          🎯 词义连连看
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'spell' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'spell' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('spell')"
-        >
-          ✏️ 字母拼词
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'phonics' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('phonics')"
-        >
-          🔤 自然拼读
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'dialog' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('dialog')"
-        >
-          💬 日常句型
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'reader' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'reader' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('reader')"
-        >
-          📖 分级阅读
-        </button>
-        <button
-          :data-pill-active="ui.sub.english === 'paper' ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
-          :class="ui.sub.english === 'paper' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('paper')"
-        >
-          📝 英语模拟卷
+          {{ tab.label }}
         </button>
       </ScrollPillBar>
     </div>
@@ -204,10 +150,12 @@
 
 <script setup>
 import { ref, computed, watch, defineAsyncComponent, onDeactivated, onBeforeUnmount } from 'vue'
-import { activeTermMeta, curriculum } from '../store/app.js'
+import { activeTerm, activeTermMeta, curriculum } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { speak, stopSpeaking } from '../utils/audio.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
+import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
+import { getEnglishTabsForGrade } from '../utils/gradeNavConfig.js'
 import PhonicsLab from './PhonicsLab.vue'
 import PhonicsQuiz from './PhonicsQuiz.vue'
 import EnglishDialogModule from './EnglishDialogModule.vue'
@@ -218,6 +166,8 @@ const EnglishWordGames = defineAsyncComponent(() => import('./english/EnglishWor
 const EnglishReaderModule = defineAsyncComponent(() => import('./EnglishReaderModule.vue'))
 const SubjectPaperHall = defineAsyncComponent(() => import('./papers/SubjectPaperHall.vue'))
 
+const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
+const englishTabs = computed(() => getEnglishTabsForGrade(currentGradeNum.value))
 const isWordGameTab = computed(() => ['listen', 'match', 'spell'].includes(ui.sub.english))
 
 const phonicsView = ref('lab')
@@ -279,6 +229,12 @@ function onSwitchEnglishTab(tab) {
 }
 
 watch(curriculum, () => { phonicsIdx.value = 0; autoEnsurePhonicsStage() })
+watch(activeTerm, (next, prev) => {
+  if (getGradeStage(prev) === 'low' && getGradeStage(next) !== 'low' && ui.sub.english === 'phonics') {
+    stopSpeaking()
+    switchSubTab('english', 'dialog')
+  }
+})
 watch(() => ui.sub.english, (tab) => { if (tab === 'phonics') autoEnsurePhonicsStage() })
 onDeactivated(() => { try { stopSpeaking() } catch {} })
 onBeforeUnmount(() => { try { stopSpeaking() } catch {} })

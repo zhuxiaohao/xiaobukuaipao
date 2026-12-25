@@ -7,14 +7,21 @@
       </div>
       <div class="flex flex-wrap gap-1.5">
         <button
-          v-for="t in tools"
+          v-for="t in sortedTools"
           :key="t.id"
           type="button"
-          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand"
+          class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand flex items-center gap-1"
           :class="activeTool === t.id ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-indigo-50/50 text-indigo-700 border-indigo-200'"
           @click="activeTool = t.id"
         >
-          {{ t.label }}
+          <span>{{ t.label }}</span>
+          <span
+            v-if="t.recommended"
+            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            :class="activeTool === t.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
+          >
+            推荐
+          </span>
         </button>
       </div>
     </div>
@@ -112,7 +119,9 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
+import { activeTerm } from '../../store/app.js'
+import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 import ClockSVG from '../math-paper/ClockSVG.vue'
 import CounterSVG from '../math-paper/CounterSVG.vue'
 import NumberBondSVG from '../math-paper/NumberBondSVG.vue'
@@ -121,15 +130,39 @@ import AreaGridSVG from '../math-paper/AreaGridSVG.vue'
 import VerticalCalcBoard from '../math-paper/VerticalCalcBoard.vue'
 
 const tools = [
-  { id: 'clock', label: '⏰ 钟表' },
-  { id: 'counter', label: '🧮 计数器' },
-  { id: 'bond', label: '🔟 凑十法' },
-  { id: 'fraction', label: '🍕 分数墙' },
-  { id: 'area', label: '📐 面积格' },
-  { id: 'vertical', label: '📝 竖式板' },
+  { id: 'clock', label: '⏰ 钟表', stages: ['low'], lowOrder: 1, highOrder: 5 },
+  { id: 'counter', label: '🧮 计数器', stages: ['low', 'mid'], lowOrder: 2, highOrder: 4 },
+  { id: 'bond', label: '🔟 凑十法', stages: ['low'], lowOrder: 3, highOrder: 6 },
+  { id: 'fraction', label: '🍕 分数墙', stages: ['mid', 'high'], lowOrder: 5, highOrder: 1 },
+  { id: 'area', label: '📐 面积格', stages: ['mid', 'high'], lowOrder: 6, highOrder: 2 },
+  { id: 'vertical', label: '📝 竖式板', stages: ['low', 'mid', 'high'], lowOrder: 4, highOrder: 3 },
 ]
 
+const currentStage = computed(() => getGradeStage(activeTerm.value))
+const sortedTools = computed(() => {
+  const st = currentStage.value
+  const orderKey = st === 'low' ? 'lowOrder' : 'highOrder'
+  return tools
+    .map((t) => ({ ...t, recommended: t.stages.includes(st) }))
+    .sort((a, b) => {
+      if (a.recommended !== b.recommended) return a.recommended ? -1 : 1
+      return a[orderKey] - b[orderKey]
+    })
+})
+
 const activeTool = ref('clock')
+
+function syncDefaultTool() {
+  activeTool.value = sortedTools.value[0]?.id || 'clock'
+}
+
+watch(activeTerm, () => {
+  syncDefaultTool()
+})
+
+onMounted(() => {
+  syncDefaultTool()
+})
 const clockHour = ref(9)
 const clockMin = ref(15)
 const tens = ref(1)

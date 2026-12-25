@@ -234,10 +234,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { store, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { store, activeTerm, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import { BRAIN_CATEGORIES, BRAIN_ADVANCED_CATS, generateBrainQuestion } from '../utils/mathBrainGen.js'
+import { getGradeStage } from '../../../shared/grade-stage.mjs'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const GROUPS = [
@@ -323,10 +324,19 @@ function pickOption(opt) {
   }
 }
 
-onMounted(() => {
-  const grade = String(store.profile?.gradeTerm || 'g1_s1')
-  if (/^g[456]/.test(grade)) groupFilter.value = 'advanced'
+function syncGroupForGrade() {
+  const stage = getGradeStage(activeTerm.value)
+  groupFilter.value = stage === 'low' ? 'basic' : 'advanced'
+  category.value = visibleCategories.value[0]?.id || 'all'
   nextQuestion()
+}
+
+watch(activeTerm, () => {
+  syncGroupForGrade()
+})
+
+onMounted(() => {
+  syncGroupForGrade()
 })
 
 onDeactivated(stopSpeaking)

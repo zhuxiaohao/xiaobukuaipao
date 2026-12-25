@@ -84,7 +84,10 @@ onMounted(() => loadExtraPoemTerm('g1_s2'))
 
 function openToy(toy) {
   if (!toy) return
-  if (toy.topic) ui.sub.mathTopic = toy.topic
+  if (toy.topic) {
+    ui.sub.mathTopic = toy.topic
+    ui.sub.mathTopicForced = true
+  }
   switchTab(toy.tab, toy.sub)
 }
 

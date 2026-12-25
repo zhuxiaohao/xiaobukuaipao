@@ -46,6 +46,8 @@ import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
+import { getChineseStepsForGrade } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const SUB_COMPONENTS = {
@@ -59,16 +61,8 @@ const SUB_COMPONENTS = {
 }
 
 const pinyinView = ref('lab')
-const learningSteps = [
-  { key: 'know', label: '认', sub: 'pinyin', pinyinView: 'quiz' },
-  { key: 'read', label: '读', sub: 'poem' },
-  { key: 'write', label: '写', sub: 'hanzi' },
-  { key: 'spell', label: '拼', sub: 'pinyin', pinyinView: 'lab' },
-  { key: 'practice', label: '练', sub: 'dictation' },
-  { key: 'fun', label: '拓', sub: 'fun' },
-  { key: 'reading', label: '阅', sub: 'reading' },
-  { key: 'paper', label: '卷', sub: 'paper' },
-]
+const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
+const learningSteps = computed(() => getChineseStepsForGrade(currentGradeNum.value))
 
 function isStepActive(step) {
   if (ui.sub.chinese !== step.sub) return false
@@ -76,7 +70,7 @@ function isStepActive(step) {
   return true
 }
 
-const activeStepKey = computed(() => learningSteps.find((s) => isStepActive(s))?.key || '')
+const activeStepKey = computed(() => `${currentGradeNum.value}:${learningSteps.value.find((s) => isStepActive(s))?.key || ''}`)
 
 function goLearningStep(step) {
   stopSpeaking()
@@ -88,6 +82,13 @@ watch(
   () => ui.sub.chinese,
   () => stopSpeaking(),
 )
+
+watch(activeTerm, (next, prev) => {
+  if (getGradeStage(prev) === 'low' && getGradeStage(next) !== 'low' && ui.sub.chinese === 'pinyin') {
+    stopSpeaking()
+    switchSubTab('chinese', 'reading')
+  }
+})
 
 const activeSubComponent = computed(() => SUB_COMPONENTS[ui.sub.chinese] || SUB_COMPONENTS.dictation)
 </script>

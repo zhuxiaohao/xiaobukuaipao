@@ -1025,3 +1025,69 @@ test('shared/date-rng 公共日期与确定性随机工具', async () => {
   const v = randInt(r2, 2, 9)
   assert.ok(v >= 2 && v <= 9)
 })
+
+test('V2.5 全科按年级动态适配：学段分层、数学顶栏分流、玩算理过滤与语英导航', async () => {
+  const { parseGradeNum, getGradeStage } = await import('../shared/grade-stage.mjs')
+  const { getMathTabsForGrade, getChineseStepsForGrade, getEnglishTabsForGrade } = await import('../frontend/src/utils/gradeNavConfig.js')
+  const { filterTopicsForGrade } = await import('../frontend/src/components/math-interactive/topicsConfig.js')
+
+  assert.equal(parseGradeNum('g1_s1'), 1)
+  assert.equal(parseGradeNum('g6_s2'), 6)
+  assert.equal(parseGradeNum(''), 1)
+  assert.equal(getGradeStage(1), 'low')
+  assert.equal(getGradeStage('g2_s2'), 'low')
+  assert.equal(getGradeStage(3), 'mid')
+  assert.equal(getGradeStage('g4_s2'), 'mid')
+  assert.equal(getGradeStage(5), 'high')
+  assert.equal(getGradeStage('g6_s2'), 'high')
+
+  // 数学顶栏：低段直接展示小店与钟表；中高段收入低段复习
+  const m1 = getMathTabsForGrade(1)
+  assert.ok(m1.playTabs.some((t) => t.id === 'market'))
+  assert.ok(m1.playTabs.some((t) => t.id === 'clock'))
+  assert.equal(m1.reviewTabs.length, 0)
+
+  const m3 = getMathTabsForGrade(3)
+  assert.ok(!m3.playTabs.some((t) => t.id === 'market' || t.id === 'clock'))
+  assert.deepEqual(m3.reviewTabs.map((t) => t.id), ['market', 'clock'])
+
+  const m6 = getMathTabsForGrade(6)
+  assert.ok(!m6.playTabs.some((t) => t.id === 'market' || t.id === 'clock'))
+  assert.deepEqual(m6.reviewTabs.map((t) => t.id), ['market', 'clock'])
+  assert.equal(m6.playTabs[1].id, 'brain')
+
+  // 玩算理按年级过滤与默认置顶
+  const t6 = filterTopicsForGrade(6, false)
+  assert.equal(t6.length, 3)
+  assert.deepEqual(t6.map((t) => t.id), ['eq_balance', 'geo_cut', 'pizza_frac'])
+  assert.ok(!t6.some((t) => ['make10', 'break10', 'cookie_div'].includes(t.id)))
+
+  const t6All = filterTopicsForGrade(6, true)
+  assert.equal(t6All.length, 11)
+  assert.equal(t6All[0].id, 'eq_balance')
+
+  const t1 = filterTopicsForGrade(1, false)
+  assert.ok(t1.some((t) => t.id === 'bond'))
+  assert.ok(t1.some((t) => t.id === 'make10'))
+  assert.ok(t1.some((t) => t.id === 'break10'))
+  assert.ok(!t1.some((t) => t.id === 'eq_balance'))
+
+  const t4 = filterTopicsForGrade(4, false)
+  assert.ok(t4.length >= 3)
+  assert.equal(t4[0].id, 'geo_cut')
+  assert.equal(t4[1].id, 'pizza_frac')
+
+  // 语文 / 英语高段导航前置
+  assert.equal(getChineseStepsForGrade(1)[0].key, 'know')
+  assert.equal(getChineseStepsForGrade(6)[0].key, 'reading')
+  assert.equal(getChineseStepsForGrade(6)[1].key, 'paper')
+
+  const e1 = getEnglishTabsForGrade(1)
+  assert.equal(e1.find((t) => t.id === 'dialog')?.label, '💬 日常句型')
+  const e6 = getEnglishTabsForGrade(6)
+  const e6Order = e6.map((t) => t.id)
+  assert.equal(e6.find((t) => t.id === 'dialog')?.label, '💬 核心句型')
+  assert.ok(e6Order.indexOf('dialog') < e6Order.indexOf('phonics'))
+  assert.ok(e6Order.indexOf('reader') < e6Order.indexOf('phonics'))
+  assert.ok(e6Order.indexOf('paper') < e6Order.indexOf('phonics'))
+})

@@ -39,8 +39,36 @@
               {{ t.label }}
             </button>
           </div>
+          <button
+            v-if="reviewTabs.length"
+            type="button"
+            :data-pill-active="isReviewTabActive ? 'true' : undefined"
+            class="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm border transition flex items-center gap-1"
+            :class="isReviewTabActive || showReviewBar ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs' : 'bg-white/75 text-stone-600 border-sky-100 hover:bg-amber-50'"
+            @click="showReviewBar = !showReviewBar"
+          >
+            {{ reviewBtnLabel }}
+          </button>
         </ScrollPillBar>
       </div>
+    </div>
+
+    <!-- 中高段「低段复习」轻量展开条 -->
+    <div
+      v-if="reviewTabs.length && showReviewBar"
+      class="flex flex-wrap items-center justify-end gap-2 bg-amber-50/90 border-2 border-amber-200 rounded-2xl px-3 py-2"
+    >
+      <span class="text-xs font-bold text-amber-800 mr-auto">低段具象复习（1–2 年级）：</span>
+      <button
+        v-for="t in reviewTabs"
+        :key="t.id"
+        type="button"
+        class="btn-bounce min-h-[44px] px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border transition"
+        :class="ui.sub.math === t.id ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-100'"
+        @click="selectMathTab(t.id)"
+      >
+        {{ t.label }}
+      </button>
     </div>
 
     <!-- 7 子模块按需懒加载 + KeepAlive（切换学期自动重建 key 重置子状态） -->
@@ -51,16 +79,49 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { store, gradeLabel, activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
+import { getMathTabsForGrade } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+
+const showReviewBar = ref(false)
+const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
+const mathTabConfig = computed(() => getMathTabsForGrade(currentGradeNum.value))
+const playTabs = computed(() => mathTabConfig.value.playTabs)
+const drillTabs = computed(() => mathTabConfig.value.drillTabs)
+const reviewTabs = computed(() => mathTabConfig.value.reviewTabs)
+const activeReviewTab = computed(() => reviewTabs.value.find((t) => t.id === ui.sub.math) || null)
+const isReviewTabActive = computed(() => Boolean(activeReviewTab.value))
+const reviewBtnLabel = computed(() =>
+  activeReviewTab.value
+    ? `📚 低段复习 · ${activeReviewTab.value.label.replace(/^\S+\s*/, '')}`
+    : '📚 低段复习',
+)
 
 function selectMathTab(id) {
   stopSpeaking()
+  if (!reviewTabs.value.some((t) => t.id === id)) {
+    showReviewBar.value = false
+  }
   switchSubTab('math', id)
 }
+
+watch(activeTerm, (next, prev) => {
+  const prevStage = getGradeStage(prev)
+  const nextStage = getGradeStage(next)
+  if (nextStage === 'low') {
+    showReviewBar.value = false
+    return
+  }
+  if (prevStage === 'low' && (ui.sub.math === 'market' || ui.sub.math === 'clock')) {
+    stopSpeaking()
+    showReviewBar.value = false
+    switchSubTab('math', 'paper')
+  }
+})
 
 const SUB_COMPONENTS = {
   calc: defineAsyncComponent(() => import('./math/MathCalcPractice.vue')),
@@ -72,19 +133,6 @@ const SUB_COMPONENTS = {
   paper: defineAsyncComponent(() => import('./MathPaperModule.vue')),
   sandbox: defineAsyncComponent(() => import('./math/MathSandbox.vue')),
 }
-
-const playTabs = [
-  { id: 'paper', label: '📝 互动卷' },
-  { id: 'interactive', label: '🍎 玩算理' },
-  { id: 'sandbox', label: '🧰 教具箱' },
-  { id: 'brain', label: '🧠 思维拓展' },
-  { id: 'market', label: '🏪 小店' },
-  { id: 'clock', label: '⏰ 钟表' },
-]
-const drillTabs = [
-  { id: 'calc', label: '🔢 口算' },
-  { id: 'sprint', label: '⚡ 冲刺' },
-]
 
 const activeSubComponent = computed(() => SUB_COMPONENTS[ui.sub.math] || SUB_COMPONENTS.calc)
 </script>

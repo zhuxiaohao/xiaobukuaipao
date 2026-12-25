@@ -3,12 +3,12 @@
     <!-- 顶部课程选择器（按当前年级智能排序） + 语音开关 -->
     <div class="space-y-2.5 bg-white border-2 border-indigo-200 rounded-2xl p-3 shadow-xs">
       <ScrollPillBar
-        :active-key="topic"
+        :active-key="`${currentGradeNum}:${topic}`"
         fade-from-class="from-white"
         track-class="flex items-center gap-1.5 pb-0.5"
       >
         <button
-          v-for="t in sortedTopics"
+          v-for="t in visibleTopics"
           :key="t.id"
           type="button"
           :data-pill-active="topic === t.id ? 'true' : undefined"
@@ -24,10 +24,29 @@
           >
             推荐
           </span>
+          <span
+            v-else
+            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-bold"
+            :class="topic === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'"
+          >
+            {{ t.minGrade === t.maxGrade ? `${t.minGrade}年级` : `${t.minGrade}–${t.maxGrade}年级` }}
+          </span>
         </button>
       </ScrollPillBar>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-50">
-        <span class="text-[11px] font-bold text-stone-400">当前 {{ currentGradeNum }} 年级已置顶推荐玩法（共 {{ sortedTopics.length }} 个算理实验室）</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] font-bold text-stone-400">
+            {{ showAllTopics ? `已展开全部 ${sortedTopics.length} 个实验室（当前 ${currentGradeNum} 年级推荐置顶）` : `当前 ${currentGradeNum} 年级精选 ${visibleTopics.length} 个推荐玩法` }}
+          </span>
+          <button
+            type="button"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+            :class="showAllTopics ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-indigo-200'"
+            @click="showAllTopics = !showAllTopics"
+          >
+            {{ showAllTopics ? `🎯 只看 ${currentGradeNum} 年级推荐` : `📂 展开全部 ${sortedTopics.length} 个玩法` }}
+          </button>
+        </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
@@ -106,7 +125,7 @@ import { ui, launchConfetti } from '../store/ui.js'
 import { petInfo } from '../utils/game.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
-import { NEW_LAB_IDS, parseGradeNum, sortTopicsForGrade } from './math-interactive/topicsConfig.js'
+import { NEW_LAB_IDS, parseGradeNum, sortTopicsForGrade, filterTopicsForGrade } from './math-interactive/topicsConfig.js'
 
 const LegacyLabs = defineAsyncComponent(() => import('./math-interactive/LegacyLabs.vue'))
 const NEW_LAB_COMPONENTS = {
@@ -120,7 +139,10 @@ const NEW_LAB_COMPONENTS = {
 }
 
 const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
+const showAllTopics = ref(false)
 const sortedTopics = computed(() => sortTopicsForGrade(currentGradeNum.value))
+const recommendedTopics = computed(() => filterTopicsForGrade(currentGradeNum.value, false))
+const visibleTopics = computed(() => filterTopicsForGrade(currentGradeNum.value, showAllTopics.value))
 const topic = ref('make10')
 const isNewLab = computed(() => NEW_LAB_IDS.has(topic.value))
 const activeNewLabComponent = computed(() => NEW_LAB_COMPONENTS[topic.value] || null)
@@ -187,23 +209,52 @@ function onNewLabWrong({ knowledgeKey = null } = {}) {
   recordStat('math', false, knowledgeKey)
 }
 
+function syncTopicForGrade() {
+  const requested = ui.sub.mathTopic
+  const forced = Boolean(ui.sub.mathTopicForced)
+  if (forced && requested && sortedTopics.value.some((t) => t.id === requested)) {
+    ui.sub.mathTopicForced = false
+    if (!recommendedTopics.value.some((t) => t.id === requested)) {
+      showAllTopics.value = true
+    }
+    topic.value = requested
+    replayScene()
+    return
+  }
+  ui.sub.mathTopicForced = false
+  if (requested && recommendedTopics.value.some((t) => t.id === requested)) {
+    topic.value = requested
+  } else {
+    ui.sub.mathTopic = ''
+    showAllTopics.value = false
+    topic.value = recommendedTopics.value[0]?.id || sortedTopics.value[0]?.id || 'make10'
+  }
+  replayScene()
+}
+
 watch(
   () => ui.sub.mathTopic,
   (next) => {
-    if (next && sortedTopics.value.some((t) => t.id === next) && topic.value !== next) {
+    if (!next || !sortedTopics.value.some((t) => t.id === next)) return
+    if (ui.sub.mathTopicForced) {
+      ui.sub.mathTopicForced = false
+      if (!recommendedTopics.value.some((t) => t.id === next)) {
+        showAllTopics.value = true
+      }
+    }
+    if (topic.value !== next) {
       topic.value = next
       replayScene()
     }
   },
 )
 
+watch(currentGradeNum, () => {
+  syncTopicForGrade()
+})
+
 onMounted(() => {
-  if (ui.sub.mathTopic && sortedTopics.value.some((t) => t.id === ui.sub.mathTopic)) {
-    topic.value = ui.sub.mathTopic
-  } else {
-    topic.value = sortedTopics.value[0]?.id || 'make10'
-  }
-  replayScene()
+  syncTopicForGrade()
 })
 
 onDeactivated(() => {

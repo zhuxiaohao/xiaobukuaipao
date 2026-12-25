@@ -29,6 +29,7 @@ export const ui = reactive({
     study: 'math',
     math: 'calc',
     mathTopic: '',
+    mathTopicForced: false,
     chinese: 'dictation',
     english: 'listen',
     vault: 'monsters',
