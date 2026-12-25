@@ -1,24 +1,31 @@
 <template>
   <section class="space-y-4">
     <!-- 认 · 读 · 写 · 拼 · 练 · 拓 统一导航栏 -->
-    <div class="bg-white border-2 border-rose-200 rounded-2xl p-2 flex items-center gap-1 overflow-x-auto no-scrollbar shadow-2xs">
-      <button
-        v-for="(step, idx) in learningSteps"
-        :key="step.key"
-        type="button"
-        class="btn-bounce flex-1 min-w-[60px] py-2 px-2 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
-        :class="
-          isStepActive(step)
-            ? 'bg-rose-500 text-white shadow-sm'
-            : 'bg-rose-50/70 text-rose-700 hover:bg-rose-100'
-        "
-        @click="goLearningStep(step)"
+    <div class="bg-white border-2 border-rose-200 rounded-2xl p-2 shadow-2xs">
+      <ScrollPillBar
+        :active-key="activeStepKey"
+        fade-from-class="from-white"
+        track-class="flex items-center gap-1"
       >
-        <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0" :class="isStepActive(step) ? 'bg-white/25 text-white' : 'bg-white text-rose-600'">
-          {{ idx + 1 }}
-        </span>
-        <span>{{ step.label }}</span>
-      </button>
+        <button
+          v-for="(step, idx) in learningSteps"
+          :key="step.key"
+          type="button"
+          :data-pill-active="isStepActive(step) ? 'true' : undefined"
+          class="btn-bounce flex-1 min-w-[60px] py-2 px-2 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
+          :class="
+            isStepActive(step)
+              ? 'bg-rose-500 text-white shadow-sm'
+              : 'bg-rose-50/70 text-rose-700 hover:bg-rose-100'
+          "
+          @click="goLearningStep(step)"
+        >
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center shrink-0" :class="isStepActive(step) ? 'bg-white/25 text-white' : 'bg-white text-rose-600'">
+            {{ idx + 1 }}
+          </span>
+          <span>{{ step.label }}</span>
+        </button>
+      </ScrollPillBar>
     </div>
 
     <!-- 5 大语文子模块按需懒加载 + KeepAlive -->
@@ -38,6 +45,7 @@ import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const SUB_COMPONENTS = {
   dictation: defineAsyncComponent(() => import('./chinese/ChineseDictation.vue')),
@@ -62,6 +70,8 @@ function isStepActive(step) {
   if (step.pinyinView) return pinyinView.value === step.pinyinView
   return true
 }
+
+const activeStepKey = computed(() => learningSteps.find((s) => isStepActive(s))?.key || '')
 
 function goLearningStep(step) {
   stopSpeaking()

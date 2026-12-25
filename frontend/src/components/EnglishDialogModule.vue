@@ -18,10 +18,15 @@
       </div>
 
       <!-- 3 模式切换 -->
-      <div class="flex bg-indigo-50 p-1 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
+      <ScrollPillBar
+        :active-key="mode"
+        fade-from-class="from-indigo-50"
+        track-class="flex bg-indigo-50 p-1 rounded-2xl gap-1"
+      >
         <button
           v-for="m in MODES"
           :key="m.id"
+          :data-pill-active="mode === m.id ? 'true' : undefined"
           type="button"
           class="btn-bounce flex-1 min-w-[96px] py-2 px-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition"
           :class="mode === m.id ? 'bg-white text-indigo-700 shadow-2xs' : 'text-indigo-700/70'"
@@ -29,12 +34,18 @@
         >
           {{ m.label }}
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 场景筛选 -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        :active-key="activeScene"
+        fade-from-class="from-white"
+        :show-chevron-hint="true"
+        track-class="flex gap-1.5 pb-1"
+      >
         <button
           v-if="mode !== 'read'"
+          :data-pill-active="activeScene === 'all' ? 'true' : undefined"
           type="button"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
           :class="activeScene === 'all' ? 'bg-indigo-600 border-indigo-600 text-white' : 'bg-white border-indigo-100 text-indigo-800'"
@@ -45,6 +56,7 @@
         <button
           v-for="s in SCENES"
           :key="s.id"
+          :data-pill-active="activeScene === s.id ? 'true' : undefined"
           type="button"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
           :class="activeScene === s.id ? 'bg-indigo-500 border-indigo-500 text-white shadow-2xs' : 'bg-white border-indigo-100 text-indigo-800 hover:bg-indigo-50'"
@@ -52,7 +64,7 @@
         >
           {{ s.icon }} {{ s.label }}
         </button>
-      </div>
+      </ScrollPillBar>
     </div>
 
     <!-- ==================== 模式 1：情景跟读 ==================== -->
@@ -60,7 +72,7 @@
       <div v-if="currentPairs.length" class="space-y-2.5">
         <div class="text-xs font-extrabold text-indigo-800 px-1">🎭 情景小对话（一键连播，或扮演 B 角跟读录音）</div>
         <div
-          v-for="(pair, pi) in currentPairs"
+          v-for="(pair, pi) in visiblePairs"
           :key="pi"
           class="bg-indigo-50/70 border-2 border-indigo-200 rounded-2xl p-3.5 space-y-2"
         >
@@ -99,6 +111,14 @@
             <span v-if="roleplayHint && roleplayIdx === pi" class="text-[11px] font-bold text-rose-600">{{ roleplayHint }}</span>
           </div>
         </div>
+        <button
+          v-if="currentPairs.length > 2"
+          type="button"
+          class="btn-bounce w-full py-2.5 rounded-2xl bg-indigo-50 border-2 border-indigo-200 text-indigo-700 text-xs font-extrabold"
+          @click="showAllPairs = !showAllPairs"
+        >
+          {{ showAllPairs ? '收起部分对话 ▲' : `展开全部 ${currentPairs.length} 组情景对话 ▼` }}
+        </button>
       </div>
 
       <!-- 句型列表 -->
@@ -272,6 +292,7 @@ import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { store, recordStat, rewardStars } from '../store/app.js'
 import { speak, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const MODES = [
   { id: 'read', label: '📖 情景跟读' },
@@ -284,6 +305,7 @@ const SENTENCES = ref({})
 const PAIRS = ref({})
 const mode = ref('read')
 const activeScene = ref('greet')
+const showAllPairs = ref(false)
 const showCn = ref(true)
 const rec = useVoiceRecorder('en_dialog')
 const roleplayIdx = ref(-1)
@@ -311,6 +333,7 @@ const currentSentences = computed(() =>
 const currentPairs = computed(() =>
   activeScene.value === 'all' ? allPairs.value : (PAIRS.value[activeScene.value] || []),
 )
+const visiblePairs = computed(() => (showAllPairs.value ? currentPairs.value : currentPairs.value.slice(0, 2)))
 
 function shuffle(arr) {
   const out = [...arr]
@@ -514,6 +537,7 @@ function answerPairQuiz(opt) {
 
 function selectScene(id) {
   activeScene.value = id
+  showAllPairs.value = false
   roleplayIdx.value = -1
   roleplayHint.value = ''
   if (mode.value === 'scramble') nextScrambleQuestion()

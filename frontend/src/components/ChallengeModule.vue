@@ -3,16 +3,11 @@
     <SpriteDefs />
     <!-- ================= 地图页 ================= -->
     <template v-if="phase === 'map'">
-      <div class="bg-white border-4 border-violet-200 rounded-3xl p-5 shadow-sm">
+      <div class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 class="text-xl font-extrabold text-violet-900">🎮 课程冒险</h3>
             <p class="text-xs text-stone-500 mt-1">{{ termLabel }} · 跟着课本目录一关一关闯</p>
-            <div class="flex flex-wrap items-center gap-1.5 mt-2">
-              <button type="button" class="btn-bounce text-[11px] font-extrabold bg-sky-50 border border-sky-200 text-sky-700 px-2.5 py-1 rounded-full" @click="switchTab('math')">🧮 数学乐园</button>
-              <button type="button" class="btn-bounce text-[11px] font-extrabold bg-rose-50 border border-rose-200 text-rose-700 px-2.5 py-1 rounded-full" @click="switchTab('chinese')">📖 语文城堡</button>
-              <button type="button" class="btn-bounce text-[11px] font-extrabold bg-indigo-50 border border-indigo-200 text-indigo-700 px-2.5 py-1 rounded-full" @click="switchTab('english')">🔤 英语岛</button>
-            </div>
           </div>
           <div v-if="hasToc" class="text-right bg-violet-50 border border-violet-100 rounded-2xl px-3 py-2">
             <div class="text-xs font-bold text-stone-500">已通关 {{ clearedCount }} / {{ totalPlayable }} 关</div>
@@ -27,12 +22,12 @@
           这本教材的闯关地图还在准备中，先去一年级上册 / 下册闯关吧
         </div>
 
-        <div v-else class="flex flex-wrap gap-2 mt-4">
+        <div v-else class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mt-4">
           <button
             v-for="s in subjects"
             :key="s.id"
             :data-subject="s.id"
-            class="btn-bounce px-4 py-2 rounded-2xl border-2 text-sm font-extrabold flex items-center gap-1.5"
+            class="btn-bounce justify-center sm:justify-start px-3 py-2.5 rounded-2xl border-2 text-sm font-extrabold flex items-center gap-1.5"
             :class="
               activeSubject === s.id
                 ? 'bg-violet-500 border-violet-500 text-white shadow-sm'
@@ -43,6 +38,13 @@
             <span>{{ s.icon }} {{ s.label }}</span>
             <span class="text-[11px] font-bold opacity-80">{{ subjectProgressText(s) }}</span>
           </button>
+        </div>
+
+        <div class="text-[11px] text-stone-500 border-t border-stone-100 pt-2.5 mt-3 flex items-center gap-3 flex-wrap">
+          <span class="font-bold text-stone-400">自由练习入口：</span>
+          <button type="button" class="text-violet-600 hover:underline font-bold" @click="switchTab('math')">🧮 数学乐园</button>
+          <button type="button" class="text-violet-600 hover:underline font-bold" @click="switchTab('chinese')">📖 语文城堡</button>
+          <button type="button" class="text-violet-600 hover:underline font-bold" @click="switchTab('english')">🔤 英语岛</button>
         </div>
       </div>
 
@@ -82,7 +84,7 @@
               <div class="mt-2 flex items-center justify-between gap-1 flex-wrap">
                 <span v-if="!lv.playable" class="text-[10px] font-bold text-stone-400">待补充</span>
                 <span v-else-if="!isUnlocked(lv)" class="text-[10px] font-bold text-stone-400">🔒 先过上一关</span>
-                <span v-else class="text-xs tracking-tight">{{ starText(lv) }}</span>
+                <span v-else class="text-sm text-amber-400 tracking-tight">{{ starText(lv) }}</span>
                 <span
                   v-if="toyForLevel(lv)"
                   role="button"
@@ -111,10 +113,15 @@
             </span>
           </div>
 
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <ScrollPillBar
+            :active-key="extraPoemTerm"
+            fade-from-class="from-white"
+            track-class="flex gap-1.5 pb-1"
+          >
             <button
               v-for="t in POEM_EXTRA_TERMS"
               :key="t.id"
+              :data-pill-active="extraPoemTerm === t.id ? 'true' : undefined"
               type="button"
               class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-extrabold border-2"
               :class="extraPoemTerm === t.id ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-orange-100 text-orange-700 hover:bg-orange-50'"
@@ -122,7 +129,7 @@
             >
               {{ t.label }}
             </button>
-          </div>
+          </ScrollPillBar>
 
           <div v-if="extraPoemLoading" class="text-center text-xs font-bold text-orange-500 py-4">加载古诗中...</div>
           <div v-else class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -408,6 +415,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 import {
   store,
   curriculum,

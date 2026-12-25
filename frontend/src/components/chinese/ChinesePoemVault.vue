@@ -1,25 +1,33 @@
 <template>
   <div class="space-y-4">
     <!-- 按年级学期自由切换（盘活仓库全部 12 学期古诗） -->
-    <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-      <button
-        type="button"
-        class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border"
-        :class="poemTermFilter === 'current' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
-        @click="selectPoemTerm('current')"
+    <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-2">
+      <ScrollPillBar
+        :active-key="poemTermFilter"
+        fade-from-class="from-orange-50"
+        track-class="flex items-center gap-1.5"
       >
-        本学期
-      </button>
-      <button
-        v-for="t in ALL_POEM_TERMS"
-        :key="t.id"
-        type="button"
-        class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border"
-        :class="poemTermFilter === t.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
-        @click="selectPoemTerm(t.id)"
-      >
-        {{ t.label }}
-      </button>
+        <button
+          type="button"
+          :data-pill-active="poemTermFilter === 'current' ? 'true' : undefined"
+          class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border"
+          :class="poemTermFilter === 'current' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
+          @click="selectPoemTerm('current')"
+        >
+          本学期
+        </button>
+        <button
+          v-for="t in ALL_POEM_TERMS"
+          :key="t.id"
+          type="button"
+          :data-pill-active="poemTermFilter === t.id ? 'true' : undefined"
+          class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border"
+          :class="poemTermFilter === t.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
+          @click="selectPoemTerm(t.id)"
+        >
+          {{ t.label }}
+        </button>
+      </ScrollPillBar>
     </div>
 
     <div v-if="poemLoading" class="text-center text-xs font-bold text-orange-600 py-4">古诗加载中...</div>
@@ -154,6 +162,7 @@ import { curriculum, recordStat, rewardStars } from '../../store/app.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playCelebrateSound } from '../../utils/audio.js'
 import { useVoiceRecorder } from '../../composables/useVoiceRecorder.js'
+import ScrollPillBar from '../common/ScrollPillBar.vue'
 
 const ALL_POEM_TERMS = [
   { id: 'g1_s1', label: '一上' }, { id: 'g1_s2', label: '一下' },

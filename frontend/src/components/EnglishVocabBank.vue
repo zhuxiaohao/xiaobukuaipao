@@ -92,11 +92,17 @@
       </div>
 
       <!-- 第二层：难度分级与复习状态胶囊 -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <ScrollPillBar
+        :active-key="activeStatus !== 'all' ? 'st:' + activeStatus : 'lv:' + activeLevel"
+        fade-left-class="from-violet-50"
+        fade-right-class="from-pink-50"
+        track-class="flex items-center gap-1.5 pb-0.5"
+      >
         <button
           v-for="lv in VOCAB_LEVELS"
           :key="lv.id"
           type="button"
+          :data-pill-active="activeStatus === 'all' && activeLevel === lv.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
           :class="activeLevel === lv.id ? levelActiveClass(lv.id) : 'bg-white text-stone-600 border-stone-200'"
           @click="activeLevel = lv.id"
@@ -108,20 +114,27 @@
           v-for="st in STATUS_FILTERS"
           :key="st.id"
           type="button"
+          :data-pill-active="activeStatus !== 'all' && activeStatus === st.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 transition"
           :class="activeStatus === st.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-stone-600 border-stone-200'"
           @click="activeStatus = st.id"
         >
           {{ st.label }}
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 第三层：20 大主题横向滚动胶囊（带动态词数） -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <ScrollPillBar
+        :active-key="activeCat"
+        fade-left-class="from-violet-50"
+        fade-right-class="from-pink-50"
+        track-class="flex gap-1.5 pb-0.5"
+      >
         <button
           v-for="c in displayCategories"
           :key="c.id"
           type="button"
+          :data-pill-active="activeCat === c.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
           :class="activeCat === c.id ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
           @click="activeCat = c.id"
@@ -129,7 +142,7 @@
           {{ c.emoji }} {{ c.label }}
           <span class="ml-0.5 text-[10px] opacity-75">{{ categoryCounts[c.id] || 0 }}</span>
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 搜索框 -->
       <div class="flex items-center gap-2">
@@ -365,6 +378,7 @@ import {
 } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const PAGE_SIZE = 24
 let cachedBankPromise = null

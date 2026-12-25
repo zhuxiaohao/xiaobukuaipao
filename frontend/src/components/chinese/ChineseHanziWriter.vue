@@ -67,17 +67,23 @@
           🔊 读这个字
         </button>
       </div>
-      <div v-if="hanziUnitOptions.length > 2" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        v-if="hanziUnitOptions.length > 2"
+        :active-key="hanziUnitId"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-1"
+      >
         <button
           v-for="u in hanziUnitOptions"
           :key="u.id"
+          :data-pill-active="hanziUnitId === u.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
           :class="hanziUnitId === u.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
           @click="selectHanziUnit(u.id)"
         >
           {{ u.short }}
         </button>
-      </div>
+      </ScrollPillBar>
       <div class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-4 lg:grid-cols-5 gap-2">
         <button
           v-for="ch in hanziPageChars"
@@ -118,6 +124,7 @@ import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
+import ScrollPillBar from '../common/ScrollPillBar.vue'
 
 const HanziWriter = HanziWriterLib?.default || HanziWriterLib
 const HANZI_PAGE_SIZE = 16

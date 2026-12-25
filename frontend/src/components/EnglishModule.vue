@@ -1,52 +1,59 @@
 <template>
   <section class="space-y-4">
-    <div class="relative">
-      <div class="flex bg-violet-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar snap-x snap-mandatory pr-8 sm:pr-1.5">
-        <button
-          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'vocab')"
-        >
-          📚 单词图卡
-        </button>
-        <button
-          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'listen')"
-        >
-          🎧 听音选图
-        </button>
-        <button
-          class="flex-1 min-w-[82px] sm:min-w-[96px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'match' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('match')"
-        >
-          🎯 词义连连看
-        </button>
-        <button
-          class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'spell' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="onSwitchEnglishTab('spell')"
-        >
-          ✏️ 字母拼词
-        </button>
-        <button
-          class="flex-1 min-w-[86px] sm:min-w-[104px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'phonics')"
-        >
-          🔤 自然拼读
-        </button>
-        <button
-          class="flex-1 min-w-[82px] sm:min-w-[100px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
-          :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
-          @click="switchSubTab('english', 'dialog')"
-        >
-          💬 日常句型
-        </button>
-      </div>
-      <div class="pointer-events-none sm:hidden absolute right-0 top-0 bottom-0 w-8 rounded-r-2xl bg-gradient-to-l from-violet-100 via-violet-100/80 to-transparent"></div>
-    </div>
+    <ScrollPillBar
+      :active-key="ui.sub.english"
+      fade-from-class="from-violet-100"
+      track-class="flex bg-violet-100/80 p-1.5 rounded-2xl gap-1 snap-x snap-mandatory"
+    >
+      <button
+        :data-pill-active="ui.sub.english === 'vocab' ? 'true' : undefined"
+        class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'vocab' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="switchSubTab('english', 'vocab')"
+      >
+        📚 单词图卡
+      </button>
+      <button
+        :data-pill-active="ui.sub.english === 'listen' ? 'true' : undefined"
+        class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'listen' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="switchSubTab('english', 'listen')"
+      >
+        🎧 听音选图
+      </button>
+      <button
+        :data-pill-active="ui.sub.english === 'match' ? 'true' : undefined"
+        class="flex-1 min-w-[82px] sm:min-w-[96px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'match' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="onSwitchEnglishTab('match')"
+      >
+        🎯 词义连连看
+      </button>
+      <button
+        :data-pill-active="ui.sub.english === 'spell' ? 'true' : undefined"
+        class="flex-1 min-w-[76px] sm:min-w-[92px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'spell' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="onSwitchEnglishTab('spell')"
+      >
+        ✏️ 字母拼词
+      </button>
+      <button
+        :data-pill-active="ui.sub.english === 'phonics' ? 'true' : undefined"
+        class="flex-1 min-w-[86px] sm:min-w-[104px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'phonics' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="switchSubTab('english', 'phonics')"
+      >
+        🔤 自然拼读
+      </button>
+      <button
+        :data-pill-active="ui.sub.english === 'dialog' ? 'true' : undefined"
+        class="flex-1 min-w-[82px] sm:min-w-[100px] snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2"
+        :class="ui.sub.english === 'dialog' ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+        @click="switchSubTab('english', 'dialog')"
+      >
+        💬 日常句型
+      </button>
+    </ScrollPillBar>
 
     <!-- ==================== 0. 常见英语单词图卡库 ==================== -->
     <EnglishVocabBank v-if="ui.sub.english === 'vocab'" />
@@ -92,10 +99,16 @@
       </div>
 
       <!-- 二级：本学期教材单元 -->
-      <div v-if="gameSource === 'term' && englishUnitOptions.length > 2" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+      <ScrollPillBar
+        v-if="gameSource === 'term' && englishUnitOptions.length > 2"
+        :active-key="selectedEngUnitId"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-0.5"
+      >
         <button
           v-for="u in englishUnitOptions"
           :key="u.id"
+          :data-pill-active="selectedEngUnitId === u.id ? 'true' : undefined"
           type="button"
           class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2"
           :class="selectedEngUnitId === u.id ? 'bg-violet-500 text-white border-violet-500' : 'bg-violet-50/50 text-violet-700 border-violet-100'"
@@ -103,7 +116,7 @@
         >
           {{ u.short }}
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 二级：主题库难度与 20 主题 -->
       <div v-else-if="gameSource === 'bank'" class="flex flex-wrap items-center gap-1.5">
@@ -500,6 +513,7 @@ import PhonicsLab from './PhonicsLab.vue'
 import PhonicsQuiz from './PhonicsQuiz.vue'
 import EnglishDialogModule from './EnglishDialogModule.vue'
 import EnglishVocabBank from './EnglishVocabBank.vue'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 // =========================================================================
 // 共享词源与懒加载 635 词图卡库

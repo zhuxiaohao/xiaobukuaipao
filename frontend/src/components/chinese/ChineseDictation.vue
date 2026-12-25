@@ -1,18 +1,24 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-5 shadow-sm space-y-4">
+    <div class="bg-white border-4 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
       <!-- 单元选择 -->
-      <div v-if="unitFilterOptions.length > 2" class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        v-if="unitFilterOptions.length > 2"
+        :active-key="selectedUnitId"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-1"
+      >
         <button
           v-for="u in unitFilterOptions"
           :key="u.id"
+          :data-pill-active="selectedUnitId === u.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
           :class="selectedUnitId === u.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectDictationUnit(u.id)"
         >
           {{ u.short }}
         </button>
-      </div>
+      </ScrollPillBar>
 
       <div class="flex flex-wrap gap-2 items-center justify-between">
         <div class="flex flex-wrap items-center gap-1.5">
@@ -36,11 +42,12 @@
             🎯 只听写错词
           </button>
         </div>
-        <div class="flex items-center gap-1 text-xs font-bold text-stone-600">
+        <div class="flex items-center gap-1 text-xs font-bold text-stone-600 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
+          <span class="text-[11px] font-bold text-stone-400 mr-0.5 whitespace-nowrap">间隔</span>
           <button
             v-for="s in [3, 5, 8]"
             :key="s"
-            class="px-2 py-1 rounded-lg border"
+            class="px-2 py-0.5 rounded-lg border"
             :class="dictationIntervalSec === s ? 'border-rose-500 bg-rose-500 text-white' : 'border-rose-200 bg-white text-rose-700'"
             @click="dictationIntervalSec = s"
           >
@@ -67,30 +74,36 @@
         </button>
       </div>
 
-      <div class="bg-orange-50/80 border-2 border-orange-200 rounded-2xl p-5 text-center">
+      <div class="bg-orange-50/80 border-2 border-orange-200 rounded-2xl p-3.5 sm:p-5 text-center">
         <div class="text-sm font-bold text-orange-600">{{ dictationProgressText }}</div>
-        <div class="text-6xl my-3">{{ dictationPlaying ? '🔊' : '🎧' }}</div>
-        <div class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
+        <div class="text-5xl sm:text-6xl my-2 sm:my-3">{{ dictationPlaying ? '🔊' : '🎧' }}</div>
+        <div v-if="dictationHintMode === 'idle'" class="text-sm font-extrabold text-stone-700">
+          点击“开始报”，纸上写完后在<span class="md:hidden">下方</span><span class="hidden md:inline">右侧</span>自查批改
+        </div>
+        <div v-else-if="dictationHintMode === 'done'" class="text-sm font-extrabold text-stone-700">
+          🎉 全部报完啦！请在<span class="md:hidden">下方</span><span class="hidden md:inline">右侧</span>核对答案！
+        </div>
+        <div v-else class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
       </div>
 
-      <div class="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-4 lg:grid-cols-5 gap-2">
-        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm" @click="stepDictationWord(-1)">
+      <div class="grid grid-cols-4 gap-2">
+        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm whitespace-nowrap" @click="stepDictationWord(-1)">
           ⬅️ 上词
         </button>
         <button
-          class="col-span-2 btn-bounce bg-rose-500 text-white font-extrabold py-3 rounded-2xl shadow-sm text-base"
+          class="col-span-2 btn-bounce bg-rose-500 text-white font-extrabold py-3 rounded-2xl shadow-sm text-base whitespace-nowrap"
           @click="toggleDictationPlay"
         >
           {{ dictationPlaying ? '⏸️ 暂停' : '▶️ 开始报' }}
         </button>
-        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm" @click="stepDictationWord(1)">
+        <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm whitespace-nowrap" @click="stepDictationWord(1)">
           下词 ➡️
         </button>
       </div>
     </div>
 
-    <!-- 右侧：纸面自查批改卡片 -->
-    <div class="bg-white border-4 border-orange-200 rounded-3xl p-5 shadow-sm space-y-3">
+    <!-- 右侧/下方：纸面自查批改卡片 -->
+    <div class="bg-white border-4 border-orange-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h4 class="font-extrabold text-stone-800 text-sm">📝 纸面自查批改（点错自动入错题怪兽）</h4>
         <button
@@ -143,6 +156,7 @@ import { pinyin } from 'pinyin-pro'
 import { curriculum, store, gradeLabel, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast } from '../../store/ui.js'
+import ScrollPillBar from '../common/ScrollPillBar.vue'
 import { speak, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 
 const DICTATION_GROUP_SIZE = 10
@@ -178,7 +192,8 @@ const dictationWords = computed(() => {
 const dictationIdx = ref(0)
 const dictationIntervalSec = ref(5)
 const dictationPlaying = ref(false)
-const dictationHint = ref('点击“开始报”，孩子在纸上写完后在右侧自查')
+const dictationHint = ref('')
+const dictationHintMode = ref('idle')
 const showAnswers = ref(false)
 const marked = reactive({})
 let dictationTimer = null
@@ -237,6 +252,7 @@ function toggleDictationWrongOnly() {
 function speakCurrentDictationWord() {
   const w = dictationWords.value[dictationIdx.value]
   if (!w) return
+  dictationHintMode.value = 'playing'
   dictationHint.value = `正在播报第 ${dictationIdx.value + 1} 个词...`
   speak(`${w}，${w}`, 'zh-CN', 0.8, `dict_${w}`)
 }
@@ -254,7 +270,8 @@ function scheduleNextDictation() {
     if (dictationIdx.value >= dictationWords.value.length) {
       stopDictationPlay()
       playCelebrateSound()
-      dictationHint.value = '🎉 全部报完啦！请在右侧核对答案！'
+      dictationHintMode.value = 'done'
+      dictationHint.value = '🎉 全部报完啦！'
       rewardStars(2, 'chinese')
       showToast('听写完成！奖励 +2⭐')
     } else {

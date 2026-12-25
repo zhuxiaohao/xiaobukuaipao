@@ -20,11 +20,16 @@
           </button>
         </div>
       </div>
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        :active-key="category"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-1"
+      >
         <button
           v-for="cat in CATEGORIES"
           :key="cat.id"
           type="button"
+          :data-pill-active="category === cat.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
           :class="
             category === cat.id
@@ -35,7 +40,7 @@
         >
           {{ cat.icon }} {{ cat.label }}
         </button>
-      </div>
+      </ScrollPillBar>
     </div>
 
     <!-- 主答题区 -->
@@ -92,6 +97,7 @@
 import { ref, onMounted } from 'vue'
 import { recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const CATEGORIES = ref([
   { id: 'all', icon: '🎲', label: '综合随机' },

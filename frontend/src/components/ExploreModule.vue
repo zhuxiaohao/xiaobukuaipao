@@ -14,11 +14,16 @@
       </div>
 
       <!-- 八大分类切换 -->
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        :active-key="activeCategory"
+        fade-from-class="from-white"
+        track-class="flex gap-1.5 pb-1"
+      >
         <button
           v-for="cat in EXPLORE_CATEGORIES"
           :key="cat.id"
           type="button"
+          :data-pill-active="activeCategory === cat.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 flex items-center gap-1"
           :class="
             activeCategory === cat.id
@@ -30,7 +35,7 @@
           <span>{{ cat.icon }}</span>
           <span>{{ cat.label }}</span>
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 年级范围 + 我的收藏筛选 -->
       <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-teal-50">
@@ -215,6 +220,7 @@ import { ref, computed } from 'vue'
 import { EXPLORE_CATEGORIES, EXPLORE_ITEMS } from '../data/exploreCatalog.js'
 import { store, completeExploreItem, toggleExploreFavorite } from '../store/app.js'
 import { playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const GRADE_FILTERS = [
   { id: 'all', label: '全部年级' },

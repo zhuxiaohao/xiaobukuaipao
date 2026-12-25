@@ -1,34 +1,44 @@
 <template>
   <section class="space-y-4">
-    <div class="flex bg-amber-100/80 p-1.5 rounded-2xl gap-1 overflow-x-auto no-scrollbar">
-      <button
-        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-        :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
-        @click="switchSubTab('vault', 'monsters')"
+    <div class="bg-amber-100/80 p-1.5 rounded-2xl">
+      <ScrollPillBar
+        :active-key="ui.sub.vault"
+        fade-from-class="from-amber-100"
+        track-class="flex gap-1"
       >
-        👾 错题
-      </button>
-      <button
-        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-        :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
-        @click="switchSubTab('vault', 'shop')"
-      >
-        🎁 商城
-      </button>
-      <button
-        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-        :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
-        @click="switchSubTab('vault', 'ledger')"
-      >
-        📜 流水
-      </button>
-      <button
-        class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-        :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
-        @click="switchSubTab('vault', 'focus')"
-      >
-        ⏱️ 专注
-      </button>
+        <button
+          :data-pill-active="ui.sub.vault === 'monsters' ? 'true' : undefined"
+          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          @click="switchSubTab('vault', 'monsters')"
+        >
+          👾 错题
+        </button>
+        <button
+          :data-pill-active="ui.sub.vault === 'shop' ? 'true' : undefined"
+          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          @click="switchSubTab('vault', 'shop')"
+        >
+          🎁 商城
+        </button>
+        <button
+          :data-pill-active="ui.sub.vault === 'ledger' ? 'true' : undefined"
+          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          @click="switchSubTab('vault', 'ledger')"
+        >
+          📜 流水
+        </button>
+        <button
+          :data-pill-active="ui.sub.vault === 'focus' ? 'true' : undefined"
+          class="flex-1 min-w-[68px] xs:min-w-[78px] px-2 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
+          :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          @click="switchSubTab('vault', 'focus')"
+        >
+          ⏱️ 专注
+        </button>
+      </ScrollPillBar>
     </div>
 
     <!-- ==================== 错题怪兽 ==================== -->
@@ -289,6 +299,7 @@ import { store, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMons
 import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
 import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const FocusModule = defineAsyncComponent(() => import('./FocusModule.vue'))
 

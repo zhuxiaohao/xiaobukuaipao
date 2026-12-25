@@ -28,18 +28,24 @@
         </div>
 
         <!-- 1~6 年级上下册切换栏 -->
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <ScrollPillBar
+          :active-key="selectedTerm"
+          fade-left-class="from-indigo-50"
+          fade-right-class="from-amber-50"
+          track-class="flex items-center gap-1.5 pb-0.5"
+        >
           <button
             v-for="t in ALL_PAPER_TERMS"
             :key="t.id"
             type="button"
+            :data-pill-active="selectedTerm === t.id ? 'true' : undefined"
             class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
             :class="selectedTerm === t.id ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs' : 'bg-white/90 text-stone-600 border-indigo-100 hover:border-indigo-300'"
             @click="selectedTerm = t.id"
           >
             {{ t.label }}
           </button>
-        </div>
+        </ScrollPillBar>
 
         <!-- 单元专项题量档位（仅参数化引擎学期生效） -->
         <div v-if="hasTermEngine(selectedTerm)" class="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-100">
@@ -170,18 +176,23 @@
       </div>
 
       <!-- 题号胶囊导航 -->
-      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+      <ScrollPillBar
+        :active-key="currentIndex"
+        fade-from-class="from-[#FAF6ED]"
+        track-class="flex items-center gap-1.5 pb-1"
+      >
         <button
           v-for="(qItem, idx) in questions"
           :key="qItem.id"
           type="button"
+          :data-pill-active="currentIndex === idx ? 'true' : undefined"
           class="btn-bounce shrink-0 min-w-[44px] h-11 rounded-xl font-extrabold text-sm border-2 transition"
           :class="navCapsuleClass(idx)"
           @click="goTo(idx)"
         >
           {{ idx + 1 }}
         </button>
-      </div>
+      </ScrollPillBar>
 
       <!-- 单题卡片 -->
       <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
@@ -570,6 +581,7 @@
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
 import SpriteDefs from './math-paper/SpriteDefs.vue'
+import ScrollPillBar from './common/ScrollPillBar.vue'
 import RubyText from './math-paper/RubyText.vue'
 import CounterSVG from './math-paper/CounterSVG.vue'
 import SceneVisuals from './math-paper/SceneVisuals.vue'
