@@ -6,6 +6,7 @@ import { watch } from 'vue'
 import * as pb from '../api/pb.js'
 import { readTermsCache, readTermsCacheAsync, readPacksCache, syncContent, syncPacks, isRemoteEnabled } from '../api/contentSync.js'
 import { showToast } from './ui.js'
+import { mergeChildState } from '../api/pb.js'
 import { store, activeTerm, isCloudMode, todayStr, createEmptyProfile, normalizeProfile } from './state.js'
 
 export const ACCOUNTS_KEY = 'xiaobu_v2_accounts'
@@ -57,6 +58,51 @@ export function syncChildrenListFromLocal(accEntry) {
     gradeTerm: c.gradeTerm || 'g1_s1',
     stars: c.stars ?? 0,
   }))
+}
+
+// -------------------------------------------------------------------------
+// 跨标签页 localStorage 并发覆写保护
+// -------------------------------------------------------------------------
+/** 监听其他标签页写入账号库，自动无损合入当前孩子档案（不回写 localStorage，避免事件死循环） */
+export function installCrossTabStorageSync() {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+    return () => {}
+  }
+
+  function onStorage(e) {
+    if (e.key !== ACCOUNTS_KEY || !e.newValue || !store.profile || !store.session) return
+    let accounts
+    try {
+      accounts = JSON.parse(e.newValue)
+    } catch {
+      return
+    }
+    const acc = accounts?.[store.session.username]
+    if (!acc || typeof acc !== 'object') return
+    const children = acc.children && typeof acc.children === 'object' ? acc.children : {}
+    const cid = store.profile.childId || acc.activeChildId || 'default'
+    const incoming = children[cid] || (acc.profile && acc.profile.childId === cid ? acc.profile : null)
+    if (!incoming || typeof incoming !== 'object') return
+    if (Number(incoming.stateVersion || 0) <= Number(store.profile.stateVersion || 0)) return
+
+    const merged = mergeChildState(store.profile, incoming)
+    const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), merged)
+    normalized.childId = cid
+    store.profile = normalized
+    const idx = store.childrenList.findIndex((c) => c.id === cid)
+    const summary = {
+      id: cid,
+      nickname: normalized.nickname,
+      avatar: normalized.avatar || '🦁',
+      gradeTerm: normalized.gradeTerm,
+      stars: normalized.stars ?? 0,
+    }
+    if (idx >= 0) store.childrenList[idx] = summary
+    else store.childrenList.push(summary)
+  }
+
+  window.addEventListener('storage', onStorage)
+  return () => window.removeEventListener('storage', onStorage)
 }
 
 // -------------------------------------------------------------------------

@@ -5,6 +5,7 @@
 import * as pb from '../api/pb.js'
 import { hashLocalPassword, verifyLocalPassword } from './profileUtils.js'
 import { showToast } from './ui.js'
+import { stopSpeaking } from '../utils/audio.js'
 import { store, isCloudMode, todayStr, createEmptyProfile, normalizeProfile } from './state.js'
 import {
   SESSION_KEY,
@@ -136,6 +137,7 @@ export function guestLogin() {
 
 export async function switchChildProfile(childId) {
   if (!store.session || !childId || store.profile?.childId === childId) return true
+  stopSpeaking()
   saveProfile(isCloudMode.value)
   if (isCloudMode.value) {
     await syncNow(true)
@@ -232,6 +234,7 @@ export function completeOnboarding(nickname, term) {
 }
 
 export function handleLogout() {
+  stopSpeaking()
   clearAutoFlushTimer()
   if (store.session?.mode === 'pocketbase') {
     pb.logoutCloud()

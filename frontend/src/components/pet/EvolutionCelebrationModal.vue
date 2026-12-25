@@ -47,12 +47,12 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import './petAnimations.css'
 import { store, petState, clearPetEvolutionCelebration } from '../../store/app.js'
 import { getStageConfig, getSpeciesConfig, getPetAssetUrl } from '../../utils/petEngine.js'
 import { launchConfetti } from '../../store/ui.js'
-import { speak, playCelebrateSound } from '../../utils/audio.js'
+import { speak, stopSpeaking, playCelebrateSound } from '../../utils/audio.js'
 import { useDialogA11y } from '../../composables/useDialogA11y.js'
 
 const imgFailed = ref(false)
@@ -81,7 +81,9 @@ watch(stageConfig, (cfg) => {
 })
 
 function onClose() {
+  stopSpeaking()
   clearPetEvolutionCelebration()
 }
+onBeforeUnmount(() => stopSpeaking())
 useDialogA11y(computed(() => Boolean(stageConfig.value)), onClose)
 </script>

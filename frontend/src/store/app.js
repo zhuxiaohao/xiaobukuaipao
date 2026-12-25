@@ -28,6 +28,7 @@ export {
   checkContentSync,
   refreshPacks,
   checkDayRollover,
+  installCrossTabStorageSync,
 } from './sync.js'
 
 export {

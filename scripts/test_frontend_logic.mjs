@@ -825,6 +825,192 @@ test('masteryEngine 统一掌握度引擎：时间衰减、薄弱点加权与五
   assert.ok(radar.every((r) => r.score >= 0 && r.score <= 100))
 })
 
+test('V2.4 T1 多端并发冲突全字段合并：0 字段丢失、较新端标量生效、宠物全资产无损', async () => {
+  const { mergeChildState } = await import('../frontend/src/api/pb.js')
+
+  const local = {
+    stateVersion: 20,
+    updatedAt: '2026-12-25T09:00:00.000Z',
+    nickname: '旧本机昵称',
+    gradeTerm: 'g1_s1',
+    eyeLimitMin: 15,
+    avatar: '🦕',
+    shopItems: [{ name: '本机奖励', cost: 1 }],
+    customCurriculum: { g1_s1: { dictation: ['本机词'] } },
+    stars: 40,
+    starLedger: [{ id: 'l1', delta: 40, time: '2026-12-25T08:00:00.000Z' }],
+    paperHistory: {
+      'g1_s1::math::final_a': { bestScore: 82, bestStars: 2, attempts: 1, lastAt: '2026-12-25T08:30:00.000Z' },
+      'g1_s1::chinese::final_a': { bestScore: 96, bestStars: 3, attempts: 2, lastAt: '2026-12-25T08:40:00.000Z' },
+    },
+    chineseReadingDone: ['cn_local_1'],
+    englishReadingDone: ['en_local_1'],
+    exploreCatsDone: ['science'],
+    wrongDictationWords: ['春天'],
+    exploreDone: ['art_1'],
+    writingWorks: [{ id: 'w_local', title: '本机作文', createdAt: '2026-12-25T08:00:00.000Z', updatedAt: '2026-12-25T08:00:00.000Z' }],
+    retellRecords: [{ id: 'r_local', title: '本机复述', date: '2026-12-25' }],
+    vocabMastery: {
+      apple: { stage: 3, right: 5, wrong: 1, correctCount: 5, wrongCount: 1, reps: 6, lastReview: '2026-12-25', lastReviewAt: '2026-12-25T08:00:00.000Z' },
+      banana: { stage: 2, right: 2, wrong: 0, lastReview: '2026-12-24' },
+    },
+    counters: { practiceDone: 7, monsters: 3, reviews: 2 },
+    stats: { math: { right: 18, total: 25 }, chinese: { right: 9, total: 12 }, english: { right: 4, total: 6 } },
+    focusSessions: {
+      '2026-12-24': { minutes: 20, sessions: 2 },
+      '2026-12-25': { minutes: 10, sessions: 1 },
+    },
+    claimedQuests: { date: '2026-12-25', ids: ['q1'], bonusClaimed: false },
+    dailyExtra: { date: '2026-12-25', monsters: 4, practice: true, exploreCount: 3, engVocabCounts: { apple: 2, banana: 1 } },
+    pet: {
+      name: '小步龙',
+      activeSpecies: 'dino',
+      totalExp: 120,
+      lastInteractAt: '2026-12-25T08:00:00.000Z',
+      speciesExp: { dino: 120, lion: 40 },
+      unlockedSpecies: ['dino'],
+      unlockedDecor: ['meadow', 'starry'],
+      unlockedAccessories: ['flower'],
+      accessories: { dino: 'flower' },
+      roomTheme: 'starry',
+      mood: 75,
+      inventory: { math_fruit: 3 },
+    },
+  }
+  const remote = {
+    stateVersion: 21,
+    updatedAt: '2026-12-25T10:00:00.000Z',
+    nickname: '云端新昵称',
+    gradeTerm: 'g5_s1',
+    eyeLimitMin: 25,
+    avatar: '🦁',
+    shopItems: [{ name: '云端奖励', cost: 9 }],
+    customCurriculum: { g5_s1: { dictation: ['云端词'] } },
+    stars: 40,
+    starLedger: [{ id: 'l1', delta: 40, time: '2026-12-25T08:00:00.000Z' }],
+    paperHistory: {
+      'g1_s1::math::final_a': { bestScore: 91, bestStars: 3, attempts: 3, lastAt: '2026-12-25T09:30:00.000Z' },
+      'g1_s1::english::final_a': { bestScore: 88, bestStars: 2, attempts: 1, lastAt: '2026-12-25T09:40:00.000Z' },
+    },
+    chineseReadingDone: ['cn_remote_1'],
+    englishReadingDone: ['en_remote_1'],
+    exploreCatsDone: ['history'],
+    wrongDictationWords: ['秋风'],
+    exploreDone: ['science_1'],
+    writingWorks: [{ id: 'w_remote', title: '云端作文', createdAt: '2026-12-25T09:00:00.000Z', updatedAt: '2026-12-25T09:00:00.000Z' }],
+    retellRecords: [{ id: 'r_remote', title: '云端复述', date: '2026-12-25' }],
+    vocabMastery: {
+      apple: { stage: 4, right: 7, wrong: 1, correctCount: 7, wrongCount: 1, reps: 8, lastReview: '2026-12-25', lastReviewAt: '2026-12-25T09:30:00.000Z' },
+      cat: { stage: 1, right: 1, wrong: 0, lastReview: '2026-12-25' },
+    },
+    counters: { practiceDone: 12, monsters: 3, reviews: 5, totalStars: 60 },
+    stats: { math: { right: 22, total: 30 }, chinese: { right: 9, total: 12 }, english: { right: 11, total: 15 } },
+    focusSessions: {
+      '2026-12-25': { minutes: 15, sessions: 1 },
+      '2026-12-26': { minutes: 25, sessions: 2 },
+    },
+    claimedQuests: { date: '2026-12-25', ids: ['q2'], bonusClaimed: true },
+    dailyExtra: { date: '2026-12-25', monsters: 6, practice: false, exploreCount: 5, engVocabCounts: { apple: 3, cat: 1 } },
+    pet: {
+      name: '阳光狮',
+      activeSpecies: 'lion',
+      totalExp: 260,
+      lastInteractAt: '2026-12-25T09:30:00.000Z',
+      speciesExp: { dino: 120, lion: 260 },
+      unlockedSpecies: ['dino', 'lion', 'owl'],
+      unlockedDecor: ['meadow', 'ocean'],
+      unlockedAccessories: ['crown'],
+      accessories: { lion: 'crown' },
+      roomTheme: 'ocean',
+      mood: 90,
+      inventory: { math_fruit: 1, honey_cake: 2 },
+    },
+  }
+
+  const m = mergeChildState(local, remote)
+  // 较新云端标量生效，不被旧本机覆盖
+  assert.equal(m.nickname, '云端新昵称')
+  assert.equal(m.gradeTerm, 'g5_s1')
+  assert.equal(m.eyeLimitMin, 25)
+  assert.equal(m.avatar, '🦁')
+  assert.equal(m.shopItems[0].name, '云端奖励')
+  assert.ok(m.customCurriculum.g5_s1, '较新端自定义题库生效')
+  assert.ok(m.customCurriculum.g1_s1, '旧端自定义题库不丢失')
+
+  // 套卷历史取最高分/最大尝试次数，双端独有套卷全保留
+  assert.equal(m.paperHistory['g1_s1::math::final_a'].bestScore, 91)
+  assert.equal(m.paperHistory['g1_s1::math::final_a'].attempts, 3)
+  assert.equal(m.paperHistory['g1_s1::chinese::final_a'].bestScore, 96)
+  assert.equal(m.paperHistory['g1_s1::english::final_a'].bestScore, 88)
+
+  // 集合、作品、复述、SRS 词汇无损
+  assert.deepEqual(new Set(m.chineseReadingDone), new Set(['cn_local_1', 'cn_remote_1']))
+  assert.deepEqual(new Set(m.englishReadingDone), new Set(['en_local_1', 'en_remote_1']))
+  assert.deepEqual(new Set(m.exploreCatsDone), new Set(['science', 'history']))
+  assert.deepEqual(new Set(m.wrongDictationWords), new Set(['春天', '秋风']))
+  assert.deepEqual(new Set(m.exploreDone), new Set(['art_1', 'science_1']))
+  assert.deepEqual(new Set(m.writingWorks.map((w) => w.id)), new Set(['w_local', 'w_remote']))
+  assert.deepEqual(new Set(m.retellRecords.map((r) => r.id)), new Set(['r_local', 'r_remote']))
+  assert.equal(m.vocabMastery.apple.stage, 4, '较新复习记录的 SRS 阶段生效')
+  assert.equal(m.vocabMastery.apple.correctCount, 7)
+  assert.ok(m.vocabMastery.banana && m.vocabMastery.cat, '单端独有词全部保留')
+
+  // counters / stats / focusSessions 逐键取大
+  assert.equal(m.counters.practiceDone, 12)
+  assert.equal(m.counters.reviews, 5)
+  assert.equal(m.counters.totalStars, 60)
+  assert.equal(m.stats.math.right, 22)
+  assert.equal(m.stats.math.total, 30)
+  assert.equal(m.stats.english.right, 11)
+  assert.equal(m.focusSessions['2026-12-24'].minutes, 20)
+  assert.equal(m.focusSessions['2026-12-25'].minutes, 15)
+  assert.equal(m.focusSessions['2026-12-26'].minutes, 25)
+
+  // 当日任务与分项进度同日无损合并
+  assert.deepEqual(new Set(m.claimedQuests.ids), new Set(['q1', 'q2']))
+  assert.equal(m.claimedQuests.bonusClaimed, true)
+  assert.equal(m.dailyExtra.monsters, 6)
+  assert.equal(m.dailyExtra.practice, true)
+  assert.equal(m.dailyExtra.engVocabCounts.apple, 3)
+  assert.equal(m.dailyExtra.engVocabCounts.banana, 1)
+  assert.equal(m.dailyExtra.engVocabCounts.cat, 1)
+
+  // 宠物全资产无损 + 派生等级/阶段一致
+  assert.equal(m.pet.activeSpecies, 'lion', '交互时间较新端物种生效')
+  assert.equal(m.pet.roomTheme, 'ocean')
+  assert.equal(m.pet.speciesExp.dino, 120)
+  assert.equal(m.pet.speciesExp.lion, 260)
+  assert.deepEqual(new Set(m.pet.unlockedSpecies), new Set(['dino', 'lion', 'owl']))
+  assert.deepEqual(new Set(m.pet.unlockedDecor), new Set(['meadow', 'starry', 'ocean']))
+  assert.deepEqual(new Set(m.pet.unlockedAccessories), new Set(['flower', 'crown']))
+  assert.equal(m.pet.accessories.dino, 'flower')
+  assert.equal(m.pet.accessories.lion, 'crown')
+  assert.equal(m.pet.mood, 90)
+  assert.equal(m.pet.inventory.math_fruit, 1)
+  assert.equal(m.pet.inventory.honey_cake, 2)
+  assert.equal(m.pet.level, 4, '260 经验应派生 Lv.4')
+  assert.equal(m.pet.stage, 1)
+
+  // 跨天时 claimedQuests / dailyExtra 直接取较新一天
+  const cross = mergeChildState(
+    { ...local, dailyExtra: { date: '2026-12-24', monsters: 9 }, claimedQuests: { date: '2026-12-24', ids: ['old'] } },
+    { ...remote, dailyExtra: { date: '2026-12-25', monsters: 2 }, claimedQuests: { date: '2026-12-25', ids: ['new'] } },
+  )
+  assert.equal(cross.dailyExtra.date, '2026-12-25')
+  assert.equal(cross.dailyExtra.monsters, 2)
+  assert.deepEqual(cross.claimedQuests.ids, ['new'])
+
+  // 兼容历史数组型 paperHistory
+  const arrMerged = mergeChildState(
+    { updatedAt: '2026-12-25T10:00:00.000Z', paperHistory: [{ id: 'p1', bestScore: 70, attempts: 1, lastAt: '2026-12-25T09:00:00.000Z' }] },
+    { updatedAt: '2026-12-25T09:00:00.000Z', paperHistory: [{ id: 'p1', bestScore: 90, attempts: 2, lastAt: '2026-12-25T08:00:00.000Z' }, { id: 'p2', bestScore: 60, lastAt: '2026-12-25T08:10:00.000Z' }] },
+  )
+  assert.ok(Array.isArray(arrMerged.paperHistory))
+  assert.equal(arrMerged.paperHistory.find((x) => x.id === 'p1').bestScore, 90)
+  assert.equal(arrMerged.paperHistory.find((x) => x.id === 'p1').attempts, 2)
+  assert.equal(arrMerged.paperHistory.length, 2)
+})
+
 test('shared/date-rng 公共日期与确定性随机工具', async () => {
   const { localDateStr, hashSeed, mulberry32, shuffle, randInt, pickN } = await import('../shared/date-rng.mjs')
   assert.equal(localDateStr(new Date(2026, 11, 24)), '2026-12-24')

@@ -211,8 +211,26 @@ runGate('7/7', '静态触控与安全扫描', () => {
     }
   }
   if (modalA11yMissing.length) errs.push(`弹窗缺失 role="dialog"/"alertdialog": ${modalA11yMissing.join(', ')}`)
+
+  // V2.4 防回归：多孩 KeepAlive 按 childId 隔离（切娃清空旧缓存槽位）
+  const appVue = readFileSync(path.join(ROOT, 'frontend/src/App.vue'), 'utf8')
+  const keepAliveLines = appVue.split(/\r?\n/).filter((line) => line.includes('<KeepAlive'))
+  if (!keepAliveLines.length || !keepAliveLines.some((line) => line.includes('childId'))) {
+    errs.push('App.vue <KeepAlive> 缺失 childId 隔离 key（多孩切换会串台）')
+  }
+
+  // V2.4 防回归：全站语音停音 100% 配对（0 豁免）
+  const speakNoStop = []
+  for (const rel of walkFiles('frontend/src', ['.vue'])) {
+    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    if (/\b(?:speak|speakParagraphs)\s*\(/.test(txt) && !txt.includes('stopSpeaking')) {
+      speakNoStop.push(rel)
+    }
+  }
+  if (speakNoStop.length) errs.push(`调用 speak()/speakParagraphs() 但未配对 stopSpeaking: ${speakNoStop.join(', ')}`)
+
   assert.equal(errs.length, 0, errs.join(' | '))
-  return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）`
+  return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })
 
 // 8. 玩算理 7 大新互动实验室生成器与年级排序压力测试（7 × 200 = 1400 题）

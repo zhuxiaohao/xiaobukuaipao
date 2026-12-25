@@ -59,7 +59,7 @@
               </button>
             </div>
           </div>
-          <KeepAlive v-else :max="4">
+          <KeepAlive v-else :key="store.profile?.childId || 'default'" :max="4">
             <component :is="activeTabComponent" :key="ui.tab" />
           </KeepAlive>
         </main>
@@ -97,7 +97,7 @@ import AppModal from './components/AppModal.vue'
 import EvolutionCelebrationModal from './components/pet/EvolutionCelebrationModal.vue'
 import ToastHost from './components/ToastHost.vue'
 
-import { store, initStore, checkDayRollover, todayStr, syncNow, checkContentSync } from './store/app.js'
+import { store, initStore, checkDayRollover, todayStr, syncNow, checkContentSync, installCrossTabStorageSync } from './store/app.js'
 import { ui, openEyeLock, showToast, switchTab } from './store/ui.js'
 import { speak, stopSpeaking, unlockAudio } from './utils/audio.js'
 import { defineResilientAsyncTab } from './utils/asyncTab.js'
@@ -137,6 +137,7 @@ const TAB_COMPONENTS = {
 const tabCrash = ref(null)
 const isOffline = ref(typeof navigator !== 'undefined' ? !navigator.onLine : false)
 let reconnectSyncTimer = null
+let uninstallStorageSync = null
 
 onErrorCaptured((err, _instance, info) => {
   const payload = {
@@ -363,6 +364,7 @@ function onFirstGesture() {
 
 onMounted(() => {
   initStore()
+  uninstallStorageSync = installCrossTabStorageSync()
   window.addEventListener('pointerdown', onFirstGesture)
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('focus', onWindowFocus)
@@ -375,6 +377,7 @@ onBeforeUnmount(() => {
   persistEyeState()
   clearInterval(eyeTimer)
   clearTimeout(reconnectSyncTimer)
+  uninstallStorageSync?.()
   window.removeEventListener('pointerdown', onFirstGesture)
   document.removeEventListener('visibilitychange', onVisibilityChange)
   window.removeEventListener('focus', onWindowFocus)

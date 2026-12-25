@@ -86,6 +86,17 @@ export default defineConfig({
             },
           },
           {
+            // 探索馆与 24 节气公开接口：网络优先（3s 超时回退缓存），保障断网平板可离线阅读
+            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/explore'),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'xiaobu-explore-v1',
+              networkTimeoutSeconds: 3,
+              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             // 宠物 20 阶立绘静态图：缓存优先，二次打开秒出
             urlPattern: ({ url }) => /^\/assets\/pets\/.+\.png$/i.test(url.pathname),
             handler: 'CacheFirst',
@@ -116,7 +127,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'xiaobu-audio-v1',
-              expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 60 },
+              expiration: { maxEntries: 6000, maxAgeSeconds: 60 * 60 * 24 * 60 },
               cacheableResponse: { statuses: [0, 200] }
             }
           },
@@ -126,7 +137,7 @@ export default defineConfig({
             handler: 'CacheFirst',
             options: {
               cacheName: 'xiaobu-hanzi-data-v1',
-              expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 180 },
+              expiration: { maxEntries: 3500, maxAgeSeconds: 60 * 60 * 24 * 180 },
               cacheableResponse: { statuses: [0, 200] }
             }
           }
