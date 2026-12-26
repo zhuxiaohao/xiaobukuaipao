@@ -12,6 +12,7 @@ export function useMathKeyboard(onKey) {
     const tag = target?.tagName
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
     if (ui.modal?.visible || ui.eyeLock?.visible) return
+    if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][aria-modal="true"]')) return
     onKey(e)
   }
 

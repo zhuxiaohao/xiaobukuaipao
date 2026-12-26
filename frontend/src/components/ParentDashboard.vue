@@ -34,27 +34,26 @@
     </div>
 
     <CustomPaperBuilderModal
+      v-if="customBuilderOpen"
       :open="customBuilderOpen"
       default-subject="math"
       @close="customBuilderOpen = false"
       @start="onParentCustomStart"
       @print="onParentCustomPrint"
     />
-    <PrintWorksheetModal :open="printStudioOpen" :preset="printPreset" :custom-paper="customPrintPaper" @close="closePrintStudio" />
+    <PrintWorksheetModal v-if="printStudioOpen" :open="printStudioOpen" :preset="printPreset" :custom-paper="customPrintPaper" @close="closePrintStudio" />
   </section>
 </template>
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
-import PrintWorksheetModal from './PrintWorksheetModal.vue'
 import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { store, handleLogout } from '../store/app.js'
-import { ui, showToast, switchTab, showModal } from '../store/ui.js'
+import { ui, showToast, switchTab } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
-import { downloadBackup, parseBackupPayload, restoreBackupProfile } from '../store/backup.js'
-import { saveProfile } from '../store/app.js'
 
+const CustomPaperBuilderModal = defineResilientAsyncTab(() => import('./papers/CustomPaperBuilderModal.vue'))
+const PrintWorksheetModal = defineResilientAsyncTab(() => import('./PrintWorksheetModal.vue'))
 const ParentDiagnosisOverview = defineResilientAsyncTab(() => import('./parent/ParentDiagnosisOverview.vue'))
 const ParentCustomCurriculum = defineResilientAsyncTab(() => import('./parent/ParentCustomCurriculum.vue'))
 const ParentBackupPanel = defineResilientAsyncTab(() => import('./parent/ParentBackupPanel.vue'))
@@ -110,15 +109,16 @@ function closePrintStudio() {
 
 function onParentCustomStart(paper) {
   customBuilderOpen.value = false
+  ui.pendingCustomPaper = paper || null
   if (paper?.subject === 'chinese') {
     switchTab('chinese', 'paper')
-    showToast('已打开语文模拟卷大厅')
+    showToast('已启动自定义语文模拟卷')
   } else if (paper?.subject === 'english') {
     switchTab('english', 'paper')
-    showToast('已打开英语模拟卷大厅')
+    showToast('已启动自定义英语模拟卷')
   } else {
     switchTab('math', 'paper')
-    showToast('已打开数学互动卷大厅')
+    showToast('已启动自定义数学互动卷')
   }
 }
 
@@ -131,8 +131,19 @@ function onParentCustomPrint(paper) {
 function logout() {
   handleLogout()
   ui.parentUnlocked = false
-  ui.tab = 'math'
-  ui.sub = { math: 'calc', chinese: 'dictation', english: 'listen', vault: 'monsters' }
+  ui.busyQuiz = false
+  ui.pendingCustomPaper = null
+  ui.tab = 'today'
+  Object.assign(ui.sub, {
+    today: 'hub',
+    study: 'math',
+    math: 'calc',
+    mathTopic: '',
+    mathTopicForced: false,
+    chinese: 'dictation',
+    english: 'listen',
+    vault: 'monsters',
+  })
   showToast('已退出登录')
 }
 

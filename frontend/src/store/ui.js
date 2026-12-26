@@ -36,6 +36,7 @@ export const ui = reactive({
   },
   parentUnlocked: false,
   busyQuiz: false,
+  pendingCustomPaper: null,
   toast: { visible: false, msg: '' },
   modal: { visible: false, emoji: '🎉', title: '', bodyText: '', bodyParts: [], textarea: null, buttons: [] },
   eyeLock: { visible: false, a: 8, b: 7, answer: 56 },

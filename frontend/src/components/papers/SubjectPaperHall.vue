@@ -155,7 +155,7 @@ import SubjectPaperRunner from './SubjectPaperRunner.vue'
 import CustomPaperBuilderModal from './CustomPaperBuilderModal.vue'
 import PrintWorksheetModal from '../PrintWorksheetModal.vue'
 import { store, activeTerm, activeTermMeta } from '../../store/app.js'
-import { showToast } from '../../store/ui.js'
+import { ui, showToast } from '../../store/ui.js'
 import { fetchPublishedPapers } from '../../api/papers.js'
 import { getPaperRecord, summarizePaperHistory } from '../../utils/papers/paperHistory.js'
 import { buildChinesePaperCatalog, generateChinesePaper, adaptRemoteSubjectPaper } from '../../utils/papers/chinesePaperGen.js'
@@ -285,6 +285,16 @@ function onCustomPrint(paper) {
   openPrint(paper)
 }
 
+function consumePendingSubjectPaper() {
+  const pending = ui.pendingCustomPaper
+  if (pending && pending.subject === props.subject) {
+    ui.pendingCustomPaper = null
+    onCustomStart(pending)
+  }
+}
+
+watch(() => ui.pendingCustomPaper, consumePendingSubjectPaper)
+
 watch([activeTerm, () => props.subject], () => {
   activePaper.value = null
   loadRemote()
@@ -292,5 +302,6 @@ watch([activeTerm, () => props.subject], () => {
 
 onMounted(() => {
   loadRemote()
+  consumePendingSubjectPaper()
 })
 </script>

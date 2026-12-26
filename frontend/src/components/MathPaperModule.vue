@@ -78,7 +78,7 @@ import { buildTermPaperCatalog, generateCatalogMathPaper, adaptRemoteMathPaper }
 import { PAPER_UNITS, PAPER_MODES, generatePaper } from '../utils/mathPaper.js'
 import { ALL_PAPER_TERMS, hasTermEngine, getHigherTermUnits, getHigherTermModes, generateHigherPaper } from '../utils/mathPaperHigher.js'
 import { store, activeTerm } from '../store/app.js'
-import { showToast, switchTab } from '../store/ui.js'
+import { ui, showToast, switchTab } from '../store/ui.js'
 import { stopSpeaking, playClickSfx } from '../utils/audio.js'
 
 const MathPaperRunner = defineResilientAsyncTab(() => import('./math-paper/MathPaperRunner.vue'))
@@ -237,7 +237,20 @@ function onCustomMathPrint(paper) {
   openPrintPaper(paper)
 }
 
-onMounted(loadRemotePapers)
+function consumePendingMathPaper() {
+  const pending = ui.pendingCustomPaper
+  if (pending && (!pending.subject || pending.subject === 'math')) {
+    ui.pendingCustomPaper = null
+    onCustomMathStart(pending)
+  }
+}
+
+watch(() => ui.pendingCustomPaper, consumePendingMathPaper)
+
+onMounted(() => {
+  loadRemotePapers()
+  consumePendingMathPaper()
+})
 onDeactivated(stopSpeaking)
 onBeforeUnmount(stopSpeaking)
 </script>

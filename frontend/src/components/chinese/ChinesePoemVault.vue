@@ -164,9 +164,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import { loadTermPoems } from '../../data/poems/builtin.js'
-import { curriculum, recordStat, rewardStars } from '../../store/app.js'
+import { curriculum, activeTerm, recordStat, rewardStars } from '../../store/app.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playCelebrateSound } from '../../utils/audio.js'
 import { useVoiceRecorder } from '../../composables/useVoiceRecorder.js'
@@ -206,7 +206,7 @@ async function selectPoemTerm(termId) {
   }
 }
 
-const poem = computed(() => poems.value[currentPoemIdx.value] || null)
+const poem = computed(() => poems.value[currentPoemIdx.value] || poems.value[0] || null)
 const poemNoteSlices = import.meta.glob('../../data/poem-notes/*.json')
 const loadedNoteSlices = ref({})
 const loadingSliceIds = new Set()
@@ -216,7 +216,7 @@ function normalizePoemKey(title) {
 }
 
 function activeNoteSliceId() {
-  return poemTermFilter.value === 'current' ? 'g1_s1' : poemTermFilter.value
+  return poemTermFilter.value === 'current' ? (activeTerm.value || 'g1_s1') : poemTermFilter.value
 }
 
 function ensurePoemNotesLoaded(sliceId) {
@@ -258,6 +258,17 @@ const poemNote = computed(() => {
 })
 const poemNoteOpen = ref(false)
 const poemRetellOpen = ref(false)
+
+watch(activeTerm, () => {
+  if (poemTermFilter.value !== 'current') return
+  stopSpeaking()
+  currentPoemIdx.value = 0
+  poemBlankMode.value = false
+  revealed.value = new Set()
+  if (poemNoteOpen.value) {
+    ensurePoemNotesLoaded(activeNoteSliceId())
+  }
+})
 const retellQuestions = [
   '这首诗写了什么？用自己的话说说看',
   '你最喜欢哪一句？为什么？',

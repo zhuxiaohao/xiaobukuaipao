@@ -347,6 +347,24 @@ runGate('7/7', '静态触控与安全扫描', () => {
     errs.push('ChineseHanziWriter.vue 缺少 onLoadCharDataSuccess 或超时降级清理逻辑')
   }
 
+  // V2.9.6 防回归：古诗 12 学期讲解 / 键盘弹窗防穿透 / 家长退出状态重置 / AI 本地自然日配额
+  const cpvTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChinesePoemVault.vue'), 'utf8')
+  if (!cpvTxt.includes('activeTerm.value') || /poemTermFilter\.value\s*===\s*'current'\s*\?\s*'g1_s1'/.test(cpvTxt)) {
+    errs.push('ChinesePoemVault.vue 仍硬编码 g1_s1 或未接入 activeTerm')
+  }
+  const umkTxt = readFileSync(path.join(ROOT, 'frontend/src/composables/useMathKeyboard.js'), 'utf8')
+  if (!umkTxt.includes('[role="dialog"][aria-modal="true"]')) {
+    errs.push('useMathKeyboard.js 缺少通用模态弹窗防穿透守卫')
+  }
+  const pdTxt = readFileSync(path.join(ROOT, 'frontend/src/components/ParentDashboard.vue'), 'utf8')
+  if (!pdTxt.includes("ui.tab = 'today'") || !pdTxt.includes('Object.assign(ui.sub')) {
+    errs.push('ParentDashboard.vue logout() 未安全重置 ui.tab 与 ui.sub')
+  }
+  const aiTxt = readFileSync(path.join(ROOT, 'backend/server/routes/ai-routes.mjs'), 'utf8')
+  if (!aiTxt.includes('localDateStr') || aiTxt.includes('toISOString().slice(0, 10)')) {
+    errs.push('ai-routes.mjs 未使用 localDateStr 计算日配额日期')
+  }
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

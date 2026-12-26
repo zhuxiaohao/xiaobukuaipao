@@ -6,6 +6,7 @@
 // =========================================================================
 import { assertSafeFeedUrl } from '../lib/ssrf.mjs'
 import { readJsonBody, sendJson } from '../lib/http.mjs'
+import { localDateStr } from '../../../shared/date-rng.mjs'
 
 const MAX_INPUT_CHARS = 600
 const MAX_OUTPUT_CHARS = 600
@@ -19,7 +20,7 @@ const SYSTEM_PROMPTS = {
 }
 
 function todayKey(nowMs) {
-  return new Date(nowMs).toISOString().slice(0, 10)
+  return localDateStr(new Date(nowMs))
 }
 
 function extractText(data) {
