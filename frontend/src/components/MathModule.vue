@@ -43,7 +43,7 @@
             v-if="reviewTabs.length"
             type="button"
             :data-pill-active="isReviewTabActive ? 'true' : undefined"
-            class="shrink-0 whitespace-nowrap min-h-[44px] px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm border transition flex items-center gap-1"
+            class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm border transition flex items-center gap-1 touch-hit-expand"
             :class="isReviewTabActive || showReviewBar ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs' : 'bg-white/75 text-stone-600 border-sky-100 hover:bg-amber-50'"
             @click="showReviewBar = !showReviewBar"
           >
@@ -63,7 +63,7 @@
         v-for="t in reviewTabs"
         :key="t.id"
         type="button"
-        class="btn-bounce min-h-[44px] px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border transition"
+        class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border transition touch-hit-expand"
         :class="ui.sub.math === t.id ? 'bg-amber-500 text-white border-amber-500 shadow-xs' : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-100'"
         @click="selectMathTab(t.id)"
       >
@@ -79,10 +79,11 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { store, gradeLabel, activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 import { getMathTabsForGrade } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
@@ -124,14 +125,14 @@ watch(activeTerm, (next, prev) => {
 })
 
 const SUB_COMPONENTS = {
-  calc: defineAsyncComponent(() => import('./math/MathCalcPractice.vue')),
-  clock: defineAsyncComponent(() => import('./math/MathClockLab.vue')),
-  market: defineAsyncComponent(() => import('./math/MathMarketGame.vue')),
-  sprint: defineAsyncComponent(() => import('./math/MathSprintGame.vue')),
-  interactive: defineAsyncComponent(() => import('./MathInteractive.vue')),
-  brain: defineAsyncComponent(() => import('./MathBrainModule.vue')),
-  paper: defineAsyncComponent(() => import('./MathPaperModule.vue')),
-  sandbox: defineAsyncComponent(() => import('./math/MathSandbox.vue')),
+  calc: defineResilientAsyncTab(() => import('./math/MathCalcPractice.vue')),
+  clock: defineResilientAsyncTab(() => import('./math/MathClockLab.vue')),
+  market: defineResilientAsyncTab(() => import('./math/MathMarketGame.vue')),
+  sprint: defineResilientAsyncTab(() => import('./math/MathSprintGame.vue')),
+  interactive: defineResilientAsyncTab(() => import('./MathInteractive.vue')),
+  brain: defineResilientAsyncTab(() => import('./MathBrainModule.vue')),
+  paper: defineResilientAsyncTab(() => import('./MathPaperModule.vue')),
+  sandbox: defineResilientAsyncTab(() => import('./math/MathSandbox.vue')),
 }
 
 const activeSubComponent = computed(() => SUB_COMPONENTS[ui.sub.math] || SUB_COMPONENTS.calc)

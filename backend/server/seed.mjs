@@ -9,7 +9,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { DEFAULT_CURRICULUM } from '../../frontend/src/data/curriculum.js'
+import { DEFAULT_CURRICULUM, loadBuiltinTerm } from '../../frontend/src/data/curriculum.js'
+import { loadTermPoems } from '../../frontend/src/data/poems/builtin.js'
 import { TERM_LABELS, TERM_ORDER, clone, termStats } from './lib/term-format.mjs'
 import { validateTerm } from './lib/validate.mjs'
 
@@ -25,7 +26,13 @@ function toChineseUnits(cur, id) {
     return cur.chineseUnits.map((u) => ({
       id: u.id,
       title: u.title,
-      lessons: (u.lessons || []).map((l) => ({ title: l.title, chars: [...l.chars] })),
+      ...(Array.isArray(u.garden) && u.garden.length ? { garden: clone(u.garden) } : {}),
+      lessons: (u.lessons || []).map((l) => ({
+        title: l.title,
+        chars: [...(l.chars || [])],
+        ...(Array.isArray(l.recognizeChars) && l.recognizeChars.length ? { recognizeChars: [...l.recognizeChars] } : {}),
+        ...(Array.isArray(l.words) && l.words.length ? { words: [...l.words] } : {}),
+      })),
     }))
   }
   // 旧版扁平示例数据（二年级上册）：把示例生字收进一个单元
@@ -43,22 +50,28 @@ function toEnglishUnits(cur) {
       id: u.id,
       title: u.title,
       words: (u.words || []).map((w) => ({ word: w.word, cn: w.cn ?? '', emoji: w.emoji || '🌟' })),
+      ...(Array.isArray(u.keySentences) && u.keySentences.length ? { keySentences: clone(u.keySentences) } : {}),
     }))
   }
   const words = (cur.english || []).map((w) => ({ word: w.word, cn: w.cn ?? '', emoji: w.emoji || '🌟' }))
   return words.length ? [{ id: 'u1', title: '示例词汇', words }] : []
 }
 
-export function buildSeedTerms() {
+export async function buildSeedTerms() {
   const terms = {}
   for (const id of TERM_ORDER) {
-    const cur = DEFAULT_CURRICULUM[id]
+    const cur = DEFAULT_CURRICULUM[id] || (await loadBuiltinTerm(id))
     if (!cur) throw new Error(`内置题库缺少学段 ${id}`)
+    let poems = clone(cur.poems || [])
+    if (!poems.length) {
+      const extraPoems = await loadTermPoems(id)
+      if (Array.isArray(extraPoems) && extraPoems.length) poems = clone(extraPoems)
+    }
     const raw = {
       id,
       label: TERM_LABELS[id],
       chineseUnits: toChineseUnits(cur, id),
-      poems: clone(cur.poems || []),
+      poems,
       englishUnits: toEnglishUnits(cur),
       phonics: (cur.phonics || []).map((p) => ({
         word: String(p.word || '').toLowerCase(),
@@ -76,9 +89,9 @@ export function buildSeedTerms() {
   return terms
 }
 
-export function runSeed({ reset = false, silent = false } = {}) {
+export async function runSeed({ reset = false, silent = false } = {}) {
   mkdirSync(DATA_DIR, { recursive: true })
-  const terms = buildSeedTerms()
+  const terms = await buildSeedTerms()
   const now = new Date().toISOString()
   const seed = { format: 'xiaobu-curriculum', version: 1, createdAt: now, terms }
   writeFileSync(SEED_FILE, JSON.stringify(seed, null, 2), 'utf8')
@@ -99,7 +112,7 @@ export function runSeed({ reset = false, silent = false } = {}) {
     for (const id of TERM_ORDER) {
       const s = termStats(terms[id])
       console.log(
-        `[seed] ${TERM_LABELS[id]} (${id}): 语文 ${s.chineseUnits} 单元 / ${s.lessons} 课 / ${s.chars} 字 / ${s.poems} 诗；英语 ${s.englishUnits} 单元 / ${s.words} 词；拼读 ${s.phonics} 卡`,
+        `[seed] ${TERM_LABELS[id]} (${id}): 语文 ${s.chineseUnits} 单元 / ${s.lessons} 课 / ${s.chars} 写字 / ${s.recognizeChars} 认读 / ${s.garden} 园地 / ${s.poems} 诗；英语 ${s.englishUnits} 单元 / ${s.words} 词 / ${s.keySentences} 句型；拼读 ${s.phonics} 卡`,
       )
     }
     console.log(`[seed] 初始快照 -> ${SEED_FILE}`)
@@ -110,5 +123,5 @@ export function runSeed({ reset = false, silent = false } = {}) {
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (isMain) {
-  runSeed({ reset: process.argv.includes('--reset') })
+  await runSeed({ reset: process.argv.includes('--reset') })
 }

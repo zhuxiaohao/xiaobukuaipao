@@ -2,14 +2,20 @@
 // 题库 / 同步 / 快照 / 审计领域路由与状态管理
 // =========================================================================
 import crypto from 'node:crypto'
+import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import { TERM_LABELS, clone, flattenTerm, sortTermIds, termMeta, termStats } from '../lib/term-format.mjs'
 import { validateTerm } from '../lib/validate.mjs'
 import { migrateCurriculumFile } from '../migrate-terms.mjs'
 import { isInside, readJsonBody, sendJson } from '../lib/http.mjs'
-import { runSeed } from '../seed.mjs'
+
+const SEED_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed.mjs')
+function runSeedSync({ reset = false } = {}) {
+  execFileSync(process.execPath, reset ? [SEED_SCRIPT, '--reset'] : [SEED_SCRIPT], { stdio: 'ignore' })
+}
 
 const STANDARD_12_TERMS = ['g1_s1', 'g1_s2', 'g2_s1', 'g2_s2', 'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2', 'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2']
 const MAX_SNAPSHOTS = 10
@@ -46,7 +52,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
         mkdirSync(dataDir, { recursive: true })
         writeFileSync(dataFile, readFileSync(seedFile, 'utf8'), 'utf8')
       } else {
-        runSeed({ silent: true, reset: false })
+        runSeedSync({ reset: false })
       }
     }
     let raw
@@ -66,7 +72,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
       if (existsSync(seedFile)) {
         writeFileSync(dataFile, readFileSync(seedFile, 'utf8'), 'utf8')
       } else {
-        runSeed({ silent: true, reset: true })
+        runSeedSync({ reset: true })
       }
       raw = JSON.parse(readFileSync(dataFile, 'utf8'))
     }
@@ -218,7 +224,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
   }
 
   function resetFromSeed(termId) {
-    if (!existsSync(seedFile)) runSeed({ silent: true, reset: false })
+    if (!existsSync(seedFile)) runSeedSync({ reset: false })
     const seed = JSON.parse(readFileSync(seedFile, 'utf8'))
     const ids = termId ? [termId] : Object.keys(seed.terms || {})
     for (const id of ids) {

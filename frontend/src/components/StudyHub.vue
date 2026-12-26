@@ -34,9 +34,10 @@
 </template>
 
 <script setup>
-import { computed, defineAsyncComponent } from 'vue'
+import { computed } from 'vue'
 import { ui, switchSubTab, switchTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 
 function backToAdventure() {
   stopSpeaking()
@@ -50,9 +51,9 @@ const SUBJECTS = [
 ]
 
 const COMPONENTS = {
-  math: defineAsyncComponent(() => import('./MathModule.vue')),
-  chinese: defineAsyncComponent(() => import('./ChineseModule.vue')),
-  english: defineAsyncComponent(() => import('./EnglishModule.vue')),
+  math: defineResilientAsyncTab(() => import('./MathModule.vue')),
+  chinese: defineResilientAsyncTab(() => import('./ChineseModule.vue')),
+  english: defineResilientAsyncTab(() => import('./EnglishModule.vue')),
 }
 
 const activeSubject = computed(() => ui.sub.study || 'math')

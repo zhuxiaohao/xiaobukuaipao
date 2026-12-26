@@ -162,9 +162,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { store, saveWritingWork, deleteWritingWork } from '../../store/app.js'
 import { showToast } from '../../store/ui.js'
+import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 
 const BANDS = [
   { id: 'low', label: '1-2 年级看图写话' },
@@ -249,10 +250,19 @@ function onPrint() {
   window.print()
 }
 
+watch(
+  () => store.profile?.gradeTerm,
+  (nextTerm) => {
+    activeBand.value = getGradeStage(nextTerm || 'g1_s1')
+    if (!draftText.value.trim()) {
+      activePrompt.value = null
+    }
+  },
+)
+
 onMounted(async () => {
   const mod = await import('../../data/chineseWritingPrompts.js')
   prompts.value = mod.WRITING_PROMPTS || []
-  const g = String(store.profile?.gradeTerm || 'g1_s1')
-  activeBand.value = /^g[56]/.test(g) ? 'high' : /^g[34]/.test(g) ? 'mid' : 'low'
+  activeBand.value = getGradeStage(store.profile?.gradeTerm || 'g1_s1')
 })
 </script>

@@ -7,7 +7,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import { DEFAULT_CURRICULUM, buildChineseUnits, buildEnglishUnits } from '../frontend/src/data/curriculum.js'
+import { DEFAULT_CURRICULUM, loadBuiltinTerm, buildChineseUnits, buildEnglishUnits } from '../frontend/src/data/curriculum.js'
+import { loadTermPoems } from '../frontend/src/data/poems/builtin.js'
 import { ENGLISH_VOCAB_BANK } from '../frontend/src/data/englishBank.js'
 import { PHONICS_BANK } from '../frontend/src/data/phonicsBank.js'
 import { expectedAudioEntries, TERM_ORDER, EN_VOICE } from '../backend/server/lib/term-format.mjs'
@@ -16,7 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '..')
 const ADMIN_DATA_FILE = path.join(ROOT, 'backend', 'data', 'curriculum.json')
 
-function loadTerms() {
+async function loadTerms() {
   if (existsSync(ADMIN_DATA_FILE)) {
     try {
       const data = JSON.parse(readFileSync(ADMIN_DATA_FILE, 'utf8'))
@@ -28,24 +29,27 @@ function loadTerms() {
     }
   }
   const terms = {}
-  for (const id of Object.keys(DEFAULT_CURRICULUM)) {
-    const cur = DEFAULT_CURRICULUM[id]
+  for (const id of TERM_ORDER) {
+    const cur = DEFAULT_CURRICULUM[id] || (await loadBuiltinTerm(id))
+    if (!cur) {
+      terms[id] = { id, chineseUnits: [], englishUnits: [], poems: [], phonics: [], pinyin: [] }
+      continue
+    }
+    let poems = cur.poems || []
+    if (!poems.length) poems = (await loadTermPoems(id)) || []
     terms[id] = {
       id,
       chineseUnits: Array.isArray(cur.chineseUnits) && cur.chineseUnits.length ? cur.chineseUnits : buildChineseUnits(cur, '本学期'),
       englishUnits: Array.isArray(cur.englishUnits) && cur.englishUnits.length ? cur.englishUnits : buildEnglishUnits(cur),
-      poems: cur.poems || [],
+      poems,
       phonics: cur.phonics || [],
       pinyin: cur.pinyin || [],
     }
   }
-  for (const id of TERM_ORDER) {
-    if (!terms[id]) terms[id] = { id, chineseUnits: [], englishUnits: [], poems: [], phonics: [], pinyin: [] }
-  }
   return { source: '内置题库 frontend/src/data/curriculum.js', terms }
 }
 
-const { source, terms } = loadTerms()
+const { source, terms } = await loadTerms()
 const baseEntries = expectedAudioEntries(terms).map(({ key, text, voice, kind }) => ({ key, text, voice, kind }))
 const seenKeys = new Set(baseEntries.map((e) => e.key))
 const extraEngEntries = []

@@ -19,7 +19,9 @@ const ROUNDS = 10
 
 test('教材目录：12 学期齐全，旧 3 册后台题库顺序与标签不变，9 册引擎关卡模板绑定合法', () => {
   assert.equal(ALL_TERMS.length, 12)
-  assert.deepEqual(TERM_ORDER, ['g1_s1', 'g1_s2', 'g2_s1'])
+  assert.equal(TERM_ORDER.length, 12)
+  assert.equal(TERM_ORDER[0], 'g1_s1')
+  assert.equal(TERM_ORDER[TERM_ORDER.length - 1], 'g6_s2')
   for (const id of ALL_TERMS) {
     assert.ok(TERM_LABELS[id] && TERM_SHORT_LABELS[id], `${id} 标签缺失`)
     assert.equal(hasTermEngine(id), true, `${id} 引擎未注册`)

@@ -38,7 +38,7 @@
         <div v-if="subject === 'math'" class="space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold text-stone-600">2. 选择单元（可多选，默认全选）</span>
-            <button type="button" class="text-xs font-extrabold text-indigo-600 min-h-[36px] px-2" @click="toggleAllMathUnits">
+            <button type="button" class="tablet-touch-btn text-xs font-extrabold text-indigo-600 min-h-[44px] px-2 touch-hit-expand" @click="toggleAllMathUnits">
               {{ selectedMathUnits.length === mathUnits.length ? '清空重选' : '全选' }}
             </button>
           </div>

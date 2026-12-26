@@ -42,22 +42,23 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { activeTerm } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 import { getChineseStepsForGrade } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const SUB_COMPONENTS = {
-  dictation: defineAsyncComponent(() => import('./chinese/ChineseDictation.vue')),
-  hanzi: defineAsyncComponent(() => import('./chinese/ChineseHanziWriter.vue')),
-  pinyin: defineAsyncComponent(() => import('./chinese/ChinesePinyinQuiz.vue')),
-  poem: defineAsyncComponent(() => import('./chinese/ChinesePoemVault.vue')),
-  fun: defineAsyncComponent(() => import('./ChineseFunModule.vue')),
-  reading: defineAsyncComponent(() => import('./chinese/ChineseReadingHub.vue')),
-  paper: defineAsyncComponent(() => import('./papers/SubjectPaperHall.vue')),
+  dictation: defineResilientAsyncTab(() => import('./chinese/ChineseDictation.vue')),
+  hanzi: defineResilientAsyncTab(() => import('./chinese/ChineseHanziWriter.vue')),
+  pinyin: defineResilientAsyncTab(() => import('./chinese/ChinesePinyinQuiz.vue')),
+  poem: defineResilientAsyncTab(() => import('./chinese/ChinesePoemVault.vue')),
+  fun: defineResilientAsyncTab(() => import('./ChineseFunModule.vue')),
+  reading: defineResilientAsyncTab(() => import('./chinese/ChineseReadingHub.vue')),
+  paper: defineResilientAsyncTab(() => import('./papers/SubjectPaperHall.vue')),
 }
 
 const pinyinView = ref('lab')

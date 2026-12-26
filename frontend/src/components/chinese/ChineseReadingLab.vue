@@ -193,7 +193,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, completeChineseReading, recordStat } from '../../store/app.js'
 import { speakParagraphs, stopSpeaking, playMagicMergeSound, playWrongSound } from '../../utils/audio.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
@@ -302,6 +302,19 @@ function answerQuestion(qi, oi) {
     recordStat('chinese', false, 'reading')
   }
 }
+
+watch(
+  () => store.profile?.gradeTerm,
+  async (nextTerm) => {
+    stopAudio()
+    activePassage.value = null
+    const mod = await ensureLoader()
+    const nextBand = mod.bandByGradeTerm(nextTerm || 'g1_s1')
+    if (activeBand.value !== nextBand) {
+      await selectBand(nextBand)
+    }
+  },
+)
 
 onMounted(async () => {
   const mod = await ensureLoader()

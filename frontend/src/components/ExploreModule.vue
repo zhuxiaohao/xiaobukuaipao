@@ -140,6 +140,7 @@ import {
 } from '../data/explore/index.js'
 import { store, toggleExploreFavorite } from '../store/app.js'
 import { playClickSfx } from '../utils/audio.js'
+import { exploreGradeForTerm } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const PAGE_SIZE = 12
@@ -150,10 +151,15 @@ const GRADE_FILTERS = [
   { id: 'high', label: '5-6 年级' },
 ]
 
+function resolveExploreGrade(term) {
+  const candidate = exploreGradeForTerm(term)
+  return GRADE_FILTERS.some((g) => g.id === candidate) ? candidate : 'all'
+}
+
 const remoteState = getRemoteExploreState()
 const loading = ref(true)
 const activeCategory = ref('all')
-const activeGrade = ref('all')
+const activeGrade = ref(resolveExploreGrade(store.profile?.gradeTerm))
 const onlyFav = ref(false)
 const searchQuery = ref('')
 const visibleCount = ref(PAGE_SIZE)
@@ -236,6 +242,14 @@ const spotlightBadge = computed(() => {
 watch([activeCategory, activeGrade, onlyFav, searchQuery], () => {
   visibleCount.value = PAGE_SIZE
 })
+
+watch(
+  () => store.profile?.gradeTerm,
+  (nextTerm) => {
+    activeGrade.value = resolveExploreGrade(nextTerm)
+    activeItem.value = null
+  },
+)
 
 watch(searchQuery, async (val) => {
   if (val && val.trim()) {

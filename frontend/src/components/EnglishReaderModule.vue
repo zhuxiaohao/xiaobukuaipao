@@ -18,11 +18,18 @@
           v-for="lv in levels"
           :key="lv.id"
           type="button"
-          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition"
+          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5"
           :class="activeLevel === lv.id ? 'bg-violet-600 border-violet-600 text-white shadow-xs' : 'bg-white border-violet-100 text-violet-800 hover:bg-violet-50'"
           @click="selectLevel(lv.id)"
         >
-          {{ lv.icon }} {{ lv.label }}
+          <span>{{ lv.icon }} {{ lv.label }}</span>
+          <span
+            v-if="lv.id === recommendedLevel"
+            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            :class="activeLevel === lv.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
+          >
+            推荐
+          </span>
         </button>
       </div>
 
@@ -143,7 +150,7 @@
               >
                 {{ isBookmarked(selectedWord.key) ? '★ 已在生词本' : '⭐ 加入生词本' }}
               </button>
-              <button type="button" class="text-xs font-bold text-stone-400 px-2" @click="selectedWord = null">关闭</button>
+              <button type="button" aria-label="关闭生词卡片" class="tablet-touch-btn min-h-[44px] min-w-[44px] text-xs font-bold text-stone-500 hover:text-stone-800 px-2 rounded-xl" @click="selectedWord = null">关闭</button>
             </div>
           </div>
           <div v-else class="text-[11px] font-bold text-stone-400 px-1">
@@ -224,15 +231,17 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, completeEnglishReading, toggleVocabBookmark, recordStat } from '../store/app.js'
 import { normalizeVocabKey } from '../utils/vocabSrs.js'
 import { speak, speakParagraphs, stopSpeaking, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { levelForGradeTerm } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const levels = ref([])
 const themes = ref([])
-const activeLevel = ref('L1')
+const recommendedLevel = computed(() => levelForGradeTerm(store.profile?.gradeTerm))
+const activeLevel = ref(levelForGradeTerm(store.profile?.gradeTerm))
 const activeTheme = ref('all')
 const loading = ref(true)
 const stories = ref([])
@@ -393,10 +402,19 @@ function answerQuestion(qi, oi) {
   }
 }
 
+watch(
+  () => store.profile?.gradeTerm,
+  (nextTerm) => {
+    const lv = levelForGradeTerm(nextTerm)
+    if (activeLevel.value !== lv) {
+      closeStory()
+      selectLevel(lv)
+    }
+  },
+)
+
 onMounted(async () => {
-  const grade = String(store.profile?.gradeTerm || 'g1_s1')
-  const initLv = grade.startsWith('g5') || grade.startsWith('g6') ? 'L3' : grade.startsWith('g3') || grade.startsWith('g4') ? 'L2' : 'L1'
-  await selectLevel(initLv)
+  await selectLevel(levelForGradeTerm(store.profile?.gradeTerm))
 })
 
 onDeactivated(stopAudio)

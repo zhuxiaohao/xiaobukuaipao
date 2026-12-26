@@ -119,23 +119,24 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, activeTerm, recordStat, rewardStars } from '../store/app.js'
 import { ui, launchConfetti } from '../store/ui.js'
 import { petInfo } from '../utils/game.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 import { NEW_LAB_IDS, parseGradeNum, sortTopicsForGrade, filterTopicsForGrade } from './math-interactive/topicsConfig.js'
 
-const LegacyLabs = defineAsyncComponent(() => import('./math-interactive/LegacyLabs.vue'))
+const LegacyLabs = defineResilientAsyncTab(() => import('./math-interactive/LegacyLabs.vue'))
 const NEW_LAB_COMPONENTS = {
-  bond: defineAsyncComponent(() => import('./math-interactive/NumberBondLab.vue')),
-  frog_line: defineAsyncComponent(() => import('./math-interactive/FrogNumberLineLab.vue')),
-  sticks: defineAsyncComponent(() => import('./math-interactive/BundleSticksLab.vue')),
-  cookie_div: defineAsyncComponent(() => import('./math-interactive/CookieDivisionLab.vue')),
-  pizza_frac: defineAsyncComponent(() => import('./math-interactive/PizzaFractionLab.vue')),
-  geo_cut: defineAsyncComponent(() => import('./math-interactive/GeometryCutLab.vue')),
-  eq_balance: defineAsyncComponent(() => import('./math-interactive/EquationBalanceLab.vue')),
+  bond: defineResilientAsyncTab(() => import('./math-interactive/NumberBondLab.vue')),
+  frog_line: defineResilientAsyncTab(() => import('./math-interactive/FrogNumberLineLab.vue')),
+  sticks: defineResilientAsyncTab(() => import('./math-interactive/BundleSticksLab.vue')),
+  cookie_div: defineResilientAsyncTab(() => import('./math-interactive/CookieDivisionLab.vue')),
+  pizza_frac: defineResilientAsyncTab(() => import('./math-interactive/PizzaFractionLab.vue')),
+  geo_cut: defineResilientAsyncTab(() => import('./math-interactive/GeometryCutLab.vue')),
+  eq_balance: defineResilientAsyncTab(() => import('./math-interactive/EquationBalanceLab.vue')),
 }
 
 const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))

@@ -78,3 +78,14 @@ export function getEnglishTabsForGrade(gradeNum) {
     : ['vocab', 'dialog', 'reader', 'paper', 'spell', 'listen', 'match', 'phonics']
   return order.map((id) => byId[id])
 }
+
+export function levelForGradeTerm(gradeTerm) {
+  const stage = getGradeStage(gradeTerm)
+  if (stage === 'high') return 'L3'
+  if (stage === 'mid') return 'L2'
+  return 'L1'
+}
+
+export function exploreGradeForTerm(gradeTerm) {
+  return getGradeStage(gradeTerm)
+}

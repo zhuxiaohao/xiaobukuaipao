@@ -690,3 +690,34 @@ test('全链路 X-Request-ID 透传/生成与大 JSON 异步 Brotli 压缩', asy
     await ctx.close()
   }
 })
+
+test('V2.6 T1 buildSeedTerms 完整生成 12 学期且保留 recognizeChars / garden / keySentences / poems', async () => {
+  const { buildSeedTerms } = await import('../backend/server/seed.mjs')
+  const { TERM_ORDER } = await import('../shared/term-meta.mjs')
+  const terms = await buildSeedTerms()
+  assert.equal(Object.keys(terms).length, 12)
+  assert.equal(TERM_ORDER.length, 12)
+  for (const id of TERM_ORDER) {
+    assert.ok(terms[id], `缺少学段 ${id}`)
+    assert.ok(terms[id].chineseUnits.length >= 6, `${id} 语文单元不足`)
+    assert.ok(terms[id].englishUnits.length >= 4, `${id} 英语单元不足`)
+    assert.ok((terms[id].poems || []).length >= 6, `${id} 古诗数量不足`)
+  }
+  const countFields = (t) => ({
+    rec: t.chineseUnits.flatMap((u) => (u.lessons || []).flatMap((l) => l.recognizeChars || [])).length,
+    garden: t.chineseUnits.reduce((s, u) => s + (u.garden || []).length, 0),
+    sent: t.englishUnits.reduce((s, u) => s + (u.keySentences || []).length, 0),
+  })
+  const g3 = countFields(terms.g3_s1)
+  const g6 = countFields(terms.g6_s2)
+  assert.ok(g3.rec > 0 && g3.garden > 0 && g3.sent > 0, 'g3_s1 必须保留三类增量字段')
+  assert.ok(g6.rec > 0 && g6.garden > 0 && g6.sent > 0, 'g6_s2 必须保留三类增量字段')
+  let totalRec = 0; let totalGarden = 0; let totalSent = 0
+  for (const id of TERM_ORDER) {
+    const c = countFields(terms[id])
+    totalRec += c.rec; totalGarden += c.garden; totalSent += c.sent
+  }
+  assert.ok(totalRec >= 2125, `recognizeChars 总数应 >= 2125，实际 ${totalRec}`)
+  assert.ok(totalGarden >= 210, `garden 总数应 >= 210，实际 ${totalGarden}`)
+  assert.ok(totalSent >= 258, `keySentences 总数应 >= 258，实际 ${totalSent}`)
+})

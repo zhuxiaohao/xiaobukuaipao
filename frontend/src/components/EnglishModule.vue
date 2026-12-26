@@ -10,7 +10,7 @@
           v-for="tab in englishTabs"
           :key="tab.id"
           :data-pill-active="ui.sub.english === tab.id ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3"
+          class="flex-auto shrink-0 snap-start tablet-touch-btn min-h-[44px] py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3 touch-hit-expand"
           :class="ui.sub.english === tab.id ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
           @click="onSwitchEnglishTab(tab.id)"
         >
