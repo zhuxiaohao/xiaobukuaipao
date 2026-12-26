@@ -84,6 +84,7 @@ import {
 } from '../../store/app.js'
 import { ui, launchConfetti, showToast, showModal } from '../../store/ui.js'
 import { speak, stopSpeaking, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
 const props = defineProps({
   selectedTerm: { type: String, required: true },
@@ -370,6 +371,30 @@ function onBack() {
   stopSpeaking()
   emit('back-lobby')
 }
+
+useMathKeyboard((e) => {
+  if (mode.value !== 'quiz' || !currentQ.value) return
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(currentIndex.value - 1); return }
+  if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex.value + 1); return }
+  const q = currentQ.value
+  if (q.interaction.kind === 'slots') {
+    if (/^[0-9.\-/]$/.test(e.key)) { e.preventDefault(); onKeypadInput(e.key) }
+    else if (e.key === 'Backspace') { e.preventDefault(); onKeypadBackspace() }
+    else if (e.key === 'Enter') {
+      e.preventDefault()
+      if (currentIndex.value + 1 < questions.value.length) goTo(currentIndex.value + 1)
+      else focusNextSlot()
+    }
+  } else if (q.interaction.kind === 'choice') {
+    const opts = q.interaction.options || []
+    let idx = ['1', '2', '3', '4'].indexOf(e.key)
+    if (idx < 0) idx = ['a', 'b', 'c', 'd'].indexOf(String(e.key).toLowerCase())
+    if (idx >= 0 && opts[idx]) {
+      e.preventDefault()
+      setAnswer(opts[idx].value ?? opts[idx].label ?? opts[idx])
+    }
+  }
+})
 
 onDeactivated(() => {
   ui.busyQuiz = false

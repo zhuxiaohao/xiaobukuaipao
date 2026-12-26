@@ -142,6 +142,14 @@
           {{ n }}
         </button>
         <button
+          v-if="allowDecimal"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-sky-50 border-2 border-sky-200 shadow-sm rounded-2xl py-4 lg:py-3.5 text-2xl font-extrabold text-sky-700 active:bg-sky-100"
+          @click="keyInput('.')"
+        >
+          .
+        </button>
+        <button
+          v-else
           class="btn-bounce tablet-touch-btn min-h-[48px] bg-rose-50 border-2 border-rose-200 shadow-sm rounded-2xl py-4 lg:py-3.5 text-xl font-extrabold text-rose-600 active:bg-rose-100"
           @click="keyDelete"
         >
@@ -154,7 +162,22 @@
           0
         </button>
         <button
+          v-if="allowDecimal"
+          class="btn-bounce tablet-touch-btn min-h-[48px] bg-rose-50 border-2 border-rose-200 shadow-sm rounded-2xl py-4 lg:py-3.5 text-xl font-extrabold text-rose-600 active:bg-rose-100"
+          @click="keyDelete"
+        >
+          ⌫ 删除
+        </button>
+        <button
+          v-else
           class="btn-bounce tablet-touch-btn min-h-[48px] bg-emerald-500 border-2 border-emerald-600 shadow-sm rounded-2xl py-4 lg:py-3.5 text-xl font-extrabold text-white active:bg-emerald-600"
+          @click="keySubmit"
+        >
+          ✓ 确定
+        </button>
+        <button
+          v-if="allowDecimal"
+          class="btn-bounce tablet-touch-btn col-span-3 min-h-[48px] bg-emerald-500 border-2 border-emerald-600 shadow-sm rounded-2xl py-3 text-xl font-extrabold text-white active:bg-emerald-600"
           @click="keySubmit"
         >
           ✓ 确定
@@ -165,10 +188,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
 import { activeCapabilities, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { playClickSfx, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
+import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
 const SKILL_MODE_MAP = {
   add_sub_20: { id: '20', label: '20以内加减' },
@@ -179,6 +203,14 @@ const SKILL_MODE_MAP = {
   div_table: { id: 'div', label: '表内除法' },
   mixed_ops: { id: 'mixed', label: '乘加乘减混合' },
   within_10000: { id: '10000', label: '千以内加减' },
+  mul_2x1: { id: 'mul_2x1', label: '两位数×一位数' },
+  mul_2x2: { id: 'mul_2x2', label: '两位数×两位数' },
+  div_2d: { id: 'div_2d', label: '整十数除法' },
+  decimal_add_sub: { id: 'decimal_add_sub', label: '小数加减' },
+  decimal_mul_div: { id: 'decimal_mul_div', label: '小数乘除' },
+  simple_eq: { id: 'simple_eq', label: '简易方程' },
+  percent_calc: { id: 'percent_calc', label: '百分数口算' },
+  ratio_calc: { id: 'ratio_calc', label: '比与比例' },
 }
 
 const modes = computed(() => {
@@ -196,6 +228,7 @@ const modes = computed(() => {
 })
 
 const mode = ref('20')
+const allowDecimal = computed(() => mode.value === 'decimal_add_sub' || mode.value === 'decimal_mul_div')
 const mathInputVal = ref('')
 const q = reactive({ mode: 'normal', a: 0, b: 0, op: '+', sum: 0, answer: 0, exprText: '', rawPrompt: '' })
 const feedback = reactive({ text: '', cls: '' })
@@ -283,6 +316,81 @@ function generateQuestion() {
       ans = a - b
     }
     Object.assign(q, { mode: 'normal', a, b, op, sum: 0, answer: ans, exprText: '', rawPrompt: `${a} ${op} ${b} = ?` })
+  } else if (mode.value === 'mul_2x1') {
+    a = Math.floor(Math.random() * 30) + 12
+    b = Math.floor(Math.random() * 7) + 3
+    ans = a * b
+    Object.assign(q, { mode: 'normal', a, b, op: '×', sum: 0, answer: ans, exprText: '', rawPrompt: `${a} × ${b} = ?` })
+  } else if (mode.value === 'mul_2x2') {
+    const pairs = [[15, 12], [25, 16], [12, 14], [18, 20], [24, 15], [35, 12], [14, 15], [16, 25], [22, 15], [30, 18], [40, 16], [25, 12]]
+    const p = pairs[Math.floor(Math.random() * pairs.length)]
+    a = p[0]
+    b = p[1]
+    ans = a * b
+    Object.assign(q, { mode: 'normal', a, b, op: '×', sum: 0, answer: ans, exprText: '', rawPrompt: `${a} × ${b} = ?` })
+  } else if (mode.value === 'div_2d') {
+    const divs = [20, 30, 40, 50, 60, 70, 80, 90]
+    b = divs[Math.floor(Math.random() * divs.length)]
+    ans = Math.floor(Math.random() * 8) + 2
+    a = b * ans
+    Object.assign(q, { mode: 'normal', a, b, op: '÷', sum: 0, answer: ans, exprText: '', rawPrompt: `${a} ÷ ${b} = ?` })
+  } else if (mode.value === 'decimal_add_sub') {
+    op = Math.random() > 0.5 ? '+' : '-'
+    const ia = Math.floor(Math.random() * 45) + 12
+    const ib = Math.floor(Math.random() * (op === '+' ? 35 : Math.max(5, ia - 5))) + 5
+    a = Number((ia / 10).toFixed(1))
+    b = Number((ib / 10).toFixed(1))
+    ans = Number((op === '+' ? a + b : a - b).toFixed(2))
+    Object.assign(q, { mode: 'normal', a, b, op, sum: 0, answer: ans, exprText: '', rawPrompt: `${a} ${op} ${b} = ?` })
+  } else if (mode.value === 'decimal_mul_div') {
+    if (Math.random() > 0.45) {
+      const mPairs = [[0.4, 5], [2.5, 4], [1.5, 4], [0.8, 5], [1.2, 5], [0.6, 5], [0.5, 8], [2.5, 8], [1.5, 2], [0.3, 4], [0.2, 6], [1.2, 3]]
+      const p = mPairs[Math.floor(Math.random() * mPairs.length)]
+      a = p[0]
+      b = p[1]
+      ans = Number((a * b).toFixed(2))
+      Object.assign(q, { mode: 'normal', a, b, op: '×', sum: 0, answer: ans, exprText: '', rawPrompt: `${a} × ${b} = ?` })
+    } else {
+      const dPairs = [[3.6, 0.6], [4.8, 0.8], [2.4, 0.4], [5.6, 0.7], [4.5, 0.5], [7.2, 0.9], [6.4, 0.8], [3.5, 0.7]]
+      const p = dPairs[Math.floor(Math.random() * dPairs.length)]
+      a = p[0]
+      b = p[1]
+      ans = Number((a / b).toFixed(2))
+      Object.assign(q, { mode: 'normal', a, b, op: '÷', sum: 0, answer: ans, exprText: '', rawPrompt: `${a} ÷ ${b} = ?` })
+    }
+  } else if (mode.value === 'simple_eq') {
+    const k = Math.floor(Math.random() * 4) + 2
+    ans = Math.floor(Math.random() * 9) + 2
+    const c0 = Math.floor(Math.random() * 10) + 2
+    if (Math.random() > 0.4) {
+      const rhs = k * ans + c0
+      Object.assign(q, { mode: 'expr', a: k, b: c0, op: '=', sum: 0, answer: ans, exprText: `${k}x + ${c0} = ${rhs}，x`, rawPrompt: `${k}x + ${c0} = ${rhs}，x = ?` })
+    } else {
+      const sub = Math.min(k * ans - 1, c0)
+      const rhs = k * ans - sub
+      Object.assign(q, { mode: 'expr', a: k, b: sub, op: '=', sum: 0, answer: ans, exprText: `${k}x - ${sub} = ${rhs}，x`, rawPrompt: `${k}x - ${sub} = ${rhs}，x = ?` })
+    }
+  } else if (mode.value === 'percent_calc') {
+    if (Math.random() > 0.45) {
+      const bases = [100, 200, 300, 400, 500]
+      const pcts = [5, 10, 15, 20, 25, 30, 40, 50, 75, 80]
+      a = bases[Math.floor(Math.random() * bases.length)]
+      b = pcts[Math.floor(Math.random() * pcts.length)]
+      ans = Number(((a * b) / 100).toFixed(2))
+      Object.assign(q, { mode: 'expr', a, b, op: '%', sum: 0, answer: ans, exprText: `${a} 的 ${b}%`, rawPrompt: `${a} 的 ${b}% = ?` })
+    } else {
+      const prices = [80, 100, 120, 200, 240, 300, 400]
+      const discounts = [[8, '八'], [7, '七'], [9, '九'], [6, '六'], [5, '五']]
+      a = prices[Math.floor(Math.random() * prices.length)]
+      const d = discounts[Math.floor(Math.random() * discounts.length)]
+      ans = Number(((a * d[0]) / 10).toFixed(2))
+      Object.assign(q, { mode: 'expr', a, b: d[0], op: '%', sum: 0, answer: ans, exprText: `${a} 打${d[1]}折`, rawPrompt: `${a} 打${d[1]}折 = ?` })
+    }
+  } else if (mode.value === 'ratio_calc') {
+    const rCases = [[4, 3, 2], [6, 5, 3], [8, 3, 4], [9, 4, 6], [10, 3, 5], [12, 5, 6], [15, 2, 5], [6, 4, 3]]
+    const rc = rCases[Math.floor(Math.random() * rCases.length)]
+    ans = (rc[0] * rc[1]) / rc[2]
+    Object.assign(q, { mode: 'expr', a: rc[0], b: rc[1], op: ':', sum: 0, answer: ans, exprText: `x : ${rc[0]} = ${rc[1]} : ${rc[2]}，x`, rawPrompt: `x : ${rc[0]} = ${rc[1]} : ${rc[2]}，x = ?` })
   } else {
     a = Math.floor(Math.random() * 9) + 2
     ans = Math.floor(Math.random() * 9) + 2
@@ -306,7 +414,12 @@ function buildVisualAid(question) {
 
 function keyInput(n) {
   playClickSfx()
-  if (mathInputVal.value.length < 4) mathInputVal.value += n
+  if (n === '.') {
+    if (!allowDecimal.value || mathInputVal.value.includes('.')) return
+    mathInputVal.value = mathInputVal.value === '' ? '0.' : `${mathInputVal.value}.`
+    return
+  }
+  if (mathInputVal.value.length < 7) mathInputVal.value += n
 }
 
 function keyDelete() {
@@ -315,8 +428,9 @@ function keyDelete() {
 }
 
 function keySubmit() {
-  if (mathInputVal.value === '') return
-  if (parseInt(mathInputVal.value, 10) === q.answer) {
+  if (mathInputVal.value === '' || mathInputVal.value === '.') return
+  const userNum = Number(mathInputVal.value)
+  if (Number.isFinite(userNum) && Math.abs(userNum - Number(q.answer)) < 1e-6) {
     playCorrectSound()
     recordStat('math', true)
     feedback.text = '🎉 答对啦！真棒！+2⭐'
@@ -332,8 +446,14 @@ function keySubmit() {
     feedback.text = '💡 再算一算哦，看看下方小帮手！'
     feedback.cls = 'text-rose-500'
     aid.value = buildVisualAid(q)
+    const isDec = !Number.isInteger(q.answer)
     const opts = new Set([q.answer])
-    while (opts.size < 4) opts.add(Math.max(0, q.answer + Math.floor(Math.random() * 9) - 4))
+    let guard = 0
+    while (opts.size < 4 && guard++ < 40) {
+      const step = isDec ? (Math.floor(Math.random() * 5) + 1) * 0.1 * (Math.random() > 0.5 ? 1 : -1) : Math.floor(Math.random() * 9) - 4
+      const cand = Number((q.answer + step).toFixed(2))
+      if (cand >= 0 && cand !== q.answer) opts.add(cand)
+    }
     addWrongQuestion({
       type: '数学口算',
       subject: 'math',
@@ -344,6 +464,21 @@ function keySubmit() {
     mathInputVal.value = ''
   }
 }
+
+watch(modes, (list) => {
+  if (list.length && !list.some((m) => m.id === mode.value)) {
+    mode.value = list[0].id
+    generateQuestion()
+  }
+})
+
+useMathKeyboard((e) => {
+  if (/^[0-9]$/.test(e.key)) keyInput(e.key)
+  else if (e.key === '.' && allowDecimal.value) keyInput('.')
+  else if (e.key === 'Backspace') { e.preventDefault(); keyDelete() }
+  else if (e.key === 'Delete' || e.key === 'Escape') mathInputVal.value = ''
+  else if (e.key === 'Enter') { e.preventDefault(); keySubmit() }
+})
 
 onMounted(() => {
   mode.value = modes.value[0].id

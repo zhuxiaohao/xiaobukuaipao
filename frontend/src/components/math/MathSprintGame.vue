@@ -37,11 +37,12 @@
 
           <div class="grid grid-cols-2 gap-3">
             <button
-              v-for="opt in sprintQ.options"
-              :key="opt"
-              class="btn-bounce tablet-touch-btn min-h-[64px] bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl lg:text-3xl font-extrabold text-sky-900"
+              v-for="(opt, oi) in sprintQ.options"
+              :key="`${oi}-${opt}`"
+              class="relative btn-bounce tablet-touch-btn min-h-[64px] bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl lg:text-3xl font-extrabold text-sky-900"
               @click="answerSprint(opt)"
             >
+              <span class="hidden md:inline-flex items-center justify-center absolute top-1.5 left-2 w-5 h-5 rounded-md bg-white/80 border border-sky-200 text-[10px] font-bold text-sky-500">{{ oi + 1 }}</span>
               {{ opt }}
             </button>
           </div>
@@ -70,6 +71,7 @@ import { ref, reactive, computed, onBeforeUnmount, onDeactivated } from 'vue'
 import { store, activeCapabilities, recordStat, rewardStars, noteMathSprintScore } from '../../store/app.js'
 import { launchConfetti } from '../../store/ui.js'
 import { playComboSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
+import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
 const sprintState = ref('idle')
 const sprintTime = ref(60)
@@ -82,6 +84,7 @@ const sprintFeedbackCls = ref('')
 const sprintQ = reactive({ prompt: '', answer: 0, options: [] })
 const sprintBest = computed(() => store.profile?.counters?.mathSprintBest || 0)
 let sprintTimer = null
+let sprintEndsAt = 0
 
 function stopTimer() {
   if (sprintTimer) {
@@ -92,38 +95,82 @@ function stopTimer() {
 
 function genSprintQuestion() {
   const caps = activeCapabilities.value?.math || ['add_sub_20']
-  let a, b, ans, op
-  if (caps.includes('div_table') && Math.random() < 0.35) {
-    b = Math.floor(Math.random() * 8) + 2
+  let ans, prompt
+  let isDec = false
+  if (caps.includes('percent_calc') && Math.random() < 0.25) {
+    const a = [100, 200, 300, 400][Math.floor(Math.random() * 4)]
+    const b = [10, 15, 20, 25, 30, 50, 75, 80][Math.floor(Math.random() * 8)]
+    ans = Number(((a * b) / 100).toFixed(2))
+    prompt = `${a} 的 ${b}% = ?`
+  } else if (caps.includes('ratio_calc') && Math.random() < 0.22) {
+    const rc = [[4, 3, 2], [6, 5, 3], [8, 3, 4], [10, 3, 5], [12, 5, 6]][Math.floor(Math.random() * 5)]
+    ans = (rc[0] * rc[1]) / rc[2]
+    prompt = `x:${rc[0]} = ${rc[1]}:${rc[2]}，x=?`
+  } else if (caps.includes('simple_eq') && Math.random() < 0.25) {
+    const k = Math.floor(Math.random() * 4) + 2
     ans = Math.floor(Math.random() * 8) + 2
-    a = b * ans
-    op = '÷'
-  } else if (caps.includes('mul_table') && Math.random() < 0.5) {
-    a = Math.floor(Math.random() * 8) + 2
-    b = Math.floor(Math.random() * 8) + 2
+    const c0 = Math.floor(Math.random() * 8) + 2
+    prompt = `${k}x + ${c0} = ${k * ans + c0}，x=?`
+  } else if (caps.includes('decimal_mul_div') && Math.random() < 0.3) {
+    const pairs = [[0.4, 5], [2.5, 4], [1.5, 4], [0.8, 5], [1.2, 5], [0.3, 4], [0.6, 5], [1.5, 2]]
+    const p = pairs[Math.floor(Math.random() * pairs.length)]
+    ans = Number((p[0] * p[1]).toFixed(2))
+    isDec = !Number.isInteger(ans)
+    prompt = `${p[0]} × ${p[1]} = ?`
+  } else if (caps.includes('decimal_add_sub') && Math.random() < 0.35) {
+    const op = Math.random() > 0.5 ? '+' : '-'
+    const ia = Math.floor(Math.random() * 40) + 12
+    const ib = Math.floor(Math.random() * (op === '+' ? 30 : Math.max(5, ia - 6))) + 4
+    const a = Number((ia / 10).toFixed(1))
+    const b = Number((ib / 10).toFixed(1))
+    ans = Number((op === '+' ? a + b : a - b).toFixed(2))
+    isDec = !Number.isInteger(ans)
+    prompt = `${a} ${op} ${b} = ?`
+  } else if (caps.includes('div_2d') && Math.random() < 0.3) {
+    const b = [20, 30, 40, 50, 60, 70][Math.floor(Math.random() * 6)]
+    ans = Math.floor(Math.random() * 8) + 2
+    prompt = `${b * ans} ÷ ${b} = ?`
+  } else if (caps.includes('mul_2x2') && Math.random() < 0.35) {
+    const p = [[15, 12], [25, 16], [12, 14], [18, 20], [24, 15], [30, 14]][Math.floor(Math.random() * 6)]
+    ans = p[0] * p[1]
+    prompt = `${p[0]} × ${p[1]} = ?`
+  } else if (caps.includes('mul_2x1') && Math.random() < 0.35) {
+    const a = Math.floor(Math.random() * 25) + 12
+    const b = Math.floor(Math.random() * 6) + 3
     ans = a * b
-    op = '×'
+    prompt = `${a} × ${b} = ?`
+  } else if (caps.includes('div_table') && Math.random() < 0.35) {
+    const b = Math.floor(Math.random() * 8) + 2
+    ans = Math.floor(Math.random() * 8) + 2
+    prompt = `${b * ans} ÷ ${b} = ?`
+  } else if (caps.includes('mul_table') && Math.random() < 0.5) {
+    const a = Math.floor(Math.random() * 8) + 2
+    const b = Math.floor(Math.random() * 8) + 2
+    ans = a * b
+    prompt = `${a} × ${b} = ?`
   } else {
     const max = caps.includes('add_sub_100') || caps.includes('within_10000') ? 99 : 20
     if (Math.random() > 0.45) {
-      a = Math.floor(Math.random() * (max - 2)) + 1
-      b = Math.floor(Math.random() * (max - a)) + 1
+      const a = Math.floor(Math.random() * (max - 2)) + 1
+      const b = Math.floor(Math.random() * (max - a)) + 1
       ans = a + b
-      op = '+'
+      prompt = `${a} + ${b} = ?`
     } else {
-      a = Math.floor(Math.random() * (max - 2)) + 3
-      b = Math.floor(Math.random() * (a - 1)) + 1
+      const a = Math.floor(Math.random() * (max - 2)) + 3
+      const b = Math.floor(Math.random() * (a - 1)) + 1
       ans = a - b
-      op = '-'
+      prompt = `${a} - ${b} = ?`
     }
   }
   const opts = new Set([ans])
+  const decSteps = [-1, -0.5, -0.2, -0.1, 0.1, 0.2, 0.5, 1]
   let guard = 0
   while (opts.size < 4 && guard++ < 40) {
-    const delta = Math.floor(Math.random() * 11) - 5
-    if (delta !== 0 && ans + delta >= 0) opts.add(ans + delta)
+    const delta = isDec ? decSteps[Math.floor(Math.random() * decSteps.length)] : Math.floor(Math.random() * 11) - 5
+    const cand = Number((ans + delta).toFixed(isDec ? 1 : 0))
+    if (delta !== 0 && cand >= 0 && cand !== ans) opts.add(cand)
   }
-  sprintQ.prompt = `${a} ${op} ${b} = ?`
+  sprintQ.prompt = prompt
   sprintQ.answer = ans
   sprintQ.options = [...opts].sort(() => Math.random() - 0.5)
 }
@@ -132,6 +179,7 @@ function startSprint() {
   stopTimer()
   sprintState.value = 'running'
   sprintTime.value = 60
+  sprintEndsAt = Date.now() + 60 * 1000
   sprintScore.value = 0
   sprintCombo.value = 0
   sprintMaxCombo.value = 0
@@ -139,12 +187,24 @@ function startSprint() {
   sprintFeedback.value = ''
   genSprintQuestion()
   sprintTimer = setInterval(() => {
-    sprintTime.value--
-    if (sprintTime.value <= 0) {
-      finishSprint()
-    }
-  }, 1000)
+    const left = Math.max(0, Math.ceil((sprintEndsAt - Date.now()) / 1000))
+    sprintTime.value = left
+    if (left <= 0) finishSprint()
+  }, 250)
 }
+
+useMathKeyboard((e) => {
+  if (sprintState.value === 'running') {
+    const idx = ['1', '2', '3', '4'].indexOf(e.key)
+    if (idx >= 0 && sprintQ.options[idx] !== undefined) {
+      e.preventDefault()
+      answerSprint(sprintQ.options[idx])
+    }
+  } else if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault()
+    startSprint()
+  }
+})
 
 function answerSprint(opt) {
   if (sprintState.value !== 'running') return

@@ -64,8 +64,14 @@ export function defaultCapabilitiesForTerm(id, grade, semester) {
     math = ['mul_table', 'add_sub_100', 'clock', 'rmb']
   } else if (g === 2 && s >= 2) {
     math = ['mul_table', 'div_table', 'mixed_ops', 'add_sub_100']
-  } else if (g >= 3 && g < 99) {
-    math = ['within_10000', 'mul_table', 'div_table', 'mixed_ops']
+  } else if (g === 3) {
+    math = ['within_10000', 'mul_2x1', 'div_table', 'mixed_ops']
+  } else if (g === 4) {
+    math = ['mul_2x2', 'div_2d', 'decimal_add_sub', 'mixed_ops']
+  } else if (g === 5) {
+    math = ['decimal_mul_div', 'decimal_add_sub', 'simple_eq', 'mul_2x2']
+  } else if (g >= 6 && g < 99) {
+    math = ['percent_calc', 'decimal_mul_div', 'simple_eq', 'ratio_calc']
   }
   const chinese = ['hanzi', 'dictation', 'poem']
   if (g >= 2 && g < 99) chinese.push('words')

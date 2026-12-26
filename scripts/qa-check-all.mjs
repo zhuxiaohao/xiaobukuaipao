@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BADGES, getBadgeProgress } from '../frontend/src/utils/game.js'
+import { defaultCapabilitiesForTerm } from '../shared/term-meta.mjs'
 import { buildLearningDiagnosis } from '../frontend/src/utils/learningDiagnosis.js'
 import { BRAIN_CATEGORIES, generateBrainQuestion } from '../frontend/src/utils/mathBrainGen.js'
 import { sortTopicsForGrade, sortTopicsForTerm, filterTopicsForTerm, MATH_INTERACTIVE_TOPICS } from '../frontend/src/components/math-interactive/topicsConfig.js'
@@ -312,6 +313,39 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (!vqmTxt.includes('useDialogA11y')) errs.push('VocabQuizModal.vue 缺少 useDialogA11y')
   const phTxt = readFileSync(path.join(ROOT, 'frontend/src/components/PhonicsLab.vue'), 'utf8')
   if (!phTxt.includes('onBeforeUnmount(stopSpeaking)')) errs.push('PhonicsLab.vue 缺少 onBeforeUnmount(stopSpeaking)')
+
+  // V2.9.5 防回归：高年级口算能力阶梯 / 实体键盘 / 时间戳倒计时 / 描红 CDN 超时降级
+  const g3Math = defaultCapabilitiesForTerm('g3_s1').math
+  const g4Math = defaultCapabilitiesForTerm('g4_s1').math
+  const g5Math = defaultCapabilitiesForTerm('g5_s1').math
+  const g6Math = defaultCapabilitiesForTerm('g6_s1').math
+  if (!g4Math.includes('mul_2x2') || !g4Math.includes('decimal_add_sub') || g4Math.join(',') === g3Math.join(',')) {
+    errs.push('g4_s1 默认数学能力未升级至四年级阶梯')
+  }
+  if (!g5Math.includes('decimal_mul_div') || !g5Math.includes('simple_eq')) {
+    errs.push('g5_s1 默认数学能力缺少 decimal_mul_div / simple_eq')
+  }
+  if (!g6Math.includes('percent_calc') || !g6Math.includes('ratio_calc')) {
+    errs.push('g6_s1 默认数学能力缺少 percent_calc / ratio_calc')
+  }
+  if (!existsSync(path.join(ROOT, 'frontend/src/composables/useMathKeyboard.js'))) {
+    errs.push('缺少 frontend/src/composables/useMathKeyboard.js')
+  }
+  for (const kbRel of [
+    'frontend/src/components/math/MathCalcPractice.vue',
+    'frontend/src/components/math/MathSprintGame.vue',
+    'frontend/src/components/math-paper/MathPaperRunner.vue',
+  ]) {
+    if (!readFileSync(path.join(ROOT, kbRel), 'utf8').includes('useMathKeyboard')) {
+      errs.push(`${kbRel} 未接入 useMathKeyboard`)
+    }
+  }
+  const spTxt = readFileSync(path.join(ROOT, 'frontend/src/components/math/MathSprintGame.vue'), 'utf8')
+  if (!spTxt.includes('Date.now()')) errs.push('MathSprintGame.vue 未使用 Date.now() 驱动倒计时')
+  const hwTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChineseHanziWriter.vue'), 'utf8')
+  if (!hwTxt.includes('onLoadCharDataSuccess') || !hwTxt.includes('loadTimeoutId')) {
+    errs.push('ChineseHanziWriter.vue 缺少 onLoadCharDataSuccess 或超时降级清理逻辑')
+  }
 
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`

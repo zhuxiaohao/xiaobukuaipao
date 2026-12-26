@@ -23,14 +23,16 @@ export function getLocalAccounts() {
   }
 }
 
+let lastQuotaToastAt = 0
 export function saveLocalAccounts(acc) {
   try {
     localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc))
     return { ok: true }
   } catch (err) {
     const isQuota = err?.name === 'QuotaExceededError' || err?.code === 22
-    if (isQuota) {
-      showToast('⚠️ 本地存储空间已满，请先导出备份或清理历史记录')
+    if (isQuota && Date.now() - lastQuotaToastAt > 30000) {
+      lastQuotaToastAt = Date.now()
+      showToast('⚠️ 浏览器本地存储空间已满，请先到家长后台导出档案备份并清理旧录音')
     }
     return { ok: false, error: err }
   }
