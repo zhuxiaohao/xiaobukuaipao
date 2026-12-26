@@ -84,6 +84,7 @@
       :active-tab="activeTab"
       :build-pool-for="buildPoolFor"
       :fallback-pool="fallbackPoolAll"
+      :source-label="currentSourceLabel"
     />
     <WordMatchGame
       ref="matchRef"

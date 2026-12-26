@@ -4,7 +4,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
         <div class="tablet-compact-card bg-white border-4 border-violet-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
           <div class="flex justify-between items-center gap-2 flex-wrap mb-2">
-            <span class="text-xs font-bold text-violet-500">听英文选图 · {{ currentSourceLabel }} (+2⭐)</span>
+            <span class="text-xs font-bold text-violet-500">听英文选图 · {{ sourceLabel }} (+2⭐)</span>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span v-if="engStreak >= 2" class="text-[11px] font-extrabold bg-amber-100 text-amber-700 border border-amber-300 px-2 py-0.5 rounded-full">
                 🔥 ×{{ engStreak }}
@@ -66,7 +66,7 @@ import { recordStat, rewardStars, addWrongQuestion, recordVocabReview } from '..
 import { pickListenQuestion } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 
-const props = defineProps({ active: { type: Boolean, default: true }, activeTab: { type: String, default: 'listen' }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] } })
+const props = defineProps({ active: { type: Boolean, default: true }, activeTab: { type: String, default: 'listen' }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] }, sourceLabel: { type: String, default: '本学期全部词汇' } })
 // 1. 听音选图
 const currentEngQ = ref(null)
 const engOptions = ref([])
@@ -144,7 +144,6 @@ function onKeydown(e) {
 }
 function cleanup() { clearTimeout(engNextTimer); stopSpeaking() }
 onMounted(() => window.addEventListener('keydown', onKeydown))
-onDeactivated(() => stopSpeaking())
 onDeactivated(() => stopSpeaking())
 onBeforeUnmount(() => { cleanup(); window.removeEventListener('keydown', onKeydown) })
 defineExpose({ nextEnglishQuestion, playEnglishAudio, answerEnglish })
