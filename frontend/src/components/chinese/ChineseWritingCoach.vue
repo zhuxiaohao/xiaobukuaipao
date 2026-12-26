@@ -113,7 +113,7 @@
             v-model="draftText"
             rows="9"
             :placeholder="`可以参考开头：${activePrompt.sampleOpening}`"
-            class="w-full rounded-2xl border-2 border-amber-200 bg-[#FFFDF7] p-3.5 text-sm font-bold text-stone-800 leading-relaxed outline-none focus:border-amber-400"
+            class="w-full rounded-2xl border-2 border-amber-200 bg-[var(--xb-surface)] p-3.5 text-sm font-bold text-stone-800 leading-relaxed outline-none focus:border-amber-400"
           ></textarea>
 
           <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1.5 text-xs font-bold">

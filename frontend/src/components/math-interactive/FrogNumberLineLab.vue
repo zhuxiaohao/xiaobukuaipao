@@ -152,6 +152,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateFrogLineQuestion } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound } from '../../utils/audio.js'
 
@@ -253,7 +256,7 @@ function answer(opt) {
     feedbackText.value = '💡 看看数轴上小青蛙脚下的刻度哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_frog_line', question: `${q.value.start} ${q.value.op} ${q.value.step}`, answer: q.value.ans })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

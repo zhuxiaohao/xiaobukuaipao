@@ -168,7 +168,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onDeactivated } from 'vue'
+import { ref, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import { useManagedTimers } from '../composables/useManagedTimers.js'
 import { activeTerm, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
@@ -432,4 +432,7 @@ function checkQuiz() {
     playTarget()
   }
 }
+
+onDeactivated(stopSpeaking)
+onBeforeUnmount(stopSpeaking)
 </script>

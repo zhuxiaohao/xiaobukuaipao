@@ -119,6 +119,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateDecimalShiftQuestion, roundDec } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound } from '../../utils/audio.js'
 
@@ -198,7 +201,7 @@ function answer(opt) {
     feedbackText.value = '💡 再看看数位表上的当前数值哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_decimal_shift' })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

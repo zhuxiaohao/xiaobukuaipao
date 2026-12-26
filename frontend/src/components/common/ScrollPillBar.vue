@@ -29,6 +29,9 @@
 
 <script setup>
 import { ref, computed, watch, nextTick, onMounted, onActivated, onBeforeUnmount } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 
 const props = defineProps({
   /** 当前激活项标识；变化时自动居中对应 [data-pill-active="true"] 按钮 */
@@ -79,7 +82,7 @@ function centerActivePill(smooth = true) {
   el.scrollTo({ left: clamped, behavior: smooth ? 'smooth' : 'auto' })
   if (rafId) cancelAnimationFrame(rafId)
   rafId = requestAnimationFrame(updateScrollState)
-  setTimeout(updateScrollState, smooth ? 320 : 60)
+  setTimeoutSafe(updateScrollState, smooth ? 320 : 60)
 }
 
 watch(

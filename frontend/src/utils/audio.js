@@ -6,6 +6,7 @@ import { reactive } from 'vue'
 import { gardenAudioKey, sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 
 const AUDIO_URL_KEY = 'xiaobu_v2_audio_url'
+const AUDIO_MUTED_KEY = 'xiaobu_v2_muted'
 const MAX_MP3_CACHE = 50
 const FAIL_COOLDOWN = 60 * 1000
 
@@ -15,8 +16,16 @@ let audioBaseUrl = storedAudioUrl === null ? '/audio/' : storedAudioUrl
 let audioCtx = null
 let activeAudio = null
 
+function loadInitialMuted() {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(AUDIO_MUTED_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
 export const audioState = reactive({
-  muted: false,
+  muted: loadInitialMuted(),
 })
 
 export function getAudioBaseUrl() {
@@ -32,6 +41,11 @@ export function setAudioBaseUrl(url) {
 
 export function toggleMute() {
   audioState.muted = !audioState.muted
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(AUDIO_MUTED_KEY, audioState.muted ? '1' : '0')
+    }
+  } catch {}
   if (audioState.muted) stopSpeaking()
   return audioState.muted
 }

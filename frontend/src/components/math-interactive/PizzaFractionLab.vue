@@ -157,6 +157,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generatePizzaFractionQuestion } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound } from '../../utils/audio.js'
 
@@ -318,7 +321,7 @@ function answerCompare(sign) {
     feedbackText.value = '💡 再对比一下左右两盘涂色面积哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_pizza_frac' })
-    setTimeout(() => { if (wrongOpt.value === sign) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === sign) wrongOpt.value = null }, 600)
   }
 }
 
@@ -343,7 +346,7 @@ function answerChoice(opt) {
     feedbackText.value = '💡 再数数分数占比或约分一次哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_pizza_frac' })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

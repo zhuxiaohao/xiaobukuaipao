@@ -197,7 +197,7 @@
 <script setup>
 import { computed, reactive, ref } from 'vue'
 import { store, gradeLabel, isCloudMode, syncNow, streakDays, switchChildProfile, addChildProfile, activeTerm, termOptions, saveParentSettings } from '../store/app.js'
-import { ui, switchTab, showToast, cycleTheme } from '../store/ui.js'
+import { ui, switchTab, showToast, showModal, cycleTheme } from '../store/ui.js'
 import { audioState, toggleMute, stopSpeaking } from '../utils/audio.js'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
 
@@ -276,14 +276,30 @@ const syncBadgeClass = computed(() => {
 function onPickTerm(t) {
   gradeMenuOpen.value = false
   if (!t?.id || t.id === activeTerm.value) return
-  stopSpeaking()
-  saveParentSettings({
-    nickname: store.profile?.nickname,
-    gradeTerm: t.id,
-    eyeLimitMin: store.profile?.eyeLimitMin,
-    avatar: store.profile?.avatar,
-  })
-  showToast(`已切换至 ${t.label}`)
+  const doSwitch = () => {
+    ui.busyQuiz = false
+    stopSpeaking()
+    saveParentSettings({
+      nickname: store.profile?.nickname,
+      gradeTerm: t.id,
+      eyeLimitMin: store.profile?.eyeLimitMin,
+      avatar: store.profile?.avatar,
+    })
+    showToast(`已切换至 ${t.label}`)
+  }
+  if (ui.busyQuiz) {
+    showModal({
+      emoji: '⚠️',
+      title: '切换学期会清空答题进度',
+      bodyParts: [{ text: `当前试卷正在作答中，切换学期会清空本次答题进度，确定切换到「${t.label}」吗？` }],
+      buttons: [
+        { text: '继续答题', cls: 'bg-emerald-500 text-white' },
+        { text: '确定切换', cls: 'bg-amber-500 text-white', onClick: doSwitch },
+      ],
+    })
+    return
+  }
+  doSwitch()
 }
 
 const themeIcon = computed(() => (ui.theme === 'green' ? '🌿' : ui.theme === 'dark' ? '🌙' : '📜'))

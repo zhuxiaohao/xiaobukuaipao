@@ -95,7 +95,7 @@
             </div>
           </div>
 
-          <div class="bg-[#FFFDF7] border-2 border-amber-100 rounded-2xl p-4 space-y-3">
+          <div class="bg-[var(--xb-surface)] border-2 border-amber-100 rounded-2xl p-4 space-y-3">
             <p
               v-for="(para, pi) in activePassage.paragraphs"
               :key="pi"

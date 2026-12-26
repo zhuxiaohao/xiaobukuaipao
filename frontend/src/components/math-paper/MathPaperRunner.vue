@@ -82,7 +82,7 @@ import {
   ensureDailyExtra,
   saveProfile,
 } from '../../store/app.js'
-import { launchConfetti, showToast } from '../../store/ui.js'
+import { ui, launchConfetti, showToast, showModal } from '../../store/ui.js'
 import { speak, stopSpeaking, playClickSfx, playCelebrateSound, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 
 const props = defineProps({
@@ -276,6 +276,28 @@ function setCounterVal(tens, ones) {
 }
 
 function submitPaper() {
+  const unansweredIndices = questions.value
+    .map((q, idx) => (isAnswered(q) ? -1 : idx))
+    .filter((idx) => idx >= 0)
+  if (!unansweredIndices.length) {
+    doSubmitPaper()
+    return
+  }
+  const preview = unansweredIndices.slice(0, 5).map((i) => i + 1).join('、')
+  showModal({
+    emoji: '📝',
+    title: `还有 ${unansweredIndices.length} 道题没写完哦`,
+    bodyParts: [{ text: `第 ${preview} 题${unansweredIndices.length > 5 ? '等' : ''}还没有填答案，现在交卷空题会算错哦！` }],
+    buttons: [
+      { text: `🔍 去检查第 ${unansweredIndices[0] + 1} 题`, cls: 'bg-emerald-500 text-white', onClick: () => goTo(unansweredIndices[0]) },
+      { text: '仍然交卷', cls: 'bg-amber-500 text-white', onClick: () => doSubmitPaper() },
+    ],
+  })
+}
+
+function doSubmitPaper() {
+  stopSpeaking()
+  ui.busyQuiz = false
   const details = questions.value.map((q) => {
     const ok = gradeQuestion(q, answers[q.id])
     recordStat('math', ok)
@@ -335,11 +357,26 @@ function submitPaper() {
   showToast(correct > 0 ? `交卷成功！得分 ${pct} 分` : '还没有答对题目哦，看看解析再试一次！')
 }
 
+watch(
+  () => [mode.value, questions.value.some((q) => isAnswered(q))],
+  ([m, anyAnswered]) => {
+    ui.busyQuiz = m === 'quiz' && Boolean(anyAnswered)
+  },
+  { immediate: true },
+)
+
 function onBack() {
+  ui.busyQuiz = false
   stopSpeaking()
   emit('back-lobby')
 }
 
-onDeactivated(stopSpeaking)
-onBeforeUnmount(stopSpeaking)
+onDeactivated(() => {
+  ui.busyQuiz = false
+  stopSpeaking()
+})
+onBeforeUnmount(() => {
+  ui.busyQuiz = false
+  stopSpeaking()
+})
 </script>

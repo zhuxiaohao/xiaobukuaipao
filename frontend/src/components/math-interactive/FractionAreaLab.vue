@@ -105,6 +105,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateFractionAreaQuestion } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound } from '../../utils/audio.js'
 
@@ -212,7 +215,7 @@ function answer(opt) {
     feedbackText.value = '💡 再对照绿色格子数量与总格数约分看看哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_frac_area' })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

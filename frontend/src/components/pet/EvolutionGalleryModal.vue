@@ -151,6 +151,9 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import './petAnimations.css'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 import {
@@ -224,7 +227,7 @@ function onClickStageCard(s) {
   }
   playClickSfx()
   bounceStage.value = s.stage
-  setTimeout(() => { if (bounceStage.value === s.stage) bounceStage.value = 0 }, 500)
+  setTimeoutSafe(() => { if (bounceStage.value === s.stage) bounceStage.value = 0 }, 500)
   if (s.stage === 5) launchConfetti()
 }
 

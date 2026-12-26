@@ -173,6 +173,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateNumberBondQuestion } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound } from '../../utils/audio.js'
 
@@ -254,7 +257,7 @@ function answer(opt) {
     feedbackText.value = '💡 再数一数右盘里的彩珠颗数哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_bond', question: `${q.value.total} 分成 ${q.value.targetLeft} 和 ?`, answer: q.value.targetRight })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

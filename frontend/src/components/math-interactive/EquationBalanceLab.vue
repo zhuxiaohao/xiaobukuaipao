@@ -145,6 +145,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateEquationQuestion, roundDec } from './labGenerators.js'
 import { playClickSfx, playMagicMergeSound, playWrongSound } from '../../utils/audio.js'
 
@@ -278,7 +281,7 @@ function tiltDemo() {
   tiltDeg.value = 12
   feedbackText.value = '⚠️ 天平歪了！要两边同时进行相同操作！'
   feedbackCls.value = 'text-rose-500'
-  setTimeout(() => { tiltDeg.value = 0 }, 950)
+  setTimeoutSafe(() => { tiltDeg.value = 0 }, 950)
 }
 
 function answer(opt) {
@@ -293,7 +296,7 @@ function answer(opt) {
     feedbackText.value = '💡 看看右盘剩下的数字是多少哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_eq_balance', question: q.value.equation, answer: q.value.x })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

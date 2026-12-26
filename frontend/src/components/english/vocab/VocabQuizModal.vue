@@ -67,10 +67,18 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue'
+import { useDialogA11y } from '../../../composables/useDialogA11y.js'
+
+const props = defineProps({
   quiz: { type: Object, default: null },
   quizOptClass: { type: Function, required: true },
   cardKey: { type: Function, required: true },
 })
 const emit = defineEmits(['close', 'answer', 'speak-word'])
+
+useDialogA11y(
+  computed(() => Boolean(props.quiz)),
+  () => emit('close'),
+)
 </script>

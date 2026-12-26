@@ -274,7 +274,7 @@ import ScrollPillBar from '../common/ScrollPillBar.vue'
 import { store, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
 import { savePaperRecord } from '../../utils/papers/paperHistory.js'
 import { speak, stopSpeaking, playClickSfx, playCelebrateSound } from '../../utils/audio.js'
-import { launchConfetti, showToast } from '../../store/ui.js'
+import { ui, launchConfetti, showToast, showModal } from '../../store/ui.js'
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F']
 
@@ -378,7 +378,27 @@ function gradeOne(q) {
 }
 
 function submitPaper() {
+  const list = props.paper?.questions || []
+  const unansweredIndices = list.map((q, idx) => (hasAnswer(q) ? -1 : idx)).filter((idx) => idx >= 0)
+  if (!unansweredIndices.length) {
+    doSubmitPaper()
+    return
+  }
+  const preview = unansweredIndices.slice(0, 5).map((i) => i + 1).join('、')
+  showModal({
+    emoji: '📝',
+    title: `还有 ${unansweredIndices.length} 道题没写完哦`,
+    bodyParts: [{ text: `第 ${preview} 题${unansweredIndices.length > 5 ? '等' : ''}还没有填答案，现在交卷空题会算错哦！` }],
+    buttons: [
+      { text: `🔍 去检查第 ${unansweredIndices[0] + 1} 题`, cls: 'bg-emerald-500 text-white', onClick: () => goTo(unansweredIndices[0]) },
+      { text: '仍然交卷', cls: 'bg-amber-500 text-white', onClick: () => doSubmitPaper() },
+    ],
+  })
+}
+
+function doSubmitPaper() {
   stopSpeaking()
+  ui.busyQuiz = false
   const items = (props.paper?.questions || []).map(gradeOne)
   gradedItems.value = items
   const earned = items.reduce((s, it) => s + (it.ok ? Number(it.q.score) || 0 : 0), 0)
@@ -422,6 +442,20 @@ function importAllWrong() {
   showToast(`已将 ${added} 道错题收入错题怪兽`)
 }
 
-onDeactivated(() => stopSpeaking())
-onBeforeUnmount(() => stopSpeaking())
+watch(
+  () => [phase.value, answeredCount.value],
+  ([p, cnt]) => {
+    ui.busyQuiz = p === 'quiz' && cnt > 0
+  },
+  { immediate: true },
+)
+
+onDeactivated(() => {
+  ui.busyQuiz = false
+  stopSpeaking()
+})
+onBeforeUnmount(() => {
+  ui.busyQuiz = false
+  stopSpeaking()
+})
 </script>

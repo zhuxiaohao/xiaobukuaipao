@@ -132,6 +132,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { generateBundleSticksQuestion } from './labGenerators.js'
 import { playMagicMergeSound } from '../../utils/audio.js'
 
@@ -206,7 +209,7 @@ function answer(opt) {
     feedbackText.value = '💡 再对照十位捆数和个位散棒数算一遍哦'
     feedbackCls.value = 'text-rose-500'
     emit('wrong', { knowledgeKey: 'math_sticks', question: `${q.value.a} ${q.value.mode === 'add' ? '+' : '-'} ${q.value.b}`, answer: q.value.ans })
-    setTimeout(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
+    setTimeoutSafe(() => { if (wrongOpt.value === opt) wrongOpt.value = null }, 600)
   }
 }
 

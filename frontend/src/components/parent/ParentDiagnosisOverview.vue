@@ -307,6 +307,9 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe } = useManagedTimers()
 import { store, localDateStr, saveProfile, approveRedeem, rejectRedeem } from '../../store/app.js'
 import { ui, showToast, showModal, switchTab } from '../../store/ui.js'
 import { buildRadarScores } from '../../utils/masteryEngine.js'
@@ -485,7 +488,7 @@ async function exportRetells() {
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    setTimeoutSafe(() => URL.revokeObjectURL(url), 1000)
     showToast(`📤 已导出 ${payload.clips.length} 条录音`)
   } catch (e) { showToast('导出失败：' + (e?.message || '请检查浏览器设置')) }
 }

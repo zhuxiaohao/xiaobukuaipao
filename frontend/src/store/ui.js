@@ -35,6 +35,7 @@ export const ui = reactive({
     vault: 'monsters',
   },
   parentUnlocked: false,
+  busyQuiz: false,
   toast: { visible: false, msg: '' },
   modal: { visible: false, emoji: '🎉', title: '', bodyText: '', bodyParts: [], textarea: null, buttons: [] },
   eyeLock: { visible: false, a: 8, b: 7, answer: 56 },

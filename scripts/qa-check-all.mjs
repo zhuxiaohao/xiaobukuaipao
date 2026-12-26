@@ -291,6 +291,28 @@ runGate('7/7', '静态触控与安全扫描', () => {
   const crhTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChineseReadingHub.vue'), 'utf8')
   if (crhTxt.includes('<KeepAlive')) errs.push('ChineseReadingHub.vue 仍残留内层 KeepAlive')
 
+  // V2.9.4 防回归：暗色打印隔离与对比度 / 静音持久化 / 交卷确认 / 弹窗 A11y / 拼读音频清理
+  const styleTxt = readFileSync(path.join(ROOT, 'frontend/src/style.css'), 'utf8')
+  const screenIdx = styleTxt.indexOf('@media screen')
+  const darkRuleIdx = styleTxt.indexOf("html[data-theme='dark'] .bg-amber-50")
+  if (screenIdx < 0 || darkRuleIdx < screenIdx) errs.push('style.css 的 dark 模式覆写未包裹在 @media screen 内')
+  if (!styleTxt.includes("html[data-theme='dark'] .bg-stone-100") || !styleTxt.includes("html[data-theme='dark'] input")) {
+    errs.push('style.css 缺少 dark 模式下 .bg-stone-100 或 input 覆写')
+  }
+  const crlTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChineseReadingLab.vue'), 'utf8')
+  const cwcTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChineseWritingCoach.vue'), 'utf8')
+  if (crlTxt.includes('bg-[#FFFDF7]') || cwcTxt.includes('bg-[#FFFDF7]')) errs.push('语文阅读/写作仍残留 bg-[#FFFDF7]')
+  const audioTxt = readFileSync(path.join(ROOT, 'frontend/src/utils/audio.js'), 'utf8')
+  if (!audioTxt.includes('xiaobu_v2_muted')) errs.push('audio.js 缺少 xiaobu_v2_muted 静音持久化')
+  const mprTxt = readFileSync(path.join(ROOT, 'frontend/src/components/math-paper/MathPaperRunner.vue'), 'utf8')
+  const sprTxt = readFileSync(path.join(ROOT, 'frontend/src/components/papers/SubjectPaperRunner.vue'), 'utf8')
+  if (!mprTxt.includes('showModal')) errs.push('MathPaperRunner.vue 缺少交卷前 showModal 确认')
+  if (!sprTxt.includes('showModal')) errs.push('SubjectPaperRunner.vue 缺少交卷前 showModal 确认')
+  const vqmTxt = readFileSync(path.join(ROOT, 'frontend/src/components/english/vocab/VocabQuizModal.vue'), 'utf8')
+  if (!vqmTxt.includes('useDialogA11y')) errs.push('VocabQuizModal.vue 缺少 useDialogA11y')
+  const phTxt = readFileSync(path.join(ROOT, 'frontend/src/components/PhonicsLab.vue'), 'utf8')
+  if (!phTxt.includes('onBeforeUnmount(stopSpeaking)')) errs.push('PhonicsLab.vue 缺少 onBeforeUnmount(stopSpeaking)')
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })
