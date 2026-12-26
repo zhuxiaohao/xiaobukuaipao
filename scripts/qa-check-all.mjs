@@ -243,6 +243,18 @@ runGate('7/7', '静态触控与安全扫描', () => {
   }
   if (bareAsyncHits.length) errs.push(`残留裸 defineAsyncComponent: ${bareAsyncHits.join(', ')}`)
 
+  // V2.9 T0 防回归：禁止 MathModule/ChineseModule 内层 KeepAlive 包裹带 activeTerm 动态 key 的异步子组件
+  for (const modRel of ['frontend/src/components/MathModule.vue', 'frontend/src/components/ChineseModule.vue']) {
+    const modTxt = readFileSync(path.join(ROOT, modRel), 'utf8')
+    if (/<KeepAlive[\s\S]*?<component[^>]*:is="activeSubComponent"[^>]*activeTerm/.test(modTxt)) {
+      errs.push(`${modRel} 存在 KeepAlive 包裹带 activeTerm 动态 key 的异步子组件（易引发白屏）`)
+    }
+  }
+  const mpTxt = readFileSync(path.join(ROOT, 'frontend/src/components/MathPaperModule.vue'), 'utf8')
+  if (!/import\s*\{[^}]*\bactiveTerm\b[^}]*\}\s*from\s*['"]\.\.\/store\/app\.js['"]/.test(mpTxt) || !/activeTerm\.value/.test(mpTxt)) {
+    errs.push('frontend/src/components/MathPaperModule.vue 未统一导入并使用 activeTerm')
+  }
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

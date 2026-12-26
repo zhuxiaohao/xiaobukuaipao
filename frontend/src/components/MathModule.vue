@@ -71,10 +71,8 @@
       </button>
     </div>
 
-    <!-- 7 子模块按需懒加载 + KeepAlive（切换学期自动重建 key 重置子状态） -->
-    <KeepAlive :max="4">
-      <component :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
-    </KeepAlive>
+    <!-- 8 子模块按需懒加载（移除内层 KeepAlive，避免与 defineAsyncComponent + 动态学期 key 冲突白屏） -->
+    <component :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
   </section>
 </template>
 

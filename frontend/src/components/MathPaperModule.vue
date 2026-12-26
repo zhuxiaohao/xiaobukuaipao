@@ -66,7 +66,7 @@ import { fetchPublishedPapers } from '../api/papers.js'
 import { buildTermPaperCatalog, generateCatalogMathPaper, adaptRemoteMathPaper } from '../utils/papers/mathPaperCatalog.js'
 import { PAPER_UNITS, PAPER_MODES, generatePaper } from '../utils/mathPaper.js'
 import { ALL_PAPER_TERMS, hasTermEngine, getHigherTermUnits, getHigherTermModes, generateHigherPaper } from '../utils/mathPaperHigher.js'
-import { store } from '../store/app.js'
+import { store, activeTerm } from '../store/app.js'
 import { showToast, switchTab } from '../store/ui.js'
 import { stopSpeaking, playClickSfx } from '../utils/audio.js'
 
@@ -88,7 +88,7 @@ const CATALOG_TABS = [
 ]
 
 const phase = ref('lobby')
-const initialTerm = ALL_PAPER_TERMS.some((t) => t.id === store.profile?.gradeTerm) ? store.profile.gradeTerm : 'g1_s1'
+const initialTerm = ALL_PAPER_TERMS.some((t) => t.id === activeTerm.value) ? activeTerm.value : 'g1_s1'
 const selectedTerm = ref(initialTerm)
 const showRuby = ref(initialTerm.startsWith('g1_') || initialTerm.startsWith('g2_'))
 const paperSizePreset = ref('standard')
@@ -102,7 +102,7 @@ const printOpen = ref(false)
 const printPaperData = ref(null)
 
 watch(
-  () => store.profile?.gradeTerm,
+  activeTerm,
   (nextTerm) => {
     if (phase.value === 'lobby' && nextTerm && ALL_PAPER_TERMS.some((t) => t.id === nextTerm)) {
       selectedTerm.value = nextTerm
