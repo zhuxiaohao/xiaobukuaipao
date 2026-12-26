@@ -3,7 +3,7 @@
     role="dialog"
     aria-modal="true"
     aria-label="首次使用引导"
-    class="fixed inset-0 z-50 bg-[#FAF6ED] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 z-50 bg-[var(--xb-bg)] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="w-full max-w-md sm:max-w-xl lg:max-w-2xl bg-white border-4 border-sky-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 animate-pop my-auto">
       <div class="text-center">

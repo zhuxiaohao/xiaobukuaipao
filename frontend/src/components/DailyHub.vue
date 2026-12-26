@@ -579,6 +579,15 @@ function answerQuiz(option) {
       prompt: q.prompt,
       answer: q.answer,
       options: q.options,
+      ...(q.explanation || q.explain ? { explanation: q.explanation || q.explain } : {}),
+      ...(q.visual ? { visual: JSON.parse(JSON.stringify(q.visual)), visualSource: q.visualSource || 'paper' } : {}),
+      ...(q.audioKey || q.audioText
+        ? {
+            audioKey: q.audioKey || '',
+            audioText: q.audioText || '',
+            audioLang: q.audioLang || (q.subject === 'english' ? 'en-US' : 'zh-CN'),
+          }
+        : {}),
     })
   }
   recordStat(q.subject, ok)

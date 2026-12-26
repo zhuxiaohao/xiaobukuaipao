@@ -163,7 +163,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { store, saveWritingWork, deleteWritingWork } from '../../store/app.js'
+import { store, activeTerm, saveWritingWork, deleteWritingWork } from '../../store/app.js'
 import { showToast } from '../../store/ui.js'
 import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 
@@ -251,7 +251,7 @@ function onPrint() {
 }
 
 watch(
-  () => store.profile?.gradeTerm,
+  activeTerm,
   (nextTerm) => {
     activeBand.value = getGradeStage(nextTerm || 'g1_s1')
     if (!draftText.value.trim()) {
@@ -263,6 +263,6 @@ watch(
 onMounted(async () => {
   const mod = await import('../../data/chineseWritingPrompts.js')
   prompts.value = mod.WRITING_PROMPTS || []
-  activeBand.value = getGradeStage(store.profile?.gradeTerm || 'g1_s1')
+  activeBand.value = getGradeStage(activeTerm.value || 'g1_s1')
 })
 </script>

@@ -124,6 +124,7 @@ watch(
   (nextTerm) => {
     if (phase.value === 'lobby' && nextTerm && ALL_PAPER_TERMS.some((t) => t.id === nextTerm)) {
       selectedTerm.value = nextTerm
+      if (catalogFilter.value === 'remote') catalogFilter.value = 'all'
     }
   },
 )

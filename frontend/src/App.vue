@@ -1,6 +1,6 @@
 <template>
   <!-- 启动加载 -->
-  <div v-if="view === 'loading'" class="h-full w-full flex flex-col items-center justify-center bg-[#FAF6ED] text-stone-500 gap-3">
+  <div v-if="view === 'loading'" class="h-full w-full flex flex-col items-center justify-center bg-[var(--xb-bg)] text-stone-500 gap-3">
     <div class="text-5xl animate-float">🦁</div>
     <div class="text-sm font-extrabold">小步成长乐园 加载中...</div>
   </div>
@@ -12,7 +12,7 @@
   <OnboardingView v-else-if="view === 'onboarding'" />
 
   <!-- 视图 3：主应用（手机竖屏底部导航 / 平板横屏左侧固定侧边栏） -->
-  <div v-else class="app-root h-dvh w-full overflow-hidden flex flex-col bg-[#FAF6ED]">
+  <div v-else class="app-root h-dvh w-full overflow-hidden flex flex-col bg-[var(--xb-bg)]">
     <div class="flex-1 flex flex-col md:flex-row h-full overflow-hidden">
       <AppNav />
 

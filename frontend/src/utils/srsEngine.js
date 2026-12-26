@@ -77,6 +77,9 @@ function toQueueItem(entry, subject, kind, extra) {
     answer: String(extra.answer || ''),
     word: extra.word || '',
     options: extra.options || null,
+    audioKey: extra.audioKey || '',
+    audioText: extra.audioText || '',
+    audioLang: extra.audioLang || '',
     visual: extra.visual || null,
     visualSource: extra.visualSource || '',
     explanation: extra.explanation || '',
@@ -100,12 +103,15 @@ export function collectDueReviewQueue(profile, today = localDateStr(), limit = 1
     const dueDate = srs.nextReviewDate || q.review?.dueDate || ''
     if (dueDate && dueDate > today) continue
     const subject = q.subject === 'english' ? 'english' : q.subject === 'chinese' ? 'chinese' : 'math'
-    buckets[subject].push(toQueueItem(q, subject, 'math', {
+    buckets[subject].push(toQueueItem(q, subject, 'wrong', {
       id: `wq:${q.id || `${q.prompt}::${q.answer}`}`,
       refKey: q.id,
       prompt: q.prompt || q.question || '算一算',
       answer: q.answer,
       options: q.options,
+      audioKey: q.audioKey || '',
+      audioText: q.audioText || '',
+      audioLang: q.audioLang || '',
       visual: q.visual ? JSON.parse(JSON.stringify(q.visual)) : null,
       visualSource: q.visualSource || '',
       explanation: q.explanation || '',
@@ -173,7 +179,7 @@ export function collectDueReviewQueue(profile, today = localDateStr(), limit = 1
 /** 将一次复习结果写回对应数据模型（兼容旧档案，返回更新后的 SRS 记录） */
 export function applyReviewResult(profile, item, isCorrect, today = localDateStr()) {
   if (!profile || !item) return null
-  if (item.kind === 'math') {
+  if (item.kind === 'wrong' || item.kind === 'math' || String(item.id || '').startsWith('wq:')) {
     const q = (profile.wrongQuestions || []).find((x) => x && String(x.id) === String(item.refKey))
     if (!q) return null
     const next = computeNextReview(q, isCorrect, today)

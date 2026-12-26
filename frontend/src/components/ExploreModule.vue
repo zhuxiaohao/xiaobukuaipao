@@ -138,7 +138,7 @@ import {
   fetchSeasonalSpotlight,
   pickOfflineSpotlight,
 } from '../data/explore/index.js'
-import { store, toggleExploreFavorite } from '../store/app.js'
+import { store, activeTerm, toggleExploreFavorite } from '../store/app.js'
 import { playClickSfx } from '../utils/audio.js'
 import { exploreGradeForTerm } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
@@ -159,7 +159,7 @@ function resolveExploreGrade(term) {
 const remoteState = getRemoteExploreState()
 const loading = ref(true)
 const activeCategory = ref('all')
-const activeGrade = ref(resolveExploreGrade(store.profile?.gradeTerm))
+const activeGrade = ref(resolveExploreGrade(activeTerm.value))
 const onlyFav = ref(false)
 const searchQuery = ref('')
 const visibleCount = ref(PAGE_SIZE)
@@ -244,7 +244,7 @@ watch([activeCategory, activeGrade, onlyFav, searchQuery], () => {
 })
 
 watch(
-  () => store.profile?.gradeTerm,
+  activeTerm,
   (nextTerm) => {
     activeGrade.value = resolveExploreGrade(nextTerm)
     activeItem.value = null

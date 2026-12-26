@@ -7,7 +7,7 @@
     class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="$emit('close')"
   >
-    <div class="bg-[#FAF6ED] border-4 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
+    <div class="bg-[var(--xb-bg)] border-4 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <h3 class="text-xl font-extrabold text-emerald-950">{{ currentSpecies.emoji }} 萌宠图鉴与成长进化</h3>

@@ -56,6 +56,24 @@
         正在组卷中，请稍候...
       </div>
 
+      <div v-else-if="!filteredCatalog.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center space-y-3">
+        <div class="text-4xl">{{ filterCat === 'remote' ? '🏛️' : '📄' }}</div>
+        <p class="text-sm font-bold text-stone-600 max-w-md mx-auto leading-relaxed">
+          {{
+            filterCat === 'remote'
+              ? '当前学期暂无后台发布的真题卷，可在管理后台导入真题，或先练习本学期内置标准套卷。'
+              : '当前分类下暂无试卷。'
+          }}
+        </p>
+        <button
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-5 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold"
+          @click="filterCat = 'all'"
+        >
+          查看全部套卷
+        </button>
+      </div>
+
       <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
         <div
           v-for="item in filteredCatalog"

@@ -42,7 +42,7 @@
             <!-- 参数化图形展示区 -->
             <div
               v-if="currentQ.visual"
-              class="bg-[#FAF6ED] border-2 border-amber-100 rounded-2xl p-2.5 sm:p-4 max-h-[34dvh] sm:max-h-none flex justify-center items-center overflow-hidden [&>svg]:max-h-[30dvh] sm:[&>svg]:max-h-none [&>svg]:w-auto [&>svg]:max-w-full"
+              class="bg-[var(--xb-bg)] border-2 border-amber-100 rounded-2xl p-2.5 sm:p-4 max-h-[34dvh] sm:max-h-none flex justify-center items-center overflow-hidden [&>svg]:max-h-[30dvh] sm:[&>svg]:max-h-none [&>svg]:w-auto [&>svg]:max-w-full"
             >
               <component
                 v-if="parametricVisualComponents[currentQ.visual.component]"

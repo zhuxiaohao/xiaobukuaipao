@@ -4,7 +4,7 @@
     role="alertdialog"
     aria-modal="true"
     aria-label="护眼休息锁屏"
-    class="fixed inset-0 z-[100] bg-[#FAF6ED]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 z-[100] bg-[var(--xb-bg)]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-2xl animate-pop">
       <div class="flex-1 overflow-y-auto space-y-3 sm:space-y-4">

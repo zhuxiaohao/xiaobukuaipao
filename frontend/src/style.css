@@ -15,17 +15,57 @@ body,
 :root {
   --xb-bg: #faf6ed;
   --xb-fg: #4a3f35;
+  --xb-surface: #ffffff;
+  --xb-surface-soft: #f5f5f4;
+  --xb-border: #e7e5e4;
+  --xb-muted: #78716c;
 }
 
 html[data-theme='green'] {
   --xb-bg: #eef5ec;
-  --xb-fg: #2b3d2b;
+  --xb-fg: #263826;
+  --xb-surface: #f7fbf5;
+  --xb-surface-soft: #e6f0e3;
+  --xb-border: #cfe0ca;
+  --xb-muted: #526852;
 }
 
 html[data-theme='dark'] {
-  --xb-bg: #1e1b18;
-  --xb-fg: #ede6dc;
+  --xb-bg: #1c1917;
+  --xb-fg: #f5f0e8;
+  --xb-surface: #292524;
+  --xb-surface-soft: #322d2b;
+  --xb-border: #44403c;
+  --xb-muted: #a8a29e;
   color-scheme: dark;
+}
+
+html[data-theme='green'] .bg-white {
+  background-color: var(--xb-surface) !important;
+}
+
+html[data-theme='dark'] header,
+html[data-theme='dark'] nav,
+html[data-theme='dark'] .bg-white,
+html[data-theme='dark'] .bg-white\/90,
+html[data-theme='dark'] .bg-white\/85 {
+  background-color: var(--xb-surface) !important;
+}
+
+html[data-theme='dark'] .text-stone-900,
+html[data-theme='dark'] .text-stone-800,
+html[data-theme='dark'] .text-stone-700 {
+  color: var(--xb-fg) !important;
+}
+
+html[data-theme='dark'] .text-stone-500,
+html[data-theme='dark'] .text-stone-400 {
+  color: var(--xb-muted) !important;
+}
+
+html[data-theme='dark'] .border-stone-200,
+html[data-theme='dark'] .border-stone-100 {
+  border-color: var(--xb-border) !important;
 }
 
 body {

@@ -19,10 +19,8 @@
       </button>
     </div>
 
-    <KeepAlive>
-      <ChineseReadingLab v-if="tab === 'read'" />
-      <ChineseWritingCoach v-else />
-    </KeepAlive>
+    <ChineseReadingLab v-if="tab === 'read'" />
+    <ChineseWritingCoach v-else />
   </section>
 </template>
 

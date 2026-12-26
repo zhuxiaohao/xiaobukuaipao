@@ -232,7 +232,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { store, completeEnglishReading, toggleVocabBookmark, recordStat } from '../store/app.js'
+import { store, activeTerm, completeEnglishReading, toggleVocabBookmark, recordStat } from '../store/app.js'
 import { normalizeVocabKey } from '../utils/vocabSrs.js'
 import { speak, speakParagraphs, stopSpeaking, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import { levelForGradeTerm } from '../utils/gradeNavConfig.js'
@@ -240,8 +240,8 @@ import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const levels = ref([])
 const themes = ref([])
-const recommendedLevel = computed(() => levelForGradeTerm(store.profile?.gradeTerm))
-const activeLevel = ref(levelForGradeTerm(store.profile?.gradeTerm))
+const recommendedLevel = computed(() => levelForGradeTerm(activeTerm.value))
+const activeLevel = ref(levelForGradeTerm(activeTerm.value))
 const activeTheme = ref('all')
 const loading = ref(true)
 const stories = ref([])
@@ -403,7 +403,7 @@ function answerQuestion(qi, oi) {
 }
 
 watch(
-  () => store.profile?.gradeTerm,
+  activeTerm,
   (nextTerm) => {
     const lv = levelForGradeTerm(nextTerm)
     if (activeLevel.value !== lv) {
@@ -414,7 +414,7 @@ watch(
 )
 
 onMounted(async () => {
-  await selectLevel(levelForGradeTerm(store.profile?.gradeTerm))
+  await selectLevel(levelForGradeTerm(activeTerm.value))
 })
 
 onDeactivated(stopAudio)

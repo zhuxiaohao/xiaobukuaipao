@@ -201,13 +201,13 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { store, completeChineseReading, recordStat } from '../../store/app.js'
+import { store, activeTerm, completeChineseReading, recordStat } from '../../store/app.js'
 import { speakParagraphs, stopSpeaking, playMagicMergeSound, playWrongSound } from '../../utils/audio.js'
 import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 
 const bands = ref([])
-const recommendedBand = computed(() => getGradeStage(store.profile?.gradeTerm || 'g1_s1'))
+const recommendedBand = computed(() => getGradeStage(activeTerm.value || 'g1_s1'))
 const activeBand = ref('low')
 const activeGenre = ref('全部')
 const loading = ref(true)
@@ -313,7 +313,7 @@ function answerQuestion(qi, oi) {
 }
 
 watch(
-  () => store.profile?.gradeTerm,
+  activeTerm,
   async (nextTerm) => {
     stopAudio()
     activePassage.value = null
@@ -327,7 +327,7 @@ watch(
 
 onMounted(async () => {
   const mod = await ensureLoader()
-  const initBand = mod.bandByGradeTerm(store.profile?.gradeTerm || 'g1_s1')
+  const initBand = mod.bandByGradeTerm(activeTerm.value || 'g1_s1')
   await selectBand(initBand)
 })
 

@@ -276,6 +276,21 @@ runGate('7/7', '静态触控与安全扫描', () => {
   const mainTxt = readFileSync(path.join(ROOT, 'frontend/src/main.js'), 'utf8')
   if (!mainTxt.includes('vite:preloadError')) errs.push('frontend/src/main.js 缺少 vite:preloadError 处理')
 
+  // V2.9.3 防回归：主题变量 / 离线语音包清理 / 6 种思维图示 / 试卷大厅空态卡片 / 拆除第 3 层 KeepAlive
+  if (appTxt.includes('bg-[#FAF6ED]')) errs.push('frontend/src/App.vue 仍残留硬编码 bg-[#FAF6ED]')
+  const backupTxt = readFileSync(path.join(ROOT, 'frontend/src/components/parent/ParentBackupPanel.vue'), 'utf8')
+  if (backupTxt.includes('offlineAudioPack')) errs.push('ParentBackupPanel.vue 仍引用失效的 offlineAudioPack')
+  const wvpTxt = readFileSync(path.join(ROOT, 'frontend/src/components/math-paper/WrongVisualPreview.vue'), 'utf8')
+  for (const vt of ['magic_grid', 'travel_line', 'tree_line', 'assumption_bars', 'surplus_bars', 'logic_table']) {
+    if (!wvpTxt.includes(vt)) errs.push(`WrongVisualPreview.vue 缺少思维图示类型: ${vt}`)
+  }
+  const mphTxt = readFileSync(path.join(ROOT, 'frontend/src/components/math-paper/MathPaperHall.vue'), 'utf8')
+  const sphTxt = readFileSync(path.join(ROOT, 'frontend/src/components/papers/SubjectPaperHall.vue'), 'utf8')
+  if (!mphTxt.includes('!filteredCatalog.length')) errs.push('MathPaperHall.vue 缺少空态提示卡片')
+  if (!sphTxt.includes('!filteredCatalog.length')) errs.push('SubjectPaperHall.vue 缺少空态提示卡片')
+  const crhTxt = readFileSync(path.join(ROOT, 'frontend/src/components/chinese/ChineseReadingHub.vue'), 'utf8')
+  if (crhTxt.includes('<KeepAlive')) errs.push('ChineseReadingHub.vue 仍残留内层 KeepAlive')
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

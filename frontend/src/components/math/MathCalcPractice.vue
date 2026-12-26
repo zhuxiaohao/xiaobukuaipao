@@ -336,6 +336,7 @@ function keySubmit() {
     while (opts.size < 4) opts.add(Math.max(0, q.answer + Math.floor(Math.random() * 9) - 4))
     addWrongQuestion({
       type: '数学口算',
+      subject: 'math',
       prompt: q.rawPrompt,
       answer: String(q.answer),
       options: Array.from(opts).sort(() => Math.random() - 0.5).map(String),

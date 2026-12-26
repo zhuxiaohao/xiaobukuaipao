@@ -95,3 +95,32 @@ test('mergeChildState 无损合并 dictationSrs 与 SRS 扩展后的错题记录
   assert.equal(merged.wrongQuestions.find((q) => q.id === 'm1').srsStage, 1)
   assert.equal(merged.wrongQuestions.find((q) => q.id === 'm2').srsStage, 2)
 })
+
+test('V2.9.3 D4：带 audioKey/audioText 的错题保留音频字段且 applyReviewResult 正常升阶/重置', () => {
+  const profile = {
+    wrongQuestions: [
+      {
+        id: 'cn1',
+        subject: 'chinese',
+        prompt: '听音选字',
+        answer: '春',
+        audioKey: 'hz_春',
+        audioText: '春',
+        audioLang: 'zh-CN',
+        srsStage: 0,
+        nextReviewDate: '2026-12-20',
+      },
+    ],
+  }
+  const queue = collectDueReviewQueue(profile, TODAY, 15)
+  assert.equal(queue.length, 1)
+  assert.equal(queue[0].kind, 'wrong')
+  assert.equal(queue[0].audioKey, 'hz_春')
+  assert.equal(queue[0].audioText, '春')
+  assert.equal(queue[0].audioLang, 'zh-CN')
+  const up = applyReviewResult(profile, queue[0], true, TODAY)
+  assert.equal(up.srsStage, 1)
+  const reset = applyReviewResult(profile, queue[0], false, TODAY)
+  assert.equal(reset.srsStage, 0)
+  assert.equal(reset.nextReviewDate, addDays(TODAY, 1))
+})

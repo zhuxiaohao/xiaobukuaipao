@@ -24,11 +24,11 @@
             <span class="text-xs font-bold text-stone-500">第 {{ current.srsStage + 1 }} 阶 · 艾宾浩斯复习</span>
           </div>
           <div class="text-base sm:text-lg font-extrabold text-stone-800">{{ current.prompt }}</div>
-          <WrongVisualPreview v-if="current.visual" :visual="current.visual" />
+          <WrongVisualPreview v-if="current.visual" :visual="current.visual" :reveal-answer="locked" />
 
-          <div v-if="current.kind === 'dictation' || current.kind === 'vocab'" class="flex flex-wrap items-center gap-2">
-            <button type="button" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-extrabold text-sm" @click="playPrompt(current)">🔊 听读音</button>
-            <span class="text-xs text-stone-400">听到后输入或拼出答案</span>
+          <div v-if="current.kind === 'dictation' || current.kind === 'vocab' || current.audioKey || current.audioText" class="flex flex-wrap items-center gap-2">
+            <button type="button" class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-extrabold text-sm" @click="playPrompt(current)">🔊 听读音</button>
+            <span class="text-xs text-stone-400">{{ current.kind === 'dictation' || current.kind === 'vocab' ? '听到后输入或拼出答案' : '点击可重听题目发音' }}</span>
           </div>
 
           <div v-if="isLegacyVisualSelfCheck(current)" class="space-y-3 rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5">
@@ -138,7 +138,9 @@ function subjectLabel(subject) {
 function playPrompt(item) {
   if (!item) return
   stopSpeaking()
-  speak(item.word || item.answer, item.subject === 'english' ? 'en-US' : 'zh-CN')
+  const text = item.audioText || item.word || item.answer
+  const lang = item.audioLang || (item.subject === 'english' ? 'en-US' : 'zh-CN')
+  speak(text, lang, 0.85, item.audioKey || null)
 }
 
 function optionClass(opt) {

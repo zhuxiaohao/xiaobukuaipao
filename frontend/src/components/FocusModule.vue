@@ -113,7 +113,7 @@
 
 <script setup>
 import { ref, computed, watch, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
-import { store, saveProfile, rewardStars, todayStr, noteFocusComplete } from '../store/app.js'
+import { store, activeTerm, saveProfile, rewardStars, todayStr, noteFocusComplete } from '../store/app.js'
 import { showToast } from '../store/ui.js'
 import { playCelebrateSound } from '../utils/audio.js'
 
@@ -251,7 +251,7 @@ function skipReview() {
 }
 
 watch(
-  () => [store.profile?.childId, store.profile?.gradeTerm],
+  () => [store.profile?.childId, activeTerm.value],
   () => resetTimer(),
 )
 
