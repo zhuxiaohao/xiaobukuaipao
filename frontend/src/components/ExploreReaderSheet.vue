@@ -272,9 +272,10 @@ function markCompleted(prefixText) {
   challengeOk.value = true
   playMagicMergeSound()
   const res = completeExploreItem(props.activeItem)
+  const cleanText = String(prefixText || '答对啦').replace(/[。！!？?；;，,、.\s]+$/, '')
   challengeFeedback.value = res.duplicate
-    ? `🌟 复习完成！${prefixText}（已领过奖励）`
-    : `🎉 ${prefixText}！获得 +${res.reward}⭐`
+    ? `🌟 复习完成！${cleanText}（已领过奖励）`
+    : `🎉 ${cleanText}！获得 +${res.reward}⭐`
 }
 
 const {

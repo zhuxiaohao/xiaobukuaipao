@@ -186,7 +186,7 @@
           <p class="text-xs text-stone-500 mt-1.5">{{ dailyTitle }}</p>
           <p class="text-[11px] text-stone-400 mt-0.5">{{ dailyQuestions.length }} 道题 · 语文 / 数学 / 英语混合</p>
           <div v-if="dailyRecord" class="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">
-            ✅ 今日已完成 {{ dailyRecord.correct }}/{{ dailyRecord.total }} 题
+            ✅ 今日已完成 {{ dailyRecord.done ?? dailyRecord.total }}/{{ dailyRecord.total }} 题 · 答对 {{ dailyRecord.correct }} 题
           </div>
         </div>
         <button

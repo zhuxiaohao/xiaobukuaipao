@@ -245,7 +245,7 @@ export function recordDailyPractice(correct, total) {
   const today = todayStr()
   if (!p.dailyPractice) p.dailyPractice = {}
   const firstTimeToday = !p.dailyPractice[today]?.completed
-  p.dailyPractice[today] = { completed: true, correct, total, time: new Date().toISOString() }
+  p.dailyPractice[today] = { completed: true, done: total, correct, total, time: new Date().toISOString() }
   const keys = Object.keys(p.dailyPractice).sort()
   while (keys.length > 30) delete p.dailyPractice[keys.shift()]
   const extra = ensureDailyExtra(p)
