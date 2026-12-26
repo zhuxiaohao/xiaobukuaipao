@@ -1237,3 +1237,41 @@ test('V2.8 T0 错题配图持久化与历史无图看图题防盲猜兜底', asy
   assert.equal(merged.wrongQuestions[0].visual?.component, 'IsometricCubesSVG')
   assert.equal(merged.wrongQuestions[0].audioKey, 'k1')
 })
+
+test('V2.9.1 H1/H2/H3：旧积木正则扩充、复习队列透传 visual 与互动卷永不白屏防回归', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { isMissingRequiredVisual } = await import('../frontend/src/utils/wrongQuestionUtils.js')
+  const { collectDueReviewQueue } = await import('../frontend/src/utils/srsEngine.js')
+
+  assert.equal(isMissingRequiredVisual({ prompt: '看一看这些积木图形，数一数一共有几个长方体？' }), true)
+  assert.equal(isMissingRequiredVisual({ prompt: '仔细观察积木，别忘了下面被挡住的小正方体，一共有几个？' }), true)
+  assert.equal(isMissingRequiredVisual({ prompt: '看一看这些积木图形，数一数一共有几个长方体？', visual: { component: 'IsometricCubesSVG', props: {} } }), false)
+  assert.equal(isMissingRequiredVisual({ prompt: '8 + 7 = ?' }), false)
+
+  const queue = collectDueReviewQueue({
+    wrongQuestions: [
+      {
+        id: 'wq-vis-1',
+        subject: 'math',
+        prompt: '看一看这些积木图形，数一数一共有几个长方体？',
+        answer: '4',
+        options: ['3', '4', '5', '6'],
+        visual: { component: 'IsometricCubesSVG', props: { grid: [[[1, 1]]] } },
+        visualSource: 'paper',
+        explanation: '共 4 个长方体',
+        reviewMode: 'normal',
+        srsStage: 0,
+        nextReviewDate: '2026-12-01',
+      },
+    ],
+  }, '2026-12-26')
+  assert.equal(queue.length, 1)
+  assert.deepEqual(queue[0].visual, { component: 'IsometricCubesSVG', props: { grid: [[[1, 1]]] } })
+  assert.equal(queue[0].visualSource, 'paper')
+  assert.equal(queue[0].explanation, '共 4 个长方体')
+
+  const reviewTxt = readFileSync(new URL('../frontend/src/components/review/UnifiedReviewRunner.vue', import.meta.url), 'utf8')
+  assert.ok(reviewTxt.includes('WrongVisualPreview') && reviewTxt.includes('isMissingRequiredVisual'))
+  const paperTxt = readFileSync(new URL('../frontend/src/components/MathPaperModule.vue', import.meta.url), 'utf8')
+  assert.ok(/<MathPaperHall[\s\S]*?v-else\b/.test(paperTxt))
+})

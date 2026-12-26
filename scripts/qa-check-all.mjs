@@ -255,6 +255,15 @@ runGate('7/7', '静态触控与安全扫描', () => {
     errs.push('frontend/src/components/MathPaperModule.vue 未统一导入并使用 activeTerm')
   }
 
+  // V2.9.1 H1/H3 防回归：UnifiedReviewRunner 必须挂载配图与无图兜底，MathPaperHall 必须 v-else 兜底
+  const reviewTxt = readFileSync(path.join(ROOT, 'frontend/src/components/review/UnifiedReviewRunner.vue'), 'utf8')
+  if (!reviewTxt.includes('WrongVisualPreview') || !reviewTxt.includes('isMissingRequiredVisual')) {
+    errs.push('frontend/src/components/review/UnifiedReviewRunner.vue 缺少 WrongVisualPreview 或 isMissingRequiredVisual')
+  }
+  if (!/<MathPaperHall[\s\S]*?v-else\b/.test(mpTxt)) {
+    errs.push('frontend/src/components/MathPaperModule.vue 的 MathPaperHall 缺少 v-else 兜底')
+  }
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

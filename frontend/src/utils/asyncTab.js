@@ -16,7 +16,7 @@ export function defineResilientAsyncTab(loader) {
   let retryFn = null
   return defineAsyncComponent({
     loader,
-    delay: 180,
+    delay: 80,
     timeout: 12000,
     loadingComponent: {
       render: () => h(TabLoadState, { mode: 'loading' }),
@@ -32,6 +32,7 @@ export function defineResilientAsyncTab(loader) {
       },
     },
     onError(error, retry, fail, attempts) {
+      console.error('[asyncTab] load failed:', error)
       retryFn = retry
       if (isChunkError(error) && attempts <= 1) {
         setTimeout(() => retry(), 800)

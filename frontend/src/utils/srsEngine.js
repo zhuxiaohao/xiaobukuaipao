@@ -77,6 +77,10 @@ function toQueueItem(entry, subject, kind, extra) {
     answer: String(extra.answer || ''),
     word: extra.word || '',
     options: extra.options || null,
+    visual: extra.visual || null,
+    visualSource: extra.visualSource || '',
+    explanation: extra.explanation || '',
+    reviewMode: extra.reviewMode || '',
     srsStage: srs.srsStage,
     nextReviewDate: dueDate,
     consecutiveRight: srs.consecutiveRight,
@@ -102,6 +106,10 @@ export function collectDueReviewQueue(profile, today = localDateStr(), limit = 1
       prompt: q.prompt || q.question || '算一算',
       answer: q.answer,
       options: q.options,
+      visual: q.visual ? JSON.parse(JSON.stringify(q.visual)) : null,
+      visualSource: q.visualSource || '',
+      explanation: q.explanation || '',
+      reviewMode: q.reviewMode || '',
       today,
     }))
   }

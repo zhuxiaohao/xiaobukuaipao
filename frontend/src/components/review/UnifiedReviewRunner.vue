@@ -24,13 +24,37 @@
             <span class="text-xs font-bold text-stone-500">第 {{ current.srsStage + 1 }} 阶 · 艾宾浩斯复习</span>
           </div>
           <div class="text-base sm:text-lg font-extrabold text-stone-800">{{ current.prompt }}</div>
+          <WrongVisualPreview v-if="current.visual" :visual="current.visual" />
 
           <div v-if="current.kind === 'dictation' || current.kind === 'vocab'" class="flex flex-wrap items-center gap-2">
             <button type="button" class="px-4 py-2.5 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-extrabold text-sm" @click="playPrompt(current)">🔊 听读音</button>
             <span class="text-xs text-stone-400">听到后输入或拼出答案</span>
           </div>
 
-          <div v-if="current.options && current.options.length" class="grid grid-cols-2 gap-2">
+          <div v-if="isLegacyVisualSelfCheck(current)" class="space-y-3 rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5">
+            <p class="text-xs sm:text-sm font-bold text-amber-800">
+              🖼️ 这道是旧版本保存的看图题，当时未记录配图；可查看参考答案并直接推进复习进度
+            </p>
+            <div class="rounded-xl bg-white border border-amber-200 px-3 py-2 text-sm text-stone-700 space-y-1">
+              <div><span class="font-extrabold text-amber-700">参考答案：</span><span class="font-extrabold text-stone-900">{{ current.answer }}</span></div>
+              <div v-if="current.explanation" class="text-xs text-stone-500">{{ current.explanation }}</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-h-[48px] px-3 py-2.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm"
+                :disabled="locked"
+                @click="submit(current.answer)"
+              >✅ 我已经掌握了（进入下一复习阶段）</button>
+              <button
+                type="button"
+                class="btn-bounce tablet-touch-btn min-h-[48px] px-3 py-2.5 rounded-2xl bg-white border-2 border-amber-300 text-amber-800 font-extrabold text-sm"
+                :disabled="locked"
+                @click="submit('__skip_wrong__')"
+              >🔁 明天再提醒我</button>
+            </div>
+          </div>
+          <div v-else-if="current.options && current.options.length" class="grid grid-cols-2 gap-2">
             <button
               v-for="(opt, oi) in current.options"
               :key="oi"
@@ -81,6 +105,14 @@ import { rewardStars } from '../../store/ledger.js'
 import { applyReviewResult } from '../../utils/srsEngine.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 import { useDialogA11y } from '../../composables/useDialogA11y.js'
+import { defineResilientAsyncTab } from '../../utils/asyncTab.js'
+import { isMissingRequiredVisual } from '../../utils/wrongQuestionUtils.js'
+
+const WrongVisualPreview = defineResilientAsyncTab(() => import('../math-paper/WrongVisualPreview.vue'))
+
+function isLegacyVisualSelfCheck(item) {
+  return Boolean(item && (item.reviewMode === 'self_check' || isMissingRequiredVisual(item)))
+}
 
 const props = defineProps({
   open: { type: Boolean, default: false },

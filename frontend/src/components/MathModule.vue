@@ -71,8 +71,9 @@
       </button>
     </div>
 
-    <!-- 8 子模块按需懒加载（移除内层 KeepAlive，避免与 defineAsyncComponent + 动态学期 key 冲突白屏） -->
-    <component :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
+    <!-- 互动卷显式挂载防嵌套异步挂起白屏，其余子模块按需懒加载 -->
+    <MathPaperModule v-if="ui.sub.math === 'paper'" :key="`paper:${activeTerm}`" />
+    <component v-else :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
   </section>
 </template>
 
@@ -85,6 +86,7 @@ import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 import { getMathTabsForGrade } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+import MathPaperModule from './MathPaperModule.vue'
 
 const showReviewBar = ref(false)
 const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
@@ -129,7 +131,6 @@ const SUB_COMPONENTS = {
   sprint: defineResilientAsyncTab(() => import('./math/MathSprintGame.vue')),
   interactive: defineResilientAsyncTab(() => import('./MathInteractive.vue')),
   brain: defineResilientAsyncTab(() => import('./MathBrainModule.vue')),
-  paper: defineResilientAsyncTab(() => import('./MathPaperModule.vue')),
   sandbox: defineResilientAsyncTab(() => import('./math/MathSandbox.vue')),
 }
 
