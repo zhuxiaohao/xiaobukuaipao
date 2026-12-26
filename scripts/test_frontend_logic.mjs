@@ -1029,7 +1029,7 @@ test('shared/date-rng 公共日期与确定性随机工具', async () => {
 test('V2.5 全科按年级动态适配：学段分层、数学顶栏分流、玩算理过滤与语英导航', async () => {
   const { parseGradeNum, getGradeStage } = await import('../shared/grade-stage.mjs')
   const { getMathTabsForGrade, getChineseStepsForGrade, getEnglishTabsForGrade } = await import('../frontend/src/utils/gradeNavConfig.js')
-  const { filterTopicsForGrade } = await import('../frontend/src/components/math-interactive/topicsConfig.js')
+  const { filterTopicsForGrade, filterTopicsForTerm } = await import('../frontend/src/components/math-interactive/topicsConfig.js')
 
   assert.equal(parseGradeNum('g1_s1'), 1)
   assert.equal(parseGradeNum('g6_s2'), 6)
@@ -1056,26 +1056,47 @@ test('V2.5 全科按年级动态适配：学段分层、数学顶栏分流、玩
   assert.deepEqual(m6.reviewTabs.map((t) => t.id), ['market', 'clock'])
   assert.equal(m6.playTabs[1].id, 'brain')
 
-  // 玩算理按年级过滤与默认置顶
+  // 玩算理按年级/学期过滤与默认置顶（V2.9 15 玩法 + 12 学期精确联动）
   const t6 = filterTopicsForGrade(6, false)
-  assert.equal(t6.length, 3)
-  assert.deepEqual(t6.map((t) => t.id), ['eq_balance', 'geo_cut', 'pizza_frac'])
+  assert.equal(t6.length, 4)
+  assert.deepEqual(t6.map((t) => t.id), ['percent_ratio', 'frac_area', 'solid_vol', 'eq_balance'])
   assert.ok(!t6.some((t) => ['make10', 'break10', 'cookie_div'].includes(t.id)))
 
   const t6All = filterTopicsForGrade(6, true)
-  assert.equal(t6All.length, 11)
-  assert.equal(t6All[0].id, 'eq_balance')
+  assert.equal(t6All.length, 15)
+  assert.equal(t6All[0].id, 'percent_ratio')
 
   const t1 = filterTopicsForGrade(1, false)
-  assert.ok(t1.some((t) => t.id === 'bond'))
   assert.ok(t1.some((t) => t.id === 'make10'))
   assert.ok(t1.some((t) => t.id === 'break10'))
   assert.ok(!t1.some((t) => t.id === 'eq_balance'))
 
   const t4 = filterTopicsForGrade(4, false)
   assert.ok(t4.length >= 3)
-  assert.equal(t4[0].id, 'geo_cut')
-  assert.equal(t4[1].id, 'pizza_frac')
+  assert.ok(t4.some((t) => t.id === 'decimal_shift'))
+  assert.ok(t4.some((t) => t.id === 'geo_cut'))
+  assert.ok(t4.some((t) => t.id === 'pizza_frac'))
+
+  // 同年级上下册精确区分
+  const g1s1 = filterTopicsForTerm('g1_s1', false).map((t) => t.id)
+  const g1s2 = filterTopicsForTerm('g1_s2', false).map((t) => t.id)
+  assert.equal(g1s1[0], 'bond')
+  assert.ok(!g1s1.includes('break10') && !g1s1.includes('sticks'))
+  assert.ok(g1s2.includes('break10') && g1s2.includes('sticks'))
+
+  const g2s1 = filterTopicsForTerm('g2_s1', false).map((t) => t.id)
+  const g2s2 = filterTopicsForTerm('g2_s2', false).map((t) => t.id)
+  assert.equal(g2s1[0], 'mul')
+  assert.ok(!g2s1.includes('cookie_div'))
+  assert.equal(g2s2[0], 'cookie_div')
+
+  const g6s1 = filterTopicsForTerm('g6_s1', false).map((t) => t.id)
+  const g6s2 = filterTopicsForTerm('g6_s2', false).map((t) => t.id)
+  assert.ok(g6s1.includes('geo_cut') && !g6s2.includes('geo_cut'))
+  assert.ok(g6s1.includes('pizza_frac') && !g6s2.includes('pizza_frac'))
+  assert.ok(g6s1.includes('solid_vol') && g6s2.includes('solid_vol'))
+  assert.ok(g6s2.indexOf('solid_vol') < g6s1.indexOf('solid_vol'))
+  assert.ok(g6s1.includes('percent_ratio') && g6s2.includes('percent_ratio'))
 
   // 语文 / 英语高段导航前置
   assert.equal(getChineseStepsForGrade(1)[0].key, 'know')

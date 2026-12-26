@@ -3,7 +3,7 @@
     <!-- 顶部课程选择器（按当前年级智能排序） + 语音开关 -->
     <div class="space-y-2.5 bg-white border-2 border-indigo-200 rounded-2xl p-3 shadow-xs">
       <ScrollPillBar
-        :active-key="`${currentGradeNum}:${topic}`"
+        :active-key="`${activeTerm}:${topic}`"
         fade-from-class="from-white"
         track-class="flex items-center gap-1.5 pb-0.5"
       >
@@ -29,14 +29,14 @@
             class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-bold"
             :class="topic === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'"
           >
-            {{ t.minGrade === t.maxGrade ? `${t.minGrade}年级` : `${t.minGrade}–${t.maxGrade}年级` }}
+            {{ formatTermRange(t.minTerm, t.maxTerm) }}
           </span>
         </button>
       </ScrollPillBar>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-50">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold text-stone-400">
-            {{ showAllTopics ? `已展开全部 ${sortedTopics.length} 个实验室（当前 ${currentGradeNum} 年级推荐置顶）` : `当前 ${currentGradeNum} 年级精选 ${visibleTopics.length} 个推荐玩法` }}
+            {{ showAllTopics ? `已展开全部 ${sortedTopics.length} 个实验室（当前 ${activeTermLabel} 推荐置顶）` : `当前 ${activeTermLabel} 精选 ${visibleTopics.length} 个推荐玩法` }}
           </span>
           <button
             type="button"
@@ -44,7 +44,7 @@
             :class="showAllTopics ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-indigo-200'"
             @click="showAllTopics = !showAllTopics"
           >
-            {{ showAllTopics ? `🎯 只看 ${currentGradeNum} 年级推荐` : `📂 展开全部 ${sortedTopics.length} 个玩法` }}
+            {{ showAllTopics ? `🎯 只看 ${activeTermShort} 推荐` : `📂 展开全部 ${sortedTopics.length} 个玩法` }}
           </button>
         </div>
         <div class="flex items-center gap-2">
@@ -94,6 +94,7 @@
 
       <component
         :is="activeNewLabComponent"
+        :term="activeTerm"
         :grade-num="currentGradeNum"
         :auto-voice="autoVoice"
         :replay-key="replayKey"
@@ -126,7 +127,15 @@ import { petInfo } from '../utils/game.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
-import { NEW_LAB_IDS, parseGradeNum, sortTopicsForGrade, filterTopicsForGrade } from './math-interactive/topicsConfig.js'
+import {
+  NEW_LAB_IDS,
+  TERM_LABELS,
+  TERM_SHORT_LABELS,
+  parseGradeNum,
+  formatTermRange,
+  sortTopicsForTerm,
+  filterTopicsForTerm,
+} from './math-interactive/topicsConfig.js'
 
 const LegacyLabs = defineResilientAsyncTab(() => import('./math-interactive/LegacyLabs.vue'))
 const NEW_LAB_COMPONENTS = {
@@ -136,14 +145,20 @@ const NEW_LAB_COMPONENTS = {
   cookie_div: defineResilientAsyncTab(() => import('./math-interactive/CookieDivisionLab.vue')),
   pizza_frac: defineResilientAsyncTab(() => import('./math-interactive/PizzaFractionLab.vue')),
   geo_cut: defineResilientAsyncTab(() => import('./math-interactive/GeometryCutLab.vue')),
+  decimal_shift: defineResilientAsyncTab(() => import('./math-interactive/DecimalShiftLab.vue')),
   eq_balance: defineResilientAsyncTab(() => import('./math-interactive/EquationBalanceLab.vue')),
+  frac_area: defineResilientAsyncTab(() => import('./math-interactive/FractionAreaLab.vue')),
+  solid_vol: defineResilientAsyncTab(() => import('./math-interactive/SolidVolumeLab.vue')),
+  percent_ratio: defineResilientAsyncTab(() => import('./math-interactive/PercentRatioLab.vue')),
 }
 
 const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
+const activeTermLabel = computed(() => TERM_LABELS[activeTerm.value] || `${currentGradeNum.value}年级`)
+const activeTermShort = computed(() => TERM_SHORT_LABELS[activeTerm.value] || `${currentGradeNum.value}年级`)
 const showAllTopics = ref(false)
-const sortedTopics = computed(() => sortTopicsForGrade(currentGradeNum.value))
-const recommendedTopics = computed(() => filterTopicsForGrade(currentGradeNum.value, false))
-const visibleTopics = computed(() => filterTopicsForGrade(currentGradeNum.value, showAllTopics.value))
+const sortedTopics = computed(() => sortTopicsForTerm(activeTerm.value))
+const recommendedTopics = computed(() => filterTopicsForTerm(activeTerm.value, false))
+const visibleTopics = computed(() => filterTopicsForTerm(activeTerm.value, showAllTopics.value))
 const topic = ref('make10')
 const isNewLab = computed(() => NEW_LAB_IDS.has(topic.value))
 const activeNewLabComponent = computed(() => NEW_LAB_COMPONENTS[topic.value] || null)
@@ -250,7 +265,7 @@ watch(
   },
 )
 
-watch(currentGradeNum, () => {
+watch(activeTerm, () => {
   syncTopicForGrade()
 })
 

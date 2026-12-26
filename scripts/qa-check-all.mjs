@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url'
 import { BADGES, getBadgeProgress } from '../frontend/src/utils/game.js'
 import { buildLearningDiagnosis } from '../frontend/src/utils/learningDiagnosis.js'
 import { BRAIN_CATEGORIES, generateBrainQuestion } from '../frontend/src/utils/mathBrainGen.js'
-import { sortTopicsForGrade, MATH_INTERACTIVE_TOPICS } from '../frontend/src/components/math-interactive/topicsConfig.js'
+import { sortTopicsForGrade, sortTopicsForTerm, filterTopicsForTerm, MATH_INTERACTIVE_TOPICS } from '../frontend/src/components/math-interactive/topicsConfig.js'
 import {
   generateNumberBondQuestion,
   generateFrogLineQuestion,
@@ -20,6 +20,11 @@ import {
   generatePizzaFractionQuestion,
   generateGeometryCutQuestion,
   generateEquationQuestion,
+  generateDecimalShiftQuestion,
+  generateFractionAreaQuestion,
+  generateSolidVolumeQuestion,
+  generatePercentRatioQuestion,
+  roundDec,
 } from '../frontend/src/components/math-interactive/labGenerators.js'
 import { buildTermPaperCatalog, generateCatalogMathPaper } from '../frontend/src/utils/papers/mathPaperCatalog.js'
 import { buildChinesePaperCatalog, generateChinesePaper } from '../frontend/src/utils/papers/chinesePaperGen.js'
@@ -242,37 +247,161 @@ runGate('7/7', '静态触控与安全扫描', () => {
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })
 
-// 8. 玩算理 7 大新互动实验室生成器与年级排序压力测试（7 × 200 = 1400 题）
-runGate('8/8', '玩算理 7 大新互动实验室压力测试', () => {
-  assert.equal(MATH_INTERACTIVE_TOPICS.length, 11, '玩法总数应为 11')
-  assert.equal(sortTopicsForGrade(1)[0].id, 'bond', '1 年级首位推荐应为彩珠分合机')
-  assert.equal(sortTopicsForGrade(6)[0].id, 'eq_balance', '6 年级首位推荐应为神秘礼盒方程')
-  for (let i = 0; i < 200; i++) {
-    const g = (i % 6) + 1
-    const b = generateNumberBondQuestion(g)
-    assert.ok(b.total >= 5 && b.total <= 10 && b.targetLeft + b.targetRight === b.total && b.targetRight > 0 && b.options.includes(b.targetRight))
+// 8. 玩算理 15 玩法 12 学期精确联动与 11 类生成器压力测试（11 × 200 = 2200 题）
+const LAB_12_TERMS = ['g1_s1', 'g1_s2', 'g2_s1', 'g2_s2', 'g3_s1', 'g3_s2', 'g4_s1', 'g4_s2', 'g5_s1', 'g5_s2', 'g6_s1', 'g6_s2']
+runGate('8/8', '玩算理 12 学期排序与 11 类生成器压力测试', () => {
+  assert.equal(MATH_INTERACTIVE_TOPICS.length, 15, '玩法总数应为 15')
+  const g1s1 = filterTopicsForTerm('g1_s1', false).map((t) => t.id)
+  assert.equal(g1s1[0], 'bond', '一上首位推荐应为彩珠分合机')
+  assert.ok(!g1s1.includes('break10') && !g1s1.includes('sticks'), '一上不应推荐破十法/小棒捆十')
+  const g1s2 = filterTopicsForTerm('g1_s2', false).map((t) => t.id)
+  assert.ok(g1s2.includes('break10') && g1s2.includes('sticks'), '一下应包含破十法/小棒捆十')
+  const g2s1 = filterTopicsForTerm('g2_s1', false).map((t) => t.id)
+  assert.equal(g2s1[0], 'mul', '二上首位推荐应为乘法点阵')
+  assert.ok(!g2s1.includes('cookie_div'), '二上不应推荐分饼干除法')
+  const g2s2 = filterTopicsForTerm('g2_s2', false).map((t) => t.id)
+  assert.equal(g2s2[0], 'cookie_div', '二下首位推荐应为分饼干除法')
+  const g4s2 = filterTopicsForTerm('g4_s2', false).map((t) => t.id)
+  assert.ok(g4s2.includes('decimal_shift') && g4s2.includes('geo_cut'), '四下应包含小数点搬家/图形割补')
+  const g5s2 = filterTopicsForTerm('g5_s2', false).map((t) => t.id)
+  assert.ok(g5s2.includes('solid_vol') && g5s2.includes('eq_balance') && g5s2.includes('frac_area'), '五下应包含立体体积/方程/分数网格')
+  const g6s1 = filterTopicsForTerm('g6_s1', false).map((t) => t.id)
+  assert.ok(g6s1.length >= 5 && g6s1.includes('percent_ratio') && g6s1.includes('frac_area') && g6s1.includes('eq_balance') && g6s1.includes('geo_cut'), '六上推荐列表异常')
+  const g6s2 = filterTopicsForTerm('g6_s2', false).map((t) => t.id)
+  assert.ok(g6s2.length >= 4 && g6s2.includes('percent_ratio') && g6s2.includes('solid_vol') && g6s2.includes('eq_balance') && g6s2.includes('frac_area'), '六下推荐列表异常')
+  assert.equal(sortTopicsForTerm('g1_s1')[0].id, 'bond', '一上首位推荐应为彩珠分合机')
+  assert.equal(sortTopicsForGrade(1)[0].id, 'break10', '1 年级兼容排序（默认一下）首位应为破十法')
+  assert.ok(sortTopicsForGrade(6).slice(0, 4).some((t) => t.id === 'eq_balance'), '6 年级兼容排序前 4 应包含神秘礼盒方程')
+  assert.equal(sortTopicsForTerm('g6_s2')[0].id, 'percent_ratio', '六下排序首位应为百分数与比例尺')
 
-    const f = generateFrogLineQuestion(g)
-    assert.ok(f.ans >= f.min && f.ans <= f.max && f.options.includes(f.ans) && f.step > 0)
-
-    const s = generateBundleSticksQuestion(g)
-    assert.ok(s.ans > 0 && s.options.includes(s.ans) && (s.mode === 'add' ? s.a + s.b === s.ans : s.a - s.b === s.ans))
-
-    const c = generateCookieDivisionQuestion(g)
-    assert.ok(c.remainder >= 0 && c.remainder < c.divisor && c.divisor * c.quotient + c.remainder === c.total && c.qOptions.includes(c.quotient))
-
-    const p = generatePizzaFractionQuestion(g)
-    if (p.mode === 'equiv') assert.equal(p.left.n * p.targetDen, p.targetNum * p.left.d)
-    else if (p.mode === 'compare') assert.ok(['>', '<', '='].includes(p.sign))
-    else assert.ok(p.sumNum > 0 && p.sumNum <= p.commonD && p.options.includes(`${p.sumNum}/${p.commonD}`))
-
-    const geo = generateGeometryCutQuestion(g)
-    assert.ok(geo.area > 0 && Number.isInteger(geo.area) && geo.options.includes(geo.area))
-
-    const eq = generateEquationQuestion(g)
-    assert.ok(eq.x > 0 && Number.isInteger(eq.x) && eq.k * eq.x + eq.b === eq.c && eq.options.includes(eq.x))
+  const checkOpts = (label, opts, ans, expectedLen = 4, maxDec = 3) => {
+    assert.equal(opts.length, expectedLen, `${label} 选项数量不为 ${expectedLen}`)
+    assert.equal(new Set(opts.map(String)).size, opts.length, `${label} 存在重复选项: ${opts.join(',')}`)
+    assert.ok(opts.includes(ans), `${label} 答案 ${ans} 不在选项内: ${opts.join(',')}`)
+    const decRe = new RegExp(`\\.\\d{${maxDec + 1},}`)
+    for (const o of opts) {
+      const s = String(o)
+      assert.ok(!/NaN|undefined/.test(s) && !decRe.test(s), `${label} 选项异常: ${s}`)
+    }
   }
-  return '11 玩法排序正确，7 类 × 200 题 = 1400 题零异常'
+  const checkStr = (label, str, maxDec = 3) => {
+    const s = String(str ?? '')
+    const decRe = new RegExp(`\\.\\d{${maxDec + 1},}`)
+    assert.ok(!/NaN|undefined/.test(s) && !decRe.test(s), `${label} 文本异常: ${s}`)
+  }
+
+  const g6s1GeoShapes = new Set()
+  const g6s1EqTypes = new Set()
+  const g6s2EqTypes = new Set()
+  const g6s1PizzaModes = new Set()
+
+  for (let i = 0; i < 200; i++) {
+    const term = LAB_12_TERMS[i % LAB_12_TERMS.length]
+    const b = generateNumberBondQuestion(term)
+    assert.ok(b.total >= 5 && b.total <= 10 && b.targetLeft + b.targetRight === b.total && b.targetRight > 0)
+    checkOpts('bond', b.options, b.targetRight, 4)
+
+    const f = generateFrogLineQuestion(term)
+    assert.ok(f.ans >= f.min && f.ans <= f.max && f.step > 0)
+    checkOpts('frog', f.options, f.ans, 4)
+
+    const s = generateBundleSticksQuestion(term)
+    assert.ok(s.ans > 0 && (s.mode === 'add' ? s.a + s.b === s.ans : s.a - s.b === s.ans))
+    checkOpts('sticks', s.options, s.ans, 4)
+
+    const c = generateCookieDivisionQuestion(term)
+    assert.ok(c.remainder >= 0 && c.remainder < c.divisor && c.divisor * c.quotient + c.remainder === c.total)
+    checkOpts('cookie', c.qOptions, c.quotient, 4)
+
+    const p = generatePizzaFractionQuestion(term)
+    if (p.mode === 'equiv') {
+      assert.equal(p.left.n * p.targetDen, p.targetNum * p.left.d)
+      assert.ok(Array.isArray(p.cutChoices) && p.cutChoices.includes(p.targetDen), `pizza:equiv cutChoices 异常`)
+    } else if (p.mode === 'compare') {
+      assert.ok(['>', '<', '='].includes(p.sign))
+    } else if (p.mode === 'add') {
+      assert.ok(p.sumNum > 0 && p.sumNum <= p.commonD)
+      checkOpts('pizza:add', p.options, `${p.sumNum}/${p.commonD}`, 4)
+    } else if (p.mode === 'sub') {
+      assert.ok(p.diffNum > 0 && p.diffNum < p.commonD)
+      checkOpts('pizza:sub', p.options, `${p.diffNum}/${p.commonD}`, 4)
+    } else {
+      checkOpts(`pizza:${p.mode}`, p.options, p.ansStr, 4)
+    }
+
+    const geo = generateGeometryCutQuestion(term)
+    assert.ok(geo.area > 0)
+    checkOpts(`geo:${geo.shape}`, geo.options, geo.area, 4)
+    checkStr('geo:formula', geo.formula)
+
+    const eq = generateEquationQuestion(term)
+    assert.ok(eq.x > 0)
+    if (eq.type === 'paren') assert.equal(eq.a * (eq.x + eq.b), eq.c)
+    else if (eq.type === 'decimal_two_step') assert.ok(Math.abs(eq.k * eq.x + eq.b - eq.c) < 1e-6)
+    else if (eq.type === 'both_sides') assert.equal(eq.a * eq.x + eq.b, eq.cCoef * eq.x + eq.dConst)
+    else if (eq.type === 'proportion') assert.equal(eq.propC * eq.x, eq.a * eq.propB)
+    else assert.equal(eq.k * eq.x + eq.b, eq.c)
+    checkOpts(`eq:${eq.type}`, eq.options, eq.x, 4)
+    checkStr('eq:equation', eq.equation)
+
+    const ds = generateDecimalShiftQuestion(term)
+    if (ds.mode === 'shift') {
+      assert.equal(roundDec(ds.base * (10 ** ds.shiftSteps), 4), ds.answer, `decimal_shift 恒等式失败: ${ds.formula}`)
+    } else {
+      assert.equal(roundDec(ds.factorA * ds.factorB, 3), ds.answer, `decimal_shift 乘法失败: ${ds.formula}`)
+    }
+    checkOpts(`decimal_shift:${ds.mode}`, ds.options, ds.answer, 4, 4)
+    checkStr('decimal_shift:formula', ds.formula, 4)
+
+    const fa = generateFractionAreaQuestion(term)
+    const expectedFa = fa.mode === 'mul'
+      ? (fa.a.n * fa.b.n) / (fa.a.d * fa.b.d)
+      : fa.mode === 'div_int'
+        ? (fa.a.n / fa.a.d) / fa.b
+        : (fa.a.n / fa.a.d) / (fa.b.n / fa.b.d)
+    assert.ok(Math.abs(expectedFa - fa.ansVal) < 1e-9, `frac_area 误差超限: ${fa.formula}`)
+    checkOpts(`frac_area:${fa.mode}`, fa.options, fa.ansStr, 4)
+    checkStr('frac_area:formula', fa.formula)
+
+    const sv = generateSolidVolumeQuestion(term)
+    if (sv.shape === 'cylinder') {
+      const baseArea = roundDec(3.14 * sv.dims.r * sv.dims.r, 2)
+      const sideArea = roundDec(2 * 3.14 * sv.dims.r * sv.dims.h, 2)
+      const expectedSv = sv.mode === 'volume' ? roundDec(baseArea * sv.dims.h, 2) : roundDec(2 * baseArea + sideArea, 2)
+      assert.ok(Math.abs(expectedSv - sv.answer) < 1e-6, `solid_vol 圆柱公式失败: ${sv.formula}`)
+    } else {
+      const { l, w, h } = sv.dims
+      const expectedSv = sv.mode === 'volume' ? l * w * h : 2 * (l * w + l * h + w * h)
+      assert.ok(Math.abs(expectedSv - sv.answer) < 1e-6, `solid_vol 长正方体公式失败: ${sv.formula}`)
+    }
+    checkOpts(`solid_vol:${sv.shape}:${sv.mode}`, sv.options, sv.answer, 4)
+    checkStr('solid_vol:formula', sv.formula)
+
+    const pr = generatePercentRatioQuestion(term)
+    if (pr.mode === 'scale_map') {
+      const expectedKm = roundDec((pr.given.mapCm * pr.given.scaleDen) / 100000, 2)
+      assert.ok(Math.abs(expectedKm - pr.given.actualKm) < 1e-6, `percent_ratio 比例尺失败: ${pr.formula}`)
+    } else if (pr.mode === 'reverse_percent') {
+      assert.ok(Math.abs((pr.given.orig * pr.given.pct) / 100 - pr.given.salePrice) < 1e-6, `percent_ratio 逆求原价失败: ${pr.formula}`)
+    } else {
+      const expectedSale = roundDec((pr.given.orig * pr.given.pct) / 100, 2)
+      const expectedAns = pr.given.askSaved ? roundDec(pr.given.orig - expectedSale, 2) : expectedSale
+      assert.ok(Math.abs(expectedAns - pr.answer) < 1e-6, `percent_ratio 折扣失败: ${pr.formula}`)
+    }
+    checkOpts(`percent_ratio:${pr.mode}`, pr.options, pr.answer, 4)
+    checkStr('percent_ratio:formula', pr.formula)
+
+    g6s1GeoShapes.add(generateGeometryCutQuestion('g6_s1').shape)
+    g6s1EqTypes.add(generateEquationQuestion('g6_s1').type)
+    g6s2EqTypes.add(generateEquationQuestion('g6_s2').type)
+    g6s1PizzaModes.add(generatePizzaFractionQuestion('g6_s1').mode)
+  }
+
+  assert.ok(g6s1GeoShapes.has('circle') && g6s1GeoShapes.has('ring'), `六上图形割补缺少圆/圆环: ${[...g6s1GeoShapes]}`)
+  assert.ok(g6s1EqTypes.has('paren') && g6s1EqTypes.has('decimal_two_step'), `六上方程缺少括号/小数: ${[...g6s1EqTypes]}`)
+  assert.ok(g6s2EqTypes.has('both_sides') && g6s2EqTypes.has('proportion'), `六下方程缺少双边/比例: ${[...g6s2EqTypes]}`)
+  assert.ok(g6s1PizzaModes.has('convert'), `六上分数缺少互化: ${[...g6s1PizzaModes]}`)
+  return '15 玩法 12 学期排序正确，11 类 × 200 题 = 2200 题零异常，高段真分化校验通过'
 })
 
 // 9. 三科标准套卷压力测试（12 学期 × 3 科 × 期中/期末 = 72 套，严格 100 分 + 确定性种子校验）
