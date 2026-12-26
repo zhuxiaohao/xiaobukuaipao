@@ -107,6 +107,7 @@ import { ref, reactive, computed, onMounted, onDeactivated, onBeforeUnmount } fr
 import { recordStat, rewardStars, recordVocabReview } from '../../store/app.js'
 import { buildGameWordPool } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { isGlobalShortcutBlocked } from '../../composables/useMathKeyboard.js'
 
 const props = defineProps({ active: { type: Boolean, default: false }, buildPoolFor: { type: Function, required: true } })
 const SPELL_LEN_FILTERS = [{ id: 'all', label: '全部' }, { id: 'short', label: '短词 2-5' }, { id: 'long', label: '长词 6-12' }]
@@ -213,8 +214,7 @@ function clearSpellSlots() {
 
 function onKeydown(e) {
   if (!props.active || spellLocked.value) return
-  const tag = String(e.target?.tagName || '').toLowerCase()
-  if (tag === 'input' || tag === 'textarea' || tag === 'select') return
+  if (isGlobalShortcutBlocked(e)) return
   if (e.key === 'Backspace') {
     for (let i = spellSlots.value.length - 1; i >= 0; i--) {
       if (spellSlots.value[i] && !spellSlots.value[i].fixed) { e.preventDefault(); removeSpellSlot(i); break }
@@ -228,8 +228,7 @@ function onKeydown(e) {
 }
 function cleanup() { clearTimeout(spellTimer); stopSpeaking() }
 onMounted(() => window.addEventListener('keydown', onKeydown))
-onDeactivated(() => stopSpeaking())
-onDeactivated(() => stopSpeaking())
+onDeactivated(() => cleanup())
 onBeforeUnmount(() => { cleanup(); window.removeEventListener('keydown', onKeydown) })
 defineExpose({ nextSpellWord, removeSpellSlot, pickSpellTile, hasTarget: () => !!spellTarget.value })
 </script>

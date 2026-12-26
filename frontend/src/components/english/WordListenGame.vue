@@ -65,6 +65,7 @@ import { ref, reactive, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { recordStat, rewardStars, addWrongQuestion, recordVocabReview } from '../../store/app.js'
 import { pickListenQuestion } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { isGlobalShortcutBlocked } from '../../composables/useMathKeyboard.js'
 
 const props = defineProps({ active: { type: Boolean, default: true }, activeTab: { type: String, default: 'listen' }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] }, sourceLabel: { type: String, default: '本学期全部词汇' } })
 // 1. 听音选图
@@ -79,13 +80,16 @@ const engStreak = ref(0)
 const engPracticed = ref(0)
 const recentListenWords = []
 let engNextTimer = null
+let engLockTimer = null
 
 function nextEnglishQuestion() {
+  clearTimeout(engNextTimer)
+  clearTimeout(engLockTimer)
   engFeedback.text = ''
   engFeedback.cls = ''
   engWrongCount.value = 0
   engLocked.value = false
-  const picked = pickListenQuestion(props.buildPoolFor('listen'), props.fallbackPool.value, recentListenWords)
+  const picked = pickListenQuestion(props.buildPoolFor('listen'), props.fallbackPool, recentListenWords)
   if (!picked) { currentEngQ.value = null; engOptions.value = []; return }
   currentEngQ.value = picked.target
   engOptions.value = picked.options
@@ -128,7 +132,8 @@ function answerEnglish(opt) {
       audioLang: 'en-US',
       audioKey: `en_${String(q.word || '').toLowerCase()}`,
     })
-    setTimeout(() => { engLocked.value = false }, 1500)
+    clearTimeout(engLockTimer)
+    engLockTimer = setTimeout(() => { engLocked.value = false }, 1500)
   }
 }
 
@@ -136,15 +141,14 @@ function answerEnglish(opt) {
 
 function onKeydown(e) {
   if (!props.active || props.activeTab !== 'listen') return
-  const tag = String(e.target?.tagName || '').toLowerCase()
-  if (tag === 'input' || tag === 'textarea' || tag === 'select') return
+  if (isGlobalShortcutBlocked(e)) return
   if (e.code === 'Space') { e.preventDefault(); playEnglishAudio(); return }
   const num = Number(e.key)
   if (num >= 1 && num <= 4 && engOptions.value[num - 1]) answerEnglish(engOptions.value[num - 1])
 }
-function cleanup() { clearTimeout(engNextTimer); stopSpeaking() }
+function cleanup() { clearTimeout(engNextTimer); clearTimeout(engLockTimer); stopSpeaking() }
 onMounted(() => window.addEventListener('keydown', onKeydown))
-onDeactivated(() => stopSpeaking())
+onDeactivated(() => cleanup())
 onBeforeUnmount(() => { cleanup(); window.removeEventListener('keydown', onKeydown) })
 defineExpose({ nextEnglishQuestion, playEnglishAudio, answerEnglish })
 </script>

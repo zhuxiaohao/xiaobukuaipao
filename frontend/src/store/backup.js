@@ -4,6 +4,7 @@
 // =========================================================================
 import { mergeChildState } from '../api/pb.js'
 import { createEmptyProfile, normalizeProfile } from './state.js'
+import { localDateStr } from '../../../shared/date-rng.mjs'
 
 export const BACKUP_SCHEMA_VERSION = 2
 
@@ -50,7 +51,7 @@ export function safeFileNamePart(name) {
 }
 
 /** 触发浏览器下载 xiaobu-backup-{childName}-{YYYYMMDD}.json */
-export async function downloadBackup(profile, dateStr = new Date().toISOString().slice(0, 10)) {
+export async function downloadBackup(profile, dateStr = localDateStr()) {
   const payload = await createBackupPayload(profile)
   const day = String(dateStr).replace(/-/g, '')
   const fileName = `xiaobu-backup-${safeFileNamePart(profile.nickname || profile.username)}-${day}.json`

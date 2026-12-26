@@ -404,10 +404,6 @@ function playTarget() {
 
 const { setTimeoutSafe } = useManagedTimers()
 
-onDeactivated(() => {
-  stopSpeaking()
-})
-
 function checkQuiz() {
   if (!target.value) return
   const ok = onset.value === target.value.o && rime.value === target.value.r
@@ -423,7 +419,7 @@ function checkQuiz() {
     }, 1050)
   } else {
     playWrongSound()
-    recordStat('english', false)
+    recordStat('english', false, 'phonics')
     const hints = []
     if (onset.value !== target.value.o) hints.push('首字母')
     if (rime.value !== target.value.r) hints.push('词尾')

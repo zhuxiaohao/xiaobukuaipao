@@ -1,4 +1,6 @@
 // 管理后台 API 客户端：统一附带 Bearer 令牌、处理 401 与错误信息
+import { localDateStr } from '../../../shared/date-rng.mjs'
+
 const TOKEN_KEY = 'xiaobu_admin_token'
 
 export function getToken() {
@@ -93,6 +95,6 @@ export async function downloadExport() {
   const blob = await res.blob()
   const disposition = res.headers.get('Content-Disposition') || ''
   const match = /filename="?([^";]+)"?/.exec(disposition)
-  const filename = match ? match[1] : `xiaobu-curriculum-${new Date().toISOString().slice(0, 10)}.json`
+  const filename = match ? match[1] : `xiaobu-curriculum-${localDateStr()}.json`
   return { blob, filename }
 }

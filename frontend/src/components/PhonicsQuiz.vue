@@ -245,6 +245,7 @@ const rhymePlaced = reactive({})
 const rhymeWrongFam = ref('')
 const rhymeFeedback = reactive({ text: '', cls: '' })
 let rhymeTimer = null
+let rhymeWrongTimer = null
 
 const rhymeSolvedCount = computed(() =>
   Object.values(rhymePlaced).reduce((sum, arr) => sum + (arr?.length || 0), 0),
@@ -325,7 +326,8 @@ function assignToFamily(fam) {
     recordStat('english', false, 'phonics')
     rhymeFeedback.text = `💡 再读一遍「${card.word}」，尾音和 ${fam} 不一样哦`
     rhymeFeedback.cls = 'text-rose-500'
-    setTimeout(() => {
+    clearTimeout(rhymeWrongTimer)
+    rhymeWrongTimer = setTimeout(() => {
       if (rhymeWrongFam.value === fam) rhymeWrongFam.value = ''
     }, 650)
   }
@@ -352,6 +354,7 @@ function clearPhonicsAudioAndTimers() {
   stopSpeaking()
   clearTimeout(comboTimer)
   clearTimeout(rhymeTimer)
+  clearTimeout(rhymeWrongTimer)
 }
 
 onDeactivated(clearPhonicsAudioAndTimers)

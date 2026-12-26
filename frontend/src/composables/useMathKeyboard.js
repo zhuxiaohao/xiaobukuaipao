@@ -5,14 +5,20 @@
 import { onBeforeUnmount, onDeactivated, onMounted, onActivated } from 'vue'
 import { ui } from '../store/ui.js'
 
+/** 统一全局快捷键阻断守卫：修饰键 / 输入法合成 / 表单聚焦 / 活跃弹窗 */
+export function isGlobalShortcutBlocked(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return true
+  const target = e.target
+  const tag = String(target?.tagName || '').toLowerCase()
+  if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) return true
+  if (ui.modal?.visible || ui.eyeLock?.visible) return true
+  if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][aria-modal="true"]')) return true
+  return false
+}
+
 export function useMathKeyboard(onKey) {
   function handler(e) {
-    if (e.ctrlKey || e.metaKey || e.altKey) return
-    const target = e.target
-    const tag = target?.tagName
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
-    if (ui.modal?.visible || ui.eyeLock?.visible) return
-    if (typeof document !== 'undefined' && document.querySelector('[role="dialog"][aria-modal="true"]')) return
+    if (isGlobalShortcutBlocked(e)) return
     onKey(e)
   }
 

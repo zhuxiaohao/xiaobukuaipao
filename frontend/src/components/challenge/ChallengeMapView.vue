@@ -15,7 +15,7 @@
       v-if="!hasToc"
       class="mt-4 bg-stone-50 border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-400"
     >
-      这本教材的闯关地图还在准备中，先去一年级上册 / 下册闯关吧
+      这本教材的闯关地图还在准备中，可以先切换其他已开放学期闯关
     </div>
 
     <div v-else class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 mt-4">
@@ -198,12 +198,12 @@ const emit = defineEmits([
 ])
 
 const POEM_EXTRA_TERMS = [
-  { id: 'g1_s2', label: '一下' }, { id: 'g2_s1', label: '二上' },
-  { id: 'g2_s2', label: '二下' }, { id: 'g3_s1', label: '三上' },
-  { id: 'g3_s2', label: '三下' }, { id: 'g4_s1', label: '四上' },
-  { id: 'g4_s2', label: '四下' }, { id: 'g5_s1', label: '五上' },
-  { id: 'g5_s2', label: '五下' }, { id: 'g6_s1', label: '六上' },
-  { id: 'g6_s2', label: '六下' }, { id: 'g1_s1', label: '一上' },
+  { id: 'g1_s1', label: '一上' }, { id: 'g1_s2', label: '一下' },
+  { id: 'g2_s1', label: '二上' }, { id: 'g2_s2', label: '二下' },
+  { id: 'g3_s1', label: '三上' }, { id: 'g3_s2', label: '三下' },
+  { id: 'g4_s1', label: '四上' }, { id: 'g4_s2', label: '四下' },
+  { id: 'g5_s1', label: '五上' }, { id: 'g5_s2', label: '五下' },
+  { id: 'g6_s1', label: '六上' }, { id: 'g6_s2', label: '六下' },
 ]
 
 const currentSubject = computed(

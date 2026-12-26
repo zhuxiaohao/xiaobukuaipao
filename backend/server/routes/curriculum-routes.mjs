@@ -11,6 +11,7 @@ import { TERM_LABELS, clone, flattenTerm, sortTermIds, termMeta, termStats } fro
 import { validateTerm } from '../lib/validate.mjs'
 import { migrateCurriculumFile } from '../migrate-terms.mjs'
 import { isInside, readJsonBody, sendJson } from '../lib/http.mjs'
+import { localDateStr } from '../../../shared/date-rng.mjs'
 
 const SEED_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed.mjs')
 function runSeedSync({ reset = false } = {}) {
@@ -334,7 +335,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
       return sendJson(req, res, 200, { ok: true, revision: state.revision, updatedAt: state.updatedAt, term: adminTerm(id), message: '已保存并发布，学生端刷新后生效' }), true
     }
     if (pathname === '/manage-api/admin/export' && method === 'GET') {
-      const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '')
+      const stamp = localDateStr().replace(/-/g, '')
       return sendJson(
         req,
         res,

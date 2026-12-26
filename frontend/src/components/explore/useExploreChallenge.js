@@ -1,5 +1,5 @@
 // 探索馆 4 种互动挑战（排序 / 真假 / 配对 / 选择）状态与逻辑
-import { ref } from 'vue'
+import { ref, onBeforeUnmount } from 'vue'
 import { playClickSfx, playWrongSound } from '../../utils/audio.js'
 
 export function useExploreChallenge({ activeItem, markCompleted }) {
@@ -15,6 +15,13 @@ export function useExploreChallenge({ activeItem, markCompleted }) {
   const wrongMatchRight = ref('')
   const challengeFeedback = ref('')
   const challengeOk = ref(false)
+  let wrongMatchTimer = null
+
+  function cleanup() {
+    clearTimeout(wrongMatchTimer)
+    wrongMatchTimer = null
+  }
+  onBeforeUnmount(cleanup)
 
   function shuffle(arr) {
     const out = [...arr]
@@ -26,6 +33,7 @@ export function useExploreChallenge({ activeItem, markCompleted }) {
   }
 
   function resetChallengeState(item) {
+    cleanup()
     pickedOrder.value = []
     judgePicked.value = {}
     judgeState.value = {}
@@ -116,7 +124,8 @@ function pickMatchRight(right) {
   } else {
     playWrongSound()
     wrongMatchRight.value = right
-    setTimeout(() => {
+    clearTimeout(wrongMatchTimer)
+    wrongMatchTimer = setTimeout(() => {
       if (wrongMatchRight.value === right) wrongMatchRight.value = ''
     }, 550)
   }
@@ -139,6 +148,6 @@ function answerQuiz(opt, idx) {
     pickedOrder, shuffledOrderItems, judgePicked, judgeState, matchLeftItems, matchRightItems,
     selectedMatchLeft, matchedLefts, matchedRights, wrongMatchRight, challengeFeedback, challengeOk,
     shuffle, resetChallengeState, resetOrder, pickOrderItem, answerJudge,
-    matchLeftClass, matchRightClass, pickMatchLeft, pickMatchRight, answerQuiz,
+    matchLeftClass, matchRightClass, pickMatchLeft, pickMatchRight, answerQuiz, cleanup,
   }
 }

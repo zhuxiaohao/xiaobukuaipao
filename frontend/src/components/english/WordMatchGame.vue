@@ -111,6 +111,7 @@ const matchCombo = ref(0)
 const matchElapsedSec = ref(0)
 const matchFeedback = reactive({ text: '', cls: '' })
 let matchTimer = null
+let matchWrongTimer = null
 let matchClock = null
 
 function stopMatchClock() { clearInterval(matchClock); matchClock = null }
@@ -124,9 +125,10 @@ function startMatchClock() {
 function selectMatchSize(sz) { matchSize.value = sz; initMatchRound() }
 function initMatchRound() {
   clearTimeout(matchTimer)
+  clearTimeout(matchWrongTimer)
   stopMatchClock()
   const pool = props.buildPoolFor('match')
-  const pairs = pickMatchPairs(pool.length >= 2 ? pool : props.fallbackPool.value, matchSize.value)
+  const pairs = pickMatchPairs(pool.length >= 2 ? pool : props.fallbackPool, matchSize.value)
   if (pairs.length < 2) { matchLeft.value = []; matchRight.value = []; return }
   matchLeft.value = [...pairs].sort(() => Math.random() - 0.5)
   matchRight.value = [...pairs].sort(() => Math.random() - 0.5)
@@ -180,13 +182,14 @@ function pickMatchRight(item) {
     recordVocabReview(target.word, false)
     matchFeedback.text = '💡 再仔细看看，这个不是它的意思哦'
     matchFeedback.cls = 'text-rose-500'
-    setTimeout(() => { if (matchWrongRight.value === item.word) matchWrongRight.value = '' }, 650)
+    clearTimeout(matchWrongTimer)
+    matchWrongTimer = setTimeout(() => { if (matchWrongRight.value === item.word) matchWrongRight.value = '' }, 650)
   }
 }
 
 // 3. 字母拼词挑战
 
-onDeactivated(() => { stopMatchClock(); stopSpeaking() })
-onBeforeUnmount(() => { clearTimeout(matchTimer); stopMatchClock(); stopSpeaking() })
+onDeactivated(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
+onBeforeUnmount(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
 defineExpose({ initMatchRound, startMatchClock, stopMatchClock, hasRound: () => matchLeft.value.length > 0, resumeIfNeeded: () => { if (matchLeft.value.length && matchSolved.value.length < matchLeft.value.length) startMatchClock() } })
 </script>

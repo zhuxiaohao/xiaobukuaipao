@@ -10,6 +10,13 @@ export function localDateStr(d = new Date()) {
   return `${y}-${m}-${day}`
 }
 
+/** 使用本地时区格式化 YYYY-MM-DD HH:mm，用于面向用户展示的时间戳 */
+export function localDateTimeStr(d = new Date()) {
+  const hh = String(d.getHours()).padStart(2, '0')
+  const mm = String(d.getMinutes()).padStart(2, '0')
+  return `${localDateStr(d)} ${hh}:${mm}`
+}
+
 /** FNV-1a 32 位字符串哈希 */
 export function hashSeed(str) {
   let h = 2166136261 >>> 0

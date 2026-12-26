@@ -8,6 +8,7 @@ import { playCelebrateSound } from '../utils/audio.js'
 import { showToast, launchConfetti } from './ui.js'
 import { store } from './state.js'
 import { saveProfile } from './sync.js'
+import { localDateTimeStr } from '../../../shared/date-rng.mjs'
 
 const hooks = {
   onGainPetExp: null,
@@ -116,7 +117,7 @@ export function redeemStarItem(item) {
     name: item.name,
     cost,
     status: 'pending',
-    time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+    time: localDateTimeStr(),
   })
   saveProfile()
   return { ok: true, id: refKey }
@@ -129,7 +130,7 @@ export function approveRedeem(redeemId) {
   const rec = p.redeemHistory.find((r) => r.id === redeemId)
   if (!rec || rec.status !== 'pending') return false
   rec.status = 'approved'
-  rec.handledAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
+  rec.handledAt = localDateTimeStr()
   saveProfile()
   return true
 }
@@ -144,7 +145,7 @@ export function rejectRedeem(redeemId, reasonText = '家长驳回退星') {
   if (hasEventKey(p, refundKey)) return false
   const cost = Math.max(0, Number(rec.cost) || 0)
   rec.status = 'rejected'
-  rec.handledAt = new Date().toISOString().slice(0, 16).replace('T', ' ')
+  rec.handledAt = localDateTimeStr()
   p.stars = Math.max(0, (p.stars || 0) + cost)
   markEventKey(p, refundKey)
   appendLedger(p, cost, `${reasonText}：${rec.name}`, refundKey)
