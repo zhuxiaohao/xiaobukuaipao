@@ -1,7 +1,6 @@
 <template>
   <div class="space-y-4">
-    <template v-else-if="mode === 'result'">
-      <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
+    <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
         <div class="text-5xl">{{ resultStars >= 2 ? '🎉' : '💪' }}</div>
         <h3 class="text-2xl font-extrabold text-stone-800">{{ session.title }} · 成绩单</h3>
         <div class="text-4xl font-extrabold text-amber-500 tracking-wider">
@@ -9,7 +8,7 @@
         </div>
         <div class="flex items-center justify-center gap-4 text-sm font-extrabold">
           <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
-            答对 {{ resultCorrect }} / {{ questions.length }} 题
+            答对 {{ resultCorrect }} / {{ total }} 题
           </span>
           <span class="bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
             {{ resultPct }} 分
@@ -47,7 +46,7 @@
 
       <div class="flex items-center justify-between px-1">
         <span class="text-sm font-extrabold text-stone-700">
-          逐题解析（{{ onlyWrongReview ? `错题 ${wrongQuestionsList.length}` : `全部 ${resultDetails.length}` }}）
+          逐题解析（{{ onlyWrongReview ? `错题 ${wrongQuestionsList.length}` : `全部 ${total}` }}）
         </span>
         <button
           v-if="wrongQuestionsList.length"
@@ -94,7 +93,6 @@
           </ol>
         </div>
       </div>
-    </template>
   </div>
 </template>
 

@@ -61,10 +61,10 @@
   </div>
 </template>
 
+<script setup>
 import PaperTimerHeader from './PaperTimerHeader.vue'
 import PaperQuestionCard from './PaperQuestionCard.vue'
 import PaperResultSummary from './PaperResultSummary.vue'
-<script setup>
 import { ref, reactive, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import {
   gradeQuestion,

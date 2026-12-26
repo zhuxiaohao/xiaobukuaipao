@@ -21,7 +21,7 @@
               </button>
               <div class="flex-1 min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] font-extrabold text-indigo-500">
-                  <span>第 {{ currentIndex + 1 }} / {{ questions.length }} 题</span>
+                  <span>第 {{ currentIndex + 1 }} / {{ total }} 题</span>
                   <span class="bg-indigo-50 px-2 py-0.5 rounded-full">第{{ currentQ.unit }}单元</span>
                   <span
                     v-if="currentQ.difficulty"
@@ -241,7 +241,7 @@
             ← 上一题
           </button>
           <button
-            v-if="currentIndex < questions.length - 1"
+            v-if="currentIndex < total - 1"
             type="button"
             class="btn-bounce px-6 h-12 rounded-2xl bg-indigo-500 text-white font-extrabold text-sm shadow-xs"
             @click="emit('go', currentIndex + 1)"
