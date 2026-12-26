@@ -1122,3 +1122,63 @@ test('V2.6 T2 四馆年级映射：英语分级阅读 L1/L2/L3、探索馆、趣
   assert.equal(mathBrainGroupForTerm('g3_s2'), 'basic')
   assert.equal(mathBrainGroupForTerm('g4_s1'), 'advanced')
 })
+
+test('V2.7 T1/T2/T5：分龄每日任务池、高年级每日一练与诊断降权加权', async () => {
+  const { getDailyQuests } = await import('../frontend/src/utils/game.js')
+  const { buildDailyQuestionsLocal } = await import('../frontend/src/utils/daily.js')
+  const { buildLearningDiagnosis } = await import('../frontend/src/utils/learningDiagnosis.js')
+  const { loadBuiltinTerm } = await import('../frontend/src/data/curriculum.js')
+  const { loadTermPoems } = await import('../frontend/src/data/poems/builtin.js')
+
+  // T1: 连续 30 天，六年级永不出现 pinyin_3，且每天返回 3 条有效任务
+  for (let d = 1; d <= 30; d++) {
+    const dateStr = `2026-11-${String(d).padStart(2, '0')}`
+    const q6 = getDailyQuests({ gradeTerm: 'g6_s2', username: 'u', childId: 'c1' }, dateStr)
+    assert.equal(q6.length, 3)
+    assert.ok(!q6.some((q) => q.id === 'pinyin_3'), `${dateStr} 六年级不应抽到拼音任务`)
+    const q1 = getDailyQuests({ gradeTerm: 'g1_s1', username: 'u', childId: 'c1' }, dateStr)
+    assert.equal(q1.length, 3)
+    assert.ok(!q1.some((q) => q.id === 'dialog_1'), `${dateStr} 一年级不应抽到高段句型任务`)
+  }
+
+  // T2: 四年级与六年级每日一练确定性 & 题型合法性（无 NaN、选项含答案）
+  const g6Term = await loadBuiltinTerm('g6_s2')
+  g6Term.poems = await loadTermPoems('g6_s2')
+  const run1 = buildDailyQuestionsLocal(g6Term, '2026-12-26', 'g6_s2')
+  const run2 = buildDailyQuestionsLocal(g6Term, '2026-12-26', 'g6_s2')
+  assert.deepEqual(run1, run2, '同日同年级每日一练必须确定性一致')
+  assert.ok(run1.length >= 7)
+  for (const q of run1) {
+    assert.ok(q.prompt && q.answer && Array.isArray(q.options) && q.options.length >= 2)
+    assert.ok(q.options.includes(q.answer), `选项必须包含答案: ${q.prompt}`)
+    assert.ok(!String(q.prompt).includes('NaN'), `题干出现 NaN: ${q.prompt}`)
+  }
+  const g6CnTypes = run1.filter((q) => q.subject === 'chinese').map((q) => q.type)
+  assert.ok(g6CnTypes.includes('古诗接龙'), `六年级语文每日一练应含古诗接龙，实际 ${g6CnTypes}`)
+  assert.ok(g6CnTypes.includes('语文园地'), `六年级语文每日一练应含语文园地，实际 ${g6CnTypes}`)
+
+  // T5: 高年级诊断降权低段拼音历史薄弱并提升高段套卷/思维权重
+  const rep = buildLearningDiagnosis({
+    gradeTerm: 'g6_s2',
+    counters: { pinyinConfuseRight: 1, pinyinConfuseWrong: 6, mathBrainRight: 2, mathBrainWrong: 5 },
+    wrongQuestions: [
+      { subject: 'math', type: '数学思维·行程相遇', wrongCount: 3, review: { mastered: false } },
+    ],
+    mathPaperMastery: {
+      'g1_s1::u1': { bestPct: 60, attempts: 1 },
+      'g6_s2::u2': { bestPct: 60, attempts: 1 },
+    },
+    paperHistory: [
+      { id: 'p_g6', subject: 'math', termId: 'g6_s2', title: '六下期末模拟卷', bestScore: 72 },
+    ],
+  }, '2026-12-26')
+  const pinyinItem = rep.weakItems.find((x) => x.id === 'chinese:pinyin_confuse')
+  const brainItem = rep.weakItems.find((x) => x.id === 'math:brain_weak')
+  const g1Paper = rep.weakItems.find((x) => x.id === 'math_paper:g1_s1::u1')
+  const g6Paper = rep.weakItems.find((x) => x.id === 'math_paper:g6_s2::u2')
+  assert.ok(pinyinItem && brainItem && g1Paper && g6Paper)
+  assert.ok(pinyinItem.score < brainItem.score, '高年级拼音历史薄弱权重应低于思维拓展')
+  assert.ok(pinyinItem.title.includes('低段历史薄弱'))
+  assert.ok(g6Paper.score > g1Paper.score, '本学期互动卷权重应高于跨学期旧卷')
+  assert.ok(rep.weakItems.some((x) => x.id === 'paper_hist:p_g6'))
+})

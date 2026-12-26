@@ -29,13 +29,38 @@
         </button>
 
         <template v-if="kind === 'hanzi'">
-          <select v-model="selectedUnitIdx" class="ml-auto border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
+          <select v-model="hanziMode" class="ml-auto border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
+            <option value="write">写字表（会写字）</option>
+            <option value="recognize">识字表（二类认读字）</option>
+          </select>
+          <select v-model="selectedUnitIdx" class="border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
             <option v-for="(u, i) in chineseUnits" :key="u.id || i" :value="i">{{ u.title || `第 ${i + 1} 单元` }}</option>
           </select>
           <label class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
             <input v-model="showPinyinGrid" type="checkbox" class="accent-amber-500" />
             带拼音格
           </label>
+        </template>
+
+        <template v-else-if="kind === 'garden_poem'">
+          <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
+            <span class="font-bold text-stone-500">本学期语文园地日积月累 + 古诗名句默写</span>
+            <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+              🔄 换一组题
+            </button>
+          </div>
+        </template>
+
+        <template v-else-if="kind === 'key_sentences'">
+          <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
+            <select v-model="sentenceMode" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+              <option value="copy">四线三格抄写</option>
+              <option value="cn2en">看中文默写英文</option>
+            </select>
+            <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
+              🔄 换一组句型
+            </button>
+          </div>
         </template>
 
         <template v-else-if="kind === 'dictation_words'">
@@ -175,17 +200,76 @@
           <div v-else-if="kind === 'hanzi'" class="space-y-4">
             <div v-if="hanziChars.length" class="grid grid-cols-4 xs:grid-cols-5 sm:grid-cols-6 md:grid-cols-8 print:grid-cols-8 gap-2 sm:gap-3">
               <div v-for="(ch, idx) in hanziChars" :key="idx" class="flex flex-col items-center gap-1">
-                <div v-if="showPinyinGrid" class="w-12 sm:w-14 h-5 border border-stone-400 border-b-0 bg-stone-50/40"></div>
+                <div v-if="showPinyinGrid" class="w-12 sm:w-14 h-5 border border-stone-400 border-b-0 bg-stone-50/40 text-[11px] font-bold text-stone-600 flex items-center justify-center leading-none">
+                  {{ hanziMode === 'recognize' ? hanziPinyinOf(ch) : '' }}
+                </div>
                 <div class="w-12 h-12 sm:w-14 sm:h-14 border-2 border-stone-600 tianzige relative flex items-center justify-center">
                   <span class="text-[10px] text-stone-400 absolute top-0.5 left-1">{{ idx + 1 }}</span>
+                  <span v-if="hanziMode === 'recognize'" class="text-xl font-bold text-stone-700">{{ ch }}</span>
                 </div>
               </div>
             </div>
-            <div v-else class="text-sm text-stone-500 py-8 text-center">当前单元暂无生字数据。</div>
+            <div v-else class="text-sm text-stone-500 py-8 text-center">当前单元暂无{{ hanziMode === 'recognize' ? '识字表二类字' : '写字表生字' }}数据。</div>
             <div v-if="hanziChars.length" class="pt-4 border-t border-dashed border-stone-300 text-xs text-stone-600">
-              <span class="font-bold">家长报听写参考（可折起）：</span>
+              <span class="font-bold">{{ hanziMode === 'recognize' ? '识字表认读核对（可折起）：' : '家长报听写参考（可折起）：' }}</span>
               <span class="tracking-widest ml-1">{{ hanziChars.join('　') }}</span>
             </div>
+          </div>
+
+          <!-- 1b. 语文园地 & 古诗背诵检测纸 -->
+          <div v-else-if="kind === 'garden_poem'" class="space-y-4">
+            <div v-if="gardenPoemItems.length" class="space-y-3">
+              <div
+                v-for="(it, idx) in gardenPoemItems"
+                :key="idx"
+                class="border border-stone-300 rounded-xl p-3 space-y-1.5 break-inside-avoid"
+              >
+                <div class="text-xs font-bold text-stone-500">
+                  <span class="font-mono mr-1">{{ idx + 1 }}.</span>{{ it.label }}
+                </div>
+                <div class="text-sm sm:text-base font-bold text-stone-800 leading-relaxed">
+                  {{ it.prompt }} <span class="inline-block min-w-[140px] border-b-2 border-stone-600 h-5 align-bottom"></span>
+                </div>
+              </div>
+              <div class="pt-6 mt-6 border-t-2 border-dashed border-stone-400 break-before-page">
+                <div class="text-xs font-extrabold text-stone-700 mb-2">✂️ 参考答案（家长可沿虚线折起/撕下批改）</div>
+                <div class="space-y-1 text-xs text-stone-700">
+                  <div v-for="(it, idx) in gardenPoemItems" :key="'gp-' + idx">
+                    <b>{{ idx + 1 }}.</b> {{ it.answer }}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="text-sm text-stone-500 py-8 text-center">当前学期暂无语文园地或古诗数据。</div>
+          </div>
+
+          <!-- 1c. PEP 核心句型抄写/默写纸 -->
+          <div v-else-if="kind === 'key_sentences'" class="space-y-4">
+            <div v-if="keySentenceItems.length" class="space-y-4">
+              <div v-for="(s, idx) in keySentenceItems" :key="idx" class="space-y-1.5 break-inside-avoid">
+                <div class="text-xs font-bold text-stone-700">
+                  <span class="font-mono text-stone-400 mr-1">{{ idx + 1 }}.</span>
+                  <span class="text-[11px] text-violet-700 mr-1">[{{ s.unitTitle }}]</span>
+                  <template v-if="sentenceMode === 'copy'">
+                    <span class="text-sm font-extrabold text-stone-900">{{ s.en }}</span>
+                    <span class="text-stone-500 ml-2">{{ s.cn }}</span>
+                  </template>
+                  <template v-else>
+                    <span class="text-sm font-extrabold text-stone-900">{{ s.cn || '（请默写本单元核心句型）' }}</span>
+                  </template>
+                </div>
+                <div class="ml-5 en-lines h-9"></div>
+              </div>
+              <div v-if="sentenceMode === 'cn2en'" class="pt-6 mt-6 border-t-2 border-dashed border-stone-400 break-before-page">
+                <div class="text-xs font-extrabold text-stone-700 mb-2">✂️ 句型参考答案（家长可沿虚线折起/撕下批改）</div>
+                <div class="space-y-1 text-xs text-stone-700">
+                  <div v-for="(s, idx) in keySentenceItems" :key="'ksa-' + idx">
+                    <b>{{ idx + 1 }}.</b> {{ s.en }} <span class="text-stone-500 ml-1">{{ s.cn }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div v-else class="text-sm text-stone-500 py-8 text-center">当前学期暂无 PEP 核心句型数据。</div>
           </div>
 
           <!-- 2. 语文看拼音写词语 -->
@@ -393,7 +477,8 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { pinyin } from 'pinyin-pro'
-import { store, curriculum, gradeLabel, todayStr } from '../store/app.js'
+import { store, activeTerm, curriculum, gradeLabel, todayStr } from '../store/app.js'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
 import { normalizeVocabKey, normalizeVocabRecord, isVocabDue } from '../utils/vocabSrs.js'
 import { hashSeed, mulberry32, randInt } from '../../../shared/date-rng.mjs'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
@@ -421,6 +506,8 @@ const kind = ref('hanzi')
 const activePack = ref(null)
 const today = computed(() => todayStr())
 const selectedUnitIdx = ref(0)
+const hanziMode = ref('write')
+const sentenceMode = ref('copy')
 const showPinyinGrid = ref(true)
 const cnWordSource = ref('unit')
 const cnWordCount = ref(16)
@@ -433,12 +520,73 @@ const calcRange = ref(20)
 const seed = ref(Math.floor(Math.random() * 9000) + 1000)
 const bankWords = ref([])
 
+const gardenPoemItems = computed(() => {
+  const out = []
+  for (const u of curriculum.value?.chineseUnits || []) {
+    for (const g of u.garden || []) {
+      const txt = String(g?.text || '').trim()
+      if (!txt) continue
+      const parts = txt.split(/[，,。；;]/).map((s) => s.trim()).filter(Boolean)
+      if (parts.length >= 2) {
+        out.push({ label: `${u.title || '语文园地'} · 日积月累`, prompt: `${parts[0]}，`, answer: txt })
+      } else {
+        out.push({ label: `${u.title || '语文园地'} · 日积月累`, prompt: g?.note ? `提示：${String(g.note).slice(0, 26)}` : '请默写：', answer: txt })
+      }
+    }
+  }
+  for (const p of curriculum.value?.poems || []) {
+    const segs = String(p?.fullText || '')
+      .replace(/^《[^》]+》[^。！？]*[。！？]/, '')
+      .split(/[。！？]/)
+      .map((s) => s.trim())
+      .filter((s) => s.includes('，'))
+    if (segs.length) {
+      const parts = segs[0].split('，').map((s) => s.trim()).filter(Boolean)
+      if (parts.length >= 2) {
+        out.push({ label: `古诗《${p.title}》`, prompt: `${parts[0]}，`, answer: `${parts[0]}，${parts[1]}。` })
+      }
+    }
+  }
+  return seededPick(out, 14, 'garden-poem')
+})
+
+const keySentenceItems = computed(() => {
+  const out = []
+  for (const u of curriculum.value?.englishUnits || []) {
+    for (const s of u.keySentences || []) {
+      if (!s?.en) continue
+      out.push({ unitTitle: u.title || 'Unit', en: String(s.en).trim(), cn: String(s.cn || '').trim() })
+    }
+  }
+  return seededPick(out, 12, 'key-sentences')
+})
+
 const visibleTabs = computed(() => {
+  const isUpper = parseGradeNum(activeTerm.value) >= 3
   const tabs = [...baseTabs]
+  if (keySentenceItems.value.length) {
+    const item = { id: 'key_sentences', label: '💬 核心句型纸' }
+    if (isUpper) tabs.unshift(item)
+    else tabs.push(item)
+  }
+  if (gardenPoemItems.value.length) {
+    const item = { id: 'garden_poem', label: '📜 园地古诗纸' }
+    if (isUpper) tabs.unshift(item)
+    else tabs.push(item)
+  }
   if (props.customPaper) tabs.unshift({ id: 'custom_paper', label: '📋 当前试卷 A4 版' })
   if (activePack.value?.totalCount > 0) tabs.push({ id: 'consolidation', label: '🎯 薄弱项巩固卷' })
   return tabs
 })
+
+watch(activeTerm, () => {
+  selectedUnitIdx.value = 0
+  refreshSeed()
+})
+
+function hanziPinyinOf(ch) {
+  return pinyin(String(ch || ''), { toneType: 'symbol' })
+}
 
 function buildPinyinItem(word) {
   const chars = Array.from(String(word || '').trim())
@@ -528,7 +676,8 @@ const chineseUnits = computed(() => curriculum.value?.chineseUnits || [])
 const hanziChars = computed(() => {
   const unit = chineseUnits.value[selectedUnitIdx.value]
   if (!unit) return []
-  return (unit.lessons || []).flatMap((l) => l.chars || []).slice(0, 40)
+  const key = hanziMode.value === 'recognize' ? 'recognizeChars' : 'chars'
+  return [...new Set((unit.lessons || []).flatMap((l) => l[key] || []))].slice(0, 48)
 })
 
 function seededPick(list, count, tag) {
@@ -652,8 +801,10 @@ const sheetTitle = computed(() => {
   if (kind.value === 'custom_paper' && props.customPaper) return props.customPaper.title || '标准综合练习卷'
   if (kind.value === 'hanzi') {
     const u = chineseUnits.value[selectedUnitIdx.value]
-    return `听写练习纸 · ${u?.title || '本单元'}`
+    return `${hanziMode.value === 'recognize' ? '识字表认读检测纸' : '听写练习纸'} · ${u?.title || '本单元'}`
   }
+  if (kind.value === 'garden_poem') return '语文园地与古诗背诵检测纸'
+  if (kind.value === 'key_sentences') return `英语核心句型${sentenceMode.value === 'copy' ? '抄写纸' : '默写单'}`
   if (kind.value === 'dictation_words') return '语文看拼音写词语听写单'
   if (kind.value === 'english_dictation') return '英语单词默写单'
   if (kind.value === 'consolidation') return '本周薄弱项专属巩固卷'

@@ -4,6 +4,7 @@
 // =========================================================================
 
 import { localDateStr as gameDateStr, hashSeed, mulberry32 } from '../../../shared/date-rng.mjs'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
 import { PET_STAGE_CONFIGS, buildPetView } from './petEngine.js'
 export { gameDateStr }
 
@@ -195,9 +196,9 @@ export const DAILY_QUEST_POOL = [
     { id: 'monster', slot: 2, name: '消灭 1 只错题怪兽', desc: '去成长宝库打败 1 只错题怪兽', icon: '⚔️', reward: 5, target: 1 },
     { id: 'srs_3', slot: 2, name: '复习 3 个英语词', desc: '在单词图卡或生词本复习 3 次', icon: '🃏', reward: 5, target: 3 },
     { id: 'reading_1', slot: 2, name: '完成 1 篇短文阅读', desc: '语文阅读或英语分级阅读任选 1 篇', icon: '📚', reward: 6, target: 1 },
-    { id: 'brain_2', slot: 2, name: '思维拓展答对 2 题', desc: '去数学「课外思维」答对 2 题', icon: '💡', reward: 6, target: 2 },
-    { id: 'pinyin_3', slot: 2, name: '拼音易混音答对 3 题', desc: '去语文「拼 → 易混音闯关」', icon: '🎧', reward: 5, target: 3 },
-    { id: 'dialog_1', slot: 2, name: '跟读日常句型 1 组', desc: '去英语「日常句型」练习 1 次', icon: '💬', reward: 5, target: 1 },
+    { id: 'brain_2', slot: 2, name: '思维拓展答对 2 题', desc: '去数学「课外思维」答对 2 题', icon: '💡', reward: 6, target: 2, minGrade: 2, maxGrade: 6 },
+    { id: 'pinyin_3', slot: 2, name: '拼音易混音答对 3 题', desc: '去语文「拼 → 易混音闯关」', icon: '🎧', reward: 5, target: 3, minGrade: 1, maxGrade: 2 },
+    { id: 'dialog_1', slot: 2, name: '跟读核心句型 1 组', desc: '去英语「句型」练习 1 次', icon: '💬', reward: 5, target: 1, minGrade: 3, maxGrade: 6 },
   ],
   // 槽位 3：探索与好习惯（6 选 1）
   [
@@ -210,11 +211,16 @@ export const DAILY_QUEST_POOL = [
   ],
 ]
 
-/** 根据日期与孩子 ID 稳定抽取今日 3 条动态任务（纯函数，无副作用） */
+/** 根据日期与孩子 ID 稳定抽取今日 3 条动态任务（纯函数，无副作用，按年级分龄过滤） */
 export function getDailyQuests(profile = {}, dateStr = gameDateStr()) {
   const childKey = `${profile?.username || 'guest'}_${profile?.childId || 'default'}`
   const rnd = mulberry32(hashSeed(`quests:${dateStr}:${childKey}`))
-  const picks = DAILY_QUEST_POOL.map((slot) => slot[Math.floor(rnd() * slot.length)])
+  const grade = parseGradeNum(profile?.gradeTerm || 'g1_s1')
+  const picks = DAILY_QUEST_POOL.map((slot) => {
+    const eligible = slot.filter((q) => grade >= (q.minGrade || 1) && grade <= (q.maxGrade || 6))
+    const pool = eligible.length ? eligible : slot
+    return pool[Math.floor(rnd() * pool.length)]
+  })
   const dr = profile?.dailyRecords?.[dateStr] || {}
   const rightToday = Object.values(dr).reduce((sum, s) => sum + (Number(s?.correct_count) || 0), 0)
   const extra = profile?.dailyExtra?.date === dateStr ? profile.dailyExtra : {}

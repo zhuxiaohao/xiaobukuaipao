@@ -2,6 +2,8 @@
 // 家长端全科薄弱点诊断与巩固包组装引擎（纯函数，无 Vue 依赖）
 // =========================================================================
 import { localDateStr } from '../../../shared/date-rng.mjs'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
+import { TERM_SHORT_LABELS } from '../../../shared/term-meta.mjs'
 import { addDays, normalizeVocabRecord } from './vocabSrs.js'
 
 function dayTotalDone(dailyRecords, dateStr) {
@@ -46,6 +48,9 @@ function extractMathBrainTag(q) {
  */
 export function buildLearningDiagnosis(profile, today = localDateStr()) {
   const p = profile && typeof profile === 'object' ? profile : {}
+  const currentTerm = String(p.gradeTerm || 'g1_s1')
+  const gradeNum = parseGradeNum(currentTerm)
+  const isUpperGrade = gradeNum >= 3
   const historySet = new Set(Array.isArray(p.historyDates) ? p.historyDates : [])
   const dailyRecords = p.dailyRecords && typeof p.dailyRecords === 'object' ? p.dailyRecords : {}
 
@@ -67,25 +72,57 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
   const wrongQuestions = Array.isArray(p.wrongQuestions) ? p.wrongQuestions : []
   const activeWrongs = wrongQuestions.filter((q) => !q?.review?.mastered)
 
-  // 2. 数学薄弱点：单元掌握度 < 80% + 待消灭错题 >= 2
+  // 2. 数学薄弱点：单元掌握度 < 80% + 待消灭错题 >= 2（优先聚焦当前学期）
   const mathPaperMastery = p.mathPaperMastery && typeof p.mathPaperMastery === 'object' ? p.mathPaperMastery : {}
   for (const [modeKey, info] of Object.entries(mathPaperMastery)) {
     const bestPct = Number(info?.bestPct)
     if (!Number.isFinite(bestPct) || bestPct >= 80) continue
-    const [, rawMode] = modeKey.includes('::') ? modeKey.split('::') : ['', modeKey]
-    const label = rawMode ? `互动卷 ${rawMode.toUpperCase()}` : modeKey
+    const [termPart, rawMode] = modeKey.includes('::') ? modeKey.split('::') : ['', modeKey]
+    const isCurrentTerm = !termPart || termPart === currentTerm
+    const termTag = termPart && !isCurrentTerm ? `${TERM_SHORT_LABELS[termPart] || termPart} ` : ''
+    const label = rawMode ? `${termTag}互动卷 ${rawMode.toUpperCase()}` : modeKey
     const severity = bestPct < 60 ? 'high' : 'medium'
+    const baseScore = (severity === 'high' ? 100 : 70) + (80 - bestPct)
     weakItems.push({
       id: `math_paper:${modeKey}`,
       subject: 'math',
       title: `数学 · ${label}`,
-      reason: `最高得分 ${bestPct}%（已练 ${Number(info?.attempts) || 1} 次）`,
+      reason: `最高得分 ${bestPct}%（已练 ${Number(info?.attempts) || 1} 次）${isCurrentTerm ? '' : ' · 跨学期记录'}`,
       severity,
-      score: (severity === 'high' ? 100 : 70) + (80 - bestPct),
+      score: isCurrentTerm ? baseScore : Math.round(baseScore * 0.75),
       actionType: 'go_module',
       targetTab: 'math',
       targetSub: 'paper',
-      payload: { modeKey, bestPct },
+      payload: { modeKey, bestPct, termId: termPart || currentTerm },
+    })
+  }
+
+  // 2.5 三科百分制套卷 < 85 分（3–6 年级优先提权）
+  const paperHistory = Array.isArray(p.paperHistory)
+    ? p.paperHistory
+    : p.paperHistory && typeof p.paperHistory === 'object'
+      ? Object.values(p.paperHistory)
+      : []
+  for (const rec of paperHistory) {
+    const bestScore = Number(rec?.bestScore)
+    if (!Number.isFinite(bestScore) || bestScore >= 85) continue
+    const pTerm = String(rec?.termId || '')
+    const isCurrent = !pTerm || pTerm === currentTerm
+    const subj = rec?.subject === 'chinese' ? 'chinese' : rec?.subject === 'english' ? 'english' : 'math'
+    const subjLabel = subj === 'chinese' ? '语文' : subj === 'english' ? '英语' : '数学'
+    const termPrefix = pTerm && !isCurrent ? `${TERM_SHORT_LABELS[pTerm] || pTerm} ` : ''
+    const scoreVal = (bestScore < 70 ? 88 : 68) + (85 - bestScore) + (isUpperGrade && isCurrent ? 15 : 0)
+    weakItems.push({
+      id: `paper_hist:${rec?.id || subj}`,
+      subject: subj,
+      title: `${subjLabel} · ${termPrefix}${rec?.title || '模拟套卷'}`,
+      reason: `最高 ${bestScore} 分（${isCurrent ? '本学期' : '历史学期'}，建议复盘错题）`,
+      severity: bestScore < 70 ? 'high' : 'medium',
+      score: isCurrent ? scoreVal : Math.round(scoreVal * 0.7),
+      actionType: 'go_module',
+      targetTab: subj,
+      targetSub: 'paper',
+      payload: { paperId: rec?.id, bestScore, termId: pTerm || currentTerm },
     })
   }
 
@@ -248,13 +285,14 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
   const phonicsAccuracy = calcAccuracy(phonicsCorrect, phonicsWrong)
 
   if (pinyinConfuseWrong >= 3 && pinyinConfuseAccuracy !== null && pinyinConfuseAccuracy < 70) {
+    const rawScore = 80 + (70 - pinyinConfuseAccuracy)
     weakItems.push({
       id: 'chinese:pinyin_confuse',
       subject: 'chinese',
-      title: '语文 · 拼音平翘舌/前后鼻音易混',
+      title: isUpperGrade ? '语文 · 拼音平翘舌/前后鼻音易混（低段历史薄弱）' : '语文 · 拼音平翘舌/前后鼻音易混',
       reason: `易混音正确率 ${pinyinConfuseAccuracy}%（错 ${pinyinConfuseWrong} 题），建议去「语文 → 拼 → 易混音闯关」专项练习`,
-      severity: pinyinConfuseAccuracy < 50 ? 'high' : 'medium',
-      score: 80 + (70 - pinyinConfuseAccuracy),
+      severity: isUpperGrade ? 'low' : (pinyinConfuseAccuracy < 50 ? 'high' : 'medium'),
+      score: isUpperGrade ? Math.round(rawScore * 0.4) : rawScore,
       actionType: 'go_module',
       targetTab: 'chinese',
       targetSub: 'pinyin',
@@ -262,16 +300,14 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
     })
   }
 
-  const gradeMatch = /^g(\d+)/i.exec(String(p.gradeTerm || ''))
-  const gradeNum = gradeMatch ? Number(gradeMatch[1]) : 0
-  if (cnDone + enDone === 0 && gradeNum >= 3) {
+  if (cnDone + enDone === 0 && isUpperGrade) {
     weakItems.push({
       id: 'reading:not_started',
       subject: 'chinese',
       title: '阅读 · 尚未开启短文阅读理解',
       reason: '建议每周完成 2 篇语文/英语阅读，循序提升长文理解力',
       severity: 'medium',
-      score: 52,
+      score: 52 + 15,
       actionType: 'go_module',
       targetTab: 'chinese',
       targetSub: 'reading',
@@ -287,7 +323,7 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
       title: `数学 · 思维拓展薄弱题型（${weakCategories.map((c) => c.name).join('、')}）`,
       reason: `待重点攻克：${weakCategories.map((c) => `${c.name} ${c.count} 次`).join('，')}`,
       severity: topWeak.count >= 3 ? 'high' : 'medium',
-      score: (topWeak.count >= 3 ? 84 : 64) + Math.min(20, topWeak.count * 3),
+      score: (topWeak.count >= 3 ? 84 : 64) + Math.min(20, topWeak.count * 3) + (isUpperGrade ? 15 : 0),
       actionType: 'go_module',
       targetTab: 'math',
       targetSub: 'brain',

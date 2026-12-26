@@ -59,37 +59,84 @@
         <span class="text-3xl">⚔️</span>
       </div>
 
-      <div v-if="!wrongQuestions.length" class="col-span-full bg-white border-2 border-dashed border-emerald-200 rounded-3xl p-8 text-center">
+      <div v-if="!allWrongQuestions.length" class="col-span-full bg-white border-2 border-dashed border-emerald-200 rounded-3xl p-8 text-center">
         <div class="text-5xl mb-2">🛡️</div>
         <div class="font-extrabold text-emerald-700">太棒了！目前没有错题怪兽！</div>
       </div>
 
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-        <div
-          v-for="q in wrongQuestions"
-          :key="q.id"
-          class="bg-white border-2 border-red-100 rounded-2xl p-4 flex items-center justify-between shadow-sm"
-        >
-          <div class="min-w-0">
-            <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-md">{{ q.type }}</span>
-            <div class="font-extrabold text-stone-800 text-sm sm:text-base mt-1 break-words">{{ q.prompt }}</div>
-          </div>
-          <div class="flex flex-wrap justify-end shrink-0 flex-col sm:flex-row gap-1.5 ml-2">
+      <template v-else>
+        <!-- 学期与学科双筛选条 -->
+        <div class="bg-white border-2 border-red-100 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
             <button
-              class="btn-bounce bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-2.5 rounded-xl border-2 border-sky-200"
-              @click="openRetell(q)"
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+              :class="wrongTermFilter === 'current' ? 'bg-red-500 text-white border-red-500' : 'bg-red-50 text-red-700 border-red-100'"
+              @click="wrongTermFilter = 'current'; autoFallbackAll = false"
             >
-              🗣️ 讲思路
+              本学期（{{ currentTermShort }}）
             </button>
             <button
-              class="btn-bounce bg-red-500 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-sm"
-              @click="fighting = q"
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
+              :class="wrongTermFilter === 'all' ? 'bg-red-500 text-white border-red-500' : 'bg-red-50 text-red-700 border-red-100'"
+              @click="wrongTermFilter = 'all'; autoFallbackAll = false"
             >
-              ⚔️ 消灭 (+4⭐)
+              全部学期（{{ allWrongQuestions.length }}）
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button
+              v-for="sf in WRONG_SUBJECT_FILTERS"
+              :key="sf.id"
+              type="button"
+              class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border transition"
+              :class="wrongSubjectFilter === sf.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-stone-50 text-stone-600 border-stone-200'"
+              @click="wrongSubjectFilter = sf.id"
+            >
+              {{ sf.label }} ({{ wrongSubjectCounts[sf.id] || 0 }})
             </button>
           </div>
         </div>
-      </div>
+
+        <div v-if="autoFallbackAll" class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+          💡 本学期（{{ currentTermShort }}）暂无错题，已自动展示历史学期的 {{ allWrongQuestions.length }} 道错题。
+        </div>
+
+        <div v-if="!wrongQuestions.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-6 text-center text-sm font-bold text-stone-400">
+          当前筛选条件下暂无错题怪兽～
+        </div>
+
+        <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+          <div
+            v-for="q in wrongQuestions"
+            :key="q.id"
+            class="bg-white border-2 border-red-100 rounded-2xl p-4 flex items-center justify-between shadow-sm"
+          >
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-md">{{ q.type }}</span>
+                <span class="text-[11px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-md">{{ wrongBadgeLabel(q) }}</span>
+              </div>
+              <div class="font-extrabold text-stone-800 text-sm sm:text-base mt-1 break-words">{{ q.prompt }}</div>
+            </div>
+            <div class="flex flex-wrap justify-end shrink-0 flex-col sm:flex-row gap-1.5 ml-2">
+              <button
+                class="btn-bounce bg-sky-100 text-sky-700 font-extrabold text-xs px-3 py-2.5 rounded-xl border-2 border-sky-200"
+                @click="openRetell(q)"
+              >
+                🗣️ 讲思路
+              </button>
+              <button
+                class="btn-bounce bg-red-500 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-sm"
+                @click="fighting = q"
+              >
+                ⚔️ 消灭 (+4⭐)
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
     </div>
 
     <!-- ==================== 宠物小屋装扮与零食店 ==================== -->
@@ -383,8 +430,9 @@
 </template>
 
 <script setup>
-import { ref, computed, onDeactivated, onBeforeUnmount, defineAsyncComponent } from 'vue'
-import { store, petState, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated, buyPetFood, buyOrEquipRoomTheme, buyOrEquipAccessory } from '../store/app.js'
+import { ref, computed, watch, onDeactivated, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { store, activeTerm, petState, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated, buyPetFood, buyOrEquipRoomTheme, buyOrEquipAccessory } from '../store/app.js'
+import { TERM_SHORT_LABELS } from '../../../shared/term-meta.mjs'
 import { PET_FOOD_DEFS, PET_ROOM_THEMES, PET_ACCESSORIES } from '../utils/petEngine.js'
 import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
 
@@ -410,7 +458,52 @@ const FocusModule = defineAsyncComponent(() => import('./FocusModule.vue'))
 
 const fighting = ref(null)
 useDialogA11y(computed(() => Boolean(fighting.value)), () => { fighting.value = null })
-const wrongQuestions = computed(() => store.profile?.wrongQuestions || [])
+const WRONG_SUBJECT_FILTERS = [
+  { id: 'all', label: '全科' },
+  { id: 'math', label: '数学' },
+  { id: 'chinese', label: '语文' },
+  { id: 'english', label: '英语' },
+]
+const wrongTermFilter = ref('current')
+const wrongSubjectFilter = ref('all')
+const autoFallbackAll = ref(false)
+const currentTermShort = computed(() => TERM_SHORT_LABELS[activeTerm.value] || activeTerm.value || '本学期')
+const allWrongQuestions = computed(() => store.profile?.wrongQuestions || [])
+const currentTermWrongs = computed(() => allWrongQuestions.value.filter((q) => q.termId === activeTerm.value))
+const wrongTermScoped = computed(() => (wrongTermFilter.value === 'current' ? currentTermWrongs.value : allWrongQuestions.value))
+const wrongSubjectCounts = computed(() => {
+  const counts = { all: wrongTermScoped.value.length, math: 0, chinese: 0, english: 0 }
+  for (const q of wrongTermScoped.value) {
+    const s = q.subject === 'math' ? 'math' : q.subject === 'english' ? 'english' : 'chinese'
+    counts[s]++
+  }
+  return counts
+})
+const wrongQuestions = computed(() =>
+  wrongTermScoped.value.filter((q) => {
+    if (wrongSubjectFilter.value === 'all') return true
+    const s = q.subject === 'math' ? 'math' : q.subject === 'english' ? 'english' : 'chinese'
+    return s === wrongSubjectFilter.value
+  }),
+)
+function wrongBadgeLabel(q) {
+  const termShort = q.termId ? (TERM_SHORT_LABELS[q.termId] || q.termId) : '历史'
+  const subj = q.subject === 'math' ? '数学' : q.subject === 'english' ? '英语' : '语文'
+  return `${termShort} · ${subj}`
+}
+function syncWrongFilterForTerm() {
+  if (allWrongQuestions.value.length > 0 && currentTermWrongs.value.length === 0) {
+    wrongTermFilter.value = 'all'
+    autoFallbackAll.value = true
+  } else {
+    autoFallbackAll.value = false
+  }
+}
+watch(activeTerm, () => {
+  wrongTermFilter.value = 'current'
+  wrongSubjectFilter.value = 'all'
+  syncWrongFilterForTerm()
+}, { immediate: true })
 const shopItems = computed(() => store.profile?.shopItems || [])
 const redeemHistory = computed(() => store.profile?.redeemHistory || [])
 const starLedger = computed(() => store.profile?.starLedger || [])

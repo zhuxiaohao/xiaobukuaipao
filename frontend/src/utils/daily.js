@@ -7,6 +7,7 @@
 import { pinyin } from 'pinyin-pro'
 import { getTermMeta } from '../data/curriculum.js'
 import { localDateStr, hashSeed, mulberry32, shuffle, pickN, randInt } from '../../../shared/date-rng.mjs'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
 
 export { localDateStr }
 
@@ -31,7 +32,128 @@ function makeOptions(answer, rnd, distractorPool = []) {
   return shuffle([...opts], rnd)
 }
 
+function formatDec(n) {
+  return String(Number(n.toFixed(2)))
+}
+
+function gcd(a, b) {
+  let x = Math.abs(a); let y = Math.abs(b)
+  while (y) { const t = x % y; x = y; y = t }
+  return x || 1
+}
+
+function genMathGrade4(rnd) {
+  const kind = randInt(rnd, 0, 2)
+  if (kind === 0) {
+    // 两位小数加减
+    const aInt = randInt(rnd, 120, 899)
+    const bInt = randInt(rnd, 105, Math.max(120, aInt - 10))
+    const isAdd = rnd() < 0.55
+    const a = formatDec(aInt / 100)
+    const b = formatDec(bInt / 100)
+    const ansVal = isAdd ? (aInt + bInt) / 100 : (aInt - bInt) / 100
+    const ans = formatDec(ansVal)
+    const pool = [-1.0, -0.1, 0.1, 0.2, 1.0, -0.01, 0.01]
+      .map((d) => ansVal + d)
+      .filter((v) => v >= 0)
+      .map(formatDec)
+    return {
+      subject: 'math',
+      type: '小数计算',
+      prompt: `${a} ${isAdd ? '+' : '−'} ${b} = ?`,
+      answer: ans,
+      options: makeOptions(ans, rnd, pool),
+    }
+  }
+  if (kind === 1) {
+    // 乘法分配律/凑整巧算
+    const pairs = [[25, 4], [25, 8], [25, 12], [25, 16], [125, 8], [125, 4], [15, 20], [50, 14]]
+    const [a, b] = pairs[randInt(rnd, 0, pairs.length - 1)]
+    const ans = a * b
+    const pool = [ans + 25, ans - 25, ans + 50, ans - 50, ans + 100, ans + 10].filter((v) => v > 0)
+    return {
+      subject: 'math',
+      type: '凑整巧算',
+      prompt: `${a} × ${b} = ?`,
+      answer: String(ans),
+      options: makeOptions(String(ans), rnd, pool),
+    }
+  }
+  // 含括号四则混合运算
+  const d = randInt(rnd, 2, 9)
+  const q = randInt(rnd, 4, 15)
+  const total = d * q
+  const a = randInt(rnd, 10, total - 8)
+  const b = total - a
+  const pool = [q + 1, q - 1, q + 2, q - 2, q + 4, a + b].filter((v) => v > 0)
+  return {
+    subject: 'math',
+    type: '混合运算',
+    prompt: `(${a} + ${b}) ÷ ${d} = ?`,
+    answer: String(q),
+    options: makeOptions(String(q), rnd, pool),
+  }
+}
+
+function genMathGrade56(rnd) {
+  const kind = randInt(rnd, 0, 3)
+  if (kind === 0) {
+    // 小数乘除
+    if (rnd() < 0.5) {
+      const pairs = [[2.5, 0.4], [1.2, 0.5], [0.8, 1.25], [1.5, 0.6], [0.4, 3.5], [2.4, 0.5]]
+      const [a, b] = pairs[randInt(rnd, 0, pairs.length - 1)]
+      const ansVal = Number((a * b).toFixed(2))
+      const ans = formatDec(ansVal)
+      const pool = [ansVal + 0.1, ansVal + 0.5, ansVal * 10, Math.max(0.1, ansVal - 0.2)].map(formatDec)
+      return { subject: 'math', type: '小数乘除', prompt: `${a} × ${b} = ?`, answer: ans, options: makeOptions(ans, rnd, pool) }
+    }
+    const d = randInt(rnd, 2, 9) / 10
+    const q = randInt(rnd, 2, 12)
+    const a = formatDec(d * q)
+    const pool = [q + 1, q - 1, q + 2, q * 10].filter((v) => v > 0)
+    return { subject: 'math', type: '小数乘除', prompt: `${a} ÷ ${formatDec(d)} = ?`, answer: String(q), options: makeOptions(String(q), rnd, pool) }
+  }
+  if (kind === 1) {
+    // 同分母/简单异分母分数加减
+    const cases = [
+      { prompt: '1/2 + 1/4 = ?', n: 3, d: 4 },
+      { prompt: '3/4 − 1/2 = ?', n: 1, d: 4 },
+      { prompt: '1/3 + 1/6 = ?', n: 1, d: 2 },
+      { prompt: '5/6 − 1/3 = ?', n: 1, d: 2 },
+      { prompt: '2/5 + 1/5 = ?', n: 3, d: 5 },
+      { prompt: '7/8 − 3/8 = ?', n: 1, d: 2 },
+      { prompt: '1/2 + 1/3 = ?', n: 5, d: 6 },
+      { prompt: '3/4 + 1/8 = ?', n: 7, d: 8 },
+    ]
+    const c = cases[randInt(rnd, 0, cases.length - 1)]
+    const g = gcd(c.n, c.d)
+    const ans = `${c.n / g}/${c.d / g}`
+    const pool = ['1/2', '1/3', '1/4', '2/3', '3/4', '3/5', '5/6', '7/8', '2/5']
+    return { subject: 'math', type: '分数计算', prompt: c.prompt, answer: ans, options: makeOptions(ans, rnd, pool) }
+  }
+  if (kind === 2) {
+    // 简易一元一次方程
+    const a = randInt(rnd, 2, 6)
+    const x = randInt(rnd, 2, 12)
+    const b = randInt(rnd, 3, 18)
+    const c = a * x + b
+    const pool = [x + 1, x - 1, x + 2, x + 3].filter((v) => v > 0)
+    return { subject: 'math', type: '简易方程', prompt: `${a}x + ${b} = ${c}，x = ?`, answer: String(x), options: makeOptions(String(x), rnd, pool) }
+  }
+  // 百分数与折扣
+  const prices = [100, 120, 150, 200, 250, 300, 400, 500]
+  const discounts = [[8, '八折'], [7, '七折'], [9, '九折'], [6, '六折'], [5, '五折']]
+  const price = prices[randInt(rnd, 0, prices.length - 1)]
+  const [rate, label] = discounts[randInt(rnd, 0, discounts.length - 1)]
+  const ans = Math.round((price * rate) / 10)
+  const pool = [ans + 10, ans - 10, ans + 20, Math.round(price * 0.5), price - ans].filter((v) => v > 0)
+  return { subject: 'math', type: '百分数折扣', prompt: `原价 ${price} 元的商品打${label}是多少元？`, answer: String(ans), options: makeOptions(String(ans), rnd, pool) }
+}
+
 function genMathQuestion(termId, rnd, capabilities = null) {
+  const grade = parseGradeNum(termId)
+  if (grade >= 5 && rnd() < 0.75) return genMathGrade56(rnd)
+  if (grade === 4 && rnd() < 0.65) return genMathGrade4(rnd)
   const caps = Array.isArray(capabilities) && capabilities.length ? capabilities : getTermMeta(termId).capabilities.math
   let a, b, ans, op
   if (caps.includes('div_table') && rnd() < 0.4) {
@@ -71,7 +193,69 @@ function genMathQuestion(termId, rnd, capabilities = null) {
   }
 }
 
-function genChineseQuestions(cur, rnd, count = 3) {
+function pickPoemNextLine(cur, rnd) {
+  const candidates = []
+  for (const poem of cur.poems || []) {
+    const lines = String(poem.fullText || '')
+      .replace(/^《[^》]+》[^。！？]*[。！？]/, '')
+      .split(/[。！？]/)
+      .map((s) => s.trim())
+      .filter((s) => s.includes('，') && s.length >= 6)
+    for (const seg of lines) {
+      const parts = seg.split('，').map((x) => x.trim()).filter(Boolean)
+      if (parts.length >= 2 && parts[0].length >= 4 && parts[1].length >= 4) {
+        candidates.push({ first: parts[0], second: parts[1], title: poem.title })
+      }
+    }
+  }
+  if (!candidates.length) return null
+  const picked = candidates[randInt(rnd, 0, candidates.length - 1)]
+  const distractors = pickN(
+    candidates.filter((c) => c.second !== picked.second).map((c) => c.second),
+    rnd,
+    6,
+  )
+  if (distractors.length < 3) return null
+  return {
+    subject: 'chinese',
+    type: '古诗接龙',
+    prompt: `“${picked.first}，” 的下一句是？`,
+    answer: picked.second,
+    options: makeOptions(picked.second, rnd, distractors),
+  }
+}
+
+function pickGardenQuestion(cur, rnd) {
+  const entries = (cur.chineseUnits || [])
+    .flatMap((u) => (Array.isArray(u.garden) ? u.garden : []))
+    .filter((g) => g && g.text && g.note && g.text.length >= 4)
+  if (entries.length < 4) return null
+  const picked = entries[randInt(rnd, 0, entries.length - 1)]
+  const distractors = pickN(
+    entries.filter((g) => g.text !== picked.text).map((g) => g.text),
+    rnd,
+    6,
+  )
+  return {
+    subject: 'chinese',
+    type: '语文园地',
+    prompt: `哪句名言/积累的意思接近：“${String(picked.note).slice(0, 32)}”？`,
+    answer: picked.text,
+    options: makeOptions(picked.text, rnd, distractors),
+  }
+}
+
+function genChineseQuestions(cur, rnd, count = 3, termId = 'g1_s1') {
+  const grade = parseGradeNum(termId)
+  const out = []
+  if (grade >= 3) {
+    const poemQ = pickPoemNextLine(cur, rnd)
+    if (poemQ) out.push(poemQ)
+    const gardenQ = pickGardenQuestion(cur, rnd)
+    if (gardenQ && out.length < count) out.push(gardenQ)
+  }
+  const remain = count - out.length
+  if (remain <= 0) return out
   const pairs = []
   const seen = new Set()
   for (const poem of cur.poems || []) {
@@ -87,9 +271,8 @@ function genChineseQuestions(cur, rnd, count = 3) {
     }
   }
   const hanziPool = [...new Set([...(cur.hanzi || []), ...pairs.map((p) => p.ch)])].filter((c) => /[\u4e00-\u9fa5]/.test(c))
-  const out = []
-  if (pairs.length >= 4) {
-    const chosen = pickN(pairs, rnd, Math.min(count, pairs.length))
+  if (grade <= 2 && pairs.length >= 4) {
+    const chosen = pickN(pairs, rnd, Math.min(remain, pairs.length))
     for (const item of chosen) {
       const distractors = pickN(hanziPool.filter((c) => c !== item.ch), rnd, 6)
       out.push({
@@ -144,7 +327,7 @@ export function buildDailyQuestionsLocal(cur, dateStr, termId = 'g1_s1') {
   const rnd = mulberry32(hashSeed(`daily:${dateStr}:${termId}`))
   const questions = [
     ...Array.from({ length: 4 }, () => genMathQuestion(termId, rnd, cur?.capabilities?.math)),
-    ...genChineseQuestions(cur || {}, rnd, 3),
+    ...genChineseQuestions(cur || {}, rnd, 3, termId),
     ...genEnglishQuestions(cur || {}, rnd, 3),
   ]
   return questions.map((q, i) => ({ id: `q${i + 1}`, ...q }))

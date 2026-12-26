@@ -185,6 +185,7 @@ export function addWrongQuestion(item) {
     id: Date.now() + Math.random(),
     createdAt: today,
     wrongCount: 1,
+    termId: item.termId || p.gradeTerm || 'g1_s1',
     ...item,
     subject,
     review: { stage: 0, interval: 0, dueDate: today, mastered: false },
