@@ -177,6 +177,13 @@ export function addWrongQuestion(item) {
   if (existing) {
     existing.wrongCount = (existing.wrongCount || 1) + 1
     existing.lastWrongAt = today
+    if (!existing.visual && item.visual) {
+      existing.visual = item.visual
+      if (item.visualSource) existing.visualSource = item.visualSource
+    }
+    if (!existing.audioKey && item.audioKey) existing.audioKey = item.audioKey
+    if (!existing.audioText && item.audioText) existing.audioText = item.audioText
+    if (!existing.audioLang && item.audioLang) existing.audioLang = item.audioLang
     existing.review = { stage: 0, interval: 0, dueDate: today, mastered: false }
     saveProfile()
     return

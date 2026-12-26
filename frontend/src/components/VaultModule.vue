@@ -388,18 +388,32 @@
       aria-modal="true"
       aria-label="消灭错题怪兽"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
-      @click.self="fighting = null"
+      @click.self="closeFighting"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
+      <div class="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
         <div class="text-5xl">👾</div>
         <h3 class="text-xl font-extrabold text-stone-800">消灭错题怪兽！</h3>
-        <div class="text-lg font-extrabold text-stone-800 mb-1">{{ fighting.prompt }}</div>
+        <div class="text-lg font-extrabold text-stone-800 mb-1 break-words">{{ fighting.prompt }}</div>
 
-        <!-- 图形/连线/历史遗留无选项错题：兜底自查解析模式，避免空白卡死 -->
-        <template v-if="fighting.reviewMode === 'self_check' || !fighting.options || fighting.options.length < 2">
+        <WrongVisualPreview v-if="fighting.visual" :visual="fighting.visual" />
+
+        <button
+          v-if="fighting.audioKey || fighting.audioText"
+          type="button"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-2xl bg-sky-50 text-sky-700 border-2 border-sky-200 text-xs sm:text-sm font-extrabold"
+          @click="playFightingAudio"
+        >
+          🔊 再听一遍
+        </button>
+
+        <!-- 图形/连线/历史遗留无图或无选项错题：兜底自查解析模式，彻底杜绝盲猜 -->
+        <template v-if="fighting.reviewMode === 'self_check' || isMissingRequiredVisual(fighting) || !fighting.options || fighting.options.length < 2">
           <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-left space-y-1.5">
+            <div v-if="isMissingRequiredVisual(fighting)" class="text-xs font-extrabold text-amber-900 bg-amber-100/80 rounded-xl px-2.5 py-1.5">
+              🖼️ 这道历史错题的原配图未保存，查看解析确认学会即可直接消灭怪兽！
+            </div>
             <div class="text-xs font-extrabold text-amber-800">正确答案：{{ fighting.answer }}</div>
-            <div v-if="fighting.explanation" class="text-xs font-bold text-stone-600 leading-relaxed">
+            <div v-if="fighting.explanation" class="text-xs font-bold text-stone-600 leading-relaxed whitespace-pre-line">
               💡 {{ fighting.explanation }}
             </div>
           </div>
@@ -421,7 +435,7 @@
             {{ o }}
           </button>
         </div>
-        <button class="btn-bounce font-extrabold px-5 py-2.5 rounded-2xl text-sm bg-stone-200 text-stone-700" @click="fighting = null">
+        <button class="btn-bounce font-extrabold px-5 py-2.5 rounded-2xl text-sm bg-stone-200 text-stone-700" @click="closeFighting">
           先撤退
         </button>
       </div>
@@ -430,11 +444,13 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onDeactivated, onBeforeUnmount, defineAsyncComponent } from 'vue'
+import { ref, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, activeTerm, petState, saveProfile, rewardStars, redeemStarItem, rejectRedeem, noteMonsterDefeated, buyPetFood, buyOrEquipRoomTheme, buyOrEquipAccessory } from '../store/app.js'
 import { TERM_SHORT_LABELS } from '../../../shared/term-meta.mjs'
 import { PET_FOOD_DEFS, PET_ROOM_THEMES, PET_ACCESSORIES } from '../utils/petEngine.js'
 import { ui, switchSubTab, showModal, showToast, launchConfetti } from '../store/ui.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
+import { isMissingRequiredVisual } from '../utils/wrongQuestionUtils.js'
 
 const shopFoods = PET_FOOD_DEFS.filter((f) => f.cost > 0)
 function onThemeAction(th) {
@@ -449,15 +465,24 @@ function onBuyFood(f) {
   const res = buyPetFood(f.code)
   if (!res.ok) showToast(res.reason)
 }
-import { playCelebrateSound, playWrongSound } from '../utils/audio.js'
+import { speak, stopSpeaking, playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
-const FocusModule = defineAsyncComponent(() => import('./FocusModule.vue'))
+const FocusModule = defineResilientAsyncTab(() => import('./FocusModule.vue'))
+const WrongVisualPreview = defineResilientAsyncTab(() => import('./math-paper/WrongVisualPreview.vue'))
 
 const fighting = ref(null)
-useDialogA11y(computed(() => Boolean(fighting.value)), () => { fighting.value = null })
+function closeFighting() {
+  stopSpeaking()
+  fighting.value = null
+}
+function playFightingAudio() {
+  if (!fighting.value) return
+  speak(fighting.value.audioText || fighting.value.answer || '', fighting.value.audioLang || 'zh-CN', 0.85, fighting.value.audioKey)
+}
+useDialogA11y(computed(() => Boolean(fighting.value)), closeFighting)
 const WRONG_SUBJECT_FILTERS = [
   { id: 'all', label: '全科' },
   { id: 'math', label: '数学' },

@@ -149,10 +149,11 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import { activeTerm, activeTermMeta, curriculum } from '../store/app.js'
 import { ui, switchSubTab } from '../store/ui.js'
 import { speak, stopSpeaking } from '../utils/audio.js'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 import { getEnglishTabsForGrade } from '../utils/gradeNavConfig.js'
@@ -162,9 +163,9 @@ import EnglishDialogModule from './EnglishDialogModule.vue'
 import EnglishVocabBank from './EnglishVocabBank.vue'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
-const EnglishWordGames = defineAsyncComponent(() => import('./english/EnglishWordGames.vue'))
-const EnglishReaderModule = defineAsyncComponent(() => import('./EnglishReaderModule.vue'))
-const SubjectPaperHall = defineAsyncComponent(() => import('./papers/SubjectPaperHall.vue'))
+const EnglishWordGames = defineResilientAsyncTab(() => import('./english/EnglishWordGames.vue'))
+const EnglishReaderModule = defineResilientAsyncTab(() => import('./EnglishReaderModule.vue'))
+const SubjectPaperHall = defineResilientAsyncTab(() => import('./papers/SubjectPaperHall.vue'))
 
 const currentGradeNum = computed(() => parseGradeNum(activeTerm.value))
 const englishTabs = computed(() => getEnglishTabsForGrade(currentGradeNum.value))

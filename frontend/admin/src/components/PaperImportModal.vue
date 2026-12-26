@@ -1,5 +1,5 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="批量导入真题试卷 JSON" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5" @click.self="emit('close')">
     <div class="bg-[#FAF6ED] border-2 border-amber-200 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-2">
         <div>
@@ -8,6 +8,7 @@
         </div>
         <button
           type="button"
+          aria-label="关闭"
           class="admin-touch-btn min-w-[44px] min-h-[44px] rounded-xl text-stone-500 hover:bg-stone-100 text-xl font-bold"
           @click="emit('close')"
         >
@@ -108,7 +109,8 @@
 </template>
 
 <script setup>
-import { inject, ref } from 'vue'
+import { inject, ref, toRef } from 'vue'
+import { useAdminDialog } from '../composables/useAdminDialog.js'
 import { api } from '../api.js'
 
 const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐园 Schema 的 JSON 数组，不要输出多余解释文字：
@@ -145,10 +147,11 @@ const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐
 ]
 要求：id 仅用小写字母/数字/_/-；subject 仅限 math|chinese|english；termId 仅限 g1_s1~g6_s2；type 仅限 choice|judge|fill|reading；choice/reading 的 answer 为 0-based 整数索引且 options 含 2-4 个不重复选项。`
 
-defineProps({
+const props = defineProps({
   open: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'imported'])
+useAdminDialog(toRef(props, 'open'), () => emit('close'))
 const notify = inject('notify', () => {})
 
 const rawJson = ref('')

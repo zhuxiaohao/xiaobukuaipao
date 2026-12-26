@@ -422,6 +422,9 @@ function answerDrill(opt) {
       prompt: `听音分辨：${q.char || q.answer}（对比 ${q.contrastChar || ''}）`,
       answer: q.answer,
       options: q.options,
+      audioText: q.char || q.answer,
+      audioLang: 'zh-CN',
+      audioKey: q.char ? `hz_${q.char}` : undefined,
     })
     drillFeedback.value = `💡 正确答案是 ${q.answer}（再听一遍对比发音）`
     if (q.contrastChar) {

@@ -357,6 +357,10 @@ export function mergeChildState(local, remote) {
       const newer = curTs >= prevTs ? q : prev
       wqMap.set(key, {
         ...newer,
+        ...(!newer.visual && (prev.visual || q.visual) ? { visual: prev.visual || q.visual, visualSource: prev.visualSource || q.visualSource } : {}),
+        ...(!newer.audioKey && (prev.audioKey || q.audioKey) ? { audioKey: prev.audioKey || q.audioKey } : {}),
+        ...(!newer.audioText && (prev.audioText || q.audioText) ? { audioText: prev.audioText || q.audioText } : {}),
+        ...(!newer.audioLang && (prev.audioLang || q.audioLang) ? { audioLang: prev.audioLang || q.audioLang } : {}),
         wrongCount: Math.max(Number(prev.wrongCount) || 1, Number(q.wrongCount) || 1),
         review: mastered ? { ...(newer.review || {}), mastered: true } : newer.review,
       })

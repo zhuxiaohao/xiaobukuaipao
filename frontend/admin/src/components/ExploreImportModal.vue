@@ -1,12 +1,12 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="探索馆 JSON 批量导入" class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
     <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#F0E7D8] flex items-center justify-between gap-2 shrink-0">
         <div>
           <h3 class="text-base font-extrabold text-stone-800">📥 探索馆 JSON 批量导入</h3>
           <p class="text-xs text-stone-400 mt-0.5">支持粘贴 JSON 或上传 .json 文件（数组或 { items: [...] }）</p>
         </div>
-        <button type="button" class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold" @click="emit('close')">×</button>
+        <button type="button" aria-label="关闭" class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold" @click="emit('close')">×</button>
       </div>
 
       <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-4">
@@ -65,13 +65,15 @@
 </template>
 
 <script setup>
-import { inject, ref } from 'vue'
+import { inject, ref, toRef } from 'vue'
 import { api } from '../api.js'
+import { useAdminDialog } from '../composables/useAdminDialog.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
 })
 const emit = defineEmits(['close', 'imported'])
+useAdminDialog(toRef(props, 'open'), () => emit('close'))
 const notify = inject('notify', () => {})
 
 const rawText = ref('')

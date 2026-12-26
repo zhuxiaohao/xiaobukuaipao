@@ -11,7 +11,7 @@
   <!-- 主界面 -->
   <div v-else-if="adminData" class="h-dvh w-full overflow-hidden flex bg-[#F6F1E7] text-[#3F362E]">
     <!-- 抽屉遮罩（平板竖屏与手机） -->
-    <div v-if="drawerOpen" class="fixed inset-0 z-40 bg-black/45 lg:hidden" @click="drawerOpen = false"></div>
+    <div v-if="drawerOpen" role="dialog" aria-modal="true" aria-label="导航菜单" class="fixed inset-0 z-40 bg-black/45 lg:hidden" @click="drawerOpen = false"></div>
     <!-- 侧边栏（桌面常驻 / 平板竖屏与手机抽屉） -->
     <aside
       class="flex-col lg:w-60 xl:w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]"
@@ -204,6 +204,7 @@
 </template>
 
 <script setup>
+import { useAdminDialog } from './composables/useAdminDialog.js'
 import { computed, onBeforeUnmount, onMounted, provide, reactive, ref } from 'vue'
 import { api, clearToken, getToken } from './api.js'
 import { termEmoji, cloneJson, fmtDateTime, toEditorDraft } from './utils.js'
@@ -222,6 +223,7 @@ const bootError = ref('')
 const adminData = ref(null)
 const activeView = ref('overview')
 const drawerOpen = ref(false)
+useAdminDialog(drawerOpen, () => { drawerOpen.value = false })
 const savingId = ref('')
 const passwordIsDefault = ref(false)
 

@@ -181,9 +181,13 @@ function answerPinyin(opt) {
     pinyinFeedback.cls = 'text-rose-500'
     addWrongQuestion({
       type: '语文识字',
+      subject: 'chinese',
       prompt: `听音选字：“${cur.audio}”`,
       answer: cur.answer,
       options: cur.options,
+      audioText: cur.audio,
+      audioLang: 'zh-CN',
+      audioKey: cur.answer ? `hz_${cur.answer}` : undefined,
     })
     clearTimeout(lockTimer)
     lockTimer = setTimeout(() => {

@@ -45,19 +45,20 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, defineAsyncComponent, onMounted } from 'vue'
+import { ref, reactive, computed, watch, onMounted } from 'vue'
 import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
 import PrintWorksheetModal from './PrintWorksheetModal.vue'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { store, handleLogout } from '../store/app.js'
 import { ui, showToast, switchTab, showModal } from '../store/ui.js'
 import { playWrongSound } from '../utils/audio.js'
 import { downloadBackup, parseBackupPayload, restoreBackupProfile } from '../store/backup.js'
 import { saveProfile } from '../store/app.js'
 
-const ParentDiagnosisOverview = defineAsyncComponent(() => import('./parent/ParentDiagnosisOverview.vue'))
-const ParentCustomCurriculum = defineAsyncComponent(() => import('./parent/ParentCustomCurriculum.vue'))
-const ParentBackupPanel = defineAsyncComponent(() => import('./parent/ParentBackupPanel.vue'))
-const ParentAccountSettings = defineAsyncComponent(() => import('./parent/ParentAccountSettings.vue'))
+const ParentDiagnosisOverview = defineResilientAsyncTab(() => import('./parent/ParentDiagnosisOverview.vue'))
+const ParentCustomCurriculum = defineResilientAsyncTab(() => import('./parent/ParentCustomCurriculum.vue'))
+const ParentBackupPanel = defineResilientAsyncTab(() => import('./parent/ParentBackupPanel.vue'))
+const ParentAccountSettings = defineResilientAsyncTab(() => import('./parent/ParentAccountSettings.vue'))
 
 const customBuilderOpen = ref(false)
 const customPrintPaper = ref(null)

@@ -137,11 +137,11 @@
     </template>
 
     <!-- 新建/编辑弹窗 -->
-    <div v-if="editing" class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-4" @click.self="editing = null">
+    <div v-if="editing" role="dialog" aria-modal="true" aria-label="编辑科普条目" class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-3 sm:p-4" @click.self="editing = null">
       <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden">
         <div class="px-5 py-4 border-b border-[#F0E7D8] flex items-center justify-between shrink-0">
           <h3 class="text-base font-extrabold text-stone-800">{{ isNew ? '＋ 新建科普条目' : `编辑：${editing.id}` }}</h3>
-          <button type="button" class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold" @click="editing = null">×</button>
+          <button type="button" aria-label="关闭" class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold" @click="editing = null">×</button>
         </div>
 
         <div class="flex-1 overflow-y-auto thin-scroll p-5 space-y-4 text-xs">
@@ -294,6 +294,7 @@
 </template>
 
 <script setup>
+import { useAdminDialog } from '../composables/useAdminDialog.js'
 import { computed, inject, onMounted, ref } from 'vue'
 import { api } from '../api.js'
 import ExploreImportModal from './ExploreImportModal.vue'
@@ -318,6 +319,7 @@ const filterStatus = ref('all')
 const searchQ = ref('')
 const importOpen = ref(false)
 const editing = ref(null)
+useAdminDialog(computed(() => Boolean(editing.value)), () => { editing.value = null })
 const isNew = ref(false)
 const tagsText = ref('')
 const saving = ref(false)

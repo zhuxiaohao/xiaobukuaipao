@@ -221,6 +221,8 @@ function choose(opt) {
       answer: q.answer,
       options: q.options,
       ...(extraNotes.length ? { explanation: extraNotes.join('；') } : {}),
+      ...(q.visual ? { visual: JSON.parse(JSON.stringify(q.visual)), visualSource: 'paper' } : {}),
+      ...(q.audioKey ? { audioKey: q.audioKey, audioText: q.audioText || '', audioLang: subj === 'english' ? 'en-US' : 'zh-CN' } : {}),
     })
   }
 }

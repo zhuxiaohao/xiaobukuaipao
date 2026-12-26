@@ -118,7 +118,16 @@ function answerEnglish(opt) {
     recordVocabReview(q.word, false)
     engFeedback.text = '💡 别急着乱点哦，再听一遍（锁定1.5秒）'
     engFeedback.cls = 'text-rose-500'
-    addWrongQuestion({ type: '英语单词', prompt: `"${q.word}" 的意思是？`, answer: `${q.emoji} ${q.cn}`, options: engOptions.value.map((o) => `${o.emoji} ${o.cn}`) })
+    addWrongQuestion({
+      type: '英语单词',
+      subject: 'english',
+      prompt: `"${q.word}" 的意思是？`,
+      answer: `${q.emoji} ${q.cn}`,
+      options: engOptions.value.map((o) => `${o.emoji} ${o.cn}`),
+      audioText: q.word,
+      audioLang: 'en-US',
+      audioKey: `en_${String(q.word || '').toLowerCase()}`,
+    })
     setTimeout(() => { engLocked.value = false }, 1500)
   }
 }

@@ -414,6 +414,7 @@ function importAllWrong() {
       answer: item.q.type === 'fill' ? (item.q.fillAnswers?.[0] || '') : (item.q.options?.[ansIdx] || ''),
       options: item.q.options?.length ? item.q.options : undefined,
       explanation: item.q.explain || '',
+      ...(item.q.visual ? { visual: JSON.parse(JSON.stringify(item.q.visual)), visualSource: 'paper' } : {}),
     })
     added++
   }

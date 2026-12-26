@@ -278,6 +278,7 @@ function toWrongQuestionEntry(q) {
     prompt,
     answer,
     explanation,
+    ...(q?.visual ? { visual: JSON.parse(JSON.stringify(q.visual)), visualSource: 'paper' } : {}),
   }
 
   if (kind === 'choice' && Array.isArray(q.interaction?.options) && q.interaction.options.length >= 2) {

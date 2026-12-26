@@ -56,11 +56,12 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, defineAsyncComponent, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import SpriteDefs from './math-paper/SpriteDefs.vue'
 import MathPaperHall from './math-paper/MathPaperHall.vue'
 import CustomPaperBuilderModal from './papers/CustomPaperBuilderModal.vue'
 import PrintWorksheetModal from './PrintWorksheetModal.vue'
+import { defineResilientAsyncTab } from '../utils/asyncTab.js'
 import { fetchPublishedPapers } from '../api/papers.js'
 import { buildTermPaperCatalog, generateCatalogMathPaper, adaptRemoteMathPaper } from '../utils/papers/mathPaperCatalog.js'
 import { PAPER_UNITS, PAPER_MODES, generatePaper } from '../utils/mathPaper.js'
@@ -69,7 +70,7 @@ import { store } from '../store/app.js'
 import { showToast, switchTab } from '../store/ui.js'
 import { stopSpeaking, playClickSfx } from '../utils/audio.js'
 
-const MathPaperRunner = defineAsyncComponent(() => import('./math-paper/MathPaperRunner.vue'))
+const MathPaperRunner = defineResilientAsyncTab(() => import('./math-paper/MathPaperRunner.vue'))
 
 const PAPER_SIZE_PRESETS = [
   { id: 'quick', label: '精简 6 题' },

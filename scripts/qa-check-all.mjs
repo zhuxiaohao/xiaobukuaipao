@@ -229,6 +229,15 @@ runGate('7/7', '静态触控与安全扫描', () => {
   }
   if (speakNoStop.length) errs.push(`调用 speak()/speakParagraphs() 但未配对 stopSpeaking: ${speakNoStop.join(', ')}`)
 
+  // V2.8 T1 防回归：禁止残留裸 defineAsyncComponent(（排除 utils/asyncTab.js）
+  const bareAsyncHits = []
+  for (const rel of walkFiles('frontend/src', ['.vue', '.js'])) {
+    if (rel.replace(/\\/g, '/').endsWith('frontend/src/utils/asyncTab.js')) continue
+    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    if (/\bdefineAsyncComponent\s*\(/.test(txt)) bareAsyncHits.push(rel)
+  }
+  if (bareAsyncHits.length) errs.push(`残留裸 defineAsyncComponent: ${bareAsyncHits.join(', ')}`)
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

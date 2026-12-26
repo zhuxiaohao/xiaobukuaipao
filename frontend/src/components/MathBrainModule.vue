@@ -320,6 +320,7 @@ function pickOption(opt) {
       prompt: q.value.prompt.replace(/\n/g, ' '),
       answer: String(q.value.answer),
       options: q.value.options.map(String),
+      ...(q.value.visual ? { visual: JSON.parse(JSON.stringify(q.value.visual)), visualSource: 'brain' } : {}),
     })
   }
 }

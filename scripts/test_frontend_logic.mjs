@@ -1182,3 +1182,37 @@ test('V2.7 T1/T2/T5：分龄每日任务池、高年级每日一练与诊断降�
   assert.ok(g6Paper.score > g1Paper.score, '本学期互动卷权重应高于跨学期旧卷')
   assert.ok(rep.weakItems.some((x) => x.id === 'paper_hist:p_g6'))
 })
+
+test('V2.8 T0 错题配图持久化与历史无图看图题防盲猜兜底', async () => {
+  const { isMissingRequiredVisual } = await import('../frontend/src/utils/wrongQuestionUtils.js')
+  const { toWrongQuestionEntry } = await import('../frontend/src/utils/mathPaper.js')
+  const { mergeChildState } = await import('../frontend/src/api/pb.js')
+
+  // 无 visual 的看图错题必须触发兜底自查
+  assert.equal(isMissingRequiredVisual({ prompt: '仔细观察积木，别忘了下面被挡住的小正方体，一共有几个？' }), true)
+  assert.equal(isMissingRequiredVisual({ prompt: '看图列式计算' }), true)
+  assert.equal(isMissingRequiredVisual({ prompt: '12 + 5 = ?' }), false)
+  // 带 visual 时不触发兜底
+  assert.equal(isMissingRequiredVisual({ prompt: '仔细观察积木，一共有几个？', visual: { component: 'IsometricCubesSVG', props: { grid: [[[1]]] } } }), false)
+
+  // toWrongQuestionEntry 必须深拷贝保留 visual 与 visualSource
+  const entry = toWrongQuestionEntry({
+    title: '仔细观察积木',
+    ttsText: '仔细观察积木，一共有几个？',
+    visual: { component: 'IsometricCubesSVG', props: { grid: [[[1, 0], [0, 0]]] } },
+    interaction: { kind: 'slots', slots: [{}] },
+    answer: { validSets: [['1']] },
+    explanation: '共有 1 块积木',
+  })
+  assert.equal(entry.visualSource, 'paper')
+  assert.equal(entry.visual?.component, 'IsometricCubesSVG')
+  assert.deepEqual(entry.visual?.props?.grid, [[[1, 0], [0, 0]]])
+
+  // mergeChildState 合并同题时保留 visual / audioKey
+  const merged = mergeChildState(
+    { updatedAt: '2026-12-26T08:00:00Z', wrongQuestions: [{ prompt: '仔细观察积木', answer: '5', wrongCount: 2, visual: undefined }] },
+    { updatedAt: '2026-12-25T08:00:00Z', wrongQuestions: [{ prompt: '仔细观察积木', answer: '5', wrongCount: 1, visual: { component: 'IsometricCubesSVG', props: { grid: [[[1]]] } }, visualSource: 'paper', audioKey: 'k1' }] },
+  )
+  assert.equal(merged.wrongQuestions[0].visual?.component, 'IsometricCubesSVG')
+  assert.equal(merged.wrongQuestions[0].audioKey, 'k1')
+})

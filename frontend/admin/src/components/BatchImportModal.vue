@@ -1,12 +1,12 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="批量导入向导" class="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
     <div class="bg-white rounded-3xl border-2 border-[#EDE3D3] shadow-2xl w-full max-w-2xl max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 border-b border-[#F0E7D8] flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base font-extrabold text-stone-800">📋 批量导入向导（CSV / 竖线表格）</h3>
           <p class="text-xs text-stone-400 mt-0.5">支持格式：每行 <span class="font-mono">英文 | 中文 | 表情</span>（英语）或单汉字序列（语文）</p>
         </div>
-        <button type="button" class="text-stone-400 hover:text-stone-700 font-bold text-lg px-2" @click="emit('close')">×</button>
+        <button type="button" aria-label="关闭" class="text-stone-400 hover:text-stone-700 font-bold text-lg px-2" @click="emit('close')">×</button>
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto thin-scroll flex-1">
@@ -70,7 +70,8 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, toRef } from 'vue'
+import { useAdminDialog } from '../composables/useAdminDialog.js'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -78,6 +79,7 @@ const props = defineProps({
   existingChars: { type: Array, default: () => [] },
 })
 const emit = defineEmits(['close', 'import'])
+useAdminDialog(toRef(props, 'open'), () => emit('close'))
 
 const mode = ref('english')
 const rawText = ref('')

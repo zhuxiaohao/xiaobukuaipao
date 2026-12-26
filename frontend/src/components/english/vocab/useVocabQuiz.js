@@ -129,6 +129,9 @@ function answerQuiz(opt) {
       prompt: `"${target.word}" 的意思是？`,
       answer: `${target.emoji || '📘'} ${target.cn}`,
       options: item.options.map((o) => `${o.emoji || '📘'} ${o.cn}`),
+      audioText: target.word,
+      audioLang: 'en-US',
+      audioKey: target.audioKey || `en_${String(target.word || '').toLowerCase()}`,
     })
   }
   clearTimeout(quizTimer)
