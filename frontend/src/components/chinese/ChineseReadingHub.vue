@@ -7,7 +7,7 @@
         :class="tab === 'read' ? 'bg-white text-rose-700 shadow-xs' : 'text-rose-700/70'"
         @click="tab = 'read'"
       >
-        📖 短文阅读理解（60 篇）
+        📖 短文阅读理解（分学段共 60 篇）
       </button>
       <button
         type="button"

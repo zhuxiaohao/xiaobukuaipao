@@ -168,10 +168,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onDeactivated } from 'vue'
+import { ref, computed, watch, onDeactivated } from 'vue'
 import { useManagedTimers } from '../composables/useManagedTimers.js'
-import { recordStat, rewardStars } from '../store/app.js'
+import { activeTerm, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playClickSfx, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { phonicsLevelForTerm } from '../utils/gradeNavConfig.js'
 
 const PHONICS_LEVELS = [
   { id: 'cvc', label: 'L1 短元音' },
@@ -190,7 +191,7 @@ const RIMES_BY_LEVEL = {
   digraph: ['ip', 'op', 'in', 'eep', 'eet', 'oon', 'ook', 'ar', 'ark'],
 }
 
-const phonicsLevel = ref('cvc')
+const phonicsLevel = ref(phonicsLevelForTerm(activeTerm.value))
 const ONSETS = computed(() => ONSETS_BY_LEVEL[phonicsLevel.value] || ONSETS_BY_LEVEL.cvc)
 const RIMES = computed(() => RIMES_BY_LEVEL[phonicsLevel.value] || RIMES_BY_LEVEL.cvc)
 
@@ -312,6 +313,7 @@ const ALL_WORD_ENTRIES = computed(() =>
 const WORD_MAP = Object.fromEntries([...WORD_ENTRIES, ...WORD_ENTRIES_CVCE, ...WORD_ENTRIES_DIGRAPH].map((e) => [`${e.o}${e.r}`, e]))
 
 function switchPhonicsLevel(lv) {
+  stopSpeaking()
   phonicsLevel.value = lv
   const list = ALL_WORD_ENTRIES.value
   onset.value = list[0].o
@@ -321,8 +323,19 @@ function switchPhonicsLevel(lv) {
 }
 
 const mode = ref('free') // free | quiz
-const onset = ref('c')
-const rime = ref('at')
+const initialEntries = WORD_ENTRIES_BY_LEVEL_INIT()
+function WORD_ENTRIES_BY_LEVEL_INIT() {
+  return phonicsLevel.value === 'cvce' ? WORD_ENTRIES_CVCE : phonicsLevel.value === 'digraph' ? WORD_ENTRIES_DIGRAPH : WORD_ENTRIES
+}
+const onset = ref(initialEntries[0].o)
+const rime = ref(initialEntries[0].r)
+
+watch(activeTerm, (next) => {
+  const lv = phonicsLevelForTerm(next)
+  if (phonicsLevel.value !== lv) {
+    switchPhonicsLevel(lv)
+  }
+})
 const popKey = ref(0)
 const target = ref(null)
 const wins = ref(0)

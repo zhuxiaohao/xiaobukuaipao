@@ -114,6 +114,7 @@ import {
   toggleVocabBookmark, toggleVocabKnown,
 } from '../store/app.js'
 import { speak, stopSpeaking } from '../utils/audio.js'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
 import VocabFilterBar from './english/vocab/VocabFilterBar.vue'
 import VocabSentencePanel from './english/vocab/VocabSentencePanel.vue'
 import VocabWordCard from './english/vocab/VocabWordCard.vue'
@@ -143,7 +144,7 @@ const STATUS_FILTERS = [
 
 const staticBank = ref([])
 const loading = ref(true)
-const activeSource = ref('all')
+const activeSource = ref('current_term')
 const activeLevel = ref(0)
 const activeStatus = ref('all')
 const activeCat = ref('all')
@@ -263,6 +264,25 @@ const remainingCount = computed(() => Math.max(0, filteredWords.value.length - d
 watch([activeSource, activeLevel, activeStatus, activeCat, keyword], () => {
   visibleCount.value = PAGE_SIZE
   expandedKey.value = ''
+})
+
+watch(activeTerm, () => {
+  stopSpeaking()
+  visibleCount.value = PAGE_SIZE
+  expandedKey.value = ''
+  if (activeSource.value === 'all') {
+    const g = parseGradeNum(activeTerm.value)
+    activeLevel.value = g <= 2 ? 1 : g <= 4 ? 2 : 3
+  }
+})
+
+watch(activeSource, (next) => {
+  if (next === 'all' && activeLevel.value === 0) {
+    const g = parseGradeNum(activeTerm.value)
+    activeLevel.value = g <= 2 ? 1 : g <= 4 ? 2 : 3
+  } else if (next === 'current_term') {
+    activeLevel.value = 0
+  }
 })
 
 watch(() => mergedStats.value.currentTermCount, (cnt) => {

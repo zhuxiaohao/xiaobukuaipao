@@ -18,11 +18,18 @@
           v-for="b in bands"
           :key="b.id"
           type="button"
-          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition"
+          class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5"
           :class="activeBand === b.id ? 'bg-rose-500 border-rose-600 text-white shadow-xs' : 'bg-white border-rose-100 text-rose-800 hover:bg-rose-50'"
           @click="selectBand(b.id)"
         >
-          {{ b.icon }} {{ b.label }}
+          <span>{{ b.icon }} {{ b.label }}</span>
+          <span
+            v-if="b.id === recommendedBand"
+            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            :class="activeBand === b.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
+          >
+            当前年级
+          </span>
         </button>
       </div>
 
@@ -196,9 +203,11 @@
 import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
 import { store, completeChineseReading, recordStat } from '../../store/app.js'
 import { speakParagraphs, stopSpeaking, playMagicMergeSound, playWrongSound } from '../../utils/audio.js'
+import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 
 const bands = ref([])
+const recommendedBand = computed(() => getGradeStage(store.profile?.gradeTerm || 'g1_s1'))
 const activeBand = ref('low')
 const activeGenre = ref('全部')
 const loading = ref(true)

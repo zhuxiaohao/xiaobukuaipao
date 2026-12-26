@@ -1,7 +1,7 @@
 // =========================================================================
 // 全科按年级动态导航配置（纯函数导出，零 Vue 依赖，便于单测）
 // =========================================================================
-import { getGradeStage } from '../../../shared/grade-stage.mjs'
+import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 
 const MATH_TAB_MAP = {
   paper: { id: 'paper', label: '📝 互动卷' },
@@ -88,4 +88,21 @@ export function levelForGradeTerm(gradeTerm) {
 
 export function exploreGradeForTerm(gradeTerm) {
   return getGradeStage(gradeTerm)
+}
+
+export function chineseFunGradeForTerm(term) {
+  return parseGradeNum(term) <= 2 ? '1-2' : '3-6'
+}
+
+export function englishReaderLevelForTerm(term) {
+  return levelForGradeTerm(term)
+}
+
+export function phonicsLevelForTerm(term) {
+  const g = parseGradeNum(term)
+  return g <= 2 ? 'cvc' : g <= 4 ? 'cvce' : 'digraph'
+}
+
+export function mathBrainGroupForTerm(term) {
+  return parseGradeNum(term) <= 3 ? 'basic' : 'advanced'
 }

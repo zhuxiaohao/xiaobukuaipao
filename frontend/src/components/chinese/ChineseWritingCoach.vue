@@ -5,7 +5,7 @@
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 class="text-lg font-extrabold text-amber-900">✏️ 看图写话与作文五步提纲</h4>
-          <p class="text-xs text-stone-500 mt-0.5">24 个高频主题 · 点选好词胶囊轻松成文 · 支持保存与打印稿纸</p>
+          <p class="text-xs text-stone-500 mt-0.5">本学段 {{ bandPrompts.length }} 个高频主题（全套 {{ prompts.length }} 个） · 点选好词胶囊轻松成文 · 支持保存与打印稿纸</p>
         </div>
         <div class="flex gap-1.5">
           <button

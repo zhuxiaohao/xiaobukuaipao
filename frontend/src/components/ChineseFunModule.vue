@@ -12,11 +12,18 @@
             v-for="gf in GRADE_FILTERS"
             :key="gf.id"
             type="button"
-            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition touch-hit-expand"
+            class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition touch-hit-expand flex items-center gap-1"
             :class="gradeFilter === gf.id ? 'bg-rose-500 text-white shadow-2xs' : 'text-rose-700'"
             @click="setGradeFilter(gf.id)"
           >
-            {{ gf.label }}
+            <span>{{ gf.label }}</span>
+            <span
+              v-if="gf.id === recommendedGrade"
+              class="text-[9px] px-1 py-0.5 rounded-full leading-none font-extrabold"
+              :class="gradeFilter === gf.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
+            >
+              本年级
+            </span>
           </button>
         </div>
       </div>
@@ -147,9 +154,10 @@
 </template>
 
 <script setup>
-import { ref, computed, reactive, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
-import { curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
+import { ref, computed, reactive, watch, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { activeTerm, curriculum, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
+import { chineseFunGradeForTerm } from '../utils/gradeNavConfig.js'
 import { gardenAudioKey } from '../../../shared/audio-keys.mjs'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
@@ -180,7 +188,8 @@ function toggleGardenNote(key) {
 
 let bankData = []
 const totalCount = ref(0)
-const gradeFilter = ref('all')
+const recommendedGrade = computed(() => chineseFunGradeForTerm(activeTerm.value))
+const gradeFilter = ref(chineseFunGradeForTerm(activeTerm.value))
 const recentIds = []
 const category = ref('all')
 const q = ref(null)
@@ -256,6 +265,12 @@ function pickOption(opt) {
     })
   }
 }
+
+watch(activeTerm, (next) => {
+  stopSpeaking()
+  gradeFilter.value = chineseFunGradeForTerm(next)
+  nextQuestion()
+})
 
 onMounted(async () => {
   const mod = await import('../data/chineseFunBank.js')

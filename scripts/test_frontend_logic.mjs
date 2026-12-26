@@ -1092,16 +1092,33 @@ test('V2.5 全科按年级动态适配：学段分层、数学顶栏分流、玩
   assert.ok(e6Order.indexOf('paper') < e6Order.indexOf('phonics'))
 })
 
-test('V2.6 T2 四馆年级映射：英语分级阅读 L1/L2/L3 与探索馆低/中/高段', async () => {
-  const { levelForGradeTerm, exploreGradeForTerm } = await import('../frontend/src/utils/gradeNavConfig.js')
+test('V2.6 T2 四馆年级映射：英语分级阅读 L1/L2/L3、探索馆、趣味语文、自然拼读与思维拓展', async () => {
+  const {
+    levelForGradeTerm,
+    englishReaderLevelForTerm,
+    exploreGradeForTerm,
+    chineseFunGradeForTerm,
+    phonicsLevelForTerm,
+    mathBrainGroupForTerm,
+  } = await import('../frontend/src/utils/gradeNavConfig.js')
   assert.equal(levelForGradeTerm('g1_s1'), 'L1')
-  assert.equal(levelForGradeTerm('g2_s2'), 'L1')
+  assert.equal(englishReaderLevelForTerm('g2_s2'), 'L1')
   assert.equal(levelForGradeTerm('g3_s1'), 'L2')
-  assert.equal(levelForGradeTerm('g4_s1'), 'L2')
+  assert.equal(englishReaderLevelForTerm('g4_s1'), 'L2')
   assert.equal(levelForGradeTerm('g5_s1'), 'L3')
-  assert.equal(levelForGradeTerm('g6_s2'), 'L3')
+  assert.equal(englishReaderLevelForTerm('g6_s2'), 'L3')
 
   assert.equal(exploreGradeForTerm('g1_s2'), 'low')
   assert.equal(exploreGradeForTerm('g3_s2'), 'mid')
   assert.equal(exploreGradeForTerm('g6_s1'), 'high')
+
+  assert.equal(chineseFunGradeForTerm('g1_s1'), '1-2')
+  assert.equal(chineseFunGradeForTerm('g3_s1'), '3-6')
+
+  assert.equal(phonicsLevelForTerm('g1_s1'), 'cvc')
+  assert.equal(phonicsLevelForTerm('g3_s2'), 'cvce')
+  assert.equal(phonicsLevelForTerm('g5_s1'), 'digraph')
+
+  assert.equal(mathBrainGroupForTerm('g3_s2'), 'basic')
+  assert.equal(mathBrainGroupForTerm('g4_s1'), 'advanced')
 })

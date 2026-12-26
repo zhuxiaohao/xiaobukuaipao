@@ -238,7 +238,7 @@ import { ref, computed, watch, onMounted, onDeactivated, onBeforeUnmount } from 
 import { store, activeTerm, recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import { BRAIN_CATEGORIES, BRAIN_ADVANCED_CATS, generateBrainQuestion } from '../utils/mathBrainGen.js'
-import { getGradeStage } from '../../../shared/grade-stage.mjs'
+import { mathBrainGroupForTerm } from '../utils/gradeNavConfig.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const GROUPS = [
@@ -325,8 +325,7 @@ function pickOption(opt) {
 }
 
 function syncGroupForGrade() {
-  const stage = getGradeStage(activeTerm.value)
-  groupFilter.value = stage === 'low' ? 'basic' : 'advanced'
+  groupFilter.value = mathBrainGroupForTerm(activeTerm.value)
   category.value = visibleCategories.value[0]?.id || 'all'
   nextQuestion()
 }
