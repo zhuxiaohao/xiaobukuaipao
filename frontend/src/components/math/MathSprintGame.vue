@@ -163,11 +163,12 @@ function genSprintQuestion() {
     }
   }
   const opts = new Set([ans])
+  const decDigits = isDec ? Math.min(2, (String(ans).split('.')[1] || '').length || 1) : 0
   const decSteps = [-1, -0.5, -0.2, -0.1, 0.1, 0.2, 0.5, 1]
   let guard = 0
   while (opts.size < 4 && guard++ < 40) {
     const delta = isDec ? decSteps[Math.floor(Math.random() * decSteps.length)] : Math.floor(Math.random() * 11) - 5
-    const cand = Number((ans + delta).toFixed(isDec ? 1 : 0))
+    const cand = Number((ans + delta).toFixed(decDigits))
     if (delta !== 0 && cand >= 0 && cand !== ans) opts.add(cand)
   }
   sprintQ.prompt = prompt

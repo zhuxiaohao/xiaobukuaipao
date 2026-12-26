@@ -3,6 +3,7 @@
 // =========================================================================
 import { reactive, onBeforeUnmount, onDeactivated } from 'vue'
 import { showToast } from '../store/ui.js'
+import { stopSpeaking } from '../utils/audio.js'
 
 function pickSupportedAudioMimeType() {
   if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
@@ -15,6 +16,14 @@ export function useVoiceRecorder(key) {
   let rec = null
   let chunks = []
   let stream = null
+  let playbackAudio = null
+
+  function stopPlayback() {
+    if (playbackAudio) {
+      try { playbackAudio.pause(); playbackAudio.currentTime = 0 } catch {}
+      playbackAudio = null
+    }
+  }
 
   function releaseStream() {
     if (stream) {
@@ -32,6 +41,7 @@ export function useVoiceRecorder(key) {
       showToast('当前浏览器不支持录音，请在 HTTPS 或安卓端使用')
       return
     }
+    stopPlayback()
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       chunks = []
@@ -61,10 +71,20 @@ export function useVoiceRecorder(key) {
 
   function play() {
     if (!state.url) return
-    new Audio(state.url).play().catch(() => showToast('播放失败，请再试一次'))
+    stopSpeaking()
+    stopPlayback()
+    const audio = new Audio(state.url)
+    playbackAudio = audio
+    audio.onended = () => { if (playbackAudio === audio) playbackAudio = null }
+    audio.onerror = () => { if (playbackAudio === audio) playbackAudio = null }
+    audio.play().catch(() => {
+      if (playbackAudio === audio) playbackAudio = null
+      showToast('播放失败，请再试一次')
+    })
   }
 
   function stop() {
+    stopPlayback()
     try {
       if (rec && rec.state === 'recording') rec.stop()
     } catch {}

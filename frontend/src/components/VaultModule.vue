@@ -544,8 +544,23 @@ let retellStream = null
 let retellChunks = []
 let retellTimer = null
 let retellBlob = null
+let retellAudio = null
+
+function pickSupportedAudioMimeType() {
+  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
+  const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
+  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''
+}
+
+function stopRetellPlayback() {
+  if (retellAudio) {
+    try { retellAudio.pause(); retellAudio.currentTime = 0 } catch {}
+    retellAudio = null
+  }
+}
 
 function openRetell(q) {
+  stopRetellPlayback()
   stopRetellStream()
   retelling.value = q
   retellRecording.value = false
@@ -555,6 +570,7 @@ function openRetell(q) {
 }
 
 function closeRetell() {
+  stopRetellPlayback()
   stopRetellStream()
   clearInterval(retellTimer)
   if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
@@ -574,6 +590,7 @@ function stopRetellStream() {
 }
 
 async function toggleRetellRecord() {
+  stopRetellPlayback()
   if (retellRecording.value) {
     stopRetellStream()
     return
@@ -587,13 +604,15 @@ async function toggleRetellRecord() {
     retellChunks = []
     retellBlob = null
     retellSeconds.value = 0
-    retellRec = new MediaRecorder(retellStream)
+    const preferredMime = pickSupportedAudioMimeType()
+    retellRec = preferredMime ? new MediaRecorder(retellStream, { mimeType: preferredMime }) : new MediaRecorder(retellStream)
     retellRec.ondataavailable = (e) => {
       if (e.data.size > 0) retellChunks.push(e.data)
     }
     retellRec.onstop = () => {
       if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
-      retellBlob = new Blob(retellChunks, { type: retellChunks[0]?.type || 'audio/webm' })
+      const mime = retellChunks[0]?.type || retellRec?.mimeType || 'audio/webm'
+      retellBlob = new Blob(retellChunks, { type: mime })
       retellUrl.value = URL.createObjectURL(retellBlob)
       retellRecording.value = false
       clearInterval(retellTimer)
@@ -604,13 +623,24 @@ async function toggleRetellRecord() {
     clearInterval(retellTimer)
     retellTimer = setInterval(() => { retellSeconds.value++ }, 1000)
   } catch {
+    stopRetellStream()
+    clearInterval(retellTimer)
     showToast('未获取到麦克风权限，请在浏览器设置中允许')
   }
 }
 
 function playRetell() {
   if (!retellUrl.value) return
-  new Audio(retellUrl.value).play().catch(() => showToast('播放失败，请再试一次'))
+  stopSpeaking()
+  stopRetellPlayback()
+  const audio = new Audio(retellUrl.value)
+  retellAudio = audio
+  audio.onended = () => { if (retellAudio === audio) retellAudio = null }
+  audio.onerror = () => { if (retellAudio === audio) retellAudio = null }
+  audio.play().catch(() => {
+    if (retellAudio === audio) retellAudio = null
+    showToast('播放失败，请再试一次')
+  })
 }
 
 async function saveRetell() {
@@ -642,11 +672,13 @@ async function saveRetell() {
 }
 
 onDeactivated(() => {
+  stopRetellPlayback()
   stopRetellStream()
   clearInterval(retellTimer)
 })
 
 onBeforeUnmount(() => {
+  stopRetellPlayback()
   stopRetellStream()
   clearInterval(retellTimer)
   if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)

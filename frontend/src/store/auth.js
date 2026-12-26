@@ -4,7 +4,7 @@
 // =========================================================================
 import * as pb from '../api/pb.js'
 import { hashLocalPassword, verifyLocalPassword } from './profileUtils.js'
-import { showToast } from './ui.js'
+import { ui, showToast } from './ui.js'
 import { stopSpeaking } from '../utils/audio.js'
 import { store, isCloudMode, todayStr, createEmptyProfile, normalizeProfile } from './state.js'
 import {
@@ -245,7 +245,9 @@ export function handleLogout() {
   } catch {}
   store.session = null
   store.profile = null
+  store.childrenList = []
   store.pendingSync = 0
+  ui.busyQuiz = false
 }
 
 export async function initStore() {

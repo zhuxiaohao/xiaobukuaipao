@@ -278,7 +278,9 @@ export function mergeChildState(local, remote) {
       redeemMap.set(item.id, item)
     }
   }
-  merged.redeemHistory = [...redeemMap.values()].slice(0, 100)
+  merged.redeemHistory = [...redeemMap.values()]
+    .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')))
+    .slice(0, 100)
 
   // 3. 闯关进度按每关取最高星级与最好成绩
   const cp = { ...(remote.challengeProgress || {}) }

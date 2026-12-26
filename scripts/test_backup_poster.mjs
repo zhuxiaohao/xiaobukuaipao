@@ -79,3 +79,42 @@ test('家长周报长图数据：近 7 天学习天数、三科题量与正确�
   assert.equal(data.petImage, '/assets/pets/dino_stage_3.png')
   assert.equal(data.parentMessage, '继续加油！')
 })
+
+test('V2.9.8 T1 & T4：跨 HTTP/HTTPS 备份校验、覆盖还原保留 childId 与兑换历史倒序合并', async () => {
+  const { mergeChildState } = await import('../frontend/src/api/pb/mergeState.js')
+  const profile = { username: 'u_old', nickname: '旧宝', childId: 'old_c1', stars: 30, wrongQuestions: [] }
+  const payload = await createBackupPayload(profile)
+  assert.match(payload.checksum, /^sha256:[a-f0-9]{64}$/)
+
+  // 模拟无 crypto.subtle（局域网 HTTP）下仍能生成相同 sha256 并校验 HTTPS 备份
+  const origCrypto = globalThis.crypto
+  try {
+    Object.defineProperty(globalThis, 'crypto', { value: {}, configurable: true })
+    const httpPayload = await createBackupPayload(profile)
+    assert.equal(httpPayload.checksum, payload.checksum, '纯 JS SHA-256 必须与 WebCrypto 结果完全一致')
+    const ok = await parseBackupPayload(JSON.stringify(payload))
+    assert.equal(ok.profile.stars, 30)
+  } finally {
+    Object.defineProperty(globalThis, 'crypto', { value: origCrypto, configurable: true })
+  }
+
+  // 覆盖还原保留当前槽位的 childId 与 username
+  const current = { username: 'u_now', childId: 'now_c2', stars: 10 }
+  const replaced = restoreBackupProfile(current, profile, 'replace')
+  assert.equal(replaced.childId, 'now_c2')
+  assert.equal(replaced.username, 'u_now')
+  assert.equal(replaced.stars, 30)
+
+  // redeemHistory 合并后按 time 倒序，不被 100 条旧 remote 挤掉
+  const remoteOld = Array.from({ length: 100 }, (_, i) => ({
+    id: `r_${i}`,
+    name: `旧奖品${i}`,
+    cost: 10,
+    status: 'approved',
+    time: `2026-11-${String(Math.floor(i / 4) + 1).padStart(2, '0')} 10:${String(i % 60).padStart(2, '0')}`,
+  }))
+  const localNew = [{ id: 'l_new', name: '最新离线兑换', cost: 20, status: 'pending', time: '2026-12-26 19:20' }]
+  const merged = mergeChildState({ redeemHistory: localNew }, { redeemHistory: remoteOld })
+  assert.equal(merged.redeemHistory.length, 100)
+  assert.equal(merged.redeemHistory[0].id, 'l_new')
+})

@@ -306,7 +306,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useManagedTimers } from '../../composables/useManagedTimers.js'
 
 const { setTimeoutSafe } = useManagedTimers()
@@ -461,10 +461,28 @@ const weeklyReport = computed(() => {
   }
 })
 
+import { stopSpeaking } from '../../utils/audio.js'
+
+let activeRetellAudio = null
+let activeRetellRevoke = null
+function stopRetellClip() {
+  if (activeRetellAudio) {
+    try { activeRetellAudio.pause(); activeRetellAudio.currentTime = 0 } catch {}
+    activeRetellAudio = null
+  }
+  if (activeRetellRevoke) {
+    const fn = activeRetellRevoke
+    activeRetellRevoke = null
+    fn()
+  }
+}
+
 async function refreshRetells() {
   try { retellList.value = await listRecordings(store.profile?.childId || 'default') } catch { retellList.value = [] }
 }
 async function playRetellClip(r) {
+  stopSpeaking()
+  stopRetellClip()
   try {
     const blob = await getRecordingBlob(r.id)
     if (!blob) { showToast('这条录音已丢失'); return }
@@ -472,11 +490,19 @@ async function playRetellClip(r) {
     const audio = new Audio(url)
     let revoked = false
     const revoke = () => { if (!revoked) { revoked = true; URL.revokeObjectURL(url) } }
-    audio.onended = revoke
-    audio.onerror = revoke
-    try { await audio.play() } catch { revoke(); showToast('播放失败，请检查浏览器是否支持') }
+    activeRetellAudio = audio
+    activeRetellRevoke = revoke
+    audio.onended = () => { if (activeRetellAudio === audio) stopRetellClip(); else revoke() }
+    audio.onerror = () => { if (activeRetellAudio === audio) stopRetellClip(); else revoke() }
+    try { await audio.play() } catch {
+      if (activeRetellAudio === audio) stopRetellClip()
+      else revoke()
+      showToast('播放失败，请检查浏览器是否支持')
+    }
   } catch { showToast('播放失败，请检查浏览器是否支持') }
 }
+
+onBeforeUnmount(stopRetellClip)
 async function exportRetells() {
   try {
     const payload = await exportRecordingBackup(store.profile?.childId || 'default')

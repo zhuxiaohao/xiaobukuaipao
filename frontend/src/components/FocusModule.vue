@@ -242,6 +242,7 @@ function skipReview() {
   persistSession()
   if (!rewardedForSession) {
     rewardStars(3)
+    noteFocusComplete()
     rewardedForSession = true
   }
   reviewOpen.value = false
@@ -258,7 +259,7 @@ watch(
 onActivated(() => {
   if (running.value && !timer) {
     tick()
-    timer = setInterval(tick, 250)
+    if (running.value) timer = setInterval(tick, 250)
   }
 })
 
