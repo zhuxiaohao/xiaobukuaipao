@@ -264,6 +264,18 @@ runGate('7/7', '静态触控与安全扫描', () => {
     errs.push('frontend/src/components/MathPaperModule.vue 的 MathPaperHall 缺少 v-else 兜底')
   }
 
+  // V2.9.2 防回归：禁止重新引入 VitePWA / virtual:pwa-register，并确保自毁 sw.js 与 vite:preloadError 存在
+  const viteCfgTxt = readFileSync(path.join(ROOT, 'frontend/vite.config.js'), 'utf8')
+  if (/\bVitePWA\b|vite-plugin-pwa/.test(viteCfgTxt)) errs.push('frontend/vite.config.js 仍包含 VitePWA / vite-plugin-pwa')
+  const appTxt = readFileSync(path.join(ROOT, 'frontend/src/App.vue'), 'utf8')
+  if (appTxt.includes('virtual:pwa-register')) errs.push('frontend/src/App.vue 仍引用 virtual:pwa-register')
+  const swPath = path.join(ROOT, 'frontend/public/sw.js')
+  if (!existsSync(swPath) || !readFileSync(swPath, 'utf8').includes('unregister()')) {
+    errs.push('frontend/public/sw.js 缺失或未包含 unregister()')
+  }
+  const mainTxt = readFileSync(path.join(ROOT, 'frontend/src/main.js'), 'utf8')
+  if (!mainTxt.includes('vite:preloadError')) errs.push('frontend/src/main.js 缺少 vite:preloadError 处理')
+
   assert.equal(errs.length, 0, errs.join(' | '))
   return `零 v-html / 零动态 Tailwind 拼接 / 全站弹窗 A11y 达标 / T4 与紧凑按钮门禁达标（剩余未扩展: ${legacyTouchWarnings} 处）/ 多孩 KeepAlive 隔离与全站停音 100% 配对`
 })

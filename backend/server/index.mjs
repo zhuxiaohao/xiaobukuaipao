@@ -166,9 +166,10 @@ export function createAppServer(options = {}) {
     if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
     const target = path.resolve(DIST_ADMIN_DIR, rel || 'index.html')
     if (!isInside(DIST_ADMIN_DIR, target)) return sendText(res, 403, 'Forbidden')
+    const NO_STORE_CACHE = 'no-cache, no-store, must-revalidate'
     const isAsset = rel.startsWith('assets/')
-    if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : 'no-cache' })) return
-    if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_ADMIN_DIR, 'index.html'), { cacheControl: 'no-cache' })) return
+    if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : NO_STORE_CACHE })) return
+    if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_ADMIN_DIR, 'index.html'), { cacheControl: NO_STORE_CACHE })) return
     return sendText(res, 404, 'Not Found')
   }
 
@@ -180,14 +181,15 @@ export function createAppServer(options = {}) {
     if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
     const target = path.resolve(DIST_DIR, rel || 'index.html')
     if (!isInside(DIST_DIR, target)) return sendText(res, 403, 'Forbidden')
+    const NO_STORE_CACHE = 'no-cache, no-store, must-revalidate'
     const isAsset = rel.startsWith('assets/')
     const isHtml = target.endsWith('index.html') || path.extname(target) === '.html'
     if (isHtml) {
-      if (serveStaticFile(req, res, target, { cacheControl: 'no-cache', transformHtml: injectRemoteFlag })) return
-    } else if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : 'no-cache' })) {
+      if (serveStaticFile(req, res, target, { cacheControl: NO_STORE_CACHE, transformHtml: injectRemoteFlag })) return
+    } else if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : NO_STORE_CACHE })) {
       return
     }
-    if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_DIR, 'index.html'), { cacheControl: 'no-cache', transformHtml: injectRemoteFlag })) return
+    if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_DIR, 'index.html'), { cacheControl: NO_STORE_CACHE, transformHtml: injectRemoteFlag })) return
     return sendText(res, 404, 'Not Found')
   }
 

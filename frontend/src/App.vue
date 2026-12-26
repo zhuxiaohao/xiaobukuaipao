@@ -68,16 +68,6 @@
   </div>
 
   <!-- 全屏护眼硬锁屏 / 通用弹窗 / 小步龙进化庆典 / 顶部 Toast -->
-  <div
-    v-if="needRefresh"
-    class="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-5 left-1/2 -translate-x-1/2 z-[90] w-[calc(100%-1.5rem)] max-w-md bg-amber-500 text-white px-4 py-2.5 rounded-2xl shadow-xl flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold"
-  >
-    <span>✨ 发现新版本，做完当前题可点此升级</span>
-    <button type="button" class="tablet-touch-btn bg-white text-amber-700 px-4 py-2 rounded-xl font-extrabold" @click="applyPwaUpdate">
-      立即刷新
-    </button>
-    <button type="button" class="opacity-80 hover:opacity-100" @click="needRefresh = false">稍后</button>
-  </div>
   <EyeLockModal @unlocked="onEyeUnlocked" />
   <AppModal />
   <EvolutionCelebrationModal />
@@ -86,7 +76,6 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount, onErrorCaptured } from 'vue'
-import { registerSW } from 'virtual:pwa-register'
 import AuthView from './components/AuthView.vue'
 import OnboardingView from './components/OnboardingView.vue'
 import AppNav from './components/AppNav.vue'
@@ -101,23 +90,6 @@ import { store, initStore, checkDayRollover, todayStr, syncNow, checkContentSync
 import { ui, openEyeLock, showToast, switchTab } from './store/ui.js'
 import { speak, stopSpeaking, unlockAudio } from './utils/audio.js'
 import { defineResilientAsyncTab } from './utils/asyncTab.js'
-
-// PWA 温和更新提示：避免做题中途静默刷新丢失状态
-const needRefresh = ref(false)
-let updateSW = null
-try {
-  updateSW = registerSW({
-    onNeedRefresh() {
-      needRefresh.value = true
-    },
-  })
-} catch {}
-
-function applyPwaUpdate() {
-  needRefresh.value = false
-  if (typeof updateSW === 'function') updateSW(true)
-  else window.location.reload()
-}
 
 // 首屏仅静态加载 DailyHub，其余重型模块按需异步加载，配合防白屏错误边界与 KeepAlive
 const TAB_COMPONENTS = {

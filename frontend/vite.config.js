@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
-import { VitePWA } from 'vite-plugin-pwa'
 import { createReadStream, existsSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
@@ -45,105 +44,6 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     pbAudioPlugin(),
-    VitePWA({
-      registerType: 'prompt',
-      includeAssets: ['icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'],
-      manifest: {
-        name: '小步成长乐园',
-        short_name: '小步成长乐园',
-        description: '小学全科互动学习：口算、钟表、人民币、听写、描红、古诗、英语、错题怪兽与积分商城',
-        lang: 'zh-CN',
-        theme_color: '#FAF6ED',
-        background_color: '#FAF6ED',
-        display: 'standalone',
-        orientation: 'any',
-        start_url: '/',
-        scope: '/',
-        icons: [
-          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'icons/icon.svg', sizes: 'any', type: 'image/svg+xml' }
-        ]
-      },
-      workbox: {
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        navigateFallback: '/index.html',
-        // 放行管理后台、后端 API、PocketBase 与自托管音频，避免 SW 拦截 /admin/
-        navigateFallbackDenylist: [/^\/admin/, /^\/manage-api/, /^\/api/, /^\/_/, /^\/audio/],
-        cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          {
-            // 真题试卷库公开接口：网络优先（3s 超时回退缓存），保障断网平板可练近期同步试卷
-            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/papers'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'xiaobu-papers-v1',
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // 探索馆与 24 节气公开接口：网络优先（3s 超时回退缓存），保障断网平板可离线阅读
-            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/explore'),
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'xiaobu-explore-v1',
-              networkTimeoutSeconds: 3,
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // 宠物 20 阶立绘静态图：缓存优先，二次打开秒出
-            urlPattern: ({ url }) => /^\/assets\/pets\/.+\.png$/i.test(url.pathname),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'xiaobu-pets-v1',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // 实时管理与同步接口：仅走网络，禁止 SW 缓存拦截
-            urlPattern: ({ url }) => url.pathname.startsWith('/manage-api/'),
-            handler: 'NetworkOnly',
-          },
-          {
-            // 页面导航：网络优先（3s 超时回退预缓存），确保拿到服务端注入的最新 index.html
-            urlPattern: ({ request }) => request.mode === 'navigate',
-            handler: 'NetworkFirst',
-            options: {
-              cacheName: 'xiaobu-pages-v1',
-              networkTimeoutSeconds: 3,
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
-          {
-            // 自托管 MP3 音频：缓存优先，离线可听
-            urlPattern: ({ url }) => /\.mp3$/i.test(url.pathname),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'xiaobu-audio-v1',
-              expiration: { maxEntries: 6000, maxAgeSeconds: 60 * 60 * 24 * 60 },
-              cacheableResponse: { statuses: [0, 200] }
-            }
-          },
-          {
-            // 汉字笔顺数据 CDN 缓存
-            urlPattern: ({ url }) => url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('hanzi-writer-data'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'xiaobu-hanzi-data-v1',
-              expiration: { maxEntries: 3500, maxAgeSeconds: 60 * 60 * 24 * 180 },
-              cacheableResponse: { statuses: [0, 200] }
-            }
-          }
-        ]
-      }
-    })
   ],
   build: {
     // 沙箱环境下清理大量历史产物可能超时；本地可设 VITE_EMPTY_OUT_DIR=0 跳过清空，默认仍为 true
