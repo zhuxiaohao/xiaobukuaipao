@@ -47,6 +47,7 @@ function buildCspHeader() {
     "script-src 'self' 'unsafe-inline'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
+    "font-src 'self' data:",
     "media-src 'self' blob: data:",
     `connect-src ${connectSrc}`,
     "worker-src 'self'",
