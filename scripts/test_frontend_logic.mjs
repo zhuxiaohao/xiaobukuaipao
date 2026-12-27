@@ -1659,3 +1659,190 @@ test('V2.9.12 T3：作文删除二次确认、编辑态清空与 parts 浅拷贝
   assert.ok(coachTxt.includes("showToast('已删除该篇作品')"))
   assert.ok(coachTxt.includes('parts: { ...parts }'))
 })
+
+test('V2.9.13 T1：讲题录音保存防重入、refKey 幂等与孤儿回调清理', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+
+  const vaultTxt = readFileSync(new URL('../frontend/src/components/VaultModule.vue', import.meta.url), 'utf8')
+  assert.ok(vaultTxt.includes('const savingRetell = ref(false)'))
+  assert.ok(vaultTxt.includes(':disabled="savingRetell"'))
+  assert.ok(vaultTxt.includes("{{ savingRetell ? '保存中…' : '✅ 保存 (+3⭐)' }}"))
+  assert.ok(vaultTxt.includes('if (savingRetell.value || !retellBlob || !retelling.value) return'))
+  assert.ok(vaultTxt.includes('savingRetell.value = true'))
+  assert.ok(/finally\s*{\s*savingRetell\.value = false\s*}/.test(vaultTxt))
+  assert.ok(vaultTxt.includes('rewardStars(3, q.subject || null, {'))
+  assert.ok(vaultTxt.includes('refKey: `retell:${q.id}`'))
+  assert.ok(vaultTxt.includes("reason: '错题讲题录音'"))
+  assert.ok(vaultTxt.includes('本题讲题奖励已领过'))
+  assert.ok(!vaultTxt.includes('rewardStars(3)\n'), '不得存在无 refKey 的裸发星')
+  assert.ok(vaultTxt.includes('function stopRetellStream(discard = false)'))
+  assert.ok(vaultTxt.includes('retellRec.ondataavailable = null'))
+  assert.ok(vaultTxt.includes('retellRec.onstop = null'))
+  assert.ok(vaultTxt.includes('retellChunks = []'))
+
+  // openRetell / closeRetell / onDeactivated / onBeforeUnmount 统一 discard 清理孤儿回调
+  const openBlock = vaultTxt.slice(vaultTxt.indexOf('function openRetell(q)'), vaultTxt.indexOf('function closeRetell()'))
+  assert.ok(openBlock.includes('if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)'))
+  assert.ok(openBlock.includes('stopRetellStream(true)'))
+  const closeBlock = vaultTxt.slice(vaultTxt.indexOf('function closeRetell()'), vaultTxt.indexOf('function stopRetellStream'))
+  assert.ok(closeBlock.includes('stopRetellStream(true)'))
+  const deactBlock = vaultTxt.slice(vaultTxt.indexOf('onDeactivated(() =>'), vaultTxt.indexOf('onBeforeUnmount(() =>'))
+  assert.ok(deactBlock.includes('stopRetellStream(true)'))
+  const unmountBlock = vaultTxt.slice(vaultTxt.indexOf('onBeforeUnmount(() =>'), vaultTxt.indexOf('function resolveMonster'))
+  assert.ok(unmountBlock.includes('stopRetellStream(true)'))
+  assert.ok(vaultTxt.includes('stopRetellStream(false)'), '主动停止录音仍走 discard=false 生成试听')
+
+  // refKey 幂等行为：同题二次保存不重复发星，换题可发
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      skillPoints: { math: 0, language: 0, english: 0, science: 0, creative: 0 },
+      counters: {},
+      pet: { inventory: { math_fruit: 0, chinese_leaf: 0, english_candy: 0 } },
+    }
+    assert.equal(rewardStars(3, 'math', { refKey: 'retell:wq-1', reason: '错题讲题录音' }), true)
+    assert.equal(rewardStars(3, 'math', { refKey: 'retell:wq-1', reason: '错题讲题录音' }), false)
+    assert.equal(store.profile.stars, 3)
+    assert.equal(store.profile.starLedger.length, 1)
+    assert.equal(store.profile.starLedger[0].reason, '错题讲题录音')
+    assert.equal(rewardStars(3, 'chinese', { refKey: 'retell:wq-2', reason: '错题讲题录音' }), true)
+    assert.equal(store.profile.stars, 6)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+})
+
+test('V2.9.13 T2：喂食失败/闯关 0 星不污染每日任务计数', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store, todayStr } = await import('../frontend/src/store/state.js')
+  const { feedPet } = await import('../frontend/src/store/gamification.js')
+  const { recordChallengeResult } = await import('../frontend/src/store/learning.js')
+
+  const prevProfile = store.profile
+  const prevSession = store.session
+  const prevDoc = globalThis.document
+  globalThis.document = {
+    createElement: () => ({ style: {}, remove() {}, className: '' }),
+    body: { appendChild() {} },
+  }
+  try {
+    store.session = null
+    const today = todayStr()
+    store.profile = {
+      childId: 'c1',
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      counters: {},
+      badges: [],
+      historyDates: [today],
+      pet: { lastFedDate: today, inventory: { math_fruit: 0, chinese_leaf: 0, english_candy: 0 } },
+      dailyExtra: { date: today, petFeedCount: 0, challengeCount: 2 },
+      challengeProgress: {
+        'g1_s1::math::l1': { stars: 3, best: 10, total: 10, attempts: 2, clearedAt: today },
+      },
+    }
+
+    // 指定食物库存为 0：喂养失败且不得累加 petFeedCount
+    assert.equal(feedPet('math_fruit').ok, false)
+    assert.equal(store.profile.dailyExtra.petFeedCount, 0, '库存不足喂养失败不得累计每日喂食任务')
+    // 无参喂食但今日免费喂食已用完：失败且不得累加
+    assert.equal(feedPet().ok, false)
+    assert.equal(store.profile.dailyExtra.petFeedCount, 0, '免费喂食失败不得累计每日喂食任务')
+    // 真正喂食成功 +1
+    store.profile.pet.inventory.math_fruit = 1
+    assert.equal(feedPet('math_fruit').ok, true)
+    assert.equal(store.profile.dailyExtra.petFeedCount, 1)
+    // 库存用尽后再喂失败，计数不变
+    assert.equal(feedPet('math_fruit').ok, false)
+    assert.equal(store.profile.dailyExtra.petFeedCount, 1, '失败分支不得再次累加')
+    // 跨天免费喂食成功 +1（新的一天重置为 1）
+    store.profile.dailyExtra.date = '2000-01-01'
+    store.profile.pet.lastFedDate = '2000-01-01'
+    assert.equal(feedPet().ok, true)
+    assert.equal(store.profile.dailyExtra.petFeedCount, 1, '新的一天首次成功喂食计数为 1')
+
+    // 已通关关卡（prevStars=3）本次 0 星失败：challengeCount 不增加
+    const before = store.profile.dailyExtra.challengeCount
+    const r0 = recordChallengeResult('g1_s1::math::l1', { stars: 0, correct: 0, total: 5 })
+    assert.equal(r0.stars, 3, '历史最高星数仍应保留')
+    assert.equal(store.profile.dailyExtra.challengeCount, before, '0 星失败不得累计今日闯关任务')
+    // 本次 >=1 星：+1
+    recordChallengeResult('g1_s1::math::l1', { stars: 1, correct: 5, total: 5 })
+    assert.equal(store.profile.dailyExtra.challengeCount, before + 1, '本次达 1 星应累计今日闯关任务')
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+    globalThis.document = prevDoc
+  }
+
+  const gamTxt = readFileSync(new URL('../frontend/src/store/gamification.js', import.meta.url), 'utf8')
+  const feedBody = gamTxt.slice(gamTxt.indexOf('export function feedPet'), gamTxt.indexOf('export function getFamilyLeaderboard'))
+  const incCount = (feedBody.match(/petFeedCount = \(extra\.petFeedCount \|\| 0\) \+ 1/g) || []).length
+  assert.equal(incCount, 2, '仅两条成功分支可递增 petFeedCount')
+  assert.ok(!feedBody.slice(0, feedBody.indexOf('const avail')).includes('petFeedCount'), '库存校验前不得递增 petFeedCount')
+
+  const learnTxt = readFileSync(new URL('../frontend/src/store/learning.js', import.meta.url), 'utf8')
+  assert.ok(learnTxt.includes('const curStars = Math.max(0, Math.min(3, Number(stars) || 0))'))
+  assert.ok(learnTxt.includes('if (curStars >= 1) extra.challengeCount = (extra.challengeCount || 0) + 1'))
+  assert.ok(!learnTxt.includes('if (nextStars >= 1) extra.challengeCount'))
+})
+
+test('V2.9.13 T3：试卷诊断保留 paperHistory 键名且无 extra 二次写入保留元字段', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { savePaperRecord, getPaperRecord } = await import('../frontend/src/utils/papers/paperHistory.js')
+  const { buildLearningDiagnosis } = await import('../frontend/src/utils/learningDiagnosis.js')
+
+  const profile = { gradeTerm: 'g1_s1', paperHistory: {} }
+  const paperId = 'g1_s1::chinese::final_a'
+  savePaperRecord(profile, paperId, 70, { subject: 'chinese', termId: 'g1_s1', title: '语文期末模拟卷' })
+  // 无 extra 二次写入：原有 subject/termId/title 必须保留
+  savePaperRecord(profile, paperId, 92)
+  const rec = getPaperRecord(profile, paperId)
+  assert.equal(rec.bestScore, 92)
+  assert.equal(rec.attempts, 2)
+  assert.equal(profile.paperHistory[paperId].subject, 'chinese')
+  assert.equal(profile.paperHistory[paperId].termId, 'g1_s1')
+  assert.equal(profile.paperHistory[paperId].title, '语文期末模拟卷')
+
+  // 同科两套低于 85 分试卷 → id 唯一且 payload.paperId 正确
+  const diag = buildLearningDiagnosis({
+    gradeTerm: 'g1_s1',
+    paperHistory: {
+      'g1_s1::chinese::final_a': { subject: 'chinese', termId: 'g1_s1', title: '语文第一套', bestScore: 62, attempts: 1 },
+      'g1_s1::chinese::final_b': { subject: 'chinese', termId: 'g1_s1', title: '语文第二套', bestScore: 74, attempts: 1 },
+    },
+  }, '2026-12-27')
+  const paperItems = diag.weakItems.filter((x) => String(x.id).startsWith('paper_hist:'))
+  assert.equal(paperItems.length, 2)
+  const ids = paperItems.map((x) => x.id)
+  assert.equal(new Set(ids).size, 2, '同科多套试卷诊断 id 不得撞车')
+  assert.ok(ids.includes('paper_hist:g1_s1::chinese::final_a'))
+  assert.ok(ids.includes('paper_hist:g1_s1::chinese::final_b'))
+  assert.equal(
+    paperItems.find((x) => x.id === 'paper_hist:g1_s1::chinese::final_a').payload.paperId,
+    'g1_s1::chinese::final_a',
+  )
+  assert.equal(
+    paperItems.find((x) => x.id === 'paper_hist:g1_s1::chinese::final_b').payload.paperId,
+    'g1_s1::chinese::final_b',
+  )
+
+  const diagTxt = readFileSync(new URL('../frontend/src/utils/learningDiagnosis.js', import.meta.url), 'utf8')
+  assert.ok(diagTxt.includes('.map(([id, rec]) => ({ id, ...rec }))'))
+  const histTxt = readFileSync(new URL('../frontend/src/utils/papers/paperHistory.js', import.meta.url), 'utf8')
+  assert.ok(histTxt.includes('const rawPrev = profile.paperHistory[paperId] || {}'))
+  assert.ok(histTxt.includes('subject: extra.subject || rawPrev.subject'))
+  assert.ok(histTxt.includes('termId: extra.termId || rawPrev.termId'))
+  assert.ok(histTxt.includes('title: extra.title || rawPrev.title'))
+})

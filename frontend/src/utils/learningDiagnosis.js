@@ -101,7 +101,9 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
   const paperHistory = Array.isArray(p.paperHistory)
     ? p.paperHistory
     : p.paperHistory && typeof p.paperHistory === 'object'
-      ? Object.values(p.paperHistory)
+      ? Object.entries(p.paperHistory)
+          .filter(([, rec]) => rec && typeof rec === 'object')
+          .map(([id, rec]) => ({ id, ...rec }))
       : []
   for (const rec of paperHistory) {
     const bestScore = Number(rec?.bestScore)

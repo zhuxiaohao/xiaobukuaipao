@@ -78,9 +78,10 @@ export function recordChallengeResult(levelKey, { stars = 0, correct = 0, total 
   if (!p.challengeProgress || typeof p.challengeProgress !== 'object') p.challengeProgress = {}
   const prev = p.challengeProgress[levelKey] || { stars: 0, best: 0, total: 0, attempts: 0, clearedAt: '' }
   const prevStars = Math.max(0, Math.min(3, Number(prev.stars) || 0))
-  const nextStars = Math.max(prevStars, Math.max(0, Math.min(3, Number(stars) || 0)))
+  const curStars = Math.max(0, Math.min(3, Number(stars) || 0))
+  const nextStars = Math.max(prevStars, curStars)
   const extra = ensureDailyExtra(p)
-  if (nextStars >= 1) extra.challengeCount = (extra.challengeCount || 0) + 1
+  if (curStars >= 1) extra.challengeCount = (extra.challengeCount || 0) + 1
   const gained = levelReward(nextStars) - levelReward(prevStars)
   p.challengeProgress[levelKey] = {
     stars: nextStars,

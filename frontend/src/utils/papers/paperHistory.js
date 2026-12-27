@@ -35,6 +35,7 @@ export function savePaperRecord(profile, paperId, score, extra = {}) {
   const cleanScore = Math.max(0, Math.min(100, Math.round(Number(score) || 0)))
   const stars = scoreToStars(cleanScore)
   const prev = getPaperRecord(profile, paperId)
+  const rawPrev = profile.paperHistory[paperId] || {}
   const isNewBest = prev.attempts === 0 || cleanScore > prev.bestScore
   const isFirstPerfect = cleanScore >= 95 && !prev.perfect
   const next = {
@@ -42,9 +43,9 @@ export function savePaperRecord(profile, paperId, score, extra = {}) {
     bestStars: Math.max(prev.bestStars, stars),
     attempts: prev.attempts + 1,
     perfect: prev.perfect || cleanScore >= 95,
-    subject: extra.subject || prev.subject || '',
-    termId: extra.termId || prev.termId || '',
-    title: extra.title || prev.title || '',
+    subject: extra.subject || rawPrev.subject || '',
+    termId: extra.termId || rawPrev.termId || '',
+    title: extra.title || rawPrev.title || '',
     lastAt: new Date().toISOString(),
   }
   profile.paperHistory[paperId] = next

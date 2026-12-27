@@ -313,14 +313,14 @@ export function feedPet(foodCode = null) {
   if (!p) return { ok: false, reason: '未登录' }
   const today = todayStr()
   p.pet = normalizePetState(p.pet || {})
-  const extra = ensureDailyExtra(p)
-  extra.petFeedCount = (extra.petFeedCount || 0) + 1
   const avail = foodCode
     ? PET_FOOD_DEFS.find((f) => f.code === foodCode && (p.pet.inventory?.[f.code] || 0) > 0)
     : PET_FOOD_DEFS.find((f) => (p.pet.inventory?.[f.code] || 0) > 0)
   if (avail) {
     p.pet.inventory[avail.code] -= 1
     const res = gainPetExp(avail.exp, avail.mood)
+    const extra = ensureDailyExtra(p)
+    extra.petFeedCount = (extra.petFeedCount || 0) + 1
     checkBadges()
     saveProfile()
     return { ok: true, mode: 'food', food: avail, expGained: res?.expGained || avail.exp, moodBonus: !!res?.moodBonusApplied }
@@ -333,6 +333,8 @@ export function feedPet(foodCode = null) {
   }
   p.pet.lastFedDate = today
   const res = gainPetExp(15, 10)
+  const extra = ensureDailyExtra(p)
+  extra.petFeedCount = (extra.petFeedCount || 0) + 1
   checkBadges()
   saveProfile()
   return { ok: true, mode: 'free', expGained: res?.expGained || 15, moodBonus: !!res?.moodBonusApplied }

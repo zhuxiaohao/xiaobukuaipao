@@ -366,10 +366,11 @@
         <div class="flex flex-wrap justify-center gap-2">
           <button
             v-if="retellUrl"
-            class="btn-bounce bg-teal-500 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm"
+            class="btn-bounce bg-teal-500 text-white font-extrabold px-5 py-2.5 rounded-2xl text-sm disabled:opacity-60"
+            :disabled="savingRetell"
             @click="saveRetell"
           >
-            ✅ 保存 (+3⭐)
+            {{ savingRetell ? '保存中…' : '✅ 保存 (+3⭐)' }}
           </button>
           <button
             class="btn-bounce bg-stone-200 text-stone-700 font-extrabold px-5 py-2.5 rounded-2xl text-sm"
@@ -537,6 +538,7 @@ const starLedger = computed(() => store.profile?.starLedger || [])
 const retelling = ref(null)
 useDialogA11y(computed(() => Boolean(retelling.value)), closeRetell)
 const retellRecording = ref(false)
+const savingRetell = ref(false)
 const retellUrl = ref('')
 const retellSeconds = ref(0)
 let retellRec = null
@@ -561,7 +563,9 @@ function stopRetellPlayback() {
 
 function openRetell(q) {
   stopRetellPlayback()
-  stopRetellStream()
+  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
+  stopRetellStream(true)
+  clearInterval(retellTimer)
   retelling.value = q
   retellRecording.value = false
   retellUrl.value = ''
@@ -571,7 +575,7 @@ function openRetell(q) {
 
 function closeRetell() {
   stopRetellPlayback()
-  stopRetellStream()
+  stopRetellStream(true)
   clearInterval(retellTimer)
   if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
   retellUrl.value = ''
@@ -580,7 +584,12 @@ function closeRetell() {
   retellBlob = null
 }
 
-function stopRetellStream() {
+function stopRetellStream(discard = false) {
+  if (discard && retellRec) {
+    retellRec.ondataavailable = null
+    retellRec.onstop = null
+    retellChunks = []
+  }
   try {
     if (retellRec && retellRec.state === 'recording') retellRec.stop()
   } catch {}
@@ -592,7 +601,7 @@ function stopRetellStream() {
 async function toggleRetellRecord() {
   stopRetellPlayback()
   if (retellRecording.value) {
-    stopRetellStream()
+    stopRetellStream(false)
     return
   }
   if (!navigator.mediaDevices?.getUserMedia) {
@@ -644,7 +653,8 @@ function playRetell() {
 }
 
 async function saveRetell() {
-  if (!retellBlob || !retelling.value) return
+  if (savingRetell.value || !retellBlob || !retelling.value) return
+  savingRetell.value = true
   try {
     const q = retelling.value
     const meta = await saveRecording(
@@ -662,24 +672,33 @@ async function saveRetell() {
     if (!Array.isArray(store.profile.retellRecords)) store.profile.retellRecords = []
     store.profile.retellRecords.unshift(meta)
     store.profile.retellRecords = store.profile.retellRecords.slice(0, 100)
-    rewardStars(3)
+    const granted = rewardStars(3, q.subject || null, {
+      refKey: `retell:${q.id}`,
+      reason: '错题讲题录音',
+    })
     closeRetell()
     playCelebrateSound()
-    showToast('🎉 讲题录音已保存，+3⭐ 爸爸妈妈可以在家长后台听到')
+    showToast(
+      granted === true
+        ? '🎉 讲题录音已保存，+3⭐ 爸爸妈妈可以在家长后台听到'
+        : '🎉 讲题录音已保存，爸爸妈妈可以在家长后台听到（本题讲题奖励已领过）',
+    )
   } catch (e) {
     showToast('录音保存失败：' + (e?.message || '请检查浏览器存储设置'))
+  } finally {
+    savingRetell.value = false
   }
 }
 
 onDeactivated(() => {
   stopRetellPlayback()
-  stopRetellStream()
+  stopRetellStream(true)
   clearInterval(retellTimer)
 })
 
 onBeforeUnmount(() => {
   stopRetellPlayback()
-  stopRetellStream()
+  stopRetellStream(true)
   clearInterval(retellTimer)
   if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
 })
