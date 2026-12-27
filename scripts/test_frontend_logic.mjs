@@ -927,7 +927,22 @@ test('V2.4 T1 多端并发冲突全字段合并：0 字段丢失、较新端标�
     },
   }
 
-  const m = mergeChildState(local, remote)
+  // 固定“当前时间”到样本时间同日，避免宠物心情按真实日期衰减导致断言随运行日期漂移
+  const RealDate = globalThis.Date
+  globalThis.Date = class extends RealDate {
+    constructor(...args) {
+      super(...(args.length ? args : ['2026-12-25T12:00:00.000Z']))
+    }
+    static now() {
+      return new RealDate('2026-12-25T12:00:00.000Z').getTime()
+    }
+  }
+  let m
+  try {
+    m = mergeChildState(local, remote)
+  } finally {
+    globalThis.Date = RealDate
+  }
   // 较新云端标量生效，不被旧本机覆盖
   assert.equal(m.nickname, '云端新昵称')
   assert.equal(m.gradeTerm, 'g5_s1')
@@ -1366,4 +1381,131 @@ test('V2.9.10 T1：onMerged 与在途本地进度再合并时不回滚新增星�
   assert.equal(combined.stars, 102, '在途本地新增的 2 颗星不得被旧合并快照回滚')
   assert.equal(combined.wrongQuestions.length, 2, '在途本地新增的错题记录应完整保留')
   assert.ok(combined.starLedger.some((e) => e.id === 'ev_11'))
+})
+
+test('V2.9.11 T1：互动卷填空归一化容错与 rewardStars 正确传参', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { normalizeFill } = await import('../frontend/src/utils/papers/fillNormalize.js')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+
+  // 全角空格、全角撇号/引号、多余空白均应归一化一致
+  assert.equal(normalizeFill(' don’t '), "don't")
+  assert.equal(normalizeFill('don\'t'), "don't")
+  assert.equal(normalizeFill('hello\u3000  world'), 'hello world')
+  assert.equal(normalizeFill('  Hello   World  '), 'hello world')
+  assert.equal(normalizeFill('“Apple”'), '"apple"')
+  const valid = ["don't", 'hello world'].map(normalizeFill)
+  assert.ok(valid.includes(normalizeFill(' DOn’t ')))
+  assert.ok(valid.includes(normalizeFill('hello\u3000world')))
+  assert.ok(!valid.includes(normalizeFill('')))
+  assert.ok(!valid.includes(normalizeFill('hello')))
+
+  // 组件源码确认接入归一化函数与正确奖励参数
+  const paperTxt = readFileSync(new URL('../frontend/src/components/papers/SubjectPaperRunner.vue', import.meta.url), 'utf8')
+  assert.ok(paperTxt.includes('normalizeFill(val)') && paperTxt.includes('.map(normalizeFill)'))
+  assert.ok(paperTxt.includes('rewardStars(saved.rewardStars, subj, {'))
+  assert.ok(paperTxt.includes("skillTrack: subj === 'english' ? 'english' : 'language'"))
+
+  // 奖励流水：打卡计数、技能点、文案均正确
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      skillPoints: { math: 0, language: 0, english: 0, science: 0, creative: 0 },
+      counters: {},
+      pet: { inventory: { math_fruit: 0, chinese_leaf: 0, english_candy: 0 } },
+    }
+    const okCn = rewardStars(2, 'chinese', { reason: '语文互动密卷 得分 95', skillTrack: 'language' })
+    assert.equal(okCn, true)
+    assert.equal(store.profile.dailyTasks.chinese, 1, '语文互动卷交卷应计入今日语文打卡')
+    assert.equal(store.profile.skillPoints.language, 1)
+    assert.equal(store.profile.starLedger[0].reason, '语文互动密卷 得分 95')
+    assert.ok(!store.profile.starLedger[0].reason.includes('学习奖励'))
+    assert.equal(store.profile.dailyTasks.math, 0)
+
+    const okEn = rewardStars(1, 'english', { reason: '英语互动密卷 得分 90', skillTrack: 'english' })
+    assert.equal(okEn, true)
+    assert.equal(store.profile.dailyTasks.english, 1, '英语互动卷交卷应计入今日英语打卡')
+    assert.equal(store.profile.skillPoints.english, 1)
+    assert.equal(store.profile.dailyTasks.chinese, 1)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+})
+
+test('V2.9.11 T2：每日一练 refKey 幂等防重刷与弹窗停音收口', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      counters: {},
+    }
+    const meta = { refKey: 'daily_practice:2026-12-27', reason: '每日一练完成奖励' }
+    const first = rewardStars(15, null, meta)
+    const second = rewardStars(15, null, meta)
+    assert.equal(first, true, '当日首次完成每日一练应发星')
+    assert.equal(second, false, '同日重复完成每日一练不应重复发星')
+    assert.equal(store.profile.stars, 15)
+    assert.equal(store.profile.starLedger.length, 1)
+    assert.ok(store.profile.rewardEventKeys.includes('daily_practice:2026-12-27'))
+    // 次日新 refKey 可正常再次发星
+    const nextDay = rewardStars(10, null, { refKey: 'daily_practice:2026-12-28', reason: '每日一练完成奖励' })
+    assert.equal(nextDay, true)
+    assert.equal(store.profile.stars, 25)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+
+  const hubTxt = readFileSync(new URL('../frontend/src/components/DailyHub.vue', import.meta.url), 'utf8')
+  assert.ok(hubTxt.includes('refKey: `daily_practice:${todayStr()}`'))
+  assert.ok(hubTxt.includes('qz.reward = granted ? reward : 0'))
+  assert.ok(hubTxt.includes('qz.alreadyClaimed = reward > 0 && !granted'))
+  assert.ok(hubTxt.includes('今日奖励已领取'))
+  assert.ok(/function closeQuiz\(\)\s*\{\s*stopSpeaking\(\)\s*quiz\.value = null\s*\}/.test(hubTxt))
+  assert.ok(hubTxt.includes('useDialogA11y(computed(() => Boolean(quiz.value)), () => { closeQuiz() })'))
+  assert.ok(hubTxt.includes('watch(() => store.profile?.childId, () => { closeQuiz() })'))
+})
+
+test('V2.9.11 T3 & T4：语文趣味/英语情景问答分级给星与 dialog 维度统计', async () => {
+  const { readFileSync } = await import('node:fs')
+  const funTxt = readFileSync(new URL('../frontend/src/components/ChineseFunModule.vue', import.meta.url), 'utf8')
+  assert.ok(funTxt.includes('const wrongAttempts = ref(0)') && funTxt.includes("const rewardHint = ref('')"))
+  assert.ok(/wrongAttempts\.value = 0\s*\n\s*rewardHint\.value = ''/.test(funTxt))
+  assert.ok(funTxt.includes('wrongAttempts.value += 1'))
+  assert.ok(funTxt.includes('if (wrongAttempts.value === 0)'))
+  assert.ok(funTxt.includes('rewardStars(2, \'chinese\', { reason: `语文趣味：${q.value.tag}`'))
+  assert.ok(funTxt.includes('} else if (wrongAttempts.value === 1)'))
+  assert.ok(funTxt.includes("rewardStars(1, 'chinese', { reason: `语文趣味订正：${q.value.tag}`"))
+  assert.ok(funTxt.includes("rewardHint.value = '已订正（错超过1次不给星，已入错题本）'"))
+  assert.ok(funTxt.includes('${rewardHint}'))
+
+  const dlgTxt = readFileSync(new URL('../frontend/src/components/EnglishDialogModule.vue', import.meta.url), 'utf8')
+  const wrongDialogStats = dlgTxt.match(/recordStat\('english', false, 'dialog'\)/g) || []
+  assert.ok(wrongDialogStats.length >= 2, '连词成句与情景问答答错均应计入 dialog 维度')
+  assert.ok(!/recordStat\('english', false\)/.test(dlgTxt), '英语对话模块答错不得遗漏 dialog 维度')
+  assert.ok(dlgTxt.includes('const pairWrongAttempts = ref(0)'))
+  assert.ok(/pairLocked\.value = false\s*\n\s*pairWrongAttempts\.value = 0/.test(dlgTxt))
+  assert.ok(dlgTxt.includes('pairWrongAttempts.value += 1'))
+  assert.ok(dlgTxt.includes('if (pairWrongAttempts.value === 0)'))
+  assert.ok(dlgTxt.includes("rewardStars(2, 'english', { reason: '英语情景问答测验'"))
+  assert.ok(dlgTxt.includes('} else if (pairWrongAttempts.value === 1)'))
+  assert.ok(dlgTxt.includes("rewardStars(1, 'english', { reason: '英语情景问答订正'"))
+  assert.ok(dlgTxt.includes('错超过1次不给星'))
 })

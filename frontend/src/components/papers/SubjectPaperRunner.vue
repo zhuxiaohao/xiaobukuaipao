@@ -273,6 +273,7 @@ import { ref, reactive, computed, watch, onDeactivated, onBeforeUnmount } from '
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 import { store, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
 import { savePaperRecord } from '../../utils/papers/paperHistory.js'
+import { normalizeFill } from '../../utils/papers/fillNormalize.js'
 import { speak, stopSpeaking, playClickSfx, playCelebrateSound } from '../../utils/audio.js'
 import { ui, launchConfetti, showToast, showModal } from '../../store/ui.js'
 
@@ -357,8 +358,8 @@ function onBack() {
 function gradeOne(q) {
   const val = answers[q.id]
   if (q.type === 'fill') {
-    const raw = String(val || '').trim().toLowerCase()
-    const valid = (q.fillAnswers || []).map((a) => String(a).trim().toLowerCase())
+    const raw = normalizeFill(val)
+    const valid = (q.fillAnswers || []).map(normalizeFill)
     return {
       q,
       ok: Boolean(raw) && valid.includes(raw),
@@ -412,7 +413,12 @@ function doSubmitPaper() {
   })
   resultStars.value = saved.stars
   earnedStars.value = saved.rewardStars
-  if (saved.rewardStars > 0) rewardStars(saved.rewardStars, `${props.paper.title} 得分 ${earned}`)
+  if (saved.rewardStars > 0) {
+    rewardStars(saved.rewardStars, subj, {
+      reason: `${props.paper.title} 得分 ${earned}`,
+      skillTrack: subj === 'english' ? 'english' : 'language',
+    })
+  }
   saveProfile()
   phase.value = 'result'
   if (earned >= 85) {

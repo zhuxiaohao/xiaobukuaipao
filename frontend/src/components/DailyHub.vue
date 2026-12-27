@@ -382,7 +382,7 @@
           </div>
           <div v-if="quiz.feedback" class="text-center text-sm font-extrabold" :class="quiz.feedbackOk ? 'text-emerald-600' : 'text-rose-500'">{{ quiz.feedback }}</div>
           <div class="flex justify-between items-center">
-            <button class="btn-bounce text-xs font-bold text-stone-400 px-3 py-2" @click="quiz = null">先退出</button>
+            <button class="btn-bounce text-xs font-bold text-stone-400 px-3 py-2" @click="closeQuiz">先退出</button>
             <button v-if="quiz.locked" class="btn-bounce px-5 py-2.5 rounded-2xl font-extrabold text-sm bg-amber-500 text-white" @click="nextQuestion">
               {{ quiz.index + 1 >= quiz.questions.length ? '查看成绩' : '下一题 →' }}
             </button>
@@ -393,10 +393,11 @@
             <div class="text-6xl">{{ resultEmoji }}</div>
             <h3 class="text-2xl font-extrabold text-stone-800">{{ quiz.mode === 'daily' ? '每日一练完成！' : '错题复习完成！' }}</h3>
             <div class="text-lg font-extrabold text-amber-600">答对 {{ quiz.correct }} / {{ quiz.questions.length }} 题</div>
-            <div class="text-sm font-extrabold text-emerald-600">奖励 +{{ quiz.reward }}⭐</div>
+            <div v-if="quiz.reward > 0" class="text-sm font-extrabold text-emerald-600">奖励 +{{ quiz.reward }}⭐</div>
+            <p v-if="quiz.alreadyClaimed" class="text-xs font-extrabold text-amber-600">今日奖励已领取，再练一遍巩固记忆！</p>
             <p v-if="quiz.mode === 'daily'" class="text-xs text-stone-400">明天再来挑战新的一套题吧！</p>
             <p v-else class="text-xs text-stone-400">答对的错题已按间隔重复安排下次复习。</p>
-            <button class="btn-bounce w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold" @click="quiz = null">太棒了，继续加油！</button>
+            <button class="btn-bounce w-full py-3 rounded-2xl bg-amber-500 text-white font-extrabold" @click="closeQuiz">太棒了，继续加油！</button>
           </div>
         </template>
       </div>
@@ -407,7 +408,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, onDeactivated, onBeforeUnmount, ref } from 'vue'
+import { computed, onMounted, onDeactivated, onBeforeUnmount, ref, watch } from 'vue'
 import PetStatusCard from './pet/PetStatusCard.vue'
 import UnifiedReviewRunner from './review/UnifiedReviewRunner.vue'
 import { collectDueReviewQueue } from '../utils/srsEngine.js'
@@ -504,7 +505,12 @@ function speakWord(w) {
 // 答题流程（每日一练 / 错题变式练共用）
 // -------------------------------------------------------------------------
 const quiz = ref(null)
-useDialogA11y(computed(() => Boolean(quiz.value)), () => { quiz.value = null })
+function closeQuiz() {
+  stopSpeaking()
+  quiz.value = null
+}
+useDialogA11y(computed(() => Boolean(quiz.value)), () => { closeQuiz() })
+watch(() => store.profile?.childId, () => { closeQuiz() })
 
 const currentQ = computed(() => quiz.value?.questions?.[quiz.value.index] || null)
 
@@ -553,6 +559,7 @@ function startQuiz(mode) {
     feedbackOk: false,
     finished: false,
     reward: 0,
+    alreadyClaimed: false,
   }
 }
 
@@ -618,8 +625,15 @@ function finishQuiz() {
   const correct = qz.correct
   if (qz.mode === 'daily') {
     const reward = Math.min(15, correct * 2)
-    qz.reward = reward
-    if (reward > 0) rewardStars(reward)
+    let granted = false
+    if (reward > 0) {
+      granted = rewardStars(reward, null, {
+        refKey: `daily_practice:${todayStr()}`,
+        reason: '每日一练完成奖励',
+      })
+    }
+    qz.reward = granted ? reward : 0
+    qz.alreadyClaimed = reward > 0 && !granted
     recordDailyPractice(correct, total)
     if (correct === total) {
       playCelebrateSound()

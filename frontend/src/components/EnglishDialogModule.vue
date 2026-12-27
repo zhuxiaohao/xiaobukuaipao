@@ -490,7 +490,7 @@ function checkScrambleComplete() {
     scrambleTimer = setTimeout(() => nextScrambleQuestion(), 1400)
   } else {
     playWrongSound()
-    recordStat('english', false)
+    recordStat('english', false, 'dialog')
     scrambleFeedback.text = '💡 语序不太对哦，点击上面的词块可以退回重排'
     scrambleFeedback.cls = 'text-rose-500'
   }
@@ -541,12 +541,14 @@ const pairQ = ref(null)
 const pairPicked = ref('')
 const pairLocked = ref(false)
 const quizWins = ref(0)
+const pairWrongAttempts = ref(0)
 const pairFeedback = reactive({ text: '', cls: '' })
 
 function nextPairQuiz() {
   clearTimeout(pairTimer)
   pairPicked.value = ''
   pairLocked.value = false
+  pairWrongAttempts.value = 0
   pairFeedback.text = ''
   pairFeedback.cls = ''
   const pool = currentPairs.value.length ? currentPairs.value : allPairs.value
@@ -582,13 +584,21 @@ function answerPairQuiz(opt) {
     playCorrectSound()
     speak(opt.en, 'en-US', 0.85)
     recordStat('english', true, 'dialog')
-    rewardStars(2, 'english', { reason: '英语情景问答测验', skillTrack: 'english' })
-    pairFeedback.text = '🎉 回答非常地道！+2⭐，即将进入下一题'
+    if (pairWrongAttempts.value === 0) {
+      rewardStars(2, 'english', { reason: '英语情景问答测验', skillTrack: 'english' })
+      pairFeedback.text = '🎉 回答非常地道！+2⭐，即将进入下一题'
+    } else if (pairWrongAttempts.value === 1) {
+      rewardStars(1, 'english', { reason: '英语情景问答订正', skillTrack: 'english' })
+      pairFeedback.text = '✅ 选对啦！订正成功 +1⭐，即将进入下一题'
+    } else {
+      pairFeedback.text = '✅ 选对啦！（错超过1次不给星），即将进入下一题'
+    }
     pairFeedback.cls = 'text-emerald-600'
     pairTimer = setTimeout(() => nextPairQuiz(), 1300)
   } else {
     playWrongSound()
-    recordStat('english', false)
+    pairWrongAttempts.value += 1
+    recordStat('english', false, 'dialog')
     pairFeedback.text = '💡 再读一遍 A 句，选一个最贴切的回应吧！'
     pairFeedback.cls = 'text-rose-500'
   }

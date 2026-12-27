@@ -70,7 +70,7 @@
             class="rounded-2xl border-2 p-4 space-y-1"
             :class="isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'"
           >
-            <div class="text-sm font-extrabold">{{ isRight ? '🎉 答对啦！+2⭐' : '💡 再试试看，小提示：' }}</div>
+            <div class="text-sm font-extrabold">{{ isRight ? `🎉 答对啦！${rewardHint}` : '💡 再试试看，小提示：' }}</div>
             <div class="text-xs sm:text-sm font-bold leading-relaxed">{{ q.explain }}</div>
           </div>
         </div>
@@ -197,6 +197,8 @@ const answered = ref(false)
 const picked = ref('')
 const isRight = ref(false)
 const solved = ref(0)
+const wrongAttempts = ref(0)
+const rewardHint = ref('')
 
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
 
@@ -218,6 +220,8 @@ function nextQuestion() {
   answered.value = false
   picked.value = ''
   isRight.value = false
+  wrongAttempts.value = 0
+  rewardHint.value = ''
 }
 
 function setGradeFilter(id) {
@@ -251,9 +255,18 @@ function pickOption(opt) {
     solved.value += 1
     playMagicMergeSound()
     recordStat('chinese', true)
-    rewardStars(2, 'chinese', { reason: `语文趣味：${q.value.tag}`, skillTrack: 'language' })
+    if (wrongAttempts.value === 0) {
+      rewardStars(2, 'chinese', { reason: `语文趣味：${q.value.tag}`, skillTrack: 'language' })
+      rewardHint.value = '+2⭐'
+    } else if (wrongAttempts.value === 1) {
+      rewardStars(1, 'chinese', { reason: `语文趣味订正：${q.value.tag}`, skillTrack: 'language' })
+      rewardHint.value = '订正成功 +1⭐'
+    } else {
+      rewardHint.value = '已订正（错超过1次不给星，已入错题本）'
+    }
   } else {
     isRight.value = false
+    wrongAttempts.value += 1
     playWrongSound()
     recordStat('chinese', false)
     addWrongQuestion({
