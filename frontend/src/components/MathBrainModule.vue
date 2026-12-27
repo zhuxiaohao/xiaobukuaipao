@@ -210,7 +210,7 @@
             :class="isRight ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'"
           >
             <div class="text-sm font-extrabold">
-              {{ isRight ? '🎉 思路太棒了！答对啦 (+3⭐)' : '💡 再想一想，给你一个小提示：' }}
+              {{ isRight ? `🎉 思路太棒了！答对啦${rewardHint ? `（${rewardHint}）` : ''}` : '💡 再想一想，给你一个小提示：' }}
             </div>
             <ul v-if="q.steps?.length" class="space-y-1 text-xs font-bold leading-relaxed list-disc list-inside">
               <li v-for="(st, si) in q.steps" :key="si">{{ st }}</li>
@@ -255,6 +255,8 @@ const picked = ref(null)
 const isRight = ref(false)
 const showHint = ref(false)
 const solved = ref(0)
+const wrongAttempts = ref(0)
+const rewardHint = ref('')
 
 const visibleCategories = computed(() => {
   if (groupFilter.value === 'all') return BRAIN_CATEGORIES
@@ -275,6 +277,8 @@ function nextQuestion() {
   picked.value = null
   isRight.value = false
   showHint.value = false
+  wrongAttempts.value = 0
+  rewardHint.value = ''
 }
 
 function setGroup(next) {
@@ -309,9 +313,18 @@ function pickOption(opt) {
     solved.value += 1
     playMagicMergeSound()
     recordStat('math', true, 'math_brain')
-    rewardStars(3, 'math', { reason: `思维拓展：${q.value.tag}`, skillTrack: 'math' })
+    if (wrongAttempts.value === 0) {
+      rewardStars(3, 'math', { reason: `思维拓展：${q.value.tag}`, skillTrack: 'math' })
+      rewardHint.value = '+3⭐'
+    } else if (wrongAttempts.value === 1) {
+      rewardStars(1, 'math', { reason: `思维拓展订正：${q.value.tag}`, skillTrack: 'math' })
+      rewardHint.value = '订正成功 +1⭐'
+    } else {
+      rewardHint.value = '已订正（错超过1次不给星，已入错题本）'
+    }
   } else {
     isRight.value = false
+    wrongAttempts.value += 1
     playWrongSound()
     recordStat('math', false, 'math_brain')
     addWrongQuestion({

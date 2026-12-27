@@ -175,7 +175,8 @@ export async function syncNow(silent = false) {
   store.syncing = true
   const res = await pb.flushQueue(null, ({ childId, mergedState, syncedVersion }) => {
     if (mergedState && store.profile && (store.profile.childId || 'default') === (childId || 'default')) {
-      const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), mergedState)
+      const combined = mergeChildState(mergedState, store.profile)
+      const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), combined)
       normalized.childId = childId
       store.profile = normalized
       pb.setLastSyncedVersion(childId, syncedVersion)
@@ -184,8 +185,12 @@ export async function syncNow(silent = false) {
   })
   store.syncing = false
   if (res.ok) {
-    store.pendingSync = 0
-    if (!silent) showToast('☁️ 已同步至 PocketBase 服务器')
+    store.pendingSync = Number(res.remaining) || 0
+    if (store.pendingSync > 0) {
+      scheduleAutoFlush()
+    } else if (!silent) {
+      showToast('☁️ 已同步至 PocketBase 服务器')
+    }
     return true
   }
   store.pendingSync = res.remaining
@@ -207,11 +212,18 @@ export async function loadRemoteCurriculum() {
   return (await checkContentSync({ silent: true })).updated
 }
 
+const SILENT_CONTENT_SYNC_COOLDOWN_MS = 30 * 1000
+let lastSilentSyncAt = 0
+
 export async function checkContentSync({ silent = true } = {}) {
   if (!isRemoteEnabled()) return { updated: false }
   if (!store.online) {
     store.contentSync.status = 'offline'
     return { updated: false }
+  }
+  if (store.contentSync.updating) return { updated: false, reason: 'busy' }
+  if (silent && Date.now() - lastSilentSyncAt < SILENT_CONTENT_SYNC_COOLDOWN_MS) {
+    return { updated: false, reason: 'cooldown' }
   }
   store.contentSync.updating = true
   store.contentSync.status = 'checking'
@@ -242,6 +254,7 @@ export async function checkContentSync({ silent = true } = {}) {
     if (!silent) showToast(`内容同步失败：${store.contentSync.error}`)
     return { updated: false, error: store.contentSync.error }
   } finally {
+    lastSilentSyncAt = Date.now()
     store.contentSync.updating = false
   }
 }

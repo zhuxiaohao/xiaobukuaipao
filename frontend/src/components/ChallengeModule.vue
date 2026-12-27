@@ -240,6 +240,7 @@ function nextQuestion() {
   finishLevel()
 }
 function finishLevel() {
+  ui.busyQuiz = false
   const total = questions.value.length
   const correct = correctCount.value
   const stars = rateLevel(correct, total)
@@ -265,6 +266,7 @@ function finishLevel() {
 }
 function resetQuizState() {
   clearAdvance()
+  ui.busyQuiz = false
   phase.value = 'map'
   quizLevel.value = null
   questions.value = []
@@ -296,6 +298,13 @@ watch(
   () => { resetQuizState(); result.value = null; ensurePlayableSubject(activeSubject) },
 )
 watch(subjects, () => { if (phase.value === 'map') ensurePlayableSubject(activeSubject) }, { immediate: true })
-onDeactivated(() => { clearAdvance(); try { stopSpeaking() } catch {} })
-onBeforeUnmount(() => { clearAdvance() })
+watch(
+  [phase, qIndex, answered],
+  () => {
+    ui.busyQuiz = phase.value === 'quiz' && (qIndex.value > 0 || answered.value)
+  },
+  { immediate: true },
+)
+onDeactivated(() => { ui.busyQuiz = false; clearAdvance(); try { stopSpeaking() } catch {} })
+onBeforeUnmount(() => { ui.busyQuiz = false; clearAdvance(); try { stopSpeaking() } catch {} })
 </script>

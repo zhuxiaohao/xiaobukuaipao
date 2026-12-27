@@ -1337,3 +1337,33 @@ test('V2.9.9 T1 & T3：AbortError 不拉黑健康 MP3，restoreProfile 兼容 V2
     store.profile = prevProfile
   }
 })
+
+test('V2.9.10 T1：onMerged 与在途本地进度再合并时不回滚新增星星与做题记录', async () => {
+  const { mergeChildState } = await import('../frontend/src/api/pb/mergeState.js')
+  const serverMergedV10 = {
+    childId: 'c1',
+    stateVersion: 10,
+    updatedAt: '2026-12-27T03:00:00.000Z',
+    stars: 100,
+    starLedger: [{ id: 'ev_10', delta: 2, balanceAfter: 100, time: '2026-12-27 11:00' }],
+    wrongQuestions: [{ id: 'w1', prompt: '3+4=?', answer: '7', wrongCount: 1 }],
+  }
+  const liveLocalV11 = {
+    childId: 'c1',
+    stateVersion: 11,
+    updatedAt: '2026-12-27T03:00:02.000Z',
+    stars: 102,
+    starLedger: [
+      { id: 'ev_11', delta: 2, balanceAfter: 102, time: '2026-12-27 11:00' },
+      { id: 'ev_10', delta: 2, balanceAfter: 100, time: '2026-12-27 11:00' },
+    ],
+    wrongQuestions: [
+      { id: 'w1', prompt: '3+4=?', answer: '7', wrongCount: 1 },
+      { id: 'w2', prompt: '9+6=?', answer: '15', wrongCount: 1 },
+    ],
+  }
+  const combined = mergeChildState(serverMergedV10, liveLocalV11)
+  assert.equal(combined.stars, 102, '在途本地新增的 2 颗星不得被旧合并快照回滚')
+  assert.equal(combined.wrongQuestions.length, 2, '在途本地新增的错题记录应完整保留')
+  assert.ok(combined.starLedger.some((e) => e.id === 'ev_11'))
+})
