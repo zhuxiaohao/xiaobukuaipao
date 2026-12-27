@@ -1509,3 +1509,153 @@ test('V2.9.11 T3 & T4：语文趣味/英语情景问答分级给星与 dialog �
   assert.ok(dlgTxt.includes("rewardStars(1, 'english', { reason: '英语情景问答订正'"))
   assert.ok(dlgTxt.includes('错超过1次不给星'))
 })
+
+test('V2.9.12 T1：古诗与汉字描红按日 refKey 幂等防连点刷星', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      skillPoints: { math: 0, language: 0, english: 0, science: 0, creative: 0 },
+      counters: {},
+      pet: { inventory: { math_fruit: 0, chinese_leaf: 0, english_candy: 0 } },
+    }
+
+    // 同一首诗同一天连点 3 次只发一次星、只记一次打卡
+    const poemKey = 'poem_checkin:2026-12-27:静夜思'
+    assert.equal(rewardStars(2, 'chinese', { refKey: poemKey, reason: '古诗打卡：静夜思', skillTrack: 'language' }), true)
+    assert.equal(rewardStars(2, 'chinese', { refKey: poemKey, reason: '古诗打卡：静夜思', skillTrack: 'language' }), false)
+    assert.equal(rewardStars(2, 'chinese', { refKey: poemKey, reason: '古诗打卡：静夜思', skillTrack: 'language' }), false)
+    assert.equal(store.profile.stars, 2)
+    assert.equal(store.profile.dailyTasks.chinese, 1)
+    assert.equal(store.profile.starLedger.length, 1)
+    assert.equal(store.profile.starLedger[0].reason, '古诗打卡：静夜思')
+
+    // 换一首诗可正常再次发星
+    assert.equal(rewardStars(2, 'chinese', {
+      refKey: 'poem_checkin:2026-12-27:春晓',
+      reason: '古诗打卡：春晓',
+      skillTrack: 'language',
+    }), true)
+    assert.equal(store.profile.stars, 4)
+    assert.equal(store.profile.dailyTasks.chinese, 2)
+
+    // 同一个字同日重复描红不重复发星，换字可发星
+    const hanziKey = 'hanzi_checkin:2026-12-27:天'
+    assert.equal(rewardStars(2, 'chinese', { refKey: hanziKey, reason: '汉字描红：天', skillTrack: 'language' }), true)
+    assert.equal(rewardStars(2, 'chinese', { refKey: hanziKey, reason: '汉字描红：天', skillTrack: 'language' }), false)
+    assert.equal(store.profile.stars, 6)
+    assert.equal(rewardStars(2, 'chinese', { refKey: 'hanzi_checkin:2026-12-27:地', reason: '汉字描红：地', skillTrack: 'language' }), true)
+    assert.equal(store.profile.stars, 8)
+    assert.equal(store.profile.dailyTasks.chinese, 4)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+
+  const poemTxt = readFileSync(new URL('../frontend/src/components/chinese/ChinesePoemVault.vue', import.meta.url), 'utf8')
+  assert.ok(poemTxt.includes("todayStr, recordStat, rewardStars"))
+  assert.ok(poemTxt.includes('const title = poem.value?.title || \'unknown\''))
+  assert.ok(poemTxt.includes('const refKey = `poem_checkin:${todayStr()}:${title}`'))
+  assert.ok(poemTxt.includes('const granted = rewardStars(2, \'chinese\', { refKey, reason: `古诗打卡：${title}`, skillTrack: \'language\' })'))
+  assert.ok(poemTxt.includes('if (granted)') && poemTxt.includes("recordStat('chinese', true, 'poem')"))
+  assert.ok(poemTxt.includes('这首诗今天已经打过卡啦'))
+
+  const hanziTxt = readFileSync(new URL('../frontend/src/components/chinese/ChineseHanziWriter.vue', import.meta.url), 'utf8')
+  assert.ok(hanziTxt.includes("gradeLabel, todayStr, recordStat, rewardStars"))
+  assert.ok(hanziTxt.includes('function grantHanziCheckin(char, successMsg)'))
+  assert.ok(hanziTxt.includes('refKey: `hanzi_checkin:${todayStr()}:${target}`'))
+  assert.ok(hanziTxt.includes('reason: `汉字描红：${target}`'))
+  assert.ok(hanziTxt.includes('if (granted)') && hanziTxt.includes("recordStat('chinese', true)"))
+  assert.ok(hanziTxt.includes('今天已经拿过描红奖励啦'))
+  assert.ok(hanziTxt.includes('grantHanziCheckin(ch, `🎉 太棒了！“${ch}”写完啦！+2⭐`)'))
+  assert.ok(hanziTxt.includes('grantHanziCheckin(ch, `🎉 太棒了！“${ch}”打卡成功！+2⭐`)'))
+  assert.ok(!/rewardStars\(2, 'chinese'\)/.test(hanziTxt), '汉字描红不得存在无 refKey 的发星调用')
+})
+
+test('V2.9.12 T2：复习结算零分不发星、二刷不虚假展示与第 5 阶征服判断', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+  const { applyReviewResult } = await import('../frontend/src/utils/srsEngine.js')
+  const { normalizeFill } = await import('../frontend/src/utils/papers/fillNormalize.js')
+
+  // 归一化行为：全角空格/撇号/引号/空白均容错
+  assert.equal(normalizeFill(' DON’T '), "don't")
+  assert.equal(normalizeFill('hello\u3000  world'), 'hello world')
+  assert.equal(normalizeFill('“Apple”'), '"apple"')
+
+  // 同日二刷奖励：首次发放 rawStars，第二次被 refKey 拦截返回 false
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      counters: {},
+    }
+    const refKey = 'srs-review:2026-12-27'
+    const rawStars = Math.min(6, Math.ceil(3 / 2))
+    const first = rewardStars(rawStars, null, { refKey, reason: '跨学科艾宾浩斯复习奖励' })
+    const second = rewardStars(rawStars, null, { refKey, reason: '跨学科艾宾浩斯复习奖励' })
+    assert.equal(first, true)
+    assert.equal(second, false)
+    assert.equal(store.profile.stars, 2, '同日二刷不得重复加星')
+    assert.equal(store.profile.starLedger.length, 1)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+
+  // 4 阶条目答对推进到 5 阶并标记 mastered
+  const profile = {
+    wrongQuestions: [
+      { id: 'wq-stage4', subject: 'math', prompt: '8+9=?', answer: '17', srsStage: 4, nextReviewDate: '2026-12-27' },
+    ],
+  }
+  const next = applyReviewResult(profile, { kind: 'wrong', refKey: 'wq-stage4', id: 'wq:wq-stage4', srsStage: 4 }, true, '2026-12-27')
+  assert.equal(next.srsStage, 5)
+  assert.equal(next.mastered, true)
+  assert.equal(profile.wrongQuestions[0].srsStage, 5)
+
+  const reviewTxt = readFileSync(new URL('../frontend/src/components/review/UnifiedReviewRunner.vue', import.meta.url), 'utf8')
+  assert.ok(reviewTxt.includes('function normalizeAnswer(text)'))
+  assert.ok(reviewTxt.includes('normalizeAnswer(current.value.answer) === normalizeAnswer(answer)'))
+  assert.ok(reviewTxt.includes('if (current.value.subject) recordStat(current.value.subject, ok)'))
+  assert.ok(reviewTxt.includes('const nextStage = Math.min(5, (Number(current.value.srsStage) || 0) + 1)'))
+  assert.ok(reviewTxt.includes("已征服归档"))
+  assert.ok(reviewTxt.includes('const rawStars = correct.value > 0 ? Math.min(6, Math.ceil(correct.value / 2)) : 0'))
+  assert.ok(reviewTxt.includes('earnedStars.value = granted ? rawStars : 0'))
+  assert.ok(reviewTxt.includes('alreadyClaimed.value = rawStars > 0 && !granted'))
+  assert.ok(reviewTxt.includes('今日复习奖励已领取，多复习一遍记得更牢！'))
+  assert.ok(!reviewTxt.includes('Math.max(1, Math.min(6'))
+  assert.ok(reviewTxt.includes('const alreadyClaimed = ref(false)'))
+  assert.ok(reviewTxt.includes('alreadyClaimed.value = false'))
+})
+
+test('V2.9.12 T3：作文删除二次确认、编辑态清空与 parts 浅拷贝', async () => {
+  const { readFileSync } = await import('node:fs')
+  const coachTxt = readFileSync(new URL('../frontend/src/components/chinese/ChineseWritingCoach.vue', import.meta.url), 'utf8')
+  assert.ok(coachTxt.includes('@click="confirmDeleteWork(w)"'))
+  assert.ok(!coachTxt.includes('@click="deleteWritingWork(w.id)"'), '删除按钮不得直接永久删除作品')
+  assert.ok(coachTxt.includes("import { showToast, showModal } from '../../store/ui.js'"))
+  assert.ok(coachTxt.includes('function confirmDeleteWork(w)'))
+  assert.ok(coachTxt.includes('showModal({'))
+  assert.ok(coachTxt.includes('charCount') && coachTxt.includes('字）将被永久删除'))
+  assert.ok(coachTxt.includes("text: '确认删除'"))
+  assert.ok(coachTxt.includes('deleteWritingWork(w.id)'))
+  assert.ok(coachTxt.includes("if (editingId.value === w.id) editingId.value = ''"))
+  assert.ok(coachTxt.includes("showToast('已删除该篇作品')"))
+  assert.ok(coachTxt.includes('parts: { ...parts }'))
+})

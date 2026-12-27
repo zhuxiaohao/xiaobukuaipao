@@ -153,7 +153,7 @@
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" class="tablet-touch-btn text-xs font-bold text-sky-700 px-3 py-2 rounded-xl bg-sky-50" @click="loadWork(w)">编辑</button>
-            <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-500 px-3 py-2 rounded-xl bg-rose-50" @click="deleteWritingWork(w.id)">删除</button>
+            <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-500 px-3 py-2 rounded-xl bg-rose-50" @click="confirmDeleteWork(w)">删除</button>
           </div>
         </div>
       </div>
@@ -164,7 +164,7 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted } from 'vue'
 import { store, activeTerm, saveWritingWork, deleteWritingWork } from '../../store/app.js'
-import { showToast } from '../../store/ui.js'
+import { showToast, showModal } from '../../store/ui.js'
 import { getGradeStage } from '../../../../shared/grade-stage.mjs'
 
 const BANDS = [
@@ -227,7 +227,7 @@ function onSave() {
     title: activePrompt.value.title,
     band: activePrompt.value.band,
     text: draftText.value,
-    parts,
+    parts: { ...parts },
   })
   if (saved) {
     editingId.value = saved.id
@@ -244,6 +244,32 @@ function loadWork(w) {
   for (const k of Object.keys(parts)) delete parts[k]
   Object.assign(parts, w.parts || {})
   draftText.value = w.text || ''
+}
+
+function confirmDeleteWork(w) {
+  const title = String(w?.title || '未命名作品')
+  const charCount = Number(w?.charCount) || 0
+  showModal({
+    emoji: '🗑️',
+    title: '确认删除这篇作品？',
+    bodyParts: [
+      { text: '作品《' },
+      { text: title, bold: true },
+      { text: `》（${charCount} 字）将被永久删除，删除后无法恢复。` },
+    ],
+    buttons: [
+      { text: '取消', cls: 'bg-stone-200 text-stone-700' },
+      {
+        text: '确认删除',
+        cls: 'bg-rose-500 text-white',
+        onClick: () => {
+          deleteWritingWork(w.id)
+          if (editingId.value === w.id) editingId.value = ''
+          showToast('已删除该篇作品')
+        },
+      },
+    ],
+  })
 }
 
 function onPrint() {

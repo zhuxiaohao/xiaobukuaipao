@@ -119,7 +119,7 @@
 <script setup>
 import { ref, computed, nextTick, onMounted, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import HanziWriterLib from 'hanzi-writer'
-import { curriculum, gradeLabel, recordStat, rewardStars } from '../../store/app.js'
+import { curriculum, gradeLabel, todayStr, recordStat, rewardStars } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
@@ -285,6 +285,24 @@ function animateCurrentHanzi() {
   else showToast('当前为离线描红模式，请直接在田字格内手写')
 }
 
+function grantHanziCheckin(char, successMsg) {
+  const target = char || currentHanzi.value
+  const granted = rewardStars(2, 'chinese', {
+    refKey: `hanzi_checkin:${todayStr()}:${target}`,
+    reason: `汉字描红：${target}`,
+    skillTrack: 'language',
+  })
+  if (granted) {
+    recordStat('chinese', true)
+    playCelebrateSound()
+    launchConfetti()
+    hanziStatus.value = successMsg
+  } else {
+    hanziStatus.value = `🌟 “${target}”今天已经拿过描红奖励啦，多练一遍字更漂亮！`
+  }
+  return granted
+}
+
 function startHanziQuiz() {
   if (hanziWriter) {
     hanziStatus.value = '✍️ 请按正确笔顺一笔一划描红...'
@@ -294,11 +312,8 @@ function startHanziQuiz() {
         hanziStatus.value = '💡 这一笔顺序不对哦，跟着提示再写'
       },
       onComplete: () => {
-        playCelebrateSound()
-        launchConfetti()
-        recordStat('chinese', true)
-        rewardStars(2, 'chinese')
-        hanziStatus.value = `🎉 太棒了！“${currentHanzi.value}”写完啦！+2⭐`
+        const ch = currentHanzi.value
+        grantHanziCheckin(ch, `🎉 太棒了！“${ch}”写完啦！+2⭐`)
       },
     })
   } else {
@@ -313,11 +328,8 @@ function checkinFallbackHanzi() {
     showToast('先在田字格里至少写 2 笔再打卡哦！')
     return
   }
-  playCelebrateSound()
-  launchConfetti()
-  recordStat('chinese', true)
-  rewardStars(2, 'chinese')
-  hanziStatus.value = `🎉 太棒了！“${currentHanzi.value}”打卡成功！+2⭐`
+  const ch = currentHanzi.value
+  grantHanziCheckin(ch, `🎉 太棒了！“${ch}”打卡成功！+2⭐`)
   pad.clear()
 }
 

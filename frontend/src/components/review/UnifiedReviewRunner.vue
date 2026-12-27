@@ -90,7 +90,8 @@
       <div v-else class="text-center space-y-3 py-4">
         <div class="text-5xl">🎉</div>
         <div class="text-xl font-extrabold text-indigo-900">复习完成！</div>
-        <p class="text-sm text-stone-600">共完成 {{ queue.length }} 题，答对 {{ correct }} 题，获得 {{ earnedStars }} 颗星与宠物经验。</p>
+        <p class="text-sm text-stone-600">共完成 {{ queue.length }} 题，答对 {{ correct }} 题<span v-if="earnedStars > 0">，获得 {{ earnedStars }} 颗星与宠物经验</span>。</p>
+        <p v-if="alreadyClaimed" class="text-xs font-extrabold text-amber-600">今日复习奖励已领取，多复习一遍记得更牢！</p>
         <button type="button" class="w-full min-h-[48px] py-3 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm" @click="onClose">太棒啦，继续学习</button>
       </div>
     </div>
@@ -100,7 +101,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { store, todayStr, ensureDailyExtra } from '../../store/state.js'
-import { saveProfile } from '../../store/app.js'
+import { saveProfile, recordStat } from '../../store/app.js'
 import { rewardStars } from '../../store/ledger.js'
 import { applyReviewResult } from '../../utils/srsEngine.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
@@ -128,6 +129,7 @@ const feedback = ref('')
 const typed = ref('')
 const finished = ref(false)
 const earnedStars = ref(0)
+const alreadyClaimed = ref(false)
 
 const current = computed(() => props.queue?.[index.value] || null)
 
@@ -153,19 +155,31 @@ function optionClass(opt) {
 
 const picked = ref('')
 
+function normalizeAnswer(text) {
+  return String(text || '')
+    .replace(/\u3000/g, ' ')
+    .replace(/[’‘]/g, "'")
+    .replace(/[”“]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase()
+}
+
 function submit(value) {
   if (locked.value || !current.value) return
   stopSpeaking()
   const answer = String(value || '').trim()
   picked.value = answer
-  const ok = String(current.value.answer || '').trim().toLowerCase() === answer.toLowerCase()
+  const ok = normalizeAnswer(current.value.answer) === normalizeAnswer(answer)
   locked.value = true
   feedbackOk.value = ok
   applyReviewResult(store.profile, current.value, ok, todayStr())
+  if (current.value.subject) recordStat(current.value.subject, ok)
   if (ok) {
     correct.value++
     playCorrectSound()
-    feedback.value = `🎉 答对啦！下次复习：${current.value.srsStage >= 5 ? '已征服归档' : '按艾宾浩斯节律安排'}`
+    const nextStage = Math.min(5, (Number(current.value.srsStage) || 0) + 1)
+    feedback.value = `🎉 答对啦！下次复习：${nextStage >= 5 ? '已征服归档' : '按艾宾浩斯节律安排'}`
   } else {
     playWrongSound()
     feedback.value = `💡 正确答案是：${current.value.answer}，明天再复习一次哦`
@@ -191,11 +205,16 @@ function next() {
 
 function finish() {
   finished.value = true
-  earnedStars.value = Math.max(1, Math.min(6, Math.ceil(correct.value / 2)))
-  rewardStars(earnedStars.value, null, {
-    refKey: `srs-review:${todayStr()}`,
-    reason: '跨学科艾宾浩斯复习奖励',
-  })
+  const rawStars = correct.value > 0 ? Math.min(6, Math.ceil(correct.value / 2)) : 0
+  let granted = false
+  if (rawStars > 0) {
+    granted = rewardStars(rawStars, null, {
+      refKey: `srs-review:${todayStr()}`,
+      reason: '跨学科艾宾浩斯复习奖励',
+    })
+  }
+  earnedStars.value = granted ? rawStars : 0
+  alreadyClaimed.value = rawStars > 0 && !granted
   playCelebrateSound()
   emit('done', { total: props.queue?.length || 0, correct: correct.value, stars: earnedStars.value })
   saveProfile()
@@ -216,6 +235,7 @@ watch(() => props.open, (open) => {
     feedback.value = ''
     finished.value = false
     earnedStars.value = 0
+    alreadyClaimed.value = false
     playPrompt(current.value)
   } else {
     stopSpeaking()

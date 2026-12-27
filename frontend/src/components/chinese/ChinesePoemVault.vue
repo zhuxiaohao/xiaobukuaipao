@@ -166,7 +166,7 @@
 <script setup>
 import { ref, computed, watch, onDeactivated, onBeforeUnmount } from 'vue'
 import { loadTermPoems } from '../../data/poems/builtin.js'
-import { curriculum, activeTerm, recordStat, rewardStars } from '../../store/app.js'
+import { curriculum, activeTerm, todayStr, recordStat, rewardStars } from '../../store/app.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playCelebrateSound } from '../../utils/audio.js'
 import { useVoiceRecorder } from '../../composables/useVoiceRecorder.js'
@@ -300,11 +300,17 @@ function readCurrentPoem() {
 }
 
 function completePoemCheckin() {
-  playCelebrateSound()
-  launchConfetti()
-  recordStat('chinese', true, 'poem')
-  rewardStars(2, 'chinese')
-  showToast('🎉 古诗打卡成功！+2⭐')
+  const title = poem.value?.title || 'unknown'
+  const refKey = `poem_checkin:${todayStr()}:${title}`
+  const granted = rewardStars(2, 'chinese', { refKey, reason: `古诗打卡：${title}`, skillTrack: 'language' })
+  if (granted) {
+    recordStat('chinese', true, 'poem')
+    playCelebrateSound()
+    launchConfetti()
+    showToast('🎉 古诗打卡成功！+2⭐')
+  } else {
+    showToast('🌟 这首诗今天已经打过卡啦，多读几遍更熟练！')
+  }
 }
 
 onDeactivated(() => {
