@@ -158,6 +158,7 @@ function answerPinyin(opt) {
   if (pinyinLocked.value || !pinyinQ.value) return
   const cur = pinyinQ.value
   if (opt === cur.answer) {
+    pinyinLocked.value = true
     playCorrectSound()
     recordStat('chinese', true)
     if (pinyinWrongCount.value <= 1) {

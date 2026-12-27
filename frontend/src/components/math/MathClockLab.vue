@@ -77,6 +77,7 @@ const clockHour = ref(3)
 const clockMinute = ref(0)
 const clockOptions = ref([])
 const clockFeedback = reactive({ text: '', cls: '' })
+const clockLocked = ref(false)
 let clockNextTimer = null
 
 const formatClockText = (h, m) => (m === 0 ? `${h}点整` : `${h}点半`)
@@ -93,6 +94,8 @@ function setClockMode(m) {
 }
 
 function generateClockQuiz() {
+  clearTimeout(clockNextTimer)
+  clockLocked.value = false
   clockFeedback.text = ''
   clockFeedback.cls = ''
   clockHour.value = Math.floor(Math.random() * 12) + 1
@@ -106,8 +109,10 @@ function generateClockQuiz() {
 }
 
 function answerClock(opt) {
+  if (clockLocked.value) return
   const ans = formatClockText(clockHour.value, clockMinute.value)
   if (opt === ans) {
+    clockLocked.value = true
     playCorrectSound()
     recordStat('math', true)
     speak(`答对啦，现在是${ans}`)

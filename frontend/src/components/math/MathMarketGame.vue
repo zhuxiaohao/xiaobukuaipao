@@ -254,6 +254,7 @@ const customerPaidJiao = ref(50)
 const paidJiao = ref(0)
 const coins = ref([])
 const marketFeedback = reactive({ text: '', cls: '' })
+const marketLocked = ref(false)
 let marketNextTimer = null
 
 const shopCatalog = computed(() => [
@@ -324,6 +325,8 @@ function speakShopOrder() {
 }
 
 function nextMarketItem() {
+  clearTimeout(marketNextTimer)
+  marketLocked.value = false
   shopCustomer.value = { ...SHOP_CUSTOMERS[Math.floor(Math.random() * SHOP_CUSTOMERS.length)] }
   const pool = shopCatalog.value
   const count = shopMode.value === 'pay' && shopCustomers.value >= 1 && Math.random() > 0.4 ? 2 : 1
@@ -361,11 +364,13 @@ function clearMoney() {
 }
 
 function payMarket() {
+  if (marketLocked.value) return
   const target =
     shopMode.value === 'change'
       ? Math.max(0, customerPaidJiao.value - marketTotalJiao.value)
       : marketTotalJiao.value
   if (paidJiao.value === target) {
+    marketLocked.value = true
     const earnedGold = shopMode.value === 'change' ? 6 : marketOrder.value.length >= 2 ? 5 : 3
     shopGold.value += earnedGold
     shopCustomers.value += 1

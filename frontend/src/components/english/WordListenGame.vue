@@ -103,6 +103,7 @@ function answerEnglish(opt) {
   if (engLocked.value || !currentEngQ.value) return
   const q = currentEngQ.value
   if (opt.word === q.word) {
+    engLocked.value = true
     playCorrectSound()
     recordStat('english', true)
     recordVocabReview(q.word, true)

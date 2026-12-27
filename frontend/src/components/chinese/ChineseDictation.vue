@@ -153,7 +153,7 @@
 <script setup>
 import { ref, reactive, computed, onBeforeUnmount, onDeactivated } from 'vue'
 import { pinyin } from 'pinyin-pro'
-import { curriculum, store, gradeLabel, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
+import { curriculum, store, gradeLabel, activeTerm, todayStr, recordStat, rewardStars, addWrongQuestion, saveProfile } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast } from '../../store/ui.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
@@ -273,8 +273,14 @@ function scheduleNextDictation() {
       playCelebrateSound()
       dictationHintMode.value = 'done'
       dictationHint.value = '🎉 全部报完啦！'
-      rewardStars(2, 'chinese')
-      showToast('听写完成！奖励 +2⭐')
+      const scopeKey = dictationWrongOnly.value ? 'wrong' : selectedUnitId.value
+      const refKey = `cn_dictation:${activeTerm.value}:${scopeKey}:${dictationMode.value}:${dictationPageIdx.value}:${todayStr()}`
+      const granted = rewardStars(2, 'chinese', {
+        refKey,
+        reason: `听写完成：${dictationBadge.value}`,
+        skillTrack: 'language',
+      })
+      showToast(granted ? '听写完成！奖励 +2⭐' : '听写完成！（本组今日奖励已领过）')
     } else {
       speakCurrentDictationWord()
       scheduleNextDictation()
@@ -300,6 +306,7 @@ function stepDictationWord(d) {
   if (!len) return
   dictationIdx.value = Math.max(0, Math.min(len - 1, dictationIdx.value + d))
   speakCurrentDictationWord()
+  if (dictationPlaying.value) scheduleNextDictation()
 }
 
 function markDictationWord(word, isRight) {

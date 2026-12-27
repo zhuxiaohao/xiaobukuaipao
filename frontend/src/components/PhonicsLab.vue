@@ -384,12 +384,16 @@ function randomWord() {
 }
 
 function switchMode(next) {
+  clearManagedTimers()
+  quizLocked.value = false
   mode.value = next
   feedback.value = ''
   if (next === 'quiz') nextQuiz()
 }
 
 function nextQuiz() {
+  clearManagedTimers()
+  quizLocked.value = false
   const list = ALL_WORD_ENTRIES.value
   target.value = list[Math.floor(Math.random() * list.length)]
   feedback.value = ''
@@ -402,12 +406,14 @@ function playTarget() {
   speak(w, 'en-US', 0.82, `en_${w}`)
 }
 
-const { setTimeoutSafe } = useManagedTimers()
+const { setTimeoutSafe, clearAll: clearManagedTimers } = useManagedTimers()
+const quizLocked = ref(false)
 
 function checkQuiz() {
-  if (!target.value) return
+  if (!target.value || quizLocked.value) return
   const ok = onset.value === target.value.o && rime.value === target.value.r
   if (ok) {
+    quizLocked.value = true
     wins.value += 1
     playMagicMergeSound()
     recordStat('english', true, 'phonics')

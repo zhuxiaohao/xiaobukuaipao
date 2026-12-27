@@ -1846,3 +1846,120 @@ test('V2.9.13 T3：试卷诊断保留 paperHistory 键名且无 extra 二次写�
   assert.ok(histTxt.includes('termId: extra.termId || rawPrev.termId'))
   assert.ok(histTxt.includes('title: extra.title || rawPrev.title'))
 })
+
+test('V2.9.14 T1：5 个练习组件答对过渡期加锁防连点且切题重置', async () => {
+  const { readFileSync } = await import('node:fs')
+
+  const pinyinTxt = readFileSync(new URL('../frontend/src/components/chinese/ChinesePinyinQuiz.vue', import.meta.url), 'utf8')
+  assert.ok(/if \(opt === cur\.answer\) \{\s*pinyinLocked\.value = true/.test(pinyinTxt), '拼音答对分支必须立即加锁')
+  assert.ok(pinyinTxt.includes('if (pinyinLocked.value || !pinyinQ.value) return'))
+  const nextPinyinBlock = pinyinTxt.slice(pinyinTxt.indexOf('function nextPinyinQuestion()'), pinyinTxt.indexOf('function playPinyinAudio'))
+  assert.ok(nextPinyinBlock.includes('pinyinLocked.value = false'), '切题必须重置拼音锁')
+
+  const wordTxt = readFileSync(new URL('../frontend/src/components/english/WordListenGame.vue', import.meta.url), 'utf8')
+  assert.ok(/if \(opt\.word === q\.word\) \{\s*engLocked\.value = true/.test(wordTxt), '听音选图答对分支必须立即加锁')
+  assert.ok(wordTxt.includes('if (engLocked.value || !currentEngQ.value) return'))
+  const nextWordBlock = wordTxt.slice(wordTxt.indexOf('function nextEnglishQuestion()'), wordTxt.indexOf('function playEnglishAudio'))
+  assert.ok(nextWordBlock.includes('engLocked.value = false'), '切题必须重置听音选图锁')
+
+  const clockTxt = readFileSync(new URL('../frontend/src/components/math/MathClockLab.vue', import.meta.url), 'utf8')
+  assert.ok(clockTxt.includes('const clockLocked = ref(false)'))
+  const genClockBlock = clockTxt.slice(clockTxt.indexOf('function generateClockQuiz()'), clockTxt.indexOf('function answerClock(opt)'))
+  assert.ok(genClockBlock.includes('clearTimeout(clockNextTimer)'))
+  assert.ok(genClockBlock.includes('clockLocked.value = false'), '生成新题必须重置时钟锁')
+  assert.ok(/function answerClock\(opt\) \{\s*if \(clockLocked\.value\) return/.test(clockTxt))
+  assert.ok(/if \(opt === ans\) \{\s*clockLocked\.value = true/.test(clockTxt), '时钟答对分支必须立即加锁')
+
+  const marketTxt = readFileSync(new URL('../frontend/src/components/math/MathMarketGame.vue', import.meta.url), 'utf8')
+  assert.ok(marketTxt.includes('const marketLocked = ref(false)'))
+  const nextMarketBlock = marketTxt.slice(marketTxt.indexOf('function nextMarketItem()'), marketTxt.indexOf('function addMoney('))
+  assert.ok(nextMarketBlock.includes('clearTimeout(marketNextTimer)'))
+  assert.ok(nextMarketBlock.includes('marketLocked.value = false'), '切换/切换题目必须重置超市锁')
+  assert.ok(/function payMarket\(\) \{\s*if \(marketLocked\.value\) return/.test(marketTxt))
+  assert.ok(/if \(paidJiao\.value === target\) \{\s*marketLocked\.value = true/.test(marketTxt), '结账成功分支必须立即加锁')
+
+  const phonicsTxt = readFileSync(new URL('../frontend/src/components/PhonicsLab.vue', import.meta.url), 'utf8')
+  assert.ok(phonicsTxt.includes('const { setTimeoutSafe, clearAll: clearManagedTimers } = useManagedTimers()'))
+  assert.ok(phonicsTxt.includes('const quizLocked = ref(false)'))
+  assert.ok(/function switchMode\(next\) \{\s*clearManagedTimers\(\)\s*quizLocked\.value = false/.test(phonicsTxt))
+  assert.ok(/function nextQuiz\(\) \{\s*clearManagedTimers\(\)\s*quizLocked\.value = false/.test(phonicsTxt))
+  assert.ok(phonicsTxt.includes('if (!target.value || quizLocked.value) return'))
+  assert.ok(/if \(ok\) \{\s*quizLocked\.value = true/.test(phonicsTxt), '拼读答对分支必须立即加锁')
+})
+
+test('V2.9.14 T2：useVoiceRecorder 停止时解绑孤儿回调并拦截 getUserMedia 竞态', async () => {
+  const { readFileSync } = await import('node:fs')
+  const recTxt = readFileSync(new URL('../frontend/src/composables/useVoiceRecorder.js', import.meta.url), 'utf8')
+
+  assert.ok(recTxt.includes('let sessionSeq = 0'))
+  assert.ok(recTxt.includes('let starting = false'))
+  assert.ok(recTxt.includes('if (starting) return'))
+  assert.ok(recTxt.includes('starting = true'))
+  assert.ok(recTxt.includes('const mySeq = ++sessionSeq'))
+  assert.ok(recTxt.includes('const nextStream = await navigator.mediaDevices.getUserMedia({ audio: true })'))
+  assert.ok(recTxt.includes('if (mySeq !== sessionSeq) {'))
+  assert.ok(recTxt.includes('nextStream.getTracks().forEach((t) => t.stop())'))
+  assert.ok(/finally\s*{\s*starting = false\s*}/.test(recTxt))
+
+  const stopBlock = recTxt.slice(recTxt.indexOf('function stop() {'), recTxt.indexOf('onDeactivated(() =>'))
+  assert.ok(stopBlock.includes('sessionSeq++'), 'stop 必须递增 sessionSeq 使在途授权失效')
+  assert.ok(stopBlock.includes('rec.ondataavailable = null'))
+  assert.ok(stopBlock.includes('rec.onstop = null'))
+  assert.ok(stopBlock.includes('chunks = []'))
+  assert.ok(stopBlock.includes('state.recording = false'))
+  assert.ok(stopBlock.includes('rec = null'))
+  assert.ok(stopBlock.includes('releaseStream()'))
+  assert.ok(stopBlock.indexOf('rec.onstop = null') < stopBlock.indexOf('rec.stop()'), '必须先解绑 onstop 再 stop 录音器')
+  assert.ok(stopBlock.indexOf('rec.ondataavailable = null') < stopBlock.indexOf('rec.stop()'))
+
+  // 主动停止录音仍保留 onstop 回调以生成试听音频
+  const toggleStart = recTxt.indexOf('async function toggle()')
+  const toggleStopBlock = recTxt.slice(toggleStart, recTxt.indexOf('stopPlayback()', toggleStart))
+  assert.ok(/if \(rec && rec\.state === 'recording'\) \{\s*rec\.stop\(\)\s*return\s*\}/.test(toggleStopBlock))
+  assert.ok(!toggleStopBlock.includes('rec.onstop = null'))
+})
+
+test('V2.9.14 T3：听写完成奖励 refKey 幂等与播放中切词重置定时器', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { store } = await import('../frontend/src/store/state.js')
+  const { rewardStars } = await import('../frontend/src/store/ledger.js')
+
+  const dictTxt = readFileSync(new URL('../frontend/src/components/chinese/ChineseDictation.vue', import.meta.url), 'utf8')
+  assert.ok(dictTxt.includes('activeTerm, todayStr, recordStat, rewardStars'))
+  const refKeyLine = 'const refKey = `cn_dictation:${activeTerm.value}:${scopeKey}:${dictationMode.value}:${dictationPageIdx.value}:${todayStr()}`'
+  assert.ok(dictTxt.includes(refKeyLine), '听写完成 refKey 必须包含学期/范围/模式/页码/日期')
+  assert.ok(dictTxt.includes("const granted = rewardStars(2, 'chinese', {"))
+  assert.ok(dictTxt.includes('reason: `听写完成：${dictationBadge.value}`'))
+  assert.ok(dictTxt.includes("skillTrack: 'language'"))
+  assert.ok(dictTxt.includes("showToast(granted ? '听写完成！奖励 +2⭐' : '听写完成！（本组今日奖励已领过）')"))
+  assert.ok(!dictTxt.includes("rewardStars(2, 'chinese')\n"), '不得存在无 refKey 的裸发星')
+  const stepBlock = dictTxt.slice(dictTxt.indexOf('function stepDictationWord(d)'), dictTxt.indexOf('function markDictationWord'))
+  assert.ok(stepBlock.includes('if (dictationPlaying.value) scheduleNextDictation()'), '播放中手动切词必须重置定时器')
+
+  // refKey 幂等行为：同一组当日二次完成不发星，换页/换模式可再发
+  const prevProfile = store.profile
+  const prevSession = store.session
+  try {
+    store.session = null
+    store.profile = {
+      stars: 0,
+      dailyTasks: { math: 0, chinese: 0, english: 0 },
+      rewardEventKeys: [],
+      starLedger: [],
+      skillPoints: { math: 0, language: 0, english: 0, science: 0, creative: 0 },
+      counters: {},
+      pet: { inventory: { math_fruit: 0, chinese_leaf: 0, english_candy: 0 } },
+    }
+    const mkKey = (page, mode) => `cn_dictation:g1_s1:all:${mode}:${page}:2026-12-27`
+    assert.equal(rewardStars(2, 'chinese', { refKey: mkKey(0, 'char'), reason: '听写完成：全部', skillTrack: 'language' }), true)
+    assert.equal(rewardStars(2, 'chinese', { refKey: mkKey(0, 'char'), reason: '听写完成：全部', skillTrack: 'language' }), false)
+    assert.equal(store.profile.stars, 2)
+    assert.equal(store.profile.starLedger.length, 1)
+    assert.equal(rewardStars(2, 'chinese', { refKey: mkKey(1, 'char'), reason: '听写完成：全部', skillTrack: 'language' }), true)
+    assert.equal(rewardStars(2, 'chinese', { refKey: mkKey(0, 'word'), reason: '听写完成：全部', skillTrack: 'language' }), true)
+    assert.equal(store.profile.stars, 6)
+  } finally {
+    store.profile = prevProfile
+    store.session = prevSession
+  }
+})

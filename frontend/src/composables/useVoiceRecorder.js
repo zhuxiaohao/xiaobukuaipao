@@ -17,6 +17,8 @@ export function useVoiceRecorder(key) {
   let chunks = []
   let stream = null
   let playbackAudio = null
+  let sessionSeq = 0
+  let starting = false
 
   function stopPlayback() {
     if (playbackAudio) {
@@ -33,6 +35,7 @@ export function useVoiceRecorder(key) {
   }
 
   async function toggle() {
+    if (starting) return
     if (rec && rec.state === 'recording') {
       rec.stop()
       return
@@ -42,8 +45,15 @@ export function useVoiceRecorder(key) {
       return
     }
     stopPlayback()
+    starting = true
+    const mySeq = ++sessionSeq
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const nextStream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      if (mySeq !== sessionSeq) {
+        nextStream.getTracks().forEach((t) => t.stop())
+        return
+      }
+      stream = nextStream
       chunks = []
       const preferredMime = pickSupportedAudioMimeType()
       rec = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream)
@@ -63,9 +73,13 @@ export function useVoiceRecorder(key) {
       rec.start()
       state.recording = true
     } catch {
-      releaseStream()
-      state.recording = false
-      showToast('未获取到麦克风权限，请在浏览器设置中允许麦克风')
+      if (mySeq === sessionSeq) {
+        releaseStream()
+        state.recording = false
+        showToast('未获取到麦克风权限，请在浏览器设置中允许麦克风')
+      }
+    } finally {
+      starting = false
     }
   }
 
@@ -84,10 +98,18 @@ export function useVoiceRecorder(key) {
   }
 
   function stop() {
+    sessionSeq++
     stopPlayback()
+    if (rec) {
+      rec.ondataavailable = null
+      rec.onstop = null
+    }
+    chunks = []
+    state.recording = false
     try {
       if (rec && rec.state === 'recording') rec.stop()
     } catch {}
+    rec = null
     releaseStream()
   }
 
