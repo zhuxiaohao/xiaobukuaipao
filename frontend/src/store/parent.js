@@ -89,9 +89,15 @@ export function saveServerSettings(pbUrl, audioUrl) {
 
 export function restoreProfile(data) {
   if (!store.session) return false
-  if (!data || typeof data.stars !== 'number') return false
-  const base = createEmptyProfile(store.session.username)
-  store.profile = normalizeProfile(base, { ...data, onboarded: true })
+  const rawProfile = data && typeof data === 'object' && data.profile && typeof data.profile === 'object' ? data.profile : data
+  if (!rawProfile || typeof rawProfile.stars !== 'number') return false
+  const keepChildId = store.profile?.childId
+  const keepUsername = store.session.username
+  const base = createEmptyProfile(keepUsername)
+  const restored = normalizeProfile(base, { ...rawProfile, onboarded: true })
+  if (keepChildId) restored.childId = keepChildId
+  restored.username = keepUsername
+  store.profile = restored
   saveProfile()
   return true
 }

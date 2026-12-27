@@ -215,9 +215,12 @@ function persistSession() {
   // 跨零点时归属到「开始专注」那天，避免 23:50 开始的 15 分钟记到第二天
   const start = startedAt ? new Date(startedAt) : new Date()
   const dateKey = `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`
+  const prev = p.focusSessions[dateKey] || null
+  const nextReflection = String(reflection.value || '').trim()
   p.focusSessions[dateKey] = {
-    minutes: focusMinutes.value,
-    reflection: String(reflection.value || '').trim(),
+    minutes: (Number(prev?.minutes) || 0) + Number(focusMinutes.value || 0),
+    count: (Number(prev?.count) || (prev ? 1 : 0)) + 1,
+    reflection: nextReflection || String(prev?.reflection || ''),
     finishedAt: new Date().toISOString(),
   }
   const dates = Object.keys(p.focusSessions).sort()

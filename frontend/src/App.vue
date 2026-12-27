@@ -174,6 +174,7 @@ const eyeRunning = ref(false)
 const eyeLocked = ref(false)
 let eyeTimer = null
 let lastTickMs = Date.now()
+let lastEyePersistMs = Date.now()
 
 function eyeStorageKey() {
   return `xiaobu_v2_eye_${store.profile?.childId || 'default'}`
@@ -184,6 +185,7 @@ function defaultEyeSec() {
 }
 
 function persistEyeState() {
+  lastEyePersistMs = Date.now()
   try {
     localStorage.setItem(eyeStorageKey(), JSON.stringify({
       date: todayStr(),
@@ -275,7 +277,7 @@ function syncEyeTick() {
   eyeSecondsLeft.value = Math.max(0, eyeSecondsLeft.value - deltaSec)
   if (eyeSecondsLeft.value === 0) {
     triggerHardLock()
-  } else if (eyeSecondsLeft.value % 5 === 0) {
+  } else if (now - lastEyePersistMs >= 5000) {
     persistEyeState()
   }
 }

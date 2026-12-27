@@ -235,6 +235,7 @@ const feedback = reactive({ text: '', cls: '' })
 const aid = ref(null)
 const shaking = ref(false)
 let mathNextTimer = null
+let shakeTimer = null
 
 const showScratch = ref(false)
 const scratch = useCanvasScratchpad({ strokeStyle: '#1e293b', lineWidth: 3 })
@@ -442,7 +443,8 @@ function keySubmit() {
     playWrongSound()
     recordStat('math', false)
     shaking.value = true
-    setTimeout(() => (shaking.value = false), 350)
+    clearTimeout(shakeTimer)
+    shakeTimer = setTimeout(() => (shaking.value = false), 350)
     feedback.text = '💡 再算一算哦，看看下方小帮手！'
     feedback.cls = 'text-rose-500'
     aid.value = buildVisualAid(q)
@@ -485,6 +487,6 @@ onMounted(() => {
   generateQuestion()
 })
 
-onDeactivated(() => clearTimeout(mathNextTimer))
-onBeforeUnmount(() => clearTimeout(mathNextTimer))
+onDeactivated(() => { clearTimeout(mathNextTimer); clearTimeout(shakeTimer) })
+onBeforeUnmount(() => { clearTimeout(mathNextTimer); clearTimeout(shakeTimer) })
 </script>

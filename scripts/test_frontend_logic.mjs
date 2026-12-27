@@ -1275,3 +1275,65 @@ test('V2.9.1 H1/H2/H3：旧积木正则扩充、复习队列透传 visual 与互
   const paperTxt = readFileSync(new URL('../frontend/src/components/MathPaperModule.vue', import.meta.url), 'utf8')
   assert.ok(/<MathPaperHall[\s\S]*?v-else\b/.test(paperTxt))
 })
+
+test('V2.9.9 T1 & T3：AbortError 不拉黑健康 MP3，restoreProfile 兼容 V2 壳且保留 childId', async () => {
+  // 1. 模拟快速连点触发 AbortError，再次播放同 audioKey 仍走 MP3 而非降级 TTS
+  const origAudio = globalThis.Audio
+  const origSpeech = globalThis.speechSynthesis
+  let playCount = 0
+  let ttsCount = 0
+  globalThis.speechSynthesis = { cancel() {}, speak() { ttsCount++ } }
+  globalThis.Audio = class AbortOnceAudio {
+    constructor(url) {
+      this.src = url
+      this.paused = true
+      this.currentTime = 0
+      this.preload = ''
+    }
+    play() {
+      playCount++
+      if (playCount === 1) {
+        const err = new Error('The play() request was interrupted')
+        err.name = 'AbortError'
+        return Promise.reject(err)
+      }
+      this.paused = false
+      return Promise.resolve()
+    }
+    pause() { this.paused = true }
+    removeAttribute(attr) { if (attr === 'src') this.src = '' }
+    load() {}
+  }
+  try {
+    speak('apple', 'en-US', 0.85, 'en_abort_test')
+    await new Promise((r) => setTimeout(r, 20))
+    speak('apple', 'en-US', 0.85, 'en_abort_test')
+    await new Promise((r) => setTimeout(r, 20))
+    assert.equal(playCount, 2, 'AbortError 后再次调用应继续尝试播放 MP3')
+    assert.equal(ttsCount, 0, 'AbortError 不应触发降级 TTS')
+  } finally {
+    globalThis.Audio = origAudio
+    globalThis.speechSynthesis = origSpeech
+  }
+
+  // 2. restoreProfile 兼容 V2 备份壳并保留当前 childId 与 username
+  const { store } = await import('../frontend/src/store/state.js')
+  const { restoreProfile } = await import('../frontend/src/store/parent.js')
+  const prevSession = store.session
+  const prevProfile = store.profile
+  try {
+    store.session = { username: 'curr_user', mode: 'local' }
+    store.profile = { username: 'curr_user', childId: 'curr_child_2', stars: 5 }
+    const ok = restoreProfile({
+      schemaVersion: 2,
+      profile: { username: 'old_user', childId: 'old_child_1', stars: 88, nickname: '小宝' },
+    })
+    assert.equal(ok, true)
+    assert.equal(store.profile.stars, 88)
+    assert.equal(store.profile.childId, 'curr_child_2')
+    assert.equal(store.profile.username, 'curr_user')
+  } finally {
+    store.session = prevSession
+    store.profile = prevProfile
+  }
+})

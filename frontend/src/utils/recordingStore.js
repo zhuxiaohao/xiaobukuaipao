@@ -169,8 +169,8 @@ export async function exportRecordingBackup(childId) {
   return { format: 'xiaobu-retell-backup', version: 1, childId: String(childId || 'default'), exportedAt: new Date().toISOString(), clips }
 }
 
-/** 从备份 JSON 恢复录音；按 id 去重（已存在则跳过），返回新增条数 */
-export async function importRecordingBackup(payload) {
+/** 从备份 JSON 恢复录音；按 id 去重（已存在则跳过），可指定 targetChildId 归属当前孩子，返回新增条数 */
+export async function importRecordingBackup(payload, targetChildId = '') {
   if (!payload || payload.format !== 'xiaobu-retell-backup' || !Array.isArray(payload.clips)) {
     throw new Error('不是有效的讲题录音备份文件')
   }
@@ -192,7 +192,7 @@ export async function importRecordingBackup(payload) {
     if (!id || existing.has(id) || !clip.data) continue
     metaOs.put({
       id,
-      childId: String(clip.childId || payload.childId || 'default'),
+      childId: String(targetChildId || clip.childId || payload.childId || 'default'),
       wrongId: String(clip.wrongId || ''),
       prompt: String(clip.prompt || ''),
       answer: String(clip.answer || ''),

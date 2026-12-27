@@ -465,7 +465,9 @@ import { stopSpeaking } from '../../utils/audio.js'
 
 let activeRetellAudio = null
 let activeRetellRevoke = null
+let retellPlaySeq = 0
 function stopRetellClip() {
+  retellPlaySeq++
   if (activeRetellAudio) {
     try { activeRetellAudio.pause(); activeRetellAudio.currentTime = 0 } catch {}
     activeRetellAudio = null
@@ -483,8 +485,10 @@ async function refreshRetells() {
 async function playRetellClip(r) {
   stopSpeaking()
   stopRetellClip()
+  const seq = ++retellPlaySeq
   try {
     const blob = await getRecordingBlob(r.id)
+    if (seq !== retellPlaySeq) return
     if (!blob) { showToast('这条录音已丢失'); return }
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
@@ -499,7 +503,9 @@ async function playRetellClip(r) {
       else revoke()
       showToast('播放失败，请检查浏览器是否支持')
     }
-  } catch { showToast('播放失败，请检查浏览器是否支持') }
+  } catch {
+    if (seq === retellPlaySeq) showToast('播放失败，请检查浏览器是否支持')
+  }
 }
 
 onBeforeUnmount(stopRetellClip)
@@ -526,7 +532,7 @@ function importRetells() {
     const file = input.files?.[0]
     if (!file) return
     try {
-      const added = await importRecordingBackup(JSON.parse(await file.text()))
+      const added = await importRecordingBackup(JSON.parse(await file.text()), store.profile?.childId || 'default')
       await refreshRetells()
       showToast(added ? `📥 已导入 ${added} 条录音` : '备份中的录音都已存在，无需重复导入')
     } catch (e) { showToast('导入失败：' + (e?.message || '文件格式不正确')) }

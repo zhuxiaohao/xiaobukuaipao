@@ -172,14 +172,14 @@ function playMp3(url, onFail) {
   activeAudio = audio
 
   let failed = false
-  const markFail = () => {
+  const markFail = (err) => {
     if (failed) return
     failed = true
     audio.onerror = null
-    entry.failedAt = Date.now()
     if (activeAudio === audio) activeAudio = null
-    // 若期间已发起新的朗读会话，丢弃过期的失败兜底
-    if (sessionId !== activeSpeechSession) return
+    // 被新一轮播音打断、主动取消或已静音时，绝不污染健康 MP3 的冷却缓存
+    if (sessionId !== activeSpeechSession || err?.name === 'AbortError' || audioState.muted) return
+    entry.failedAt = Date.now()
     onFail()
   }
   audio.onerror = markFail

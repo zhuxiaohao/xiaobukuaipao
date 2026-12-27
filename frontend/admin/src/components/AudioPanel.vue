@@ -291,6 +291,8 @@ const selectedKinds = ref([])
 const job = ref(null)
 const playingKey = ref('')
 let pollTimer = null
+let pollInFlight = false
+let pollSeq = 0
 let player = null
 let lastJobStatus = ''
 
@@ -339,6 +341,7 @@ function termShort(term) {
 }
 
 function stopPolling() {
+  pollSeq++
   if (pollTimer) {
     clearInterval(pollTimer)
     pollTimer = null
@@ -352,8 +355,12 @@ function startPolling() {
 }
 
 async function pollJob() {
+  if (pollInFlight) return
+  pollInFlight = true
+  const mySeq = pollSeq
   try {
     const res = await api('/admin/audio/job')
+    if (mySeq !== pollSeq) return
     const next = res?.job
     if (!next) return
     const prevStatus = job.value?.status
@@ -369,6 +376,8 @@ async function pollJob() {
     }
   } catch {
     // 轮询失败时保持任务状态，下一轮重试
+  } finally {
+    pollInFlight = false
   }
 }
 
