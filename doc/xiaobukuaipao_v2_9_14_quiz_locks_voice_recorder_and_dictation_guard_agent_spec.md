@@ -20,9 +20,9 @@
 
 | 编号 | 优先级 | 目标模块 | 核心问题 | 状态 | Commit | 验证结果 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | P0 | 5 个答题练习组件 | 答对后 850–1100ms 自动切题窗口未加防连点锁，连点按钮可反复刷星、刷金币与刷学习统计 | 已完成 | `f05383b` | 新增 V2.9.14 T1 单测通过（5 个组件答对分支立即加锁、切题/切模式重置、防重复入口断言）；`npm test` 80/80；`npm run build:verify` 通过（QA 10/10 + 双构建） |
-| T2 | P0 | `useVoiceRecorder.js` | 离开页面/卸载时 `MediaRecorder.onstop` 触发幽灵提示并泄漏孤儿 Blob URL；`getUserMedia` 授权期间离开存在麦克风流竞态泄漏 | 已完成 | `f05383b` | 新增 V2.9.14 T2 单测通过（`stop()` 先解绑 `ondataavailable/onstop` 再 `rec.stop()` 并 `sessionSeq++`、`starting`/`mySeq` 竞态拦截与 `finally` 复位）；`npm test` 80/80；`npm run build:verify` 通过 |
-| T3 | P1 | `ChineseDictation.vue` | 听写完成 `rewardStars` 缺 `refKey` 可跳到最后一词反复刷星；自动播报中手动切词未重置间隔定时器导致播报被打断 | 已完成 | `f05383b` | 新增 V2.9.14 T3 单测通过（`cn_dictation:` 五段 `refKey` 幂等行为：同组当日二刷不发星、换页/换模式可发；`stepDictationWord` 播放中重设 `scheduleNextDictation()`）；`npm test` 80/80；`npm run build:verify` 通过 |
+| T1 | P0 | 5 个答题练习组件 | 答对后 850–1100ms 自动切题窗口未加防连点锁，连点按钮可反复刷星、刷金币与刷学习统计 | 未开始 | — | — |
+| T2 | P0 | `useVoiceRecorder.js` | 离开页面/卸载时 `MediaRecorder.onstop` 触发幽灵提示并泄漏孤儿 Blob URL；`getUserMedia` 授权期间离开存在麦克风流竞态泄漏 | 未开始 | — | — |
+| T3 | P1 | `ChineseDictation.vue` | 听写完成 `rewardStars` 缺 `refKey` 可跳到最后一词反复刷星；自动播报中手动切词未重置间隔定时器导致播报被打断 | 未开始 | — | — |
 
 ---
 
@@ -147,18 +147,3 @@
 npm test
 npm run build:verify
 ```
-
----
-
-## 执行回填（2026-12-27）
-
-- **代码提交**：`f05383b`（`fix(v2.9.14): 练习组件答对过渡期加锁、录音竞态与孤儿回调修复及听写防刷星`），已推送 `origin/main`（8 个文件，`+173 / -9`）。
-- **线上部署**：`npm run publish`（两段式发布）成功；镜像 `xiaobu-backend:2.0` `sha256:0954bdf82d097da2de1ee67137e278163e175dd9793a144f5935feb0561ad5da`；健康检查 `{"ok":true,"service":"xiaobu-admin","revision":6}`；公网入口 `/assets/index-C96uaFgN.css` 与 `/assets/index-CVzZtPQl.js` 均为 `200`；16 项音频抽检全 `200`。
-
-| 编号 | 状态 | 提交号 | 验证结果 |
-| :--- | :--- | :--- | :--- |
-| **T1** 5 个练习组件答对分支立即加锁并在切题/切模式重置（`pinyinLocked` / `engLocked` / `clockLocked` / `marketLocked` / `quizLocked`） | 已完成 | `f05383b` | 新增 V2.9.14 T1 单测通过：`ChinesePinyinQuiz`、`WordListenGame` 答对首行置锁且 `nextXQuestion` 复位；`MathClockLab`、`MathMarketGame` 新增锁状态、入口守卫、生成/切题 `clearTimeout` + 复位；`PhonicsLab` 解构 `clearAll: clearManagedTimers`、`switchMode`/`nextQuiz` 清定时器并复位、`checkQuiz` 守卫；`npm test` 80/80；`npm run build:verify` 通过（QA 10/10 + 双构建） |
-| **T2** `useVoiceRecorder.js` 的 `stop()` 解绑孤儿回调、清空分片并释放流；`sessionSeq` + `starting` 拦截 `getUserMedia` 竞态 | 已完成 | `f05383b` | 新增 V2.9.14 T2 单测通过：源码契约校验 `starting` 守卫、`mySeq = ++sessionSeq`、`mySeq !== sessionSeq` 时停止 `nextStream` tracks、`finally` 复位、`stop()` 递增 `sessionSeq` 且 `onstop/ondataavailable` 解绑先于 `rec.stop()`、主动停止路径保留 `onstop`；`npm test` 80/80；`npm run build:verify` 通过 |
-| **T3** `ChineseDictation.vue` 听写完成奖励 `cn_dictation:` 幂等 `refKey` 与播放中切词重置定时器 | 已完成 | `f05383b` | 新增 V2.9.14 T3 单测通过：`refKey` 五段格式（学期:范围:模式:页码:日期）、`granted` 分支 Toast 文案、裸发星消除断言、`stepDictationWord` 播放中 `scheduleNextDictation()`；行为测试同组当日二刷不发星、换页/换模式可发；`npm test` 80/80；`npm run build:verify` 通过 |
-
-- **未验证项**：浏览器人工回归（5 个练习组件过渡期连点界面表现、录音中/权限弹窗中切换 Tab 与卸载后的实际麦克风释放与提示、听写自动播报中手动切词节奏与重复完成 Toast）未在本机浏览器执行，仅完成单测、构建与线上资源/健康检查验证。

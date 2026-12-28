@@ -12,9 +12,9 @@
 
 | 编号 | 优先级 | 目标模块 | 核心问题 | 状态 | Commit | 验证结果 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T1 | P0 | `VaultModule.vue` | 讲题录音保存缺防重入与 `refKey` 幂等保护；中途关闭/失活时 `MediaRecorder.onstop` 触发幽灵提示与孤儿 Blob URL 泄漏 | 已完成 | `2847137` | 新增 V2.9.13 T1 单测通过（`savingRetell` 锁与按钮禁用、`refKey: retell:${q.id}` 幂等、`stopRetellStream(true)` 清空 `onstop`/`ondataavailable`、四处收口调用与 `URL.revokeObjectURL`）；`npm test` 77/77；`npm run build:verify` 通过（QA 10/10 + 双构建） |
-| T2 | P0 | `gamification.js` / `learning.js` | `feedPet()` 失败时仍累加 `petFeedCount`；`recordChallengeResult()` 闯关 0 星失败时仍累加 `challengeCount` | 已完成 | `2847137` | 新增 V2.9.13 T2 单测通过（真实调用 `feedPet` 验证库存为 0/免费已用完失败时计数不变、成功 +1；`recordChallengeResult` 历史 3 星本次 0 星不加计数、本次 1 星 +1）；`npm test` 77/77；`npm run build:verify` 通过 |
-| T3 | P1 | `learningDiagnosis.js` / `paperHistory.js` | 试卷薄弱项诊断丢弃 `paperHistory` 键名导致 `id` 撞车与 `paperId` 丢失；`savePaperRecord()` 缺 `extra` 时清空原元字段 | 已完成 | `2847137` | 新增 V2.9.13 T3 单测通过（无 `extra` 二次写入保留 `subject/termId/title`；同科两套低分卷生成唯一 `paper_hist:<paperId>` 且 `payload.paperId` 正确）；`npm test` 77/77；`npm run build:verify` 通过 |
+| T1 | P0 | `VaultModule.vue` | 讲题录音保存缺防重入与 `refKey` 幂等保护；中途关闭/失活时 `MediaRecorder.onstop` 触发幽灵提示与孤儿 Blob URL 泄漏 | 未开始 | — | — |
+| T2 | P0 | `gamification.js` / `learning.js` | `feedPet()` 失败时仍累加 `petFeedCount`；`recordChallengeResult()` 闯关 0 星失败时仍累加 `challengeCount` | 未开始 | — | — |
+| T3 | P1 | `learningDiagnosis.js` / `paperHistory.js` | 试卷薄弱项诊断丢弃 `paperHistory` 键名导致 `id` 撞车与 `paperId` 丢失；`savePaperRecord()` 缺 `extra` 时清空原元字段 | 未开始 | — | — |
 
 ---
 
@@ -150,18 +150,3 @@
 npm test
 npm run build:verify
 ```
-
----
-
-## 执行回填（2026-12-27）
-
-- **代码提交**：`2847137`（`fix(v2.9.13): 修复讲题录音防刷与孤儿回调、每日任务计数污染及试卷诊断键名丢失`），已推送 `origin/main`（6 个文件，`+231 / -19`）。
-- **线上部署**：`npm run publish`（两段式发布）成功；镜像 `xiaobu-backend:2.0` `sha256:d530626e20532bfdd18f983526402e573863347b79a8ad58f1b6cce9157eb480`；健康检查 `{"ok":true,"service":"xiaobu-admin","revision":6}`；公网入口 `/assets/index-C96uaFgN.css` 与 `/assets/index-DpEYIT9o.js` 均为 `200`；16 项音频抽检全 `200`。
-
-| 编号 | 状态 | 提交号 | 验证结果 |
-| :--- | :--- | :--- | :--- |
-| **T1** `VaultModule.vue` 讲题录音保存防重入、`refKey` 幂等与孤儿回调/Blob URL 清理 | 已完成 | `2847137` | 新增 V2.9.13 T1 单测通过：`savingRetell` 锁与按钮 `:disabled`、`rewardStars(3, q.subject \|\| null, { refKey: retell:${q.id} })`、按 `granted` 区分“已领过”文案、`stopRetellStream(discard)` 置空 `ondataavailable/onstop` 并清空 `retellChunks`、`openRetell/closeRetell/onDeactivated/onBeforeUnmount` 均走 `stopRetellStream(true)`、`openRetell` 释放旧 URL；`npm test` 77/77；`npm run build:verify` 通过（QA 10/10 + 双构建） |
-| **T2** `feedPet()` 仅成功分支累加 `petFeedCount`；`recordChallengeResult()` 按本次 `curStars >= 1` 累加 `challengeCount` | 已完成 | `2847137` | 新增 V2.9.13 T2 单测通过：真实调用 `feedPet`（库存为 0、免费喂食已用完、成功喂食、跨天重置各分支计数正确）、`recordChallengeResult`（历史 3 星本次 0 星不加计数、本次 1 星 +1）及源码断言仅两条成功分支递增；`npm test` 77/77；`npm run build:verify` 通过 |
-| **T3** `buildLearningDiagnosis()` 保留 `paperHistory` 键名；`savePaperRecord()` 从原始记录保留 `subject/termId/title` | 已完成 | `2847137` | 新增 V2.9.13 T3 单测通过：无 `extra` 二次写入保留 `subject/termId/title`；同科两套低于 85 分卷生成唯一 `paper_hist:<paperId>` 且 `payload.paperId` 正确；`npm test` 77/77；`npm run build:verify` 通过 |
-
-- **未验证项**：浏览器人工回归（讲题录音弹窗连点保存、录音中关闭/Esc/切 Tab 的界面表现、喂食失败与闯关 0 星后的每日任务面板、家长端诊断列表 `v-for` 渲染）未在本机浏览器执行，仅完成单测、构建与线上资源/健康检查验证。
