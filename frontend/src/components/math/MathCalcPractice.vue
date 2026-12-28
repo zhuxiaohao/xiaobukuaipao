@@ -188,7 +188,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import { activeCapabilities, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { playClickSfx, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
