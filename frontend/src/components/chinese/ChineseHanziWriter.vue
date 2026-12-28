@@ -181,8 +181,10 @@ const pad = useCanvasScratchpad({ strokeStyle: '#10B981', lineWidth: 10 })
 const canvasRef = pad.canvasRef
 let hanziWriter = null
 let loadTimeoutId = null
+let renderSeq = 0
 
 function cleanupWriter() {
+  renderSeq++
   if (loadTimeoutId) {
     clearTimeout(loadTimeoutId)
     loadTimeoutId = null
@@ -247,10 +249,12 @@ function renderCurrentHanzi() {
 
   if (HanziWriter && typeof HanziWriter.create === 'function') {
     try {
+      const seq = renderSeq
       const targetChar = currentHanzi.value
       loadTimeoutId = setTimeout(() => {
         loadTimeoutId = null
-        if (currentHanzi.value === targetChar && !hanziFallback.value) {
+        if (seq !== renderSeq || currentHanzi.value !== targetChar) return
+        if (!hanziFallback.value) {
           renderFallbackCanvas()
           hanziStatus.value = `⚠️ 笔顺库加载超时，已切换离线手写模式：“${currentHanzi.value}”`
         }
@@ -266,10 +270,12 @@ function renderCurrentHanzi() {
         drawingColor: '#10B981',
         drawingWidth: 16,
         onLoadCharDataSuccess: () => {
+          if (seq !== renderSeq || currentHanzi.value !== targetChar) return
           if (loadTimeoutId) { clearTimeout(loadTimeoutId); loadTimeoutId = null }
           hanziStatus.value = `当前生字：“${currentHanzi.value}”，点击“开始描红”练一练`
         },
         onLoadCharDataError: () => {
+          if (seq !== renderSeq || currentHanzi.value !== targetChar) return
           if (loadTimeoutId) { clearTimeout(loadTimeoutId); loadTimeoutId = null }
           renderFallbackCanvas()
         },

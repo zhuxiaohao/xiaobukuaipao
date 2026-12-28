@@ -339,7 +339,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import { store, curriculum, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
@@ -636,6 +636,10 @@ function clearDialogAudioAndTimers() {
   clearTimeout(pairTimer)
 }
 
+onActivated(() => {
+  if (scrambleLocked.value) nextScrambleQuestion()
+  if (pairLocked.value) nextPairQuiz()
+})
 onDeactivated(clearDialogAudioAndTimers)
 onBeforeUnmount(clearDialogAudioAndTimers)
 </script>

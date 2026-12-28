@@ -136,7 +136,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import { recordStat, rewardStars } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
@@ -357,6 +357,10 @@ function clearPhonicsAudioAndTimers() {
   clearTimeout(rhymeWrongTimer)
 }
 
+onActivated(() => {
+  if (comboLocked.value) nextComboQuestion()
+  if (rhymeRound.value && pendingRhymeCards.value.length === 0) initRhymeRound()
+})
 onDeactivated(clearPhonicsAudioAndTimers)
 onBeforeUnmount(clearPhonicsAudioAndTimers)
 </script>

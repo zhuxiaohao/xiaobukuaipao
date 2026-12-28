@@ -61,11 +61,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, reactive, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { recordStat, rewardStars, addWrongQuestion, recordVocabReview } from '../../store/app.js'
 import { pickListenQuestion } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
-import { isGlobalShortcutBlocked } from '../../composables/useMathKeyboard.js'
+import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
 const props = defineProps({ active: { type: Boolean, default: true }, activeTab: { type: String, default: 'listen' }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] }, sourceLabel: { type: String, default: '本学期全部词汇' } })
 // 1. 听音选图
@@ -140,16 +140,19 @@ function answerEnglish(opt) {
 
 // 2. 词义连连看
 
-function onKeydown(e) {
+useMathKeyboard((e) => {
   if (!props.active || props.activeTab !== 'listen') return
-  if (isGlobalShortcutBlocked(e)) return
   if (e.code === 'Space') { e.preventDefault(); playEnglishAudio(); return }
   const num = Number(e.key)
   if (num >= 1 && num <= 4 && engOptions.value[num - 1]) answerEnglish(engOptions.value[num - 1])
-}
+})
 function cleanup() { clearTimeout(engNextTimer); clearTimeout(engLockTimer); stopSpeaking() }
-onMounted(() => window.addEventListener('keydown', onKeydown))
+onActivated(() => {
+  if (!engLocked.value) return
+  if (engFeedback.cls === 'text-emerald-600') nextEnglishQuestion()
+  else engLocked.value = false
+})
 onDeactivated(() => cleanup())
-onBeforeUnmount(() => { cleanup(); window.removeEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => cleanup())
 defineExpose({ nextEnglishQuestion, playEnglishAudio, answerEnglish })
 </script>

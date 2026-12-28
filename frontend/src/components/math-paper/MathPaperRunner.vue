@@ -218,7 +218,10 @@ function onKeypadInput(ch) {
     else if (ch === '.' && kt === 'decimal') arr[idx] = cur.includes('.') ? cur : `${cur || '0'}.`
     else if (ch === '/' && kt === 'fraction') arr[idx] = cur.includes('/') ? cur : `${cur || '0'}/`
     else if (ch === ':' && kt === 'time') arr[idx] = cur.includes(':') ? cur : `${cur || '0'}:`
-    else arr[idx] = cur.length >= 8 ? ch : cur + ch
+    else if (/^[0-9]$/.test(ch)) {
+      if (cur.length >= 8) return
+      arr[idx] = cur + ch
+    } else return
   } else {
     const cur = slot.slotType === 'operator' ? '' : String(arr[idx] || '')
     const maxLen = props.selectedTerm === 'g1_s1' ? 2 : 6
@@ -297,6 +300,8 @@ function submitPaper() {
 }
 
 function doSubmitPaper() {
+  if (mode.value !== 'quiz') return
+  mode.value = 'result'
   stopSpeaking()
   ui.busyQuiz = false
   const details = questions.value.map((q) => {
@@ -378,7 +383,7 @@ useMathKeyboard((e) => {
   if (e.key === 'ArrowRight') { e.preventDefault(); goTo(currentIndex.value + 1); return }
   const q = currentQ.value
   if (q.interaction.kind === 'slots') {
-    if (/^[0-9.\-/]$/.test(e.key)) { e.preventDefault(); onKeypadInput(e.key) }
+    if (/^[0-9.\-/:+><=]$/.test(e.key)) { e.preventDefault(); onKeypadInput(e.key) }
     else if (e.key === 'Backspace') { e.preventDefault(); onKeypadBackspace() }
     else if (e.key === 'Enter') {
       e.preventDefault()

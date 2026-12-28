@@ -59,7 +59,7 @@ function resetOrder() {
 }
 
 function pickOrderItem(item) {
-  if (!activeItem.value || pickedOrder.value.includes(item)) return
+  if (!activeItem.value || challengeOk.value || pickedOrder.value.includes(item)) return
   playClickSfx()
   pickedOrder.value.push(item)
   const expected = activeItem.value.challenge.items || []
@@ -76,7 +76,7 @@ function pickOrderItem(item) {
 }
 
 function answerJudge(idx, choice) {
-  if (!activeItem.value || judgeState.value[idx] === 'ok') return
+  if (!activeItem.value || challengeOk.value || judgeState.value[idx] === 'ok') return
   const st = activeItem.value.challenge.statements[idx]
   judgePicked.value = { ...judgePicked.value, [idx]: choice }
   if (choice === st.isTrue) {
@@ -110,7 +110,7 @@ function pickMatchLeft(left) {
 }
 
 function pickMatchRight(right) {
-  if (matchedRights.value.includes(right) || !selectedMatchLeft.value) return
+  if (challengeOk.value || matchedRights.value.includes(right) || !selectedMatchLeft.value) return
   const pair = (activeItem.value?.challenge?.pairs || []).find((p) => p.left === selectedMatchLeft.value)
   if (pair && pair.right === right) {
     playClickSfx()
@@ -132,7 +132,7 @@ function pickMatchRight(right) {
 }
 
 function answerQuiz(opt, idx) {
-  if (!activeItem.value) return
+  if (!activeItem.value || challengeOk.value) return
   const ans = activeItem.value.challenge.answer
   const isRight = typeof ans === 'number' ? idx === ans : opt === ans
   if (isRight) {

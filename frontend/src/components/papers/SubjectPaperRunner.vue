@@ -398,6 +398,8 @@ function submitPaper() {
 }
 
 function doSubmitPaper() {
+  if (phase.value !== 'quiz') return
+  phase.value = 'result'
   stopSpeaking()
   ui.busyQuiz = false
   const items = (props.paper?.questions || []).map(gradeOne)
@@ -415,12 +417,12 @@ function doSubmitPaper() {
   earnedStars.value = saved.rewardStars
   if (saved.rewardStars > 0) {
     rewardStars(saved.rewardStars, subj, {
+      refKey: `subject_paper:${props.paper.id}:${props.paper.attemptSeed || 'default'}`,
       reason: `${props.paper.title} 得分 ${earned}`,
       skillTrack: subj === 'english' ? 'english' : 'language',
     })
   }
   saveProfile()
-  phase.value = 'result'
   if (earned >= 85) {
     playCelebrateSound()
     launchConfetti()
@@ -429,6 +431,8 @@ function doSubmitPaper() {
 }
 
 function importAllWrong() {
+  if (wrongImported.value || !wrongItems.value.length) return
+  wrongImported.value = true
   const subj = props.paper?.subject === 'english' ? 'english' : 'chinese'
   let added = 0
   for (const item of wrongItems.value) {
@@ -444,7 +448,6 @@ function importAllWrong() {
     })
     added++
   }
-  wrongImported.value = true
   showToast(`已将 ${added} 道错题收入错题怪兽`)
 }
 

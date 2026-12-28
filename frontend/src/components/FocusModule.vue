@@ -229,8 +229,9 @@ function persistSession() {
 }
 
 function finishReview() {
-  persistSession()
+  if (!reviewOpen.value) return
   if (!rewardedForSession) {
+    persistSession()
     rewardStars(5)
     noteFocusComplete()
     rewardedForSession = true
@@ -242,8 +243,9 @@ function finishReview() {
 }
 
 function skipReview() {
-  persistSession()
+  if (!reviewOpen.value) return
   if (!rewardedForSession) {
+    persistSession()
     rewardStars(3)
     noteFocusComplete()
     rewardedForSession = true
@@ -256,7 +258,12 @@ function skipReview() {
 
 watch(
   () => [store.profile?.childId, activeTerm.value],
-  () => resetTimer(),
+  ([nextChildId], [prevChildId] = []) => {
+    if (nextChildId !== prevChildId) {
+      focusMinutes.value = store.profile?.focusMinutes || 15
+    }
+    resetTimer()
+  },
 )
 
 onActivated(() => {

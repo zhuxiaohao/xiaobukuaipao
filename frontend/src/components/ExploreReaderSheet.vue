@@ -269,6 +269,7 @@ function toggleReadAloud() {
 }
 
 function markCompleted(prefixText) {
+  if (challengeOk.value) return
   challengeOk.value = true
   playMagicMergeSound()
   const res = completeExploreItem(props.activeItem)

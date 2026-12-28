@@ -265,7 +265,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, computed, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import {
   PINYIN_INITIAL_GROUPS,
   PINYIN_FINAL_GROUPS,
@@ -444,6 +444,16 @@ function answerDrill(opt) {
   }, 1100)
 }
 
+onActivated(() => {
+  if (!drillPicked.value || drillFinished.value || !drillList.value.length) return
+  if (drillIdx.value + 1 >= drillList.value.length) {
+    drillFinished.value = true
+  } else {
+    drillIdx.value += 1
+    drillPicked.value = ''
+    drillFeedback.value = ''
+  }
+})
 onDeactivated(() => { stopSpeaking(); clearTimeout(drillTimer) })
 onBeforeUnmount(() => { stopSpeaking(); clearTimeout(drillTimer) })
 </script>

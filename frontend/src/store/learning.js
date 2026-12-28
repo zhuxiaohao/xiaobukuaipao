@@ -116,7 +116,7 @@ export function completeExploreItem(item) {
   const alreadyDone = p.exploreDone.includes(item.id)
   if (!alreadyDone) p.exploreDone.push(item.id)
   const extra = ensureDailyExtra(p)
-  extra.exploreCount = (extra.exploreCount || 0) + 1
+  if (!alreadyDone) extra.exploreCount = (extra.exploreCount || 0) + 1
   if (item.category) {
     if (!Array.isArray(p.exploreCatsDone)) p.exploreCatsDone = []
     if (!p.exploreCatsDone.includes(item.category)) p.exploreCatsDone.push(item.category)

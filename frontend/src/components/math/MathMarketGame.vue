@@ -214,7 +214,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import { MARKET_ITEMS } from '../../data/curriculum.js'
 import { store, recordStat, rewardStars, saveProfile } from '../../store/app.js'
 import { speak, stopSpeaking, playClickSfx, playWrongSound, playCelebrateSound, playCashRegisterSound } from '../../utils/audio.js'
@@ -345,12 +345,14 @@ function nextMarketItem() {
 }
 
 function addMoney(j) {
+  if (marketLocked.value) return
   playClickSfx()
   paidJiao.value += j
   coins.value.push(j)
 }
 
 function removeCoinAt(idx) {
+  if (marketLocked.value) return
   if (idx < 0 || idx >= coins.value.length) return
   playClickSfx()
   const [removed] = coins.value.splice(idx, 1)
@@ -358,6 +360,7 @@ function removeCoinAt(idx) {
 }
 
 function clearMoney() {
+  if (marketLocked.value) return
   paidJiao.value = 0
   coins.value = []
   marketFeedback.text = ''
@@ -399,6 +402,9 @@ function payMarket() {
 }
 
 onMounted(nextMarketItem)
+onActivated(() => {
+  if (marketLocked.value) nextMarketItem()
+})
 onDeactivated(() => {
   stopSpeaking()
   clearTimeout(marketNextTimer)

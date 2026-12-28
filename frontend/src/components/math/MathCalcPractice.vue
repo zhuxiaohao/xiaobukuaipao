@@ -234,6 +234,7 @@ const q = reactive({ mode: 'normal', a: 0, b: 0, op: '+', sum: 0, answer: 0, exp
 const feedback = reactive({ text: '', cls: '' })
 const aid = ref(null)
 const shaking = ref(false)
+const calcLocked = ref(false)
 let mathNextTimer = null
 let shakeTimer = null
 
@@ -252,6 +253,8 @@ function setMode(id) {
 }
 
 function generateQuestion() {
+  clearTimeout(mathNextTimer)
+  calcLocked.value = false
   mathInputVal.value = ''
   feedback.text = ''
   feedback.cls = ''
@@ -414,6 +417,7 @@ function buildVisualAid(question) {
 }
 
 function keyInput(n) {
+  if (calcLocked.value) return
   playClickSfx()
   if (n === '.') {
     if (!allowDecimal.value || mathInputVal.value.includes('.')) return
@@ -424,14 +428,17 @@ function keyInput(n) {
 }
 
 function keyDelete() {
+  if (calcLocked.value) return
   playClickSfx()
   mathInputVal.value = mathInputVal.value.slice(0, -1)
 }
 
 function keySubmit() {
+  if (calcLocked.value) return
   if (mathInputVal.value === '' || mathInputVal.value === '.') return
   const userNum = Number(mathInputVal.value)
   if (Number.isFinite(userNum) && Math.abs(userNum - Number(q.answer)) < 1e-6) {
+    calcLocked.value = true
     playCorrectSound()
     recordStat('math', true)
     feedback.text = '🎉 答对啦！真棒！+2⭐'
@@ -478,13 +485,17 @@ useMathKeyboard((e) => {
   if (/^[0-9]$/.test(e.key)) keyInput(e.key)
   else if (e.key === '.' && allowDecimal.value) keyInput('.')
   else if (e.key === 'Backspace') { e.preventDefault(); keyDelete() }
-  else if (e.key === 'Delete' || e.key === 'Escape') mathInputVal.value = ''
+  else if (e.key === 'Delete' || e.key === 'Escape') { if (!calcLocked.value) mathInputVal.value = '' }
   else if (e.key === 'Enter') { e.preventDefault(); keySubmit() }
 })
 
 onMounted(() => {
   mode.value = modes.value[0].id
   generateQuestion()
+})
+
+onActivated(() => {
+  if (calcLocked.value) generateQuestion()
 })
 
 onDeactivated(() => { clearTimeout(mathNextTimer); clearTimeout(shakeTimer) })

@@ -67,7 +67,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import ClockSVG from '../math-paper/ClockSVG.vue'
 import { recordStat, rewardStars } from '../../store/app.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
@@ -137,6 +137,9 @@ function adjustFreeClock(addMins) {
 }
 
 onMounted(generateClockQuiz)
+onActivated(() => {
+  if (clockMode.value === 'quiz' && clockLocked.value) generateClockQuiz()
+})
 onDeactivated(() => {
   stopSpeaking()
   clearTimeout(clockNextTimer)

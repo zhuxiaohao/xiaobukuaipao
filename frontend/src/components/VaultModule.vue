@@ -676,6 +676,7 @@ async function saveRetell() {
       refKey: `retell:${q.id}`,
       reason: '错题讲题录音',
     })
+    if (!granted) saveProfile()
     closeRetell()
     playCelebrateSound()
     showToast(

@@ -226,7 +226,7 @@ function choose(opt) {
     })
   }
 }
-function nextQuestion() {
+function nextQuestion(silent = false) {
   advanceTimer = null
   if (qIndex.value + 1 < questions.value.length) {
     qIndex.value++
@@ -234,7 +234,7 @@ function nextQuestion() {
     needsFix.value = false
     picked.value = ''
     lastCorrect.value = false
-    maybeAutoPlayQuestionAudio()
+    if (!silent) maybeAutoPlayQuestionAudio()
     return
   }
   finishLevel()
@@ -305,6 +305,11 @@ watch(
   },
   { immediate: true },
 )
+onActivated(() => {
+  if (phase.value === 'quiz' && answered.value && !needsFix.value) {
+    nextQuestion(true)
+  }
+})
 onDeactivated(() => { ui.busyQuiz = false; clearAdvance(); try { stopSpeaking() } catch {} })
 onBeforeUnmount(() => { ui.busyQuiz = false; clearAdvance(); try { stopSpeaking() } catch {} })
 </script>

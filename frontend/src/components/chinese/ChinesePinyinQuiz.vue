@@ -62,7 +62,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
 import PinyinLab from '../PinyinLab.vue'
 import { curriculum, gradeLabel, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
@@ -198,6 +198,11 @@ function answerPinyin(opt) {
 }
 
 onMounted(nextPinyinQuestion)
+onActivated(() => {
+  if (!pinyinLocked.value) return
+  if (pinyinFeedback.cls === 'text-emerald-600') nextPinyinQuestion()
+  else pinyinLocked.value = false
+})
 onDeactivated(() => {
   stopSpeaking()
   clearTimeout(pinyinNextTimer)

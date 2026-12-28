@@ -88,7 +88,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, reactive, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { recordStat, rewardStars, recordVocabReview } from '../../store/app.js'
 import { pickMatchPairs } from '../../utils/englishGamePool.js'
 import { launchConfetti } from '../../store/ui.js'
@@ -189,7 +189,15 @@ function pickMatchRight(item) {
 
 // 3. 字母拼词挑战
 
+function resumeIfNeeded() {
+  if (!matchLeft.value.length) return
+  if (matchSolved.value.length >= matchLeft.value.length) initMatchRound()
+  else startMatchClock()
+}
+onActivated(() => {
+  if (props.active && props.activeTab === 'match') resumeIfNeeded()
+})
 onDeactivated(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
 onBeforeUnmount(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
-defineExpose({ initMatchRound, startMatchClock, stopMatchClock, hasRound: () => matchLeft.value.length > 0, resumeIfNeeded: () => { if (matchLeft.value.length && matchSolved.value.length < matchLeft.value.length) startMatchClock() } })
+defineExpose({ initMatchRound, startMatchClock, stopMatchClock, hasRound: () => matchLeft.value.length > 0, resumeIfNeeded })
 </script>

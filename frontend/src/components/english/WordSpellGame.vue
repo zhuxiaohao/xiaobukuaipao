@@ -103,11 +103,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onDeactivated, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, onActivated, onDeactivated, onBeforeUnmount } from 'vue'
 import { recordStat, rewardStars, recordVocabReview } from '../../store/app.js'
 import { buildGameWordPool } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
-import { isGlobalShortcutBlocked } from '../../composables/useMathKeyboard.js'
+import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
 const props = defineProps({ active: { type: Boolean, default: false }, buildPoolFor: { type: Function, required: true } })
 const SPELL_LEN_FILTERS = [{ id: 'all', label: '全部' }, { id: 'short', label: '短词 2-5' }, { id: 'long', label: '长词 6-12' }]
@@ -188,8 +188,20 @@ function hintOneSpellLetter() {
   if (spellLocked.value || spellHintsUsed.value >= 2 || !spellTarget.value) return
   const emptyIdx = spellSlots.value.findIndex((s) => s === null)
   if (emptyIdx === -1) return
-  const tile = spellTiles.value.find((t) => !t.used && t.ch === spellChars.value[emptyIdx])
-  if (!tile) return
+  const want = spellChars.value[emptyIdx]
+  let tile = spellTiles.value.find((t) => !t.used && t.ch === want)
+  if (!tile) {
+    const wrongIdx = spellSlots.value.findIndex((s, i) => s && !s.fixed && s.ch === want && i !== emptyIdx)
+    if (wrongIdx >= 0) {
+      tile = spellSlots.value[wrongIdx]
+      spellSlots.value[wrongIdx] = null
+      if (tile) tile.used = false
+    } else {
+      spellFeedback.text = '💡 当前所需字母已在其他位置，点一下蓝色字母退回哦'
+      spellFeedback.cls = 'text-amber-600'
+      return
+    }
+  }
   spellHintsUsed.value++
   tile.used = true
   spellSlots.value[emptyIdx] = { ...tile, fixed: true }
@@ -212,9 +224,8 @@ function clearSpellSlots() {
 }
 
 
-function onKeydown(e) {
+useMathKeyboard((e) => {
   if (!props.active || spellLocked.value) return
-  if (isGlobalShortcutBlocked(e)) return
   if (e.key === 'Backspace') {
     for (let i = spellSlots.value.length - 1; i >= 0; i--) {
       if (spellSlots.value[i] && !spellSlots.value[i].fixed) { e.preventDefault(); removeSpellSlot(i); break }
@@ -225,10 +236,10 @@ function onKeydown(e) {
     const tile = spellTiles.value.find((t) => !t.used && t.ch === e.key.toLowerCase())
     if (tile) pickSpellTile(tile)
   }
-}
+})
 function cleanup() { clearTimeout(spellTimer); stopSpeaking() }
-onMounted(() => window.addEventListener('keydown', onKeydown))
+onActivated(() => { if (spellLocked.value) nextSpellWord() })
 onDeactivated(() => cleanup())
-onBeforeUnmount(() => { cleanup(); window.removeEventListener('keydown', onKeydown) })
+onBeforeUnmount(() => cleanup())
 defineExpose({ nextSpellWord, removeSpellSlot, pickSpellTile, hasTarget: () => !!spellTarget.value })
 </script>
