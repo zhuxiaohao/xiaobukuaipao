@@ -31,6 +31,9 @@ services:
       - ./backend/data:/app/backend/data:Z
       # 自托管朗读 MP3（可由管理后台「音频中心」生成，丢失可重建）
       - ./backend/audio:/app/backend/audio:Z
+      # 前端静态产物只读挂载：只改前端/管理端时只需原子替换 dist，无需重建镜像或重启后端
+      - ./frontend/dist:/app/frontend/dist:ro,Z
+      - ./frontend/admin-dist:/app/frontend/admin-dist:ro,Z
     ports:
       # 同时保留直连端口：内网无域名时可直接访问 http://服务器IP:8787/ 与 /admin/
       # 用宿主机 Nginx 反代时，在 .env 设 XIAOBU_BIND=127.0.0.1 只监听本机，避免 8787 暴露公网
