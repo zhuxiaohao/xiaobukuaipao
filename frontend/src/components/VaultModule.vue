@@ -1,47 +1,47 @@
 <template>
   <section class="space-y-4">
-    <div class="bg-amber-100/80 p-1.5 rounded-2xl">
+    <div class="bg-white border-2 border-amber-200 rounded-2xl p-1.5 shadow-2xs">
       <ScrollPillBar
         :active-key="ui.sub.vault"
-        fade-from-class="from-amber-100"
+        fade-from-class="from-white"
         track-class="flex gap-1"
       >
         <button
           :data-pill-active="ui.sub.vault === 'monsters' ? 'true' : undefined"
-          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-          :class="ui.sub.vault === 'monsters' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          class="flex-auto shrink-0 tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition"
+          :class="ui.sub.vault === 'monsters' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50'"
           @click="switchSubTab('vault', 'monsters')"
         >
-          👾 错题
+          👾 错题怪兽
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'shop' ? 'true' : undefined"
-          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-          :class="ui.sub.vault === 'shop' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          class="flex-auto shrink-0 tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition"
+          :class="ui.sub.vault === 'shop' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50'"
           @click="switchSubTab('vault', 'shop')"
         >
-          🎁 商城
+          🎁 心愿屋
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'petdecor' ? 'true' : undefined"
-          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-          :class="ui.sub.vault === 'petdecor' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          class="flex-auto shrink-0 tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition"
+          :class="ui.sub.vault === 'petdecor' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50'"
           @click="switchSubTab('vault', 'petdecor')"
         >
           🏡 装扮
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'ledger' ? 'true' : undefined"
-          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-          :class="ui.sub.vault === 'ledger' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          class="flex-auto shrink-0 tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition"
+          :class="ui.sub.vault === 'ledger' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50'"
           @click="switchSubTab('vault', 'ledger')"
         >
-          📜 流水
+          📜 星星账本
         </button>
         <button
           :data-pill-active="ui.sub.vault === 'focus' ? 'true' : undefined"
-          class="flex-auto shrink-0 px-3 py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap"
-          :class="ui.sub.vault === 'focus' ? 'bg-white text-amber-800 shadow-sm' : 'text-amber-800/70'"
+          class="flex-auto shrink-0 tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition"
+          :class="ui.sub.vault === 'focus' ? 'bg-amber-500 text-white shadow-sm' : 'text-amber-800 hover:bg-amber-50'"
           @click="switchSubTab('vault', 'focus')"
         >
           ⏱️ 专注

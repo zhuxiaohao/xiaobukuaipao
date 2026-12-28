@@ -87,7 +87,7 @@ export async function submitAuth(mode, usernameRaw, passwordRaw, pbUrlRaw) {
       await pb.loginAccount(username, password)
     } catch (e) {
       pb.logoutCloud()
-      return { ok: false, error: `云端连接失败(${pb.describePbError(e)})，可清空服务器地址用本地模式` }
+      return { ok: false, error: `云端连接失败(${pb.describePbError(e, { isAuthAction: true })})，可清空服务器地址用本地模式` }
     }
     let cloudState = null
     let cloudChildId = null

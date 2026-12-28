@@ -15,24 +15,24 @@
           fade-right-class="from-blue-50"
           track-class="flex items-center gap-1.5"
         >
-          <div class="flex shrink-0 bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
+          <div class="flex shrink-0 bg-white/85 p-1.5 rounded-2xl gap-1 shadow-xs border-2 border-sky-200">
             <button
               v-for="t in playTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
-              :class="ui.sub.math === t.id ? 'bg-amber-500 text-white shadow-xs' : 'text-amber-800/80 hover:bg-amber-50'"
+              class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
+              :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
               @click="selectMathTab(t.id)"
             >
               {{ t.label }}
             </button>
           </div>
-          <div class="flex shrink-0 bg-white/85 p-1 rounded-2xl gap-1 shadow-xs border border-sky-100">
+          <div class="flex shrink-0 bg-white/85 p-1.5 rounded-2xl gap-1 shadow-xs border-2 border-sky-200">
             <button
               v-for="t in drillTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
+              class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
               :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
               @click="selectMathTab(t.id)"
             >

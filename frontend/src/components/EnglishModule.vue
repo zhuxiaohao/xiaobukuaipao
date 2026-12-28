@@ -1,17 +1,17 @@
 <template>
   <section class="space-y-4">
-    <div class="bg-violet-100/80 p-1.5 rounded-2xl">
+    <div class="bg-white border-2 border-indigo-200 rounded-2xl p-1.5 shadow-2xs">
       <ScrollPillBar
         :active-key="`${currentGradeNum}:${ui.sub.english}`"
-        fade-from-class="from-violet-100"
+        fade-from-class="from-white"
         track-class="flex gap-1 snap-x snap-mandatory"
       >
         <button
           v-for="tab in englishTabs"
           :key="tab.id"
           :data-pill-active="ui.sub.english === tab.id ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start tablet-touch-btn min-h-[44px] py-2.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 md:px-2 lg:px-3 touch-hit-expand"
-          :class="ui.sub.english === tab.id ? 'bg-white text-violet-700 shadow-sm' : 'text-violet-800/70'"
+          class="flex-auto shrink-0 snap-start tablet-touch-btn min-h-[44px] py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-3 touch-hit-expand transition"
+          :class="ui.sub.english === tab.id ? 'bg-indigo-500 text-white shadow-sm' : 'text-indigo-700 hover:bg-indigo-50'"
           @click="onSwitchEnglishTab(tab.id)"
         >
           {{ tab.label }}
@@ -25,20 +25,20 @@
     <!-- 1 / 3 / 4. 听音选图 / 词义连连看 / 字母拼词（独立异步分包） -->
     <EnglishWordGames v-if="isWordGameTab" :active-tab="ui.sub.english" />
 
-    <!-- 2. 自然拼读：CVC 拼词台 + 卡片跟读 + 拼读闯关 -->
+    <!-- 2. 自然拼读：拼读工坊 + 卡片跟读 + 拼读闯关 -->
     <div v-show="ui.sub.english === 'phonics'" class="space-y-3">
       <div class="flex items-center justify-center gap-2 flex-wrap">
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
           :class="phonicsView === 'lab' ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="phonicsView = 'lab'"
         >
-          🧩 CVC 拼词台
+          🧩 拼读工坊
         </button>
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
           :class="phonicsView === 'cards' ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="phonicsView = 'cards'"
         >
@@ -46,8 +46,8 @@
         </button>
         <button
           type="button"
-          class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
-          :class="phonicsView === 'quiz' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
+          :class="phonicsView === 'quiz' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-200'"
           @click="phonicsView = 'quiz'"
         >
           🎮 拼读闯关
@@ -76,7 +76,7 @@
             <div class="tablet-compact-emoji text-7xl animate-float">{{ phonicsCard.emoji }}</div>
             <div class="flex flex-wrap justify-center gap-2.5">
               <button
-                class="btn-bounce tablet-touch-btn bg-gradient-to-r from-indigo-500 to-violet-500 text-white font-extrabold text-2xl px-7 py-3 rounded-2xl shadow-md tracking-widest"
+                class="btn-bounce tablet-touch-btn bg-gradient-to-r from-indigo-500 to-indigo-600 text-white font-extrabold text-2xl px-7 py-3 rounded-2xl shadow-md tracking-widest"
                 @click="playPhonicsWhole"
               >
                 {{ phonicsCard.word }} 🔊

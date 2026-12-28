@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
-    <!-- 认 · 读 · 写 · 拼 · 练 · 拓 统一导航栏 -->
-    <div class="bg-white border-2 border-rose-200 rounded-2xl p-2 shadow-2xs">
+    <!-- 识字 · 古诗 · 描红 · 拼音 · 听写 · 趣学 · 读写 · 模拟卷 统一导航栏 -->
+    <div class="bg-white border-2 border-rose-200 rounded-2xl p-1.5 shadow-2xs">
       <ScrollPillBar
         :active-key="activeStepKey"
         fade-from-class="from-white"
@@ -12,7 +12,7 @@
           :key="step.key"
           type="button"
           :data-pill-active="isStepActive(step) ? 'true' : undefined"
-          class="btn-bounce flex-auto shrink-0 whitespace-nowrap py-2 px-2.5 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
+          class="btn-bounce tablet-touch-btn min-h-[44px] flex-auto shrink-0 whitespace-nowrap py-2 px-3 rounded-xl flex items-center justify-center gap-1 text-xs sm:text-sm font-extrabold transition"
           :class="
             isStepActive(step)
               ? 'bg-rose-500 text-white shadow-sm'

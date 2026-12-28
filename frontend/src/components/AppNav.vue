@@ -10,14 +10,25 @@
     <button
       v-for="t in tabs"
       :key="t.id"
-      class="nav-btn btn-bounce flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0 touch-hit-expand"
+      class="nav-btn btn-bounce relative flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0 touch-hit-expand transition-colors"
       :class="[
-        isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-400',
+        isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-500 hover:text-amber-700',
       ]"
       @click="switchTab(t.id)"
     >
+      <span
+        v-if="isActiveTab(t.id)"
+        class="hidden md:block absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-6 bg-amber-500 rounded-full"
+      ></span>
+      <span
+        v-if="isActiveTab(t.id)"
+        class="md:hidden absolute top-0 left-1/2 -translate-x-1/2 h-[3px] w-6 bg-amber-500 rounded-full"
+      ></span>
       <span class="relative inline-flex items-center justify-center">
-        <span class="text-xl xs:text-2xl leading-none">{{ t.icon }}</span>
+        <span
+          class="text-xl xs:text-2xl leading-none transition-transform duration-150"
+          :class="isActiveTab(t.id) ? 'scale-110' : ''"
+        >{{ t.icon }}</span>
         <span
           v-if="t.id === 'vault' && wrongCount > 0"
           class="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"

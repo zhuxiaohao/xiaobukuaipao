@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 角色等级与经验总览 -->
-    <div class="bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm">
+    <div class="bg-white border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm">
       <div class="flex items-center gap-4">
         <div class="w-16 h-16 rounded-2xl bg-gradient-to-b border-2 flex items-center justify-center p-1 shrink-0" :class="pet.speciesGradient || 'from-amber-50 to-emerald-50 border-emerald-200'">
           <img v-if="pet.assetUrl && !petImgFailed" :src="pet.assetUrl" :alt="pet.title" class="w-full h-full object-contain pet-idle-float" draggable="false" @error="onPetImgError" />
@@ -32,30 +32,30 @@
           </div>
         </div>
       </div>
-      <p class="text-[11px] text-stone-400 mt-3">
+      <p class="text-xs text-stone-500 mt-3">
         经验只记录你的参与和探索过程，不会因为休息或没打卡而减少。
       </p>
       <div class="grid grid-cols-3 gap-1.5 sm:gap-2 mt-3">
         <div class="bg-amber-50 border border-amber-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
           <div class="text-base sm:text-lg font-extrabold text-amber-700 truncate">⭐ {{ store.profile?.stars ?? 0 }}</div>
-          <div class="text-[10px] font-bold text-stone-400">当前星星</div>
+          <div class="text-xs font-bold text-stone-500">当前星星</div>
         </div>
         <div class="bg-teal-50 border border-teal-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
           <div class="text-base sm:text-lg font-extrabold text-teal-700 truncate">🧭 {{ (store.profile?.exploreDone || []).length }}</div>
-          <div class="text-[10px] font-bold text-stone-400">已探索主题</div>
+          <div class="text-xs font-bold text-stone-500">已探索主题</div>
         </div>
         <div class="bg-violet-50 border border-violet-100 rounded-2xl p-2 sm:p-2.5 text-center min-w-0">
           <div class="text-base sm:text-lg font-extrabold text-violet-700 truncate">🏅 {{ earnedCount }}</div>
-          <div class="text-[10px] font-bold text-stone-400">已获勋章</div>
+          <div class="text-xs font-bold text-stone-500">已获勋章</div>
         </div>
       </div>
     </div>
 
-    <!-- 五条成长路线（技能树轨迹） -->
+    <!-- 五条成长路线（学习轨迹） -->
     <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex items-center justify-between">
-        <h4 class="font-extrabold text-sky-900">🌳 成长路线（技能树）</h4>
-        <span class="text-[11px] font-bold text-stone-400">仅作学习轨迹记录</span>
+        <h4 class="font-extrabold text-sky-900">🌳 成长路线</h4>
+        <span class="text-xs font-bold text-stone-500">仅作学习轨迹记录</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div
@@ -75,7 +75,7 @@
             <div class="h-2 bg-white/80 rounded-full overflow-hidden mt-1.5">
               <div class="h-full rounded-full transition-[width] duration-300 ease-out" :class="t.barCls" :style="{ width: t.pct + '%' }"></div>
             </div>
-            <div class="text-[10px] font-bold text-stone-400 mt-1 truncate">{{ t.desc }}</div>
+            <div class="text-xs font-bold text-stone-500 mt-1 truncate">{{ t.desc }}</div>
           </div>
         </div>
       </div>
@@ -149,7 +149,7 @@
     <div class="bg-white border-2 border-violet-200 rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h4 class="font-extrabold text-violet-900">📖 成长纪念册</h4>
-        <span class="text-[11px] font-bold text-stone-400">仅本人与家长可见</span>
+        <span class="text-xs font-bold text-stone-500">仅本人与家长可见</span>
       </div>
       <div v-if="memories.length" class="space-y-2">
         <div
@@ -160,7 +160,7 @@
           <span class="text-xl shrink-0">{{ m.icon }}</span>
           <div class="flex-1 min-w-0">
             <div class="text-xs sm:text-sm font-extrabold text-stone-800 truncate">{{ m.title }}</div>
-            <div class="text-[10px] font-bold text-stone-400">{{ m.time }}</div>
+            <div class="text-xs font-bold text-stone-500">{{ m.time }}</div>
           </div>
           <span v-if="m.tag" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0" :class="m.tagCls">
             {{ m.tag }}

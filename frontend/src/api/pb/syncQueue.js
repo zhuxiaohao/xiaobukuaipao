@@ -82,17 +82,27 @@ export async function flushQueue(customProcessor = null, onMerged = null) {
   const runner = customProcessor || ((op) => processOp(op, onMerged))
   try {
     let guard = 0
+    let droppedCount = 0
     while (guard < 50) {
       guard++
       const queue = readQueue()
       if (!queue.length) break
       const current = queue[0]
-      await runner(current)
-      ackQueueOp(current)
+      try {
+        await runner(current)
+        ackQueueOp(current)
+      } catch (err) {
+        const status = Number(err?.status || 0)
+        if (status === 400 || status === 404 || status === 422) {
+          droppedCount++
+          console.warn('[syncQueue] 已隔离不可恢复的同步条目:', status, current?.childId, err?.message || err)
+          ackQueueOp(current)
+          continue
+        }
+        return { ok: false, remaining: readQueue().length, error: describePbError(err) }
+      }
     }
-    return { ok: true, remaining: readQueue().length }
-  } catch (err) {
-    return { ok: false, remaining: readQueue().length, error: describePbError(err) }
+    return { ok: true, remaining: readQueue().length, ...(droppedCount ? { droppedCount } : {}) }
   } finally {
     flushing = false
   }

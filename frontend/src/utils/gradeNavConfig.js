@@ -14,7 +14,7 @@ const MATH_TAB_MAP = {
 
 const MATH_DRILL_TABS = [
   { id: 'calc', label: '🔢 口算' },
-  { id: 'sprint', label: '⚡ 冲刺' },
+  { id: 'sprint', label: '⚡ 闪电算' },
 ]
 
 export function getMathTabsForGrade(gradeNum) {
@@ -41,14 +41,14 @@ export function getMathTabsForGrade(gradeNum) {
 }
 
 const CHINESE_STEP_MAP = {
-  know: { key: 'know', label: '认', sub: 'pinyin', pinyinView: 'quiz' },
-  read: { key: 'read', label: '读', sub: 'poem' },
-  write: { key: 'write', label: '写', sub: 'hanzi' },
-  spell: { key: 'spell', label: '拼', sub: 'pinyin', pinyinView: 'lab' },
-  practice: { key: 'practice', label: '练', sub: 'dictation' },
-  fun: { key: 'fun', label: '拓', sub: 'fun' },
-  reading: { key: 'reading', label: '阅', sub: 'reading' },
-  paper: { key: 'paper', label: '卷', sub: 'paper' },
+  know: { key: 'know', label: '识字', sub: 'pinyin', pinyinView: 'quiz' },
+  read: { key: 'read', label: '古诗', sub: 'poem' },
+  write: { key: 'write', label: '描红', sub: 'hanzi' },
+  spell: { key: 'spell', label: '拼音', sub: 'pinyin', pinyinView: 'lab' },
+  practice: { key: 'practice', label: '听写', sub: 'dictation' },
+  fun: { key: 'fun', label: '趣学', sub: 'fun' },
+  reading: { key: 'reading', label: '读写', sub: 'reading' },
+  paper: { key: 'paper', label: '模拟卷', sub: 'paper' },
 }
 
 export function getChineseStepsForGrade(gradeNum) {
@@ -71,7 +71,7 @@ export function getEnglishTabsForGrade(gradeNum) {
     phonics: { id: 'phonics', label: '🔤 自然拼读' },
     dialog: { id: 'dialog', label: isLow ? '💬 日常句型' : '💬 核心句型' },
     reader: { id: 'reader', label: '📖 分级阅读' },
-    paper: { id: 'paper', label: '📝 英语模拟卷' },
+    paper: { id: 'paper', label: '📝 模拟卷' },
   }
   const order = isLow
     ? ['vocab', 'listen', 'phonics', 'reader', 'match', 'dialog', 'spell', 'paper']

@@ -11,8 +11,9 @@ export function createAudioRoutes({ audioJobs }) {
     }
     if (pathname === '/manage-api/admin/audio/generate' && method === 'POST') {
       let body = {}
-      if (Number(req.headers['content-length'] || 0) > 0) {
-        try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      const hasBody = Number(req.headers['content-length'] || 0) > 0 || Boolean(req.headers['transfer-encoding'])
+      if (hasBody) {
+        try { body = (await readJsonBody(req)) || {} } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
       }
       const kinds = Array.isArray(body?.kinds) ? body.kinds : null
       const resJob = audioJobs.startJob({ force: !!body?.force, kinds })

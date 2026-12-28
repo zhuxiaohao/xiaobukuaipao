@@ -99,7 +99,7 @@ async function loginAccount(identity, password) {
 }
 
 /** 将云端错误翻译为简洁中文提示 */
-function describePbError(err) {
+function describePbError(err, { isAuthAction = false } = {}) {
   if (!err) return '未知错误'
   if (err.status === 0) return '无法连接服务器（请检查网络或地址）'
   if (err.status === 400) {
@@ -110,7 +110,8 @@ function describePbError(err) {
     if (data.identity) return '账号或密码错误'
     return '填写信息有误，请检查后重试'
   }
-  if (err.status === 401 || err.status === 403) return '账号或密码错误'
+  if (err.status === 401) return isAuthAction ? '账号或密码错误' : '云端登录已过期，请重新登录'
+  if (err.status === 403) return isAuthAction ? '账号或密码错误' : '没有权限执行该操作'
   return err?.response?.message || err?.message || '请求失败'
 }
 
