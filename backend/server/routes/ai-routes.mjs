@@ -106,7 +106,6 @@ export function createAiRoutes({
     const safeUrl = await resolveSafeEndpoint(cfg.endpoint)
     const ctrl = new AbortController()
     const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS)
-    let sent = false
     try {
       const res = await fetchImpl(safeUrl, {
         method: 'POST',
@@ -125,11 +124,11 @@ export function createAiRoutes({
           ],
         }),
       })
-      sent = true
-      if (!res.ok) return { text: '', sent }
-      return { text: extractText(await res.json()), sent }
+      if (!res.ok) return { text: '', ok: false }
+      const text = extractText(await res.json())
+      return { text, ok: Boolean(text) }
     } catch {
-      return { text: '', sent }
+      return { text: '', ok: false }
     } finally {
       clearTimeout(timer)
     }
@@ -189,7 +188,16 @@ export function createAiRoutes({
     const prompt = isRetell
       ? `题目：${input.question}\n孩子讲解：${input.second}`
       : `题目：${input.question}\n孩子回答：${input.second || '未作答'}`
-    let result = { text: '', sent: false }
+    const quotaKey = todayKey(now())
+    const usedBefore = dailyUsage.get(quotaKey) || 0
+    if (usedBefore >= cfg.dailyLimit) {
+      return sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
+        extraHeaders: { 'Retry-After': '86400' },
+      }), true
+    }
+    // 先同步预占名额，再 await 上游，避免并发请求穿透 dailyLimit
+    dailyUsage.set(quotaKey, usedBefore + 1)
+    let result = { text: '', ok: false }
     try {
       result = await forward(cfg, prompt, SYSTEM_PROMPTS[isRetell ? 'evaluate-retell' : 'explain-mistake'])
       return sendJson(req, res, 200, { ok: true, text: result.text }), true
@@ -197,13 +205,13 @@ export function createAiRoutes({
       // 包含 SSRF 拦截（422）与 URL 非法等错误
       return sendJson(req, res, err.status || 400, { error: err.message || 'AI 辅学请求被拒绝' }), true
     } finally {
-      if (result.sent) {
-        const key = todayKey(now())
-        dailyUsage.set(key, usedToday() + 1)
-        if (dailyUsage.size > 7) {
-          const oldest = dailyUsage.keys().next().value
-          if (oldest !== key) dailyUsage.delete(oldest)
-        }
+      if (!result.ok) {
+        // 上游异常/超时/非 2xx/空文本时归还预占名额
+        dailyUsage.set(quotaKey, Math.max(0, (dailyUsage.get(quotaKey) || 1) - 1))
+      }
+      if (dailyUsage.size > 7) {
+        const oldest = dailyUsage.keys().next().value
+        if (oldest !== quotaKey) dailyUsage.delete(oldest)
       }
     }
   }

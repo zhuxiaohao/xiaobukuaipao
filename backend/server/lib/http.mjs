@@ -100,6 +100,7 @@ export async function sendJson(req, res, status, payload, { extraHeaders = {}, e
         ...requestIdHeaders(req),
         ETag: quoted,
         'Cache-Control': effectiveCache,
+        Vary: 'Accept-Encoding',
         ...extraHeaders,
       })
       return res.end()

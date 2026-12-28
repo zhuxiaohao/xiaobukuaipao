@@ -24,7 +24,7 @@
             </div>
           </div>
           <div class="h-3 bg-emerald-100 rounded-full overflow-hidden mt-2">
-            <div class="h-full bg-emerald-500 rounded-full transition-all" :style="{ width: pet.progress + '%' }"></div>
+            <div class="h-full bg-emerald-500 rounded-full transition-[width] duration-300 ease-out" :style="{ width: pet.progress + '%' }"></div>
           </div>
           <div class="flex items-center justify-between text-[11px] font-bold text-stone-500 mt-1.5">
             <span>累计经验 {{ pet.exp }} EXP</span>
@@ -73,7 +73,7 @@
               <span class="text-stone-500">{{ t.points }} 点 · Lv.{{ t.nodeLv }}</span>
             </div>
             <div class="h-2 bg-white/80 rounded-full overflow-hidden mt-1.5">
-              <div class="h-full rounded-full transition-all" :class="t.barCls" :style="{ width: t.pct + '%' }"></div>
+              <div class="h-full rounded-full transition-[width] duration-300 ease-out" :class="t.barCls" :style="{ width: t.pct + '%' }"></div>
             </div>
             <div class="text-[10px] font-bold text-stone-400 mt-1 truncate">{{ t.desc }}</div>
           </div>
@@ -135,7 +135,7 @@
           <div class="text-[9px] text-stone-400 leading-tight">{{ b.desc }}</div>
           <div class="mt-1 space-y-0.5">
             <div class="h-1.5 bg-stone-200/70 rounded-full overflow-hidden">
-              <div class="h-full rounded-full transition-all" :class="b.earned ? 'bg-emerald-500' : 'bg-amber-400'" :style="{ width: Math.min(100, Math.round((b.current / Math.max(1, b.target)) * 100)) + '%' }"></div>
+              <div class="h-full rounded-full transition-[width] duration-300 ease-out" :class="b.earned ? 'bg-emerald-500' : 'bg-amber-400'" :style="{ width: Math.min(100, Math.round((b.current / Math.max(1, b.target)) * 100)) + '%' }"></div>
             </div>
             <div class="text-[9px] font-bold tabular-nums" :class="b.earned ? 'text-emerald-600' : 'text-stone-400'">
               {{ b.earned ? '已解锁' : `${Math.min(b.current, b.target)} / ${b.target}` }}

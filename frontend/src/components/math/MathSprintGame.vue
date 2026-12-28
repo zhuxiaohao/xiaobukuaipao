@@ -42,7 +42,7 @@
               class="relative btn-bounce tablet-touch-btn min-h-[64px] bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl lg:text-3xl font-extrabold text-sky-900"
               @click="answerSprint(opt)"
             >
-              <span class="hidden md:inline-flex items-center justify-center absolute top-1.5 left-2 w-5 h-5 rounded-md bg-white/80 border border-sky-200 text-[10px] font-bold text-sky-500">{{ oi + 1 }}</span>
+              <span class="hidden md:inline-flex items-center justify-center absolute top-1.5 left-2 w-5 h-5 rounded-lg bg-white/80 border border-sky-200 text-[10px] font-bold text-sky-500">{{ oi + 1 }}</span>
               {{ opt }}
             </button>
           </div>

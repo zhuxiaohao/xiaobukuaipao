@@ -48,7 +48,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
           <div
-            class="rounded-2xl border-3 p-3 transition-all duration-500 flex flex-col justify-between"
+            class="rounded-2xl border-3 p-3 transition-colors duration-500 flex flex-col justify-between"
             :class="stage === 'step1' ? 'border-sky-300 bg-sky-50/70' : 'border-amber-400 bg-gradient-to-br from-amber-50 to-yellow-100 shadow-md'"
           >
             <div class="flex items-center justify-between text-xs font-extrabold mb-2">
@@ -65,7 +65,7 @@
                 v-for="idx in 10"
                 :key="'slot-' + idx"
                 type="button"
-                class="h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300"
+                class="h-11 rounded-xl border-2 flex items-center justify-center transition-[transform,background-color,border-color] duration-300"
                 :class="
                   idx <= make10.a
                     ? 'bg-sky-100 border-sky-300 cursor-default'
@@ -116,7 +116,7 @@
                 v-for="i in make10.b"
                 :key="'apple-' + i"
                 type="button"
-                class="btn-bounce w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300 border-2"
+                class="btn-bounce w-11 h-11 rounded-2xl flex items-center justify-center transition-[transform,background-color,border-color] duration-300 border-2"
                 :class="
                   i <= make10Added
                     ? 'bg-stone-50 border-dashed border-stone-200 opacity-30 scale-90'
@@ -200,7 +200,7 @@
                 v-for="i in 10"
                 :key="'b10-' + i"
                 type="button"
-                class="btn-bounce h-11 rounded-xl border-2 flex items-center justify-center transition-all duration-300"
+                class="btn-bounce h-11 rounded-xl border-2 flex items-center justify-center transition-[transform,background-color,border-color] duration-300"
                 :class="
                   i <= break10Removed
                     ? 'bg-stone-50 border-dashed border-stone-200 opacity-35 scale-90'
@@ -356,7 +356,7 @@
             <div
               v-for="r in mul.rows"
               :key="'row-' + r"
-              class="flex items-center justify-center gap-2 transition-all duration-300"
+              class="flex items-center justify-center gap-2 transition-[transform,opacity] duration-300"
               :class="r <= mulBuiltRows ? 'opacity-100 scale-100' : 'opacity-25 scale-95'"
             >
               <span class="text-[11px] font-bold text-stone-400 w-10 text-right">第{{ r }}排</span>
@@ -364,7 +364,7 @@
                 <span
                   v-for="c in mul.cols"
                   :key="'c-' + r + '-' + c"
-                  class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 flex items-center justify-center transition-all"
+                  class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl border-2 flex items-center justify-center transition-[transform,background-color,border-color]"
                   :class="r <= mulBuiltRows ? 'bg-amber-200 border-amber-400 shadow-2xs animate-pop' : 'bg-stone-100 border-dashed border-stone-300'"
                 >
                   <svg v-if="r <= mulBuiltRows" viewBox="0 0 24 24" class="w-5 h-5">

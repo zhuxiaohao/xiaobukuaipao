@@ -229,7 +229,7 @@
             </div>
             <div class="h-2 bg-stone-200 rounded-full overflow-hidden">
               <div
-                class="h-full rounded-full transition-all"
+                class="h-full rounded-full transition-[width] duration-300 ease-out"
                 :class="sec.earned === sec.total ? 'bg-emerald-500' : sec.earned >= sec.total * 0.6 ? 'bg-amber-500' : 'bg-rose-500'"
                 :style="{ width: `${sec.total ? Math.round((sec.earned / sec.total) * 100) : 0}%` }"
               ></div>

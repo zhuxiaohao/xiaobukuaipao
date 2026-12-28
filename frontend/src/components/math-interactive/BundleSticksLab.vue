@@ -40,7 +40,7 @@
             <span
               v-for="n in displayOnes"
               :key="'one-' + n"
-              class="w-2.5 h-10 rounded-full bg-amber-400 border border-amber-700 transition-all"
+              class="w-2.5 h-10 rounded-full bg-amber-400 border border-amber-700 transition-[opacity,background-color,border-color]"
               :class="q.mode === 'add' && !bundled && n <= 10 ? 'ring-2 ring-rose-400 animate-pulse' : q.mode === 'sub' && unbundled && n > displayOnes - q.b1 ? 'opacity-30 line-through bg-stone-300' : ''"
             ></span>
           </div>

@@ -160,8 +160,16 @@ const filteredCatalog = computed(() => {
   return allCatalogItems.value.filter((it) => it.category === catalogFilter.value)
 })
 
+let remotePaperReqSeq = 0
+let remotePaperAbort = null
+
 async function loadRemotePapers() {
-  const res = await fetchPublishedPapers({ subject: 'math', termId: selectedTerm.value })
+  const reqSeq = ++remotePaperReqSeq
+  if (remotePaperAbort) remotePaperAbort.abort()
+  const ctrl = new AbortController()
+  remotePaperAbort = ctrl
+  const res = await fetchPublishedPapers({ subject: 'math', termId: selectedTerm.value, signal: ctrl.signal })
+  if (reqSeq !== remotePaperReqSeq || res?.aborted) return
   remotePapers.value = res.papers || []
 }
 
@@ -252,5 +260,8 @@ onMounted(() => {
   consumePendingMathPaper()
 })
 onDeactivated(stopSpeaking)
-onBeforeUnmount(stopSpeaking)
+onBeforeUnmount(() => {
+  if (remotePaperAbort) remotePaperAbort.abort()
+  stopSpeaking()
+})
 </script>

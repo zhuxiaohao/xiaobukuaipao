@@ -115,8 +115,8 @@
           >
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-md">{{ q.type }}</span>
-                <span class="text-[11px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-md">{{ wrongBadgeLabel(q) }}</span>
+                <span class="text-xs font-bold bg-red-50 text-red-600 px-2 py-0.5 rounded-lg">{{ q.type }}</span>
+                <span class="text-[11px] font-bold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-lg">{{ wrongBadgeLabel(q) }}</span>
               </div>
               <div class="font-extrabold text-stone-800 text-sm sm:text-base mt-1 break-words">{{ q.prompt }}</div>
             </div>
@@ -327,15 +327,16 @@
     <FocusModule v-if="ui.sub.vault === 'focus'" />
 
     <!-- 讲题录音弹窗：孩子口头讲思路，家长后台可回放 -->
+    <Transition name="xb-modal">
     <div
       v-if="retelling"
       role="dialog"
       aria-modal="true"
       aria-label="讲讲这道题"
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[70] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeRetell"
     >
-      <div class="bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-sky-200 animate-pop space-y-4">
+      <div class="xb-modal-panel bg-white rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-2 border-sky-200 space-y-4">
         <div class="text-5xl">🗣️</div>
         <h3 class="text-xl font-extrabold text-stone-800">讲讲这道题</h3>
         <div class="bg-sky-50 border border-sky-100 rounded-2xl p-3 text-left">
@@ -381,17 +382,19 @@
         </div>
       </div>
     </div>
+    </Transition>
 
     <!-- 战斗弹窗（选择正确选项消灭错题怪兽） -->
+    <Transition name="xb-modal">
     <div
       v-if="fighting"
       role="dialog"
       aria-modal="true"
       aria-label="消灭错题怪兽"
-      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+      class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[70] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="closeFighting"
     >
-      <div class="bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop space-y-4">
+      <div class="xb-modal-panel bg-white rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-6 text-center shadow-xl border-2 border-amber-200 space-y-4">
         <div class="text-5xl">👾</div>
         <h3 class="text-xl font-extrabold text-stone-800">消灭错题怪兽！</h3>
         <div class="text-lg font-extrabold text-stone-800 mb-1 break-words">{{ fighting.prompt }}</div>
@@ -441,6 +444,7 @@
         </button>
       </div>
     </div>
+    </Transition>
   </section>
 </template>
 

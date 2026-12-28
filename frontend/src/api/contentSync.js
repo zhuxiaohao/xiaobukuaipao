@@ -14,17 +14,18 @@ const PACKS_KEY = 'xiaobu_v2_packs_cache'
 const DEVICE_KEY = 'xiaobu_v2_device_id'
 
 let memoryTermsCache = null
-let remoteUnavailable = false
+let remoteUnavailableUntil = 0
+let inflightSyncPromise = null
 
 export function isRemoteEnabled() {
   if (typeof window === 'undefined') return false
   if (window.__XIAOBU_REMOTE_API__ === true || import.meta.env.DEV) return true
-  if (remoteUnavailable) return false
+  if (Date.now() < remoteUnavailableUntil) return false
   return window.location.protocol === 'http:' || window.location.protocol === 'https:'
 }
 
-export function markRemoteUnavailable() {
-  remoteUnavailable = true
+export function markRemoteUnavailable(cooldownMs = 5 * 60 * 1000) {
+  remoteUnavailableUntil = Date.now() + cooldownMs
 }
 
 function safeGet(key) {
@@ -147,7 +148,7 @@ async function fetchJson(url, timeoutMs = 5000) {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), timeoutMs)
   try {
-    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' }, cache: 'no-store' })
+    const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' }, cache: 'no-cache' })
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     return await res.json()
   } finally {
@@ -164,7 +165,7 @@ export async function fetchManifest() {
       typeof window !== 'undefined' &&
       window.__XIAOBU_REMOTE_API__ !== true &&
       !import.meta.env.DEV &&
-      /HTTP 404|SyntaxError|JSON/i.test(String(err?.message || err))
+      /HTTP 404|HTTP 5\d\d|SyntaxError|JSON/i.test(String(err?.message || err))
     ) {
       markRemoteUnavailable()
     }
@@ -177,7 +178,15 @@ export async function fetchManifest() {
  * - 无变化：直接返回本地缓存
  * - 有变化：按学段增量拉取；变化过多或首次同步则拉取全量
  */
-export async function syncContent() {
+export function syncContent() {
+  if (inflightSyncPromise) return inflightSyncPromise
+  inflightSyncPromise = runSyncContent().finally(() => {
+    inflightSyncPromise = null
+  })
+  return inflightSyncPromise
+}
+
+async function runSyncContent() {
   if (!isRemoteEnabled()) return { updated: false, terms: null, meta: null, manifest: null, hadPrevious: false, changedCount: 0, reason: 'disabled' }
 
   const manifest = await fetchManifest()

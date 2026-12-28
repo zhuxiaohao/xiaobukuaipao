@@ -1,6 +1,7 @@
 <template>
-  <div v-if="open" role="dialog" aria-modal="true" aria-label="自定义组卷器" class="fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-3 sm:p-5">
-    <div class="bg-white rounded-3xl border-3 border-indigo-200 shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
+  <Transition name="xb-modal">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="自定义组卷器" class="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-3 sm:p-5">
+    <div class="xb-modal-panel bg-white rounded-3xl border-2 border-indigo-200 shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold text-indigo-950">🎛️ 自定义组卷器</h3>
@@ -135,6 +136,7 @@
       </div>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

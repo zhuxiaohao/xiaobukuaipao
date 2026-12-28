@@ -15,7 +15,7 @@
           <span>已答对 {{ correct }} 题</span>
         </div>
         <div class="h-2.5 rounded-full bg-stone-100 overflow-hidden">
-          <div class="h-full rounded-full bg-indigo-500 transition-all" :style="{ width: `${Math.round((index / Math.max(1, queue.length)) * 100)}%` }" />
+          <div class="h-full rounded-full bg-indigo-500 transition-[width] duration-300 ease-out" :style="{ width: `${Math.round((index / Math.max(1, queue.length)) * 100)}%` }" />
         </div>
 
         <div v-if="current" class="rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-4 space-y-3">

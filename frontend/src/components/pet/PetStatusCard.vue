@@ -45,7 +45,7 @@
         <div class="text-xs font-extrabold text-amber-900">{{ lockedTip.emoji }} {{ lockedTip.name }} 解锁进度</div>
         <div class="text-[11px] font-bold text-stone-600">{{ lockedTip.text }}</div>
         <div class="h-1.5 bg-amber-200/70 rounded-full overflow-hidden max-w-xs">
-          <div class="h-full bg-amber-500 rounded-full transition-all" :style="{ width: lockedTip.pct + '%' }"></div>
+          <div class="h-full bg-amber-500 rounded-full transition-[width] duration-300 ease-out" :style="{ width: lockedTip.pct + '%' }"></div>
         </div>
       </div>
       <button type="button" class="tablet-touch-btn text-xs font-extrabold text-stone-500 px-3 py-2 rounded-xl shrink-0" @click="lockedTip = null">知道了</button>
@@ -125,7 +125,7 @@
         <!-- 平滑物种专属经验条 -->
         <div class="h-2.5 bg-stone-200/60 rounded-full overflow-hidden mt-2">
           <div
-            class="h-full rounded-full transition-all duration-500 ease-out"
+            class="h-full rounded-full transition-[width] duration-300 ease-out"
             :class="theme.barCls"
             :style="{ width: pet.progress + '%' }"
           ></div>
@@ -169,7 +169,7 @@
         <span>心情 {{ pet.mood }}</span>
         <span
           v-if="pet.moodBonus"
-          class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold"
+          class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold"
         >
           经验×1.2
         </span>

@@ -1,12 +1,13 @@
 <template>
+  <Transition name="xb-modal">
   <div
     v-if="stageConfig"
     role="dialog"
     aria-modal="true"
     aria-label="萌宠进化庆典"
-    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 bg-black/60 backdrop-blur-xs z-[70] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
-    <div class="bg-gradient-to-b from-amber-50 via-white to-emerald-50 border-4 border-amber-300 rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-4 relative">
+    <div class="xb-modal-panel bg-gradient-to-b from-amber-50 via-white to-emerald-50 border-4 border-amber-300 rounded-3xl max-w-sm w-full max-h-[90dvh] overflow-y-auto p-5 sm:p-6 text-center shadow-2xl space-y-4 relative">
       <div class="text-xs font-extrabold text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full border border-amber-300">
         ✨ 进化庆典 · 阶段 {{ stageConfig.stage }}
       </div>
@@ -44,6 +45,7 @@
       </button>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

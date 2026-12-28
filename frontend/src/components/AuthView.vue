@@ -3,7 +3,7 @@
     role="dialog"
     aria-modal="true"
     aria-label="登录或注册"
-    class="fixed inset-0 z-50 bg-[var(--xb-bg)] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 z-[100] bg-[var(--xb-bg)] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
     <div class="w-full max-w-md lg:max-w-3xl bg-white border-4 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-pop my-auto">
       <div class="text-center lg:col-span-5 lg:space-y-3">
@@ -23,14 +23,14 @@
 
       <div class="flex bg-amber-50 p-1 rounded-2xl border border-amber-100">
         <button
-          class="flex-1 py-2 rounded-xl text-sm font-extrabold transition-all"
+          class="flex-1 py-2 rounded-xl text-sm font-extrabold transition-colors"
           :class="authMode === 'login' ? 'bg-white text-amber-700 shadow-xs' : 'text-stone-500'"
           @click="switchMode('login')"
         >
           账号登录
         </button>
         <button
-          class="flex-1 py-2 rounded-xl text-sm font-extrabold transition-all"
+          class="flex-1 py-2 rounded-xl text-sm font-extrabold transition-colors"
           :class="authMode === 'register' ? 'bg-white text-amber-700 shadow-xs' : 'text-stone-500'"
           @click="switchMode('register')"
         >

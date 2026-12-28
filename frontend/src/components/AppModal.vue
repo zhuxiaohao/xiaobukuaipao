@@ -1,13 +1,14 @@
 <template>
+  <Transition name="xb-modal">
   <div
     v-show="ui.modal.visible"
     role="dialog"
     aria-modal="true"
     :aria-label="ui.modal.title || '提示弹窗'"
-    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[90] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="closeModal"
   >
-    <div class="bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-xl border-4 border-amber-200 animate-pop">
+    <div class="xb-modal-panel bg-white rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-xl border-2 border-amber-200">
       <div class="flex-1 overflow-y-auto space-y-4">
         <div class="text-5xl">{{ ui.modal.emoji }}</div>
         <h3 class="text-xl font-extrabold text-stone-800">{{ ui.modal.title }}</h3>
@@ -41,6 +42,7 @@
       </div>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

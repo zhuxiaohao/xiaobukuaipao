@@ -1,4 +1,5 @@
 <template>
+  <Transition name="xb-modal">
   <div
     v-if="ui.eyeLock.visible"
     role="alertdialog"
@@ -6,7 +7,7 @@
     aria-label="护眼休息锁屏"
     class="fixed inset-0 z-[100] bg-[var(--xb-bg)]/98 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
-    <div class="bg-white border-4 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-2xl animate-pop">
+    <div class="xb-modal-panel bg-white border-2 border-emerald-300 rounded-3xl max-w-sm w-full max-h-[92dvh] flex flex-col overflow-hidden p-5 sm:p-6 text-center shadow-2xl">
       <div class="flex-1 overflow-y-auto space-y-3 sm:space-y-4">
       <div class="text-4xl sm:text-6xl animate-float">🌿</div>
       <h2 class="text-2xl font-extrabold text-emerald-800">眼睛累啦，休息一下吧！</h2>
@@ -61,6 +62,7 @@
       </div>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

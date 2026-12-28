@@ -29,7 +29,7 @@ function writeCache(subject, termId, data) {
  * 拉取已发布的固定真题卷；离线或接口未启动时平滑回退本地缓存或空数组
  * @returns {Promise<{ revision: number, papers: Array, offline: boolean }>}
  */
-export async function fetchPublishedPapers({ subject = '', termId = '' } = {}) {
+export async function fetchPublishedPapers({ subject = '', termId = '', timeoutMs = 6000, signal: extSignal } = {}) {
   const cached = readCache(subject, termId)
   if (typeof window === 'undefined' || (window.location.protocol !== 'http:' && window.location.protocol !== 'https:')) {
     return { revision: cached?.revision || 0, papers: cached?.papers || [], offline: true }
@@ -38,10 +38,22 @@ export async function fetchPublishedPapers({ subject = '', termId = '' } = {}) {
   if (subject) params.set('subject', subject)
   if (termId) params.set('termId', termId)
   if (cached?.revision) params.set('sinceRevision', String(cached.revision))
+
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  const onExtAbort = () => ctrl.abort()
+  if (extSignal) {
+    if (extSignal.aborted) {
+      clearTimeout(timer)
+      return { revision: cached?.revision || 0, papers: cached?.papers || [], offline: false, aborted: true }
+    }
+    extSignal.addEventListener('abort', onExtAbort, { once: true })
+  }
   try {
     const res = await fetch(`/manage-api/papers?${params.toString()}`, {
+      signal: ctrl.signal,
       headers: { Accept: 'application/json' },
-      cache: 'no-store',
+      cache: 'no-cache',
     })
     if (!res.ok) return { revision: cached?.revision || 0, papers: cached?.papers || [], offline: true }
     const data = await res.json()
@@ -54,7 +66,13 @@ export async function fetchPublishedPapers({ subject = '', termId = '' } = {}) {
     }
     writeCache(subject, termId, normalized)
     return { ...normalized, offline: false }
-  } catch {
+  } catch (err) {
+    if (extSignal?.aborted) {
+      return { revision: cached?.revision || 0, papers: cached?.papers || [], offline: false, aborted: true }
+    }
     return { revision: cached?.revision || 0, papers: cached?.papers || [], offline: true }
+  } finally {
+    clearTimeout(timer)
+    if (extSignal) extSignal.removeEventListener('abort', onExtAbort)
   }
 }

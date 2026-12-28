@@ -1,6 +1,7 @@
 <template>
-  <div v-if="open" role="dialog" aria-modal="true" aria-label="混合学习印刷工坊" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
-    <div class="bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
+  <Transition name="xb-modal">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="混合学习印刷工坊" class="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
+    <div class="xb-modal-panel bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
       <!-- 顶部控制栏（打印时隐藏） -->
       <div class="no-print px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/60">
         <div>
@@ -472,6 +473,7 @@
       </div>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

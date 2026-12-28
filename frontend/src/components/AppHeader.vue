@@ -18,6 +18,7 @@
           aria-hidden="true"
           @click="childMenuOpen = false; addingChild = false"
         ></div>
+        <Transition name="xb-drop">
         <div
           v-if="childMenuOpen"
           role="dialog"
@@ -75,6 +76,7 @@
             </button>
           </div>
         </div>
+        </Transition>
       </div>
       <!-- 年级学期标签（直接下拉切换，与全站联动） -->
       <div class="relative shrink min-w-0">
@@ -93,6 +95,7 @@
           aria-hidden="true"
           @click="gradeMenuOpen = false"
         ></div>
+        <Transition name="xb-drop">
         <div
           v-if="gradeMenuOpen"
           role="dialog"
@@ -114,6 +117,7 @@
             </button>
           </div>
         </div>
+        </Transition>
       </div>
       <!-- 星星余额 -->
       <button

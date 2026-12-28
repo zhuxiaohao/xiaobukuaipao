@@ -282,7 +282,7 @@
             </div>
             <div class="h-2 bg-stone-100 rounded-full overflow-hidden mt-2">
               <div
-                class="h-full bg-amber-400 rounded-full transition-all"
+                class="h-full bg-amber-400 rounded-full transition-[width] duration-300 ease-out"
                 :style="{ width: Math.round((earnedCount / Math.max(1, BADGES.length)) * 100) + '%' }"
               ></div>
             </div>
@@ -351,11 +351,11 @@
             <span class="text-xs font-bold text-stone-400">第 {{ quiz.index + 1 }} / {{ quiz.questions.length }} 题</span>
           </div>
           <div class="h-2 bg-stone-100 rounded-full overflow-hidden">
-            <div class="h-full bg-amber-400 rounded-full transition-all" :style="{ width: (quiz.index / quiz.questions.length) * 100 + '%' }"></div>
+            <div class="h-full bg-amber-400 rounded-full transition-[width] duration-300 ease-out" :style="{ width: (quiz.index / quiz.questions.length) * 100 + '%' }"></div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[10px] font-extrabold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-md">{{ currentQ.type }}</span>
-            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md" :class="subjectBadgeCls">{{ subjectLabel(currentQ.subject) }}</span>
+            <span class="text-[10px] font-extrabold bg-stone-100 text-stone-500 px-2 py-0.5 rounded-lg">{{ currentQ.type }}</span>
+            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-lg" :class="subjectBadgeCls">{{ subjectLabel(currentQ.subject) }}</span>
           </div>
           <div class="text-xl sm:text-2xl font-extrabold text-stone-800 text-center py-2 flex items-center justify-center gap-2 flex-wrap">
             <span>{{ currentQ.prompt }}</span>

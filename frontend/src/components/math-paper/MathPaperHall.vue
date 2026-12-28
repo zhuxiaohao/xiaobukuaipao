@@ -220,7 +220,7 @@
           <div class="text-[11px] font-bold text-stone-500 leading-snug">{{ u.desc }}</div>
           <div class="h-1.5 bg-stone-100 rounded-full overflow-hidden">
             <div
-              class="h-full bg-emerald-400 rounded-full transition-all"
+              class="h-full bg-emerald-400 rounded-full transition-[width] duration-300 ease-out"
               :style="{ width: (masteryOf(u.id).bestPct || 0) + '%' }"
             ></div>
           </div>

@@ -149,7 +149,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 import SubjectPaperRunner from './SubjectPaperRunner.vue'
 import CustomPaperBuilderModal from './CustomPaperBuilderModal.vue'
@@ -228,8 +228,16 @@ function tierBadgeClass(tier) {
   return 'bg-emerald-50 text-emerald-700 border border-emerald-200'
 }
 
+let remoteReqSeq = 0
+let remoteAbort = null
+
 async function loadRemote() {
-  const res = await fetchPublishedPapers({ subject: props.subject, termId: activeTerm.value })
+  const reqSeq = ++remoteReqSeq
+  if (remoteAbort) remoteAbort.abort()
+  const ctrl = new AbortController()
+  remoteAbort = ctrl
+  const res = await fetchPublishedPapers({ subject: props.subject, termId: activeTerm.value, signal: ctrl.signal })
+  if (reqSeq !== remoteReqSeq || res?.aborted) return
   remotePapers.value = res.papers || []
 }
 
@@ -303,5 +311,9 @@ watch([activeTerm, () => props.subject], () => {
 onMounted(() => {
   loadRemote()
   consumePendingSubjectPaper()
+})
+
+onBeforeUnmount(() => {
+  if (remoteAbort) remoteAbort.abort()
 })
 </script>

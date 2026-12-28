@@ -126,7 +126,7 @@
         <div v-for="item in displayedWeakItems" :key="item.id" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border p-3" :class="weakItemCardClass(item.subject)">
           <div class="min-w-0 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md" :class="item.severity === 'high' ? 'bg-rose-500 text-white' : 'bg-amber-100 text-amber-800'">
+              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-lg" :class="item.severity === 'high' ? 'bg-rose-500 text-white' : 'bg-amber-100 text-amber-800'">
                 {{ item.severity === 'high' ? '优先巩固' : '建议加强' }}
               </span>
               <span class="text-sm font-extrabold text-stone-800 truncate">{{ item.title }}</span>

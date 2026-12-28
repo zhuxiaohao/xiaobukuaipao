@@ -17,7 +17,7 @@
             <div class="flex items-center gap-1 flex-wrap justify-end">
               <button
                 type="button"
-                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none transition touch-hit-expand"
+                class="px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold leading-none transition touch-hit-expand"
                 :class="masteryBadgeClass(w.word)"
                 :title="masteryTitle(w.word)"
                 @click.stop="emit('toggle-known', w.word)"
@@ -26,13 +26,13 @@
               </button>
               <span
                 v-if="w.inCurrentTerm"
-                class="px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
+                class="px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
               >
                 教材
               </span>
               <span
                 v-if="w.level"
-                class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold leading-none"
+                class="px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold leading-none"
                 :class="levelBadgeClass(w.level)"
               >
                 L{{ w.level }}

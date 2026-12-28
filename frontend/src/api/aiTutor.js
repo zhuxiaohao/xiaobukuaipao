@@ -113,9 +113,24 @@ async function callProxy(path, payload) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
+    if (res.status === 429) {
+      let detail = ''
+      try {
+        const errData = await res.json()
+        detail = String(errData?.error || '')
+      } catch {}
+      if (detail.includes('额度已用完')) {
+        remoteStatusCache = { enabled: true, remainingToday: 0, at: Date.now() }
+      }
+      return null
+    }
     if (!res.ok) return null
     const data = await res.json()
-    return data?.text || null
+    const text = data?.text || null
+    if (text && remoteStatusCache) {
+      remoteStatusCache.remainingToday = Math.max(0, Number(remoteStatusCache.remainingToday || 0) - 1)
+    }
+    return text
   } catch {
     return null
   } finally {
