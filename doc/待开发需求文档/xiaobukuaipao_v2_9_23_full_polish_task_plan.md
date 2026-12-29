@@ -517,3 +517,41 @@
    - `explore-store` 版本回滚时不返回 `unchanged: true`。
    - 深色模式下无漏网深色字/浅色背景/浅色边框；浅色模式可读灰字对比度达标；学生端弹窗过渡流畅。
    - 管理端无误替换文案、无原始英文枚举、无 exposed 服务器路径/脚本、加载失败显示内联重试态。
+
+---
+
+## 七、执行与部署回填记录（2026-12-29）
+
+- **代码提交**：`069d014`（`polish(v2.9.23): T01-T18 可靠性修复/深色模式/对比度/动画/管理端脱敏与错误态`，67 个文件，含 V2.9.22 任务文档归档及本清单纳入），已推送 `origin/main`（未强推）。
+- **总验收门禁**：`backend/server` + `shared` 全量 `.mjs` `node --check` = `ALL_MJS_OK`；`npm run qa` **10/10**；`npm test` **90/90**；`npm run build:all` 学生端 319 modules / 管理端 32 modules 均 0 报错；`npm run typecheck` 0 错误；`npm run check:bundle` 通过（主入口 `index-DaNA-JC5.js` raw `230.50 kB` / gzip `74.54 kB`，5 个数据分包独立）；独立行为验收脚本 `verify_v2923.mjs` **13/13**；浏览器实测 `pw_v2923.mjs` **11/11**；线上双端首屏 `pw_online.mjs` **2/2**（`pageerror=0`）。
+
+### T01–T18 逐项状态
+
+| 任务 | 状态 | commit | 验证结果 |
+| --- | --- | --- | --- |
+| T01 | 已完成 | `069d014` | `node --check` OK；`handlePublic` 实测 `explain-mistake` 空 `userAnswer` → 200（`未作答` 分支）、空 `question` → 400、601 字 → 400、`evaluate-retell` 空 `transcript` → 400 |
+| T02 | 已完成 | `069d014` | `node --check` OK；`createExploreStore` 实测 `revision=2, sinceRevision=5` → `unchanged≠true` 且 `items=1`，`sinceRevision=2` → `unchanged:true` |
+| T03 | 已完成 | `069d014` | `node --check` OK；mock `kvSet=false` → `removeItem(TERMS_KEY)` 0 次且旧 `TERMS_KEY` / `META_KEY` 保留；`kvSet=true` → `removeCalls=1` 且 `META_KEY` 更新 |
+| T04 | 已完成 | `069d014` | `node --check` OK；mock client 实测 `getFullList` reject → 异常上抛且 `.create()` 0 次；单条 `update` reject → `pushRewards` 返 `false`、`lastRewardsHashByUser` 不更新 |
+| T05 | 已完成 | `069d014` | `node --check` OK；静态顺序断言 `await buildWeeklyPack` 位于 `structuredClone(state)` 之前、`ensureDailyDrafts` 含 `if (result.busy) return result`；行为测试证明异步期并发 `setSettings` 在 `run()` persist 失败后内存与磁盘均保留，busy 时不触发重复审计 |
+| T06 | 已完成 | `069d014` | 5 文件 `node --check` OK；`checkNoXssDeep` 拦截 `<iframe`/`<svg`/`vbscript:`/`onclick=` 等 5 类载荷且安全文本 0 误报；同 `mtimeMs` 不同 `size`（19→56）刷新 `manifestCache`；`createChild` 版本写入 3/默认 1；归一化 `childId` 后无 `getOne('default')`；`droppedCount>0` 警告文案断言通过 |
+| T07 | 已完成 | `069d014` | 全库 `.mjs` `node --check` OK；`atomicWriteJson` 复用且 rename 失败 0 `.tmp` 残留、`resetPublicCache()` 就位；管理端 `api()`/`downloadExport()` 15s `AbortController` 超时文案实测；`pb.js` 补导出 `getPb` 后 `auth.js:111` token 生效、L274 `.catch(() => {})`；`shared/date-rng.mjs` 新增 `addDays`，8 处重复工具收敛，`grep -rn "2166136261" frontend/src/api/` 0 匹配 |
+| T08 | 已完成 | `069d014` | `@media screen` 内 19 类深色文字色映射 19/19；相对亮度对比度 **5.64:1–13.37:1**（对 `#292524` 全 ≥4.5:1）；`npm run qa` 10/10 |
+| T09 | 已完成 | `069d014` | 21 类背景/渐变 + 12 类边框 + 5 类光环映射逐条命中（38/38），均在 `@media screen` 内；`npm run qa` 10/10 |
+| T10 | 已完成 | `069d014` | `grep -rn 'text-stone-[34]00' frontend/src/components/ \| grep -v parent/` **0 匹配**（含漏列 `PrintWorksheetModal.vue` 14 处）；`MathPaperModule.vue` `indigo-` **0 匹配**、`bg-sky-600` 就位；`npm run qa` 10/10 |
+| T11 | 已完成 | `069d014` | 3 处 `<Transition>` + 2 处 `xb-modal-panel` 静态命中，`@vue/compiler-sfc` 3 文件编译 OK，`npm run qa` 10/10；浏览器实测 `DailyHub` 弹窗过渡 `transition=0.22s, 0.18s` 且学生端 Vue 警告 0 条（`VocabQuizModal`/`MathModule` 展开栏为编译+QA+静态验证，未单独点击实测） |
+| T12 | 已完成 | `069d014` | `prefers-reduced-motion` 8 个 `.xb-*` 选择器、`MathBrainModule.vue:156` 与 `WrongVisualPreview.vue:56` `transition-[width]`、三科主 Tab `btn-bounce` 逐项命中；`:style width` 扫描仅静态尺寸容器；`npm run qa` 10/10 |
+| T13 | 已完成 | `069d014` | 4 个高频框架 37 处 `text-[11px]` 升为 `text-xs`，保留 4 处纯辅助 `tabular-nums`/提示；`AppNav.vue` 底部导航 0 处 `text-[11px]`；`npm run qa` 10/10 |
+| T14 | 已完成 | `069d014` | `grep "已保存并发布"` 仅余保存/发布成功回调；`AUDIT_ACTION` 23 键覆盖后端全部 21 个审计动作（含 `pipeline-auto-publish`），独立验收 **18/18 动作 0 缺失**；`PaperImportModal` 导入预览枚举已中文化；`npm run qa` 10/10 + `build:admin` OK |
+| T15 | 已完成 | `069d014` | `backend/\|scripts/\|gen_audio.py\|--force\|manifest.json\|Schema\|edge-tts` 在 `frontend/admin/src/components/` **0 命中**，管理端生产产物 `frontend/admin-dist` 同关键词 **0 命中**（含文档漏列 `AudioPanel.vue:183,200,211,224`） |
+| T16 | 已完成 | `069d014` | `真题卷\|同步真题\|真题精选\|🏛️ 真题` 在 `frontend/src/components/` 与 `backend/server/routes/` **0 匹配**（学生端+后端全量，含真实路径 `papers/SubjectPaperHall.vue`）；`node --check` OK；`npm test` 90/90 |
+| T17 | 已完成 | `069d014` | 4 面板 5 个错误状态与内联「重试」横幅静态断言通过；浏览器模拟 500 实测 `PapersPanel`/`ExplorePanel`/`PipelinePanel` 横幅可见且点击重试恢复、`DataPanel` 双横幅重试按钮数=2；mock 2 个待审包跨卡连点「通过并发布」仅发 **1 次** 请求；管理端 `pageerror=0` |
+| T18 | 已完成 | `069d014` | 3 个导入弹窗容器/关闭按钮/按钮样式/空文本禁用/自动关闭对齐；`AudioPanel.vue` `GRADE_CN\|TERM_SHORT` **0 匹配**且统一用 `termShortLabel`；`termEmoji('g2_s1') === termEmoji('g2_s2') === '🌿'`；`npm run qa` 10/10 + `build:admin` OK |
+
+### 线上部署与验证
+
+- **两段式发布**：`npm run publish` 首次因构建机 SSH banner 瞬时超时失败（未触碰线上），重试成功；构建机镜像 `sha256:f18e2b1ed900e50748098a5abcde61df0b34662b107f8c2608af7eee2355ca21` 已传输至线上，健康检查 `{"ok":true,"service":"xiaobu-admin","revision":6}`，音视频/资源抽检 16/16 返回 200，线上运行镜像与构建机一致。
+- **前端产物补齐**：因 `docker-compose.yml` 将 `frontend/dist`、`frontend/admin-dist` 只读挂载宿主机目录，而 `pipeline_deploy.py` 的 `EXCLUDES_RSYNC` 排除了两者，镜像内新 dist 被宿主机旧挂载覆盖；已使用 `deploy_remote.py` 既有 `do_sync_static_dir()` 原子替换线上两处 dist 并重建 `backend` 容器。公网现引用学生端 `assets/index-DaNA-JC5.js` / `index-8aWLMSb0.css`、管理端 `/admin/assets/index-LGiIj91K.js` / `index-nV_tRsX7.css`，4 个资源均 200，线上双端首屏浏览器实测 `pageerror=0`。
+- **未验证 / 需处理**：
+  - `npm run test:smoke` 旧用例在第 12 步等待「商城」按钮超时（当前 `VaultModule.vue` 已无该按钮，仅保留 HTML 注释），属基线遗留的测试与 UI 文案漂移，非本次 T01–T18 引入；本次改用 `pw_v2923.mjs` 11/11 与 `pw_online.mjs` 2/2 完成浏览器验证。
+  - `pipeline_deploy.py` 未同步 `frontend/dist` 与 `frontend/admin-dist` 的缺口不在 T01–T18 范围内，未修改发布脚本；建议后续在 `mirror_build_to_prod` 补齐 dist 同步，避免每次发布都需手工补同步。
