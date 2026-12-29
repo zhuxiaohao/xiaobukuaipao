@@ -226,7 +226,7 @@ const p = computed(() => props.propsData || {})
 const mode = computed(() => p.value.mode || 'rect_dim')
 const caption = computed(() => p.value.caption || '')
 const top = computed(() => (caption.value ? 42 : 24))
-const vbH = computed(() => (mode.value === 'tangram' || mode.value === 'cube_net' || mode.value === 'shape_count' ? 300 : 280))
+const vbH = computed(() => (mode.value === 'tangram' || mode.value === 'cube_net' || mode.value === 'shape_count' || mode.value === 'combo_shadow' ? 305 : 280))
 const safeShapeItems = computed(() => (Array.isArray(p.value.params?.items) ? p.value.params.items : []).slice(0, 12))
 const shapeTarget = computed(() => p.value.params?.questionShape || '')
 function shapeX(i) { return 24 + (i % 6) * 68 }
@@ -294,5 +294,5 @@ const rightOnly = computed(() => p.value.params?.onlyB ?? Math.max(0, (Number(p.
 </script>
 
 <style scoped>
-.halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+.halo { paint-order: stroke; stroke: var(--xb-svg-halo); stroke-width: 5px; stroke-linejoin: round; }
 </style>

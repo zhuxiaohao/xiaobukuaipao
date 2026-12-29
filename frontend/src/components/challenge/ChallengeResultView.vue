@@ -1,6 +1,6 @@
 <template>
   <div class="bg-white border-4 border-amber-200 rounded-3xl p-6 text-center shadow-sm">
-    <div class="text-xs font-bold text-stone-400">{{ quizLevel?.title }}</div>
+    <div class="text-xs font-bold text-stone-500">{{ quizLevel?.title }}</div>
     <div class="text-4xl sm:text-5xl my-3 tracking-widest">{{ starSlots(result.stars) }}</div>
     <div class="text-xl font-extrabold text-stone-800">
       {{ result.stars === 3 ? '完美通关！' : result.stars >= 1 ? '闯关成功！' : '差一点点，再试一次吧！' }}
@@ -20,9 +20,9 @@
 
     <div
       v-if="result.stars >= 1 && quizLevel?.subject === 'poem'"
-      class="mt-2 text-[11px] font-bold text-amber-700"
+      class="mt-2 text-xs font-bold text-amber-700"
     >
-      🏮 诗卷盖章成功（诗卷册收集后续开放）
+      🏮 诗卷盖章成功！真棒
     </div>
   </div>
 

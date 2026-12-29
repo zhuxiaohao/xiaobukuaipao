@@ -127,7 +127,7 @@ export const PET_SPECIES_CATALOG = [
     bonusLabel: '语文/英语阅读经验 +15%',
     gradient: 'from-sky-50 to-indigo-50 border-indigo-200',
     stages: [
-      { stage: 1, emoji: '🥚', title: '羽毛暖蛋', minLevel: 1, maxLevel: 5, tagline: '书香孕育', description: '戴上圆眼镜，开始自己读绘本啦', assetUrl: '/assets/pets/owl_stage_1.png' },
+      { stage: 1, emoji: '🥚', title: '羽毛暖蛋', minLevel: 1, maxLevel: 5, tagline: '书香孕育', description: '裹在软软的书香蛋壳里，悄悄听你读故事', assetUrl: '/assets/pets/owl_stage_1.png' },
       { stage: 2, emoji: '🐤', title: '瞌睡小雏鹰', minLevel: 6, maxLevel: 15, tagline: '爱听故事', description: '系上红领结拿着羽毛笔写故事', assetUrl: '/assets/pets/owl_stage_2.png' },
       { stage: 3, emoji: '🦉', title: '博学眼镜枭', minLevel: 16, maxLevel: 30, tagline: '爱读好书', description: '戴贝雷帽抱起一摞彩色课本', assetUrl: '/assets/pets/owl_stage_3.png' },
       { stage: 4, emoji: '📚', title: '星空吟诗枭', minLevel: 31, maxLevel: 50, tagline: '出口成章', description: '提着小星灯在月光下吟诵古诗', assetUrl: '/assets/pets/owl_stage_4.png' },
@@ -154,7 +154,7 @@ export const PET_SPECIES_CATALOG = [
     bonusLabel: '探索/专注经验 +15%',
     gradient: 'from-pink-50 to-violet-50 border-pink-200',
     stages: [
-      { stage: 1, emoji: '💎', title: '水晶星蛋', minLevel: 1, maxLevel: 5, tagline: '七彩微光', description: '奶白小独角兽甩着彩虹鬃毛', assetUrl: '/assets/pets/unicorn_stage_1.png' },
+      { stage: 1, emoji: '💎', title: '水晶星蛋', minLevel: 1, maxLevel: 5, tagline: '七彩微光', description: '闪着七彩星光的蛋壳，正积攒好奇心能量', assetUrl: '/assets/pets/unicorn_stage_1.png' },
       { stage: 2, emoji: '🐴', title: '粉嫩小驹', minLevel: 6, maxLevel: 15, tagline: '爱问为啥', description: '戴上花环在阳光下欢快小跑', assetUrl: '/assets/pets/unicorn_stage_2.png' },
       { stage: 3, emoji: '🦄', title: '云朵独角兽', minLevel: 16, maxLevel: 30, tagline: '踏云飞奔', description: '踏着云朵探索星空与科学', assetUrl: '/assets/pets/unicorn_stage_3.png' },
       { stage: 4, emoji: '🌈', title: '极光飞马', minLevel: 31, maxLevel: 50, tagline: '闪耀天际', description: '带着好奇心飞过彩虹极光桥', assetUrl: '/assets/pets/unicorn_stage_4.png' },

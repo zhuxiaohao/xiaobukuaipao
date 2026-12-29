@@ -31,7 +31,7 @@
             <span v-if="audio" class="ml-0.5 rounded-md bg-emerald-50 text-emerald-700 px-1.5 py-0.5 text-[11px] font-extrabold">
               {{ audio.ready }}/{{ audio.total }}
             </span>
-            <span v-else-if="audio === null" class="ml-0.5 rounded-md bg-amber-100 text-amber-700 px-1.5 py-0.5 text-[11px] font-extrabold">查看</span>
+            <span v-else class="ml-0.5 rounded-md bg-amber-100 text-amber-700 px-1.5 py-0.5 text-[11px] font-extrabold">查看</span>
           </button>
           <button
             type="button"
@@ -92,18 +92,18 @@
           <h2 class="text-lg font-extrabold text-stone-800">学段题库</h2>
           <p class="text-xs text-stone-400 mt-0.5">点击学段卡片进入编辑器，支持随时新增后续年级学期（如 g2_s2、g3_s1）</p>
         </div>
-        <button type="button" class="btn-secondary admin-touch-btn !py-2 !px-3 !text-xs" @click="showCreate = !showCreate">
+        <button type="button" class="btn-ghost admin-touch-btn !py-2 !px-3 !text-xs" @click="showCreate = !showCreate">
           {{ showCreate ? '收起' : '+ 新增学段' }}
         </button>
       </div>
       <div v-if="showCreate" class="card p-4 mb-4 bg-[#FFFBF4] border-orange-200 flex flex-wrap items-end gap-3">
         <div>
           <label class="block text-[11px] font-bold text-stone-500 mb-1">学段 ID（如 g2_s2）</label>
-          <input v-model.trim="newTerm.id" type="text" placeholder="g2_s2" class="input !py-1.5 !text-sm w-32 font-mono" />
+          <input v-model.trim="newTerm.id" type="text" placeholder="g2_s2" class="input-box !py-1.5 !text-sm w-32 font-mono" />
         </div>
         <div>
           <label class="block text-[11px] font-bold text-stone-500 mb-1">学段名称（可选，自动生成）</label>
-          <input v-model.trim="newTerm.label" type="text" placeholder="二年级·下册" class="input !py-1.5 !text-sm w-44" />
+          <input v-model.trim="newTerm.label" type="text" placeholder="二年级·下册" class="input-box !py-1.5 !text-sm w-44" />
         </div>
         <button type="button" class="btn-primary admin-touch-btn !py-2 !px-4 !text-sm" :disabled="creating" @click="createTerm">
           {{ creating ? '创建中...' : '确认创建' }}
@@ -178,6 +178,7 @@ const notify = inject('notify', () => {})
 
 const audit = ref([])
 const audio = ref(null)
+const audioError = ref(false)
 const loadingSide = ref(false)
 const showCreate = ref(false)
 const creating = ref(false)
@@ -266,7 +267,11 @@ const metricCards = computed(() => {
     {
       label: '朗读音频',
       value: audio.value ? `${audio.value.ready} / ${audio.value.total}` : '—',
-      sub: audio.value ? (missing ? `缺失 ${missing} 条${stale ? ` · 待更新 ${stale}` : ''}` : stale ? `待更新 ${stale} 条` : '全部已就绪') : '加载中...',
+      sub: audio.value
+        ? (missing ? `缺失 ${missing} 条${stale ? ` · 待更新 ${stale}` : ''}` : stale ? `待更新 ${stale} 条` : '全部已就绪')
+        : audioError.value
+          ? '音频状态加载失败，点击刷新重试'
+          : '加载中...',
       emoji: '🔊',
       bg: 'bg-violet-50',
       target: 'audio',
@@ -288,11 +293,17 @@ function termStatCells(term) {
 
 async function loadSide() {
   loadingSide.value = true
+  audioError.value = false
   try {
     const [auditRes, audioRes] = await Promise.allSettled([api('/admin/audit?limit=6'), api('/admin/audio/status')])
     if (auditRes.status === 'fulfilled') audit.value = auditRes.value?.items || []
-    if (audioRes.status === 'fulfilled') audio.value = audioRes.value
-    else audio.value = undefined
+    if (audioRes.status === 'fulfilled') {
+      audio.value = audioRes.value
+      audioError.value = false
+    } else {
+      audio.value = null
+      audioError.value = true
+    }
   } finally {
     loadingSide.value = false
   }

@@ -26,6 +26,8 @@ export const AUDIT_ACTION = {
   import: { label: '导入数据', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
   reset: { label: '恢复初始', cls: 'bg-amber-50 text-amber-700', emoji: '↩️' },
   'audio-generate': { label: '音频生成', cls: 'bg-violet-50 text-violet-700', emoji: '🔊' },
+  'audio-cancel': { label: '停止音频', cls: 'bg-amber-50 text-amber-700', emoji: '⏹️' },
+  'terms.migrate': { label: '增量迁移', cls: 'bg-sky-50 text-sky-700', emoji: '🧩' },
   'pipeline-run': { label: '生成草稿', cls: 'bg-sky-50 text-sky-700', emoji: '🤖' },
   'pipeline-publish': { label: '发布内容包', cls: 'bg-emerald-50 text-emerald-700', emoji: '🚀' },
   'pipeline-reject': { label: '驳回内容包', cls: 'bg-rose-50 text-rose-700', emoji: '✖️' },
@@ -73,13 +75,20 @@ export function toEditorDraft(term) {
     chineseUnits: (term.chineseUnits || []).map((u) => ({
       id: u.id,
       title: u.title || '',
-      lessons: (u.lessons || []).map((l) => ({ title: l.title || '', chars: [...(l.chars || [])] })),
+      lessons: (u.lessons || []).map((l) => ({
+        title: l.title || '',
+        chars: [...(l.chars || [])],
+        ...(Array.isArray(l.recognizeChars) && l.recognizeChars.length ? { recognizeChars: [...l.recognizeChars] } : {}),
+        ...(Array.isArray(l.words) && l.words.length ? { words: [...l.words] } : {}),
+      })),
+      ...(Array.isArray(u.garden) && u.garden.length ? { garden: JSON.parse(JSON.stringify(u.garden)) } : {}),
     })),
     poems,
     englishUnits: (term.englishUnits || []).map((u) => ({
       id: u.id,
       title: u.title || '',
       words: (u.words || []).map((w) => ({ word: w.word || '', cn: w.cn || '', emoji: w.emoji || '🌟' })),
+      ...(Array.isArray(u.keySentences) && u.keySentences.length ? { keySentences: JSON.parse(JSON.stringify(u.keySentences)) } : {}),
     })),
     phonics: (term.phonics || []).map((p) => ({
       word: p.word || '',

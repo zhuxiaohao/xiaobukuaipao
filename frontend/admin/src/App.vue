@@ -23,7 +23,7 @@
             <span class="w-10 h-10 rounded-2xl bg-linear-to-br from-amber-400 to-orange-500 flex items-center justify-center text-2xl shadow-lg shadow-black/20 shrink-0">🦁</span>
             <div class="min-w-0">
               <div class="text-[15px] font-extrabold tracking-tight leading-tight">小步成长乐园</div>
-              <div class="text-[11px] text-amber-100/50 font-semibold mt-0.5">题库数据管理控制台</div>
+              <div class="text-[11px] text-amber-100/75 font-semibold mt-0.5">题库数据管理控制台</div>
             </div>
           </div>
           <button
@@ -39,7 +39,7 @@
 
       <nav class="flex-1 overflow-y-auto no-scrollbar px-3 py-4 space-y-5">
         <div>
-          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/35">总览</div>
+          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/70">总览</div>
           <button type="button" class="side-item" :class="activeView === 'overview' ? 'side-item-active' : ''" @click="activeView = 'overview'; drawerOpen = false">
             <span class="text-base w-5 text-center">📊</span>
             <span class="font-bold">数据总览</span>
@@ -47,7 +47,7 @@
         </div>
 
         <div>
-          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/35">学段题库</div>
+          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/70">学段题库</div>
           <div class="space-y-1">
             <button
               v-for="t in navTerms"
@@ -63,14 +63,14 @@
                   <span class="font-bold truncate">{{ t.label }}</span>
                   <span v-if="t.dirty" class="w-1.5 h-1.5 rounded-full bg-orange-400 shrink-0" title="有未保存的修改"></span>
                 </span>
-                <span class="block text-[11px] font-medium text-amber-100/45 mt-0.5 truncate">{{ t.stats.chars }} 字 · {{ t.stats.poems }} 诗 · {{ t.stats.words }} 词</span>
+                <span class="block text-[11px] font-medium text-amber-100/75 mt-0.5 truncate">{{ t.stats.chars }} 字 · {{ t.stats.poems }} 诗 · {{ t.stats.words }} 词</span>
               </span>
             </button>
           </div>
         </div>
 
         <div>
-          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/35">资源与数据</div>
+          <div class="px-2 mb-1.5 text-[10px] font-extrabold tracking-[0.16em] text-amber-100/70">资源与数据</div>
           <div class="space-y-1">
             <button type="button" class="side-item" :class="activeView === 'pipeline' ? 'side-item-active' : ''" @click="activeView = 'pipeline'; drawerOpen = false">
               <span class="text-base w-5 text-center">🛠️</span>

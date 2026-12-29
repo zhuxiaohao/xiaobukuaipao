@@ -19,6 +19,9 @@ body,
   --xb-surface-soft: #f5f5f4;
   --xb-border: #e7e5e4;
   --xb-muted: #78716c;
+  --xb-svg-text: #1e293b;
+  --xb-svg-muted: #64748b;
+  --xb-svg-halo: #ffffff;
 }
 
 html[data-theme='green'] {
@@ -37,6 +40,9 @@ html[data-theme='dark'] {
   --xb-surface-soft: #322d2b;
   --xb-border: #44403c;
   --xb-muted: #a8a29e;
+  --xb-svg-text: #f5f0e8;
+  --xb-svg-muted: #c2b8ae;
+  --xb-svg-halo: #292524;
   color-scheme: dark;
 }
 
@@ -226,6 +232,14 @@ body {
   .no-print {
     display: none !important;
   }
+  html, body, #app, .app-root, .app-root > div, .app-root > div > div, main#main-content {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    display: block !important;
+  }
   body {
     background: #fff !important;
     color: #000 !important;
@@ -260,14 +274,16 @@ textarea {
   transform: scale(0.94);
 }
 
-ruby {
-  ruby-align: center;
-  margin: 0 3px;
-}
-rt {
-  font-size: 0.52em;
-  color: #ea580c;
-  font-weight: 700;
+@layer base {
+  ruby {
+    ruby-align: center;
+    margin: 0 3px;
+  }
+  rt {
+    font-size: 0.52em;
+    color: #ea580c;
+    font-weight: 700;
+  }
 }
 
 /* 田字格背景 */
@@ -432,7 +448,7 @@ rt {
   .safe-bottom-nav {
     padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(0.25rem + env(safe-area-inset-left, 0px));
+    padding-left: 0.25rem;
   }
 }
 /* 横屏矮视口手机（如 844×390）紧凑模式 */

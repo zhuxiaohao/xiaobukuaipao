@@ -69,11 +69,12 @@ import { computed } from 'vue'
 const props = defineProps({ propsData: { type: Object, default: () => ({}) } })
 
 const d = computed(() => props.propsData || {})
+const caption = computed(() => d.value.caption || '')
 const gridRows = computed(() => Math.max(1, Math.min(20, Number(d.value.rows) || (d.value.mode === 'sudoku_4x4' ? 4 : 10))))
 const gridCols = computed(() => Math.max(1, Math.min(20, Number(d.value.cols) || (d.value.mode === 'sudoku_4x4' ? 4 : 10))))
 const cell = computed(() => (gridCols.value > 8 ? 38 : 60))
 const pad = computed(() => 20)
-const topPad = computed(() => (d.value.caption ? 38 : 16))
+const topPad = computed(() => (caption.value ? 38 : 16))
 const vbW = computed(() => gridCols.value * cell.value + pad.value * 2)
 const vbH = computed(() => gridRows.value * cell.value + topPad.value + 18)
 const safeShapes = computed(() => Array.isArray(d.value.shapes) ? d.value.shapes.filter((s) => Array.isArray(s?.points) && s.points.length >= 3) : [])

@@ -70,6 +70,27 @@ function sanitizePinyin(raw) {
   return out
 }
 
+function checkMaxLen(arr, max, label, errors) {
+  if (Array.isArray(arr) && arr.length > max) {
+    errors.push(`${label}数量超过上限（最多 ${max} 项，当前 ${arr.length} 项）`)
+  }
+  return Array.isArray(arr) ? arr.slice(0, max) : []
+}
+
+function findMatchingUnit(units, uid, title) {
+  if (!Array.isArray(units)) return null
+  return units.find((u) => u && u.id === uid)
+    || (title ? units.find((u) => u && u.title === title) : null)
+    || null
+}
+
+function findMatchingLesson(lessons, lid, ltitle) {
+  if (!Array.isArray(lessons)) return null
+  return (lid ? lessons.find((l) => l && l.id === lid) : null)
+    || (ltitle ? lessons.find((l) => l && l.title === ltitle) : null)
+    || null
+}
+
 function finish(errors, term) {
   const uniq = [...new Set(errors)]
   return {
@@ -102,7 +123,7 @@ export function validateTerm(raw, { existing } = {}) {
   const chineseIds = new Map()
   const charLoc = new Map()
 
-  ;(Array.isArray(rawChinese) ? rawChinese : []).slice(0, 60).forEach((u, ui) => {
+  checkMaxLen(rawChinese, 60, '语文单元', errors).forEach((u, ui) => {
     const unitTag = `语文第 ${ui + 1} 单元`
     if (!u || typeof u !== 'object' || Array.isArray(u)) {
       errors.push(`${unitTag}格式不正确`)
@@ -125,12 +146,14 @@ export function validateTerm(raw, { existing } = {}) {
     }
     chineseIds.set(uid, ui)
 
+    const existingUnit = findMatchingUnit(existing?.chineseUnits, uid, title)
+
     const rawLessons = u.lessons
     if (!Array.isArray(rawLessons) || rawLessons.length === 0) {
       errors.push(`${unitTag}「${title || '未命名'}」至少需要 1 课`)
     }
     const lessons = []
-    ;(Array.isArray(rawLessons) ? rawLessons : []).slice(0, 80).forEach((l, li) => {
+    checkMaxLen(rawLessons, 80, `${unitTag}课文`, errors).forEach((l, li) => {
       const lessonTag = `${unitTag}第 ${li + 1} 课`
       if (!l || typeof l !== 'object' || Array.isArray(l)) {
         errors.push(`${lessonTag}格式不正确`)
@@ -145,7 +168,7 @@ export function validateTerm(raw, { existing } = {}) {
       const rawChars = Array.isArray(l.chars) ? l.chars : []
       if (!rawChars.length) errors.push(`${lessonTag}「${ltitle || '未命名'}」至少要有 1 个生字`)
       const chars = []
-      rawChars.slice(0, 300).forEach((c, ci) => {
+      checkMaxLen(rawChars, 300, `${lessonTag}生字`, errors).forEach((c, ci) => {
         const ch = String(c ?? '').trim()
         if (!CJK_RE.test(ch)) {
           errors.push(`${lessonTag}「${ltitle || '未命名'}」第 ${ci + 1} 个生字「${ch || '空'}」不是单个汉字`)
@@ -158,12 +181,15 @@ export function validateTerm(raw, { existing } = {}) {
         }
         chars.push(ch)
       })
+      const existingLesson = findMatchingLesson(existingUnit?.lessons, l.id, ltitle)
+      const rawRecognizeChars = l.recognizeChars !== undefined ? l.recognizeChars : existingLesson?.recognizeChars
+      const rawLessonWords = l.words !== undefined ? l.words : existingLesson?.words
       const writeSet = new Set(chars)
-      const recognizeChars = Array.isArray(l.recognizeChars)
-        ? [...new Set(l.recognizeChars.map((c) => String(c ?? '').trim()).filter((c) => CJK_RE.test(c) && !writeSet.has(c)))]
+      const recognizeChars = Array.isArray(rawRecognizeChars)
+        ? [...new Set(rawRecognizeChars.map((c) => String(c ?? '').trim()).filter((c) => CJK_RE.test(c) && !writeSet.has(c)))]
         : undefined
-      const words = Array.isArray(l.words)
-        ? l.words.map((w) => String(w ?? '').trim()).filter(Boolean)
+      const words = Array.isArray(rawLessonWords)
+        ? rawLessonWords.map((w) => String(w ?? '').trim()).filter(Boolean)
         : undefined
       if (chars.length) {
         const lessonObj = { title: ltitle, chars }
@@ -172,11 +198,14 @@ export function validateTerm(raw, { existing } = {}) {
         lessons.push(lessonObj)
       }
     })
-    const garden = Array.isArray(u.garden)
-      ? u.garden
-          .filter((g) => g && typeof g === 'object' && String(g.text ?? '').trim())
-          .slice(0, 20)
-          .map((g) => ({
+    const rawGarden = u.garden !== undefined ? u.garden : existingUnit?.garden
+    const garden = Array.isArray(rawGarden)
+      ? checkMaxLen(
+          rawGarden.filter((g) => g && typeof g === 'object' && String(g.text ?? '').trim()),
+          20,
+          `${unitTag}语文园地`,
+          errors,
+        ).map((g) => ({
             type: ['quote', 'poem', 'idiom'].includes(g.type) ? g.type : 'quote',
             text: String(g.text).trim().slice(0, 240),
             note: String(g.note ?? '').trim().slice(0, 240),
@@ -194,7 +223,7 @@ export function validateTerm(raw, { existing } = {}) {
   if (raw.poems !== undefined && !Array.isArray(raw.poems)) errors.push('古诗数据必须是数组')
   const poems = []
   const poemTitles = new Map()
-  ;(Array.isArray(raw.poems) ? raw.poems : []).slice(0, 50).forEach((p, pi) => {
+  checkMaxLen(raw.poems, 50, '古诗', errors).forEach((p, pi) => {
     const tag = `第 ${pi + 1} 首古诗`
     if (!p || typeof p !== 'object' || Array.isArray(p)) {
       errors.push(`${tag}格式不正确`)
@@ -238,7 +267,7 @@ export function validateTerm(raw, { existing } = {}) {
   const englishIds = new Map()
   let totalEnglishWords = 0
 
-  ;(Array.isArray(rawEnglish) ? rawEnglish : []).slice(0, 60).forEach((u, ui) => {
+  checkMaxLen(rawEnglish, 60, '英语单元', errors).forEach((u, ui) => {
     const unitTag = `英语第 ${ui + 1} 单元`
     if (!u || typeof u !== 'object' || Array.isArray(u)) {
       errors.push(`${unitTag}格式不正确`)
@@ -261,13 +290,15 @@ export function validateTerm(raw, { existing } = {}) {
     }
     englishIds.set(uid, ui)
 
+    const existingEnUnit = findMatchingUnit(existing?.englishUnits, uid, title)
+
     const rawWords = u.words
     if (!Array.isArray(rawWords) || rawWords.length === 0) {
       errors.push(`${unitTag}「${title || '未命名'}」至少需要 1 个单词`)
     }
     const unitWords = new Set()
     const words = []
-    ;(Array.isArray(rawWords) ? rawWords : []).slice(0, 200).forEach((w, wi) => {
+    checkMaxLen(rawWords, 200, `${unitTag}单词`, errors).forEach((w, wi) => {
       const wordTag = `${unitTag}「${title || '未命名'}」第 ${wi + 1} 个单词`
       if (!w || typeof w !== 'object' || Array.isArray(w)) {
         errors.push(`${wordTag}格式不正确`)
@@ -296,11 +327,14 @@ export function validateTerm(raw, { existing } = {}) {
         }
       }
     })
-    const keySentences = Array.isArray(u.keySentences)
-      ? u.keySentences
-          .filter((s) => s && typeof s === 'object' && String(s.en ?? '').trim())
-          .slice(0, 20)
-          .map((s) => ({
+    const rawKeySentences = u.keySentences !== undefined ? u.keySentences : existingEnUnit?.keySentences
+    const keySentences = Array.isArray(rawKeySentences)
+      ? checkMaxLen(
+          rawKeySentences.filter((s) => s && typeof s === 'object' && String(s.en ?? '').trim()),
+          20,
+          `${unitTag}核心句型`,
+          errors,
+        ).map((s) => ({
             en: String(s.en).trim().slice(0, 200),
             cn: String(s.cn ?? '').trim().slice(0, 160),
             pattern: String(s.pattern ?? '').trim().slice(0, 120),
@@ -319,7 +353,7 @@ export function validateTerm(raw, { existing } = {}) {
   if (raw.phonics !== undefined && !Array.isArray(raw.phonics)) errors.push('自然拼读数据必须是数组')
   const phonics = []
   const phonicsWords = new Map()
-  ;(Array.isArray(raw.phonics) ? raw.phonics : []).slice(0, 80).forEach((p, pi) => {
+  checkMaxLen(raw.phonics, 80, '自然拼读卡', errors).forEach((p, pi) => {
     const tag = `自然拼读第 ${pi + 1} 张卡`
     if (!p || typeof p !== 'object' || Array.isArray(p)) {
       errors.push(`${tag}格式不正确`)

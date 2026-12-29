@@ -11,7 +11,8 @@
  *   node backend/server/migrate-terms.mjs --dry-run
  *   node backend/server/migrate-terms.mjs
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createAuditService } from './services/audit.mjs'
@@ -83,9 +84,13 @@ export function migrateCurriculumFile({
   if (!existsSync(seedFile)) throw new Error(`找不到种子文件：${seedFile}`)
   const seed = JSON.parse(readFileSync(seedFile, 'utf8'))
   const seedTerms = seed?.terms || {}
-  const cur = existsSync(dataFile)
-    ? JSON.parse(readFileSync(dataFile, 'utf8'))
+  const initialExists = existsSync(dataFile)
+  const initialRaw = initialExists ? readFileSync(dataFile, 'utf8') : ''
+  const cur = initialExists
+    ? JSON.parse(initialRaw)
     : { format: 'xiaobu-curriculum', version: 1, revision: 0, updatedAt: '', terms: {} }
+  const initialRevision = cur.revision
+  const initialHash = initialExists ? createHash('sha256').update(initialRaw).digest('hex') : ''
 
   const curTerms = { ...(cur.terms || {}) }
   const changes = []
@@ -120,8 +125,35 @@ export function migrateCurriculumFile({
     cur.revision = (Number(cur.revision) || 0) + 1
     cur.updatedAt = new Date().toISOString()
     const tmp = `${dataFile}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmp, JSON.stringify(cur, null, 2), 'utf8')
-    renameSync(tmp, dataFile)
+    try {
+      writeFileSync(tmp, JSON.stringify(cur, null, 2), 'utf8')
+      if (initialExists) {
+        if (!existsSync(dataFile)) {
+          throw new Error('迁移中止：curriculum.json 在迁移期间被并发删除，请重试')
+        }
+        const latestRaw = readFileSync(dataFile, 'utf8')
+        const latestHash = createHash('sha256').update(latestRaw).digest('hex')
+        let latestRev
+        try {
+          latestRev = JSON.parse(latestRaw)?.revision
+        } catch {
+          throw new Error('迁移中止：curriculum.json 在迁移期间被损坏或格式无效')
+        }
+        if (initialRevision !== undefined && initialRevision !== null && latestRev !== initialRevision) {
+          throw new Error(`迁移中止：题库在迁移期间被并发修改（revision ${initialRevision} -> ${latestRev}），请重试`)
+        }
+        if (latestHash !== initialHash) {
+          throw new Error('迁移中止：curriculum.json 在迁移期间内容发生变化，请重试')
+        }
+      } else if (existsSync(dataFile)) {
+        throw new Error('迁移中止：curriculum.json 在迁移期间被并发创建，请重试')
+      }
+      renameSync(tmp, dataFile)
+    } finally {
+      try {
+        if (existsSync(tmp)) unlinkSync(tmp)
+      } catch {}
+    }
 
     const summary = `无损迁移补齐 ${changes.length} 个学段（新增 ${changes.filter((c) => c.addedTerm).length} 个）`
     if (typeof onAudit === 'function') {

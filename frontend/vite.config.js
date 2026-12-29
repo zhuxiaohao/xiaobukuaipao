@@ -7,6 +7,13 @@ import path from 'node:path'
 
 const dir = path.dirname(fileURLToPath(import.meta.url))
 
+const devProxy = {
+  '/api': { target: 'http://127.0.0.1:8090', changeOrigin: true },
+  '/_': { target: 'http://127.0.0.1:8090', changeOrigin: true },
+  // 数据管理后台服务（node server/index.mjs，默认 8787）
+  '/manage-api': { target: 'http://127.0.0.1:8787', changeOrigin: true },
+}
+
 // 本地 dev / preview 时托管 backend/audio 下的自托管 MP3
 // （线上由后台服务 / Caddy 的 /audio/* 托管，行为保持一致）
 function pbAudioPlugin() {
@@ -23,7 +30,7 @@ function pbAudioPlugin() {
     if (!file.startsWith(audioDir + path.sep) || !existsSync(file) || !statSync(file).isFile()) return next()
     const ext = path.extname(file).toLowerCase()
     res.setHeader('Content-Type', ext === '.mp3' ? 'audio/mpeg' : ext === '.json' ? 'application/json; charset=utf-8' : 'application/octet-stream')
-    res.setHeader('Cache-Control', 'public, max-age=2592000, immutable')
+    res.setHeader('Cache-Control', ext === '.json' ? 'no-cache' : 'public, max-age=2592000, immutable')
     createReadStream(file).pipe(res)
   }
   return {
@@ -96,18 +103,11 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    proxy: {
-      '/api': { target: 'http://127.0.0.1:8090', changeOrigin: true },
-      '/_': { target: 'http://127.0.0.1:8090', changeOrigin: true },
-      // 数据管理后台服务（node server/index.mjs，默认 8787）
-      '/manage-api': { target: 'http://127.0.0.1:8787', changeOrigin: true }
-    }
+    proxy: devProxy,
   },
   preview: {
     host: true,
     port: 4173,
-    proxy: {
-      '/manage-api': { target: 'http://127.0.0.1:8787', changeOrigin: true }
-    }
+    proxy: devProxy,
   }
 })

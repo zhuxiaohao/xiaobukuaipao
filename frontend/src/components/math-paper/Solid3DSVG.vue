@@ -83,5 +83,5 @@ const waterH2 = computed(() => Math.max(12, Math.min(110, (Number(dims.value.h2)
 </script>
 
 <style scoped>
-.halo { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+.halo { paint-order: stroke; stroke: var(--xb-svg-halo); stroke-width: 5px; stroke-linejoin: round; }
 </style>

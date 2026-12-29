@@ -1,5 +1,5 @@
 <template>
-  <svg :viewBox="viewBox" class="w-56 sm:w-64 h-auto mx-auto select-none">
+  <svg :viewBox="viewBox" class="w-56 sm:w-64 h-auto mx-auto select-none" role="img" :aria-label="`立体小正方体堆叠图（${cubes.length} 个）`">
     <!-- 按底面实际格子动态绘制阴影 -->
     <polygon
       v-for="sh in baseShadows"

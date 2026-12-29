@@ -220,7 +220,7 @@ export function buildLearningDiagnosis(profile, today = localDateStr()) {
   }
   for (const q of activeWrongs) {
     if (q?.subject !== 'english') continue
-    const m = /"([A-Za-z][A-Za-z0-9'\- ]*)"/.exec(String(q.prompt || ''))
+    const m = /["“]([A-Za-z][A-Za-z0-9'\- ]*)["”]/.exec(String(q.prompt || ''))
     if (!m) continue
     const word = m[1].trim().toLowerCase()
     const cn = String(q.answer || '').replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim()

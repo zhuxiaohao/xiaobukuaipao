@@ -1,5 +1,5 @@
 <template>
-  <svg :viewBox="`0 0 ${vbWidth} ${vbHeight}`" class="w-full max-w-[440px] mx-auto h-auto select-none">
+  <svg :viewBox="`0 0 ${vbWidth} ${vbHeight}`" class="w-full max-w-[440px] mx-auto h-auto select-none" role="img" :aria-label="totalLabel ? `大括号图解：${totalLabel}` : '大括号图解算式'">
     <!-- 左组图标 -->
     <g>
       <rect

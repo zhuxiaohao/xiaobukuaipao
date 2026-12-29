@@ -1,5 +1,5 @@
 // 数学生成器（一下后半～二上）
-import { randInt, pick, shuffle, makeOptions, nearbyNumbers, numOptions } from './helpers.js'
+import { randInt, pick, shuffle, makeOptions, numOptions } from './helpers.js'
 import { mathQuestion, arithmeticQuestion, toCnNumber } from './mathBase.js'
 
 export const MATH_GENS_PART2 = {
@@ -145,10 +145,16 @@ export const MATH_GENS_PART2 = {
     if (roll < 0.5) {
       const a = pick(groups)
       const b = pick(groups.filter((g) => g !== a))
-      const mix = shuffle([...a.items.slice(0, 2), ...b.items.slice(0, 2)])
+      const takeA = randInt(1, Math.min(3, a.items.length))
+      const takeB = randInt(1, Math.min(3, b.items.length))
+      const mix = shuffle([...a.items.slice(0, takeA), ...b.items.slice(0, takeB)])
       const target = Math.random() < 0.5 ? a : b
-      const answer = target.items.length
-      return mathQuestion(`${mix.join(' ')} 中，属于「${target.name}」的有几个？`, answer, numOptions(answer, { min: 0, max: 6, spread: 2 }))
+      const answer = target === a ? takeA : takeB
+      return mathQuestion(
+        `${mix.join(' ')} 中，属于「${target.name}」的有几个？`,
+        answer,
+        numOptions(answer, { min: 0, max: 6, spread: 2 }),
+      )
     }
     const g = pick(groups)
     const other = pick(groups.filter((x) => x !== g))
@@ -167,8 +173,12 @@ export const MATH_GENS_PART2 = {
       const ans = a * b
       return mathQuestion(`口诀「${toCnNumber(a)}${toCnNumber(b)}」得几？`, ans, numOptions(ans, { min: 0, max: 40, spread: 6 }))
     }
-    const ans = pick([a, b])
-    return mathQuestion(`${a} × ${b} 表示 ${b} 个 ${a} 相加，其中一个因数是几？（选一个答案）`, ans, makeOptions(ans, [nearbyNumbers(ans, { min: 1, max: 9, spread: 2 })], 4))
+    const ans = a * b
+    return mathQuestion(
+      `${b} 个 ${a} 相加，写成乘法算式的结果是几？`,
+      ans,
+      numOptions(ans, { min: 0, max: 40, spread: 6 }),
+    )
   },
 
   // 第三单元 1~6 的表内除法（平均分 / 用乘法口诀求商）

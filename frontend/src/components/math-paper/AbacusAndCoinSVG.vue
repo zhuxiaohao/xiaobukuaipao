@@ -84,6 +84,7 @@ import { computed } from 'vue'
 
 const props = defineProps({ propsData: { type: Object, default: () => ({}) } })
 const d = computed(() => props.propsData || {})
+const caption = computed(() => d.value.caption || '')
 const mode = computed(() => d.value.mode === 'abacus' ? 'abacus' : 'coins')
 const vbW = 440
 const vbH = computed(() => mode.value === 'abacus' ? 315 : 220)

@@ -8,7 +8,15 @@ import { SEASONAL_EXPLORE_ITEMS } from './solar-terms-data.mjs'
 function parseUtcDayMs(dateStr) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim())
   if (!m) return NaN
-  return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  const y = Number(m[1])
+  const mo = Number(m[2])
+  const d = Number(m[3])
+  const ms = Date.UTC(y, mo - 1, d)
+  const dt = new Date(ms)
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() + 1 !== mo || dt.getUTCDate() !== d) {
+    return NaN
+  }
+  return ms
 }
 
 /**

@@ -65,6 +65,7 @@ import { computed } from 'vue'
 
 const props = defineProps({ propsData: { type: Object, default: () => ({}) } })
 const d = computed(() => props.propsData || {})
+const caption = computed(() => d.value.caption || '')
 const mode = computed(() => d.value.mode || 'standard')
 const axisY = 140
 const vbH = computed(() => (mode.value === 'lever' ? 215 : d.value.mode === 'segment' && d.value.note ? 220 : 195))

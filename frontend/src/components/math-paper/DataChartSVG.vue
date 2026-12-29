@@ -11,7 +11,7 @@
             :y="topY + rIdx * rowH"
             :width="colW"
             :height="rowH"
-            :fill="rIdx === 0 ? '#e0e7ff' : (cell.missing ? '#fef3c7' : '#ffffff')"
+            :fill="rIdx === 0 ? '#e0f2fe' : (cell.missing ? '#fef3c7' : '#ffffff')"
             stroke="#94a3b8"
             stroke-width="1.5"
           />
@@ -56,8 +56,8 @@
         <text :x="groupX(cIdx) + groupW / 2" :y="plotBottom + 20" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">{{ cat }}</text>
       </g>
       <g v-for="(s, i) in safeSeries" :key="'leg' + i">
-        <rect :x="100 + i * 130" :y="vbH - 26" width="14" height="14" rx="3" :fill="s.color" />
-        <text :x="120 + i * 130" :y="vbH - 15" font-size="13" font-weight="800" fill="#334155">{{ s.name }}</text>
+        <rect :x="legendX(i)" :y="legendY(i)" width="14" height="14" rx="3" :fill="s.color" />
+        <text :x="legendX(i) + 20" :y="legendY(i) + 11" font-size="13" font-weight="800" fill="#334155">{{ s.name }}</text>
       </g>
     </g>
 
@@ -88,8 +88,8 @@
         </g>
       </g>
       <g v-for="(s, i) in safeSeries" :key="'lleg' + i">
-        <line :x1="100 + i * 130" :y1="vbH - 20" :x2="122 + i * 130" :y2="vbH - 20" :stroke="s.color" :stroke-width="3.5" :stroke-dasharray="i > 0 ? '6 3' : undefined" />
-        <text :x="128 + i * 130" :y="vbH - 15" font-size="13" font-weight="800" fill="#334155">{{ s.name }}</text>
+        <line :x1="legendX(i)" :y1="legendY(i) + 6" :x2="legendX(i) + 22" :y2="legendY(i) + 6" :stroke="s.color" :stroke-width="3.5" :stroke-dasharray="i > 0 ? '6 3' : undefined" />
+        <text :x="legendX(i) + 28" :y="legendY(i) + 11" font-size="13" font-weight="800" fill="#334155">{{ s.name }}</text>
       </g>
     </g>
   </svg>
@@ -105,7 +105,7 @@ const title = computed(() => d.value.title || '')
 const caption = computed(() => d.value.caption || '')
 const unit = computed(() => d.value.unit || '')
 const topY = computed(() => (title.value || caption.value ? 42 : 22))
-const vbH = computed(() => (mode.value === 'double_table' ? topY.value + tableRows.value.length * 40 + 16 : 300))
+const vbH = computed(() => (mode.value === 'double_table' ? topY.value + tableRows.value.length * 40 + 16 : (safeSeries.value.length > 2 ? 324 : 300)))
 
 const safeCategories = computed(() => (Array.isArray(d.value.categories) ? d.value.categories : []).slice(0, 8))
 const safeSeries = computed(() => {
@@ -158,4 +158,6 @@ function pointX(i) {
   return 70 + (n > 1 ? (i * 332) / (n - 1) : 166)
 }
 function linePoints(s) { return s.values.map((v, i) => `${pointX(i)},${tickY(v)}`).join(' ') }
+function legendX(i) { return 70 + (i % 2) * 180 }
+function legendY(i) { return 274 + Math.floor(i / 2) * 24 }
 </script>

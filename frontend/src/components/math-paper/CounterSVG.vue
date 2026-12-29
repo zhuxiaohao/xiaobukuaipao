@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-2 text-center">
-    <svg viewBox="0 0 260 190" class="w-60 sm:w-64 h-auto mx-auto select-none">
+    <svg viewBox="0 0 260 190" class="w-60 sm:w-64 h-auto mx-auto select-none" role="img" :aria-label="`计数器：十位 ${tens} 颗，个位 ${ones} 颗`">
       <!-- 十位杆与个位杆 -->
       <rect x="74" y="24" width="12" height="122" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2" />
       <rect x="174" y="24" width="12" height="122" rx="6" fill="#CBD5E1" stroke="#64748B" stroke-width="2" />

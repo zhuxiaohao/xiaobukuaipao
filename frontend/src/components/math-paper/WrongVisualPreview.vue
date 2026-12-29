@@ -36,7 +36,7 @@
         </template>
       </div>
     </div>
-    <svg v-else-if="visual?.type === 'travel_line' && visual.payload" viewBox="0 0 360 80" class="w-full max-w-sm h-auto">
+    <svg v-else-if="visual?.type === 'travel_line' && visual.payload" viewBox="0 0 360 80" class="w-full max-w-sm h-auto" role="img" :aria-label="visual.payload.mode === 'meet' ? `行程相遇图：总距离 ${visual.payload.dist} 千米` : `行程追及图：相距 ${visual.payload.dist} 千米`">
       <line x1="28" y1="48" x2="332" y2="48" stroke="#0284c7" stroke-width="4" stroke-linecap="round" />
       <circle cx="28" cy="48" r="7" fill="#ef4444" />
       <circle cx="332" cy="48" r="7" fill="#10b981" />
@@ -74,7 +74,7 @@
         <tbody>
           <tr v-for="row in visual.payload.rows" :key="row.name" class="bg-white">
             <td class="p-1.5 border border-sky-200">{{ row.name }}</td>
-            <td v-for="(c, ci) in row.cells" :key="ci" class="p-1.5 border border-sky-200" :class="c === '✓' ? 'text-emerald-600 font-extrabold' : 'text-stone-300'">{{ c }}</td>
+            <td v-for="(c, ci) in row.cells" :key="ci" class="p-1.5 border border-sky-200" :class="c === '✓' ? 'text-emerald-600 font-extrabold' : 'text-stone-500'">{{ c }}</td>
           </tr>
         </tbody>
       </table>

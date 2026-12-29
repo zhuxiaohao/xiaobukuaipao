@@ -24,7 +24,7 @@
             v-for="lv in PHONICS_LEVELS"
             :key="lv.id"
             type="button"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition touch-hit-expand"
+            class="min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-extrabold transition touch-hit-expand"
             :class="phonicsLevel === lv.id ? 'bg-indigo-500 text-white shadow-2xs' : 'text-indigo-700'"
             @click="switchPhonicsLevel(lv.id)"
           >
@@ -52,7 +52,7 @@
         </button>
         <div>
           <div class="text-sm font-extrabold text-amber-900">{{ target.emoji }} {{ target.cn }}</div>
-          <div class="text-[11px] font-bold text-amber-700">选对首字母 + 词尾，拼出这个单词</div>
+          <div class="text-xs font-bold text-amber-700">选对首字母 + 词尾，拼出这个单词</div>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -83,7 +83,7 @@
         >
           {{ onset }}
         </button>
-        <span class="text-stone-400">+</span>
+        <span class="text-stone-500">+</span>
         <button
           type="button"
           class="btn-bounce min-w-[60px] xs:min-w-[72px] h-14 xs:h-16 px-2.5 xs:px-3 rounded-2xl bg-emerald-100 border-2 border-emerald-300 text-emerald-800 flex items-center justify-center"
@@ -91,7 +91,7 @@
         >
           {{ rime }}
         </button>
-        <span class="text-stone-400">=</span>
+        <span class="text-stone-500">=</span>
         <button
           type="button"
           class="btn-bounce min-w-[88px] xs:min-w-[104px] h-14 xs:h-16 px-3 xs:px-4 rounded-2xl bg-gradient-to-r from-indigo-500 to-violet-500 text-white border-2 border-indigo-600 shadow-md flex items-center justify-center tracking-wide"
@@ -107,7 +107,7 @@
         <span>{{ matched.cn }}</span>
       </div>
       <div v-else-if="feedback" class="text-sm font-extrabold" :class="feedbackCls">{{ feedback }}</div>
-      <div v-else class="text-xs font-bold text-stone-400">
+      <div v-else class="text-xs font-bold text-stone-500">
         {{ mode === 'free' ? '换个字母试试，拼出真单词！' : '拼好后点上方「提交检验」' }}
       </div>
 

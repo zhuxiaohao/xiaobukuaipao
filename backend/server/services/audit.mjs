@@ -3,9 +3,12 @@
 // =========================================================================
 import {
   appendFileSync,
+  closeSync,
   existsSync,
+  fstatSync,
   mkdirSync,
-  readFileSync,
+  openSync,
+  readSync,
   renameSync,
   statSync,
   unlinkSync,
@@ -21,14 +24,31 @@ export function createAuditService(auditFile) {
 
   function rotateIfNeeded() {
     try {
-      if (!existsSync(auditFile)) return
-      const st = statSync(auditFile)
+      let st
+      try {
+        st = statSync(auditFile)
+      } catch (err) {
+        if (err?.code === 'ENOENT') return
+        throw err
+      }
       if (st.size < MAX_AUDIT_BYTES) return
       const backup2 = `${auditFile}.2`
       const backup1 = `${auditFile}.1`
-      if (existsSync(backup2)) unlinkSync(backup2)
-      if (existsSync(backup1)) renameSync(backup1, backup2)
-      renameSync(auditFile, backup1)
+      try {
+        unlinkSync(backup2)
+      } catch (err) {
+        if (err?.code !== 'ENOENT') throw err
+      }
+      try {
+        renameSync(backup1, backup2)
+      } catch (err) {
+        if (err?.code !== 'ENOENT') throw err
+      }
+      try {
+        renameSync(auditFile, backup1)
+      } catch (err) {
+        if (err?.code !== 'ENOENT') throw err
+      }
     } catch (err) {
       console.error('[warn] 轮转审计日志失败：', err.message)
     }
@@ -37,16 +57,41 @@ export function createAuditService(auditFile) {
   function hydrate() {
     if (cache !== null) return cache
     cache = []
+    let fd = null
     try {
       if (!existsSync(auditFile)) return cache
-      const lines = readFileSync(auditFile, 'utf8').split(/\r?\n/).filter(Boolean)
+      fd = openSync(auditFile, 'r')
+      const st = fstatSync(fd)
+      if (st.size <= 0) return cache
+      const bytesToRead = Math.min(st.size, 256 * 1024)
+      const offset = st.size - bytesToRead
+      const buf = Buffer.allocUnsafe(bytesToRead)
+      let totalRead = 0
+      while (totalRead < bytesToRead) {
+        const n = readSync(fd, buf, totalRead, bytesToRead - totalRead, offset + totalRead)
+        if (n <= 0) break
+        totalRead += n
+      }
+      let text = buf.subarray(0, totalRead).toString('utf8')
+      if (offset > 0) {
+        const nl = text.indexOf('\n')
+        text = nl === -1 ? '' : text.slice(nl + 1)
+      }
+      const lines = text.split(/\r?\n/).filter(Boolean)
       const tail = lines.slice(-MAX_MEMORY_ENTRIES)
       for (const line of tail) {
         try {
           cache.push(JSON.parse(line))
         } catch {}
       }
-    } catch {}
+    } catch {
+    } finally {
+      if (fd !== null) {
+        try {
+          closeSync(fd)
+        } catch {}
+      }
+    }
     return cache
   }
 

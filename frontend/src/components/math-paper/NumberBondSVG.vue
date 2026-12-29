@@ -1,6 +1,6 @@
 <template>
   <!-- 三节点分与合 -->
-  <svg v-if="variant === 'tri'" viewBox="0 0 240 165" class="w-56 h-auto mx-auto select-none">
+  <svg v-if="variant === 'tri'" viewBox="0 0 240 165" class="w-56 h-auto mx-auto select-none" role="img" :aria-label="`分与合图解：总数 ${blankPos === 'whole' ? '?' : whole}，分作 ${blankPos === 'left' ? '?' : left} 和 ${blankPos === 'right' ? '?' : right}`">
     <line x1="120" y1="54" x2="62" y2="118" stroke="#64748B" stroke-width="4" stroke-linecap="round" />
     <line x1="120" y1="54" x2="178" y2="118" stroke="#64748B" stroke-width="4" stroke-linecap="round" />
 
@@ -24,7 +24,7 @@
   </svg>
 
   <!-- 凑十法五节点图解 -->
-  <svg v-else viewBox="0 0 320 190" class="w-full max-w-[340px] h-auto mx-auto select-none">
+  <svg v-else viewBox="0 0 320 190" class="w-full max-w-[340px] h-auto mx-auto select-none" role="img" :aria-label="`凑十法图解：${a} + ${b}`">
     <!-- 顶部算式 -->
     <text x="72" y="40" text-anchor="middle" font-size="30" font-weight="900" fill="#1E293B">{{ a }}</text>
     <text x="115" y="38" text-anchor="middle" font-size="26" font-weight="900" fill="#64748B">+</text>
@@ -46,9 +46,9 @@
     <text x="194" y="122" text-anchor="middle" font-size="22" font-weight="900" fill="#15803D">{{ slotValues[1] || '?' }}</text>
 
     <!-- a 与 need 连线汇成 10 -->
-    <path d="M 72 52 L 72 152 L 122 152 L 122 136" fill="none" stroke="#EC4899" stroke-width="3.5" stroke-linejoin="round" />
-    <rect x="74" y="140" width="46" height="30" rx="15" fill="#FCE7F3" stroke="#DB2777" stroke-width="2.5" />
-    <text x="97" y="161" text-anchor="middle" font-size="18" font-weight="900" fill="#BE185D">10</text>
+    <path d="M 72 52 L 72 152 L 122 152 L 122 136" fill="none" stroke="#0284C7" stroke-width="3.5" stroke-linejoin="round" />
+    <rect x="74" y="140" width="46" height="30" rx="15" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+    <text x="97" y="161" text-anchor="middle" font-size="18" font-weight="900" fill="#0369A1">10</text>
 
     <text x="205" y="164" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">10 + {{ slotValues[1] || '□' }} = {{ slotValues[2] || '□' }}</text>
   </svg>

@@ -3,7 +3,7 @@
     <text v-if="caption" x="200" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#334155">{{ caption }}</text>
 
     <g v-for="row in displayRows" :key="row.key">
-      <text v-if="row.sign" :x="leftX - 24" :y="row.y + 8" text-anchor="middle" font-size="26" font-weight="900" fill="#4f46e5">{{ row.sign }}</text>
+      <text v-if="row.sign" :x="leftX - 24" :y="row.y + 8" text-anchor="middle" font-size="26" font-weight="900" fill="#0284c7">{{ row.sign }}</text>
       <g v-for="(cell, i) in row.cells" :key="row.key + '-' + i">
         <rect
           v-if="cell.unknown"
@@ -38,6 +38,7 @@ import { computed } from 'vue'
 
 const props = defineProps({ propsData: { type: Object, default: () => ({}) } })
 const d = computed(() => props.propsData || {})
+const caption = computed(() => d.value.caption || '')
 
 const colW = 34
 const leftX = 70
