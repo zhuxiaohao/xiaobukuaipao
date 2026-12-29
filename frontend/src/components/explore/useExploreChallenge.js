@@ -1,6 +1,7 @@
 // 探索馆 4 种互动挑战（排序 / 真假 / 配对 / 选择）状态与逻辑
 import { ref, onBeforeUnmount } from 'vue'
 import { playClickSfx, playWrongSound } from '../../utils/audio.js'
+import { shuffle } from '../../../../shared/date-rng.mjs'
 
 export function useExploreChallenge({ activeItem, markCompleted }) {
   const pickedOrder = ref([])
@@ -22,15 +23,6 @@ export function useExploreChallenge({ activeItem, markCompleted }) {
     wrongMatchTimer = null
   }
   onBeforeUnmount(cleanup)
-
-  function shuffle(arr) {
-    const out = [...arr]
-    for (let i = out.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      ;[out[i], out[j]] = [out[j], out[i]]
-    }
-    return out
-  }
 
   function resetChallengeState(item) {
     cleanup()

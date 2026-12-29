@@ -1,8 +1,7 @@
 // =========================================================================
 // 固定真题试卷库后端存储与强校验层（原子写入 backend/data/papers.json，零外部依赖）
 // =========================================================================
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
+import { atomicWriteJson, checkNoXssDeep, cleanStr, createJsonFileCache } from './json-store-helpers.mjs'
 
 export const PAPER_SUBJECTS = ['math', 'chinese', 'english']
 export const PAPER_TERMS = [
@@ -14,27 +13,6 @@ export const PAPER_DIFFICULTIES = ['基础', '标准', '培优']
 export const QUESTION_TYPES = ['choice', 'judge', 'fill', 'reading']
 
 const ID_RE = /^[a-z0-9_-]{3,64}$/
-const XSS_RE = /<\s*script|javascript:|onerror\s*=|onload\s*=/i
-
-function cleanStr(val) {
-  return typeof val === 'string' ? val.trim() : ''
-}
-
-function checkNoXssDeep(value, errors, fieldPath) {
-  if (typeof value === 'string') {
-    if (XSS_RE.test(value)) errors.push(`${fieldPath} 包含不安全脚本片段`)
-    return
-  }
-  if (Array.isArray(value)) {
-    value.forEach((v, i) => checkNoXssDeep(v, errors, `${fieldPath}[${i}]`))
-    return
-  }
-  if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value)) {
-      checkNoXssDeep(v, errors, `${fieldPath}.${k}`)
-    }
-  }
-}
 
 /** 校验并归一化单套真题试卷 JSON；自动计算 totalScore 与 questionCount */
 export function validatePaper(raw) {
@@ -168,33 +146,19 @@ export function validatePaper(raw) {
 }
 
 export function createPapersStore(dataFile) {
-  function readStore() {
-    if (!existsSync(dataFile)) {
-      return { format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }
-    }
-    try {
-      const raw = JSON.parse(readFileSync(dataFile, 'utf8'))
-      return {
-        format: 'xiaobu-papers',
-        version: 1,
-        revision: Number(raw?.revision) || 0,
-        updatedAt: String(raw?.updatedAt || ''),
-        papers: Array.isArray(raw?.papers) ? raw.papers : [],
-      }
-    } catch {
-      return { format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }
-    }
-  }
-
-  let state = readStore()
+  const fileCache = createJsonFileCache(dataFile, () => ({ format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }))
+  let state = fileCache.read((raw) => ({
+    format: 'xiaobu-papers',
+    version: 1,
+    revision: Number(raw?.revision) || 0,
+    updatedAt: String(raw?.updatedAt || ''),
+    papers: Array.isArray(raw?.papers) ? raw.papers : [],
+  }))
 
   function persist() {
-    mkdirSync(path.dirname(dataFile), { recursive: true })
     state.revision++
     state.updatedAt = new Date().toISOString()
-    const tmp = `${dataFile}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
-    renameSync(tmp, dataFile)
+    fileCache.set(state, atomicWriteJson(dataFile, state))
   }
 
   function getPublicPapers({ subject = '', termId = '', sinceRevision = null } = {}) {

@@ -140,20 +140,12 @@ import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDea
 import { recordStat, rewardStars } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { shuffle } from '../../../shared/date-rng.mjs'
 
 const mode = ref('combo')
 const loading = ref(true)
 const bank = ref([])
 const wins = ref(0)
-
-function shuffle(arr) {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
 
 // =========================================================================
 // 模式 A：听音选字母组合（blends + magic_e）

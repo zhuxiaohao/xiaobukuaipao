@@ -2,21 +2,13 @@
 // 英语游戏统一词池工具（纯函数，供听音选图 / 词义连连看 / 字母拼词共用）
 // =========================================================================
 import { normalizeVocabKey, isVocabDue } from './vocabSrs.js'
+import { shuffle } from '../../../shared/date-rng.mjs'
 
 export const ABSTRACT_FUNCTION_WORDS = new Set([
   'a', 'an', 'the', 'is', 'are', 'am', 'be', 'do', 'does', 'did',
   'it', 'this', 'that', 'these', 'those', 'what', 'how', 'who', 'where',
   'when', 'why', 'there', 'here', 'my', 'your', 'his', 'her', 'our', 'their',
 ])
-
-function shuffle(arr) {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
 
 function dedupeByWord(list) {
   const seen = new Set()

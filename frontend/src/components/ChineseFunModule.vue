@@ -159,6 +159,7 @@ import { activeTerm, curriculum, recordStat, rewardStars, addWrongQuestion } fro
 import { speak, stopSpeaking, playMagicMergeSound, playWrongSound } from '../utils/audio.js'
 import { chineseFunGradeForTerm } from '../utils/gradeNavConfig.js'
 import { gardenAudioKey } from '../../../shared/audio-keys.mjs'
+import { shuffle } from '../../../shared/date-rng.mjs'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const CATEGORIES = ref([
@@ -199,8 +200,6 @@ const isRight = ref(false)
 const solved = ref(0)
 const wrongAttempts = ref(0)
 const rewardHint = ref('')
-
-const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5)
 
 function nextQuestion() {
   if (!bankData.length) return

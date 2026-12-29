@@ -473,6 +473,7 @@ function onBuyFood(f) {
 import { speak, stopSpeaking, playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
+import { pickSupportedAudioMimeType } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const FocusModule = defineResilientAsyncTab(() => import('./FocusModule.vue'))
@@ -551,12 +552,6 @@ let retellChunks = []
 let retellTimer = null
 let retellBlob = null
 let retellAudio = null
-
-function pickSupportedAudioMimeType() {
-  if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
-  const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
-  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''
-}
 
 function stopRetellPlayback() {
   if (retellAudio) {

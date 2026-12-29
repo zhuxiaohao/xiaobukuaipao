@@ -8,6 +8,7 @@ import {
 import { launchConfetti } from '../../../store/ui.js'
 import { playCorrectSound, playWrongSound, playCelebrateSound } from '../../../utils/audio.js'
 import { useDialogA11y } from '../../../composables/useDialogA11y.js'
+import { shuffle } from '../../../../../shared/date-rng.mjs'
 
 export function useVocabQuiz({ allMergedWords, filteredWords, quizLength, getWordRecord, speakWord }) {
 const quiz = ref(null)
@@ -18,10 +19,6 @@ useDialogA11y(computed(() => Boolean(quiz.value)), closeQuiz)
 function closeQuiz() {
   clearTimeout(quizTimer)
   quiz.value = null
-}
-
-function shuffle(arr) {
-  return [...arr].sort(() => Math.random() - 0.5)
 }
 
 function dedupeByWord(list) {

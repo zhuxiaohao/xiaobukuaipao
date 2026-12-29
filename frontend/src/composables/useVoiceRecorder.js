@@ -5,7 +5,7 @@ import { reactive, onBeforeUnmount, onDeactivated } from 'vue'
 import { showToast } from '../store/ui.js'
 import { stopSpeaking } from '../utils/audio.js'
 
-function pickSupportedAudioMimeType() {
+export function pickSupportedAudioMimeType() {
   if (typeof MediaRecorder === 'undefined' || typeof MediaRecorder.isTypeSupported !== 'function') return ''
   const candidates = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']
   return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''

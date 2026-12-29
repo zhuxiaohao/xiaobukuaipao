@@ -1,38 +1,12 @@
 // =========================================================================
 // 知识探索馆后端存储与校验层（原子写入 backend/data/explore.json，零外部依赖）
 // =========================================================================
-import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
+import { atomicWriteJson, checkNoXssDeep, cleanStr, createJsonFileCache } from './json-store-helpers.mjs'
 
 export const EXPLORE_CATEGORY_IDS = ['science', 'space', 'history', 'geo', 'coding', 'reading', 'art', 'life']
 export const EXPLORE_GRADES = ['1-2 年级', '1-3 年级', '3-4 年级', '3-6 年级', '5-6 年级', '2-5 年级', '1-4 年级', '1-6 年级', '2-6 年级', '1-5 年级']
 const DIFFICULTY_STARS = { 轻松: 3, 适中: 3, 进阶: 4, 挑战: 5 }
 const ID_RE = /^[a-z0-9_-]{3,64}$/
-const XSS_RE = /<\s*script|javascript:|onerror\s*=|onload\s*=/i
-
-function cleanStr(val) {
-  return typeof val === 'string' ? val.trim() : ''
-}
-
-function hasXss(val) {
-  return typeof val === 'string' && XSS_RE.test(val)
-}
-
-function checkNoXssDeep(value, errors, fieldPath) {
-  if (typeof value === 'string') {
-    if (hasXss(value)) errors.push(`${fieldPath} 包含不安全脚本片段`)
-    return
-  }
-  if (Array.isArray(value)) {
-    value.forEach((v, i) => checkNoXssDeep(v, errors, `${fieldPath}[${i}]`))
-    return
-  }
-  if (value && typeof value === 'object') {
-    for (const [k, v] of Object.entries(value)) {
-      checkNoXssDeep(v, errors, `${fieldPath}.${k}`)
-    }
-  }
-}
 
 /** 校验并归一化单篇科普条目；兼容 quiz.answer 的 0-based 整数索引与精确字符串 */
 export function validateExploreItem(raw) {
@@ -183,57 +157,30 @@ export function validateExploreItem(raw) {
   return { ok: errors.length === 0, errors, normalized }
 }
 
-/** 创建探索馆 JSON 存储实例（原子写 .tmp -> rename） */
+/** 创建探索馆 JSON 存储实例（原子写 .tmp -> rename + stat 缓存） */
 export function createExploreStore(dataFile) {
-  const dir = path.dirname(dataFile)
-  let storeCache = null // { mtimeMs, size, data }
+  const fileCache = createJsonFileCache(dataFile, () => ({ revision: 0, updatedAt: '', items: [] }))
   let publicViewCache = { rev: -1, byCategory: new Map() }
 
   function readExploreStore() {
-    try {
-      let st
-      try {
-        st = statSync(dataFile)
-      } catch {
-        storeCache = null
-        return { revision: 0, updatedAt: '', items: [] }
-      }
-      if (storeCache && storeCache.mtimeMs === st.mtimeMs && storeCache.size === st.size) {
-        return storeCache.data
-      }
-      const parsed = JSON.parse(readFileSync(dataFile, 'utf8'))
-      const data = {
-        revision: Number(parsed?.revision) || 0,
-        updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : '',
-        items: Array.isArray(parsed?.items) ? parsed.items : [],
-      }
-      storeCache = { mtimeMs: st.mtimeMs, size: st.size, data }
-      if (publicViewCache.rev !== data.revision) {
-        publicViewCache = { rev: data.revision, byCategory: new Map() }
-      }
-      return data
-    } catch (err) {
-      console.error('[warn] 读取 explore.json 失败，回退为空列表：', err.message)
-      return { revision: 0, updatedAt: '', items: [] }
+    const data = fileCache.read((parsed) => ({
+      revision: Number(parsed?.revision) || 0,
+      updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : '',
+      items: Array.isArray(parsed?.items) ? parsed.items : [],
+    }))
+    if (publicViewCache.rev !== data.revision) {
+      publicViewCache = { rev: data.revision, byCategory: new Map() }
     }
+    return data
   }
 
   function writeExploreStore(nextData) {
-    mkdirSync(dir, { recursive: true })
     const payload = {
       revision: (Number(nextData?.revision) || 0) + 1,
       updatedAt: new Date().toISOString(),
       items: Array.isArray(nextData?.items) ? nextData.items : [],
     }
-    const tmp = `${dataFile}.tmp`
-    writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf8')
-    renameSync(tmp, dataFile)
-    try {
-      const st = statSync(dataFile)
-      storeCache = { mtimeMs: st.mtimeMs, size: st.size, data: payload }
-    } catch {
-      storeCache = null
-    }
+    fileCache.set(payload, atomicWriteJson(dataFile, payload))
     publicViewCache = { rev: payload.revision, byCategory: new Map() }
     return payload
   }

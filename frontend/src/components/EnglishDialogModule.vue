@@ -343,6 +343,7 @@ import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDea
 import { store, curriculum, recordStat, rewardStars } from '../store/app.js'
 import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSound } from '../utils/audio.js'
 import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
+import { shuffle } from '../../../shared/date-rng.mjs'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
@@ -393,15 +394,6 @@ const currentPairs = computed(() =>
   activeScene.value === 'all' ? allPairs.value : (PAIRS.value[activeScene.value] || []),
 )
 const visiblePairs = computed(() => (showAllPairs.value ? currentPairs.value : currentPairs.value.slice(0, 2)))
-
-function shuffle(arr) {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
-}
 
 function playPair(pair) {
   speak(`${pair.a.en} ${pair.b.en}`, 'en-US', 0.85)
