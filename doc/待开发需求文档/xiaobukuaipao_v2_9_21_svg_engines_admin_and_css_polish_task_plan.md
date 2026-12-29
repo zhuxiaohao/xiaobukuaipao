@@ -18,17 +18,17 @@
 | **Phase A：P0 崩溃、错答与数据丢失** | **T01** | P0 | 修复管理后台编辑保存学段静默清空 `recognizeChars`/`words`/`garden`/`keySentences` | 数据完整性 / 契约 | 无 | 已完成 | `829849f` | `smoke_v2921.mjs` 全 12 学段往返 + 剥离字段兜底 100% 一致（`garden:210 / recognizeChars:2125 / words:3239 / keySentences:258`）；`build:admin` 过 |
 | | **T02** | P0 | 修复 `mathGenPart2.js` `mul16()` 漏导入 `nearbyNumbers` 崩溃与双解歧义 | 运行时崩溃 / 题库 | 无 | 已完成 | `829849f` | `mul16()` 1000 轮零异常、4 唯一选项含答案且无旧双解文案（注：`nearbyNumbers` 已在 V3.3 补导入，本次改用 `numOptions` 后已移除未用导入） |
 | | **T03** | P0 | 修复 `mathGenPart2.js` `classify()` 计数题答案恒为 `3`（实际显示 `2` 个） | 逻辑边界 / 错答 | 无 | 已完成 | `829849f` | `classify()` 500 轮校验选项唯一、包含答案且计数与 `mix` 显示量一致 |
-| | **T04** | P0 | 补齐 4 个数学 SVG 图表组件未定义的 `caption` 计算属性 | 运行时警告 / 无障碍 | 无 | 已完成 | `829849f` | 4 组件均已添加 `const caption = computed(() => d.value.caption || '')` 且 `HundredGridSVG` 改为 `caption.value`；`build:all` 与 AST 315 文件零未声明检查通过（运行态组件挂载告警见未验证项） |
+| | **T04** | P0 | 补齐 4 个数学 SVG 图表组件未定义的 `caption` 计算属性 | 运行时警告 / 无障碍 | 无 | 已完成 | `829849f` | 4 组件均已补 `const caption = computed(() => d.value.caption || '')` 且 `HundredGridSVG` 改为 `caption.value`；Playwright 经 Vite 挂载传入 `caption: '测试标题'`，4 组件均 `aria-label="测试标题"`、含标题文本且 **0 条 Vue 警告** |
 | **Phase B：后端校验、日志、迁移与构建配置** | **T05** | P1 | 修复 `validate.mjs` 超限数组静默 `.slice()` 截断未报错 | 后端校验 / 边界 | T01 | 已完成 | `829849f` | 9 处集合上限改用 `checkMaxLen`；`poems=51` 与 `phonics=81` 均返回 `ok: false` 与中文上限报错 |
-| | **T06** | P1 | 修复 `migrate-terms.mjs` 并发写保护，补齐管理端审计动作中文映射 | 迁移安全 / 契约 | 无 | 已完成 | `829849f` | `node --check` 过；正常迁移+无 `.tmp` 残留通过；`AUDIT_ACTION` 已含 `audio-cancel`/`terms.migrate` 中文标签（并发冲突故障注入见未验证项） |
+| | **T06** | P1 | 修复 `migrate-terms.mjs` 并发写保护，补齐管理端审计动作中文映射 | 迁移安全 / 契约 | 无 | 已完成 | `829849f` | `node --check` 过；正常迁移+无 `.tmp` 残留通过；故障注入三分支（revision 变化 / 同 revision 哈希变化 / 并发删除）全部精准中止且零 `.tmp` 残留；`AUDIT_ACTION` 已含 `audio-cancel`/`terms.migrate` 中文标签 |
 | | **T07** | P1 | 修复 `audit.mjs` 全量同步读盘（改为尾部 256KB）与轮转竞态 | 后端性能 / 并发 | 无 | 已完成 | `829849f` | 2.1MB（8160 行）临时 `audit.jsonl` 仅尾部读取并正确返回最新 50 条与后续 `append()`；`ENOENT` 防护已合入 |
-| | **T08** | P1 | 修复 `vite.config.js` `manifest.json` 30 天 immutable 缓存与 `preview.proxy` 漏配 | 构建配置 / 接口 | 无 | 已完成 | `829849f` | `node --check frontend/vite.config.js` 过；共享 `devProxy` 已同时挂至 `server.proxy`/`preview.proxy`（实启 `4173` 抓头见未验证项） |
+| | **T08** | P1 | 修复 `vite.config.js` `manifest.json` 30 天 immutable 缓存与 `preview.proxy` 漏配 | 构建配置 / 接口 | 无 | 已完成 | `829849f` | 实启 `vite preview`（4173）：`/audio/manifest.json` → `200` `Cache-Control: no-cache`、`/audio/dict_一.mp3` → `200` `immutable`、`/api/health` → `502`（确认走代理而非 SPA fallback） |
 | | **T09** | P2 | 修复 `seasonal-matcher.mjs` 非法日期被 `Date.UTC` 静默进位 | 日期边界 / 接口 | 无 | 已完成 | `829849f` | `getSeasonalSpotlight('2026-02-31').date` 已回退为 `2026-12-29` |
 | **Phase C：全局样式、打印与 SVG 可视化** | **T10** | P1 | 修复 `@media print` 高度锁截断长试卷与 `style.css` unlayered `ruby/rt` 覆盖工具类 | 全局样式 / 打印 | 无 | 已完成 | `829849f` | Playwright 验证打印态 `htmlOverflow: 'visible'`，`<rt class="text-stone-500">` 生效（不再被 `#ea580c` 覆盖）；多页试卷真实分页预览见未验证项 |
-| | **T11** | P1 | 修复 `DataChartSVG` 图例右越界与 `Geometry2DSVG` `combo_shadow` 底部文字裁切 | SVG 溢出 / 配色 | T04 | 已完成 | `829849f` | `DataChartSVG` 2 列换行 + `vbH=324` + `#e0f2fe`；`Geometry2DSVG` 含 `'combo_shadow'` 且 `vbH=305`；`VerticalAlgoSVG` `#0284c7`；`build` 过（`getBBox()` 目检见未验证项） |
+| | **T11** | P1 | 修复 `DataChartSVG` 图例右越界与 `Geometry2DSVG` `combo_shadow` 底部文字裁切 | SVG 溢出 / 配色 | T04 | 已完成 | `829849f` | Playwright `getBBox()` 实测：`DataChartSVG` 4 系列柱状（`maxR=399.6`/`maxB=312.7`）与折线（`maxR=415.0`/`maxB=312.7`）均在 `440×324` 内；`Geometry2DSVG` `combo_shadow`（方中圆/圆中方）`maxB=293.7`/`vbH=305`（底部留白 `11.3px >= 10px`） |
 | | **T12** | P1 | 补齐 `style.css` 暗黑模式 SVG 语义变量并修复 `WrongVisualPreview` 低对比表格 | 暗黑模式 / 对比度 | 无 | 已完成 | `829849f` | Playwright 验证亮/暗 `--xb-svg-halo`（`#fff`/`#292524`）与暗 `--xb-svg-text`（`#f5f0e8`）；`WrongVisualPreview` 零 `text-stone-300` |
 | | **T13** | P2 | 消除 `.app-root` 与子容器左右 `safe-area-inset` 双倍叠加；补齐 5 处 SVG `role="img"` 与 `NumberBondSVG` 配色 | 安全区 / 无障碍 / 配色 | 无 | 已完成 | `829849f` | 重复安全区 padding 已删；6 处 `<svg>`（`NumberBondSVG` 双标签）已补 `role="img"`+`:aria-label`；`NumberBondSVG` 零粉色 hex |
-| **Phase D：管理后台、引擎与剩余组件细节** | **T14** | P1 | 修复 `OverviewPanel` 未定义类名 `.btn-secondary`/`.input`、音频接口失败卡「加载中」及侧栏低对比 | 管理后台 UI / 接口 | 无 | 已完成 | `829849f` | `frontend/admin/src/` 零 `btn-secondary`/`class="input "`；`audioError` 失败态已实现；侧栏提亮至 `/70` & `/75`；线上 `/admin/` 返回 `200`（实网拦截 500 UI 见未验证项） |
+| **Phase D：管理后台、引擎与剩余组件细节** | **T14** | P1 | 修复 `OverviewPanel` 未定义类名 `.btn-secondary`/`.input`、音频接口失败卡「加载中」及侧栏低对比 | 管理后台 UI / 接口 | 无 | 已完成 | `829849f` | `frontend/admin/src/` 零 `btn-secondary`/`class="input "`；Playwright 托管 `admin-dist` 拦截 `/admin/audio/status` 返 `500`：显示「音频状态加载失败，点击刷新重试」、无「加载中...」、保留「查看」徽章；侧栏 `#2C241D` 上 `amber-100/70`=`7.44:1`、`/75`=`8.32:1`（原 `/35`=`2.96:1`、`/45`=`3.95:1`） |
 | | **T15** | P1 | 修复 `learningDiagnosis.js` 英语错题正则漏匹配中文弯引号 `“...”` | 数据统计 / 一致性 | 无 | 已完成 | `829849f` | `smoke_v2921.mjs` 3 条弯/直引号样例全部提取（`apple` / `banana` / `ice cream`，`length === 3`） |
 | | **T16** | P1/P2 | 修复 `VocabSentencePanel`/`PhonicsLab`/`ChallengeResultView` 触控对比度文案 + `petEngine`/`mathBrainGen` 图文注释 | 触控 / 对比度 / 文案 | 无 | 已完成 | `829849f` | 3 组件零 `text-[11px]`/`text-stone-400`/`后续开放`；热区 `min-h-[44px]`/`touch-hit-expand`、蛋壳描述与 `16 类` 注释已更新 |
 
@@ -441,9 +441,13 @@
   - `T11`：`Geometry2DSVG.vue:229` 原高度为 `300`（文档写作 `305` 判断列表），已统一改为 `305` 并纳入 `'combo_shadow'`。
   - `T12`：范围外文件 `frontend/src/components/math-paper/VerticalCalcBoard.vue:9` 仍有 `text-stone-300`，按最小修改范围未动。
   - `T13`：`NumberBondSVG.vue` 含 2 处 `<svg>`（`tri` 与 `make10`），均已补齐 `role="img"` 与 `:aria-label`。
-- **未验证项（需人工或专项实测）**：
-  - **未验证**：`npm run preview`（4173 端口）实测 `GET /audio/manifest.json` 响应头为 `no-cache` 与 `/api/*` 代理转发。
-  - **未验证**：`migrate-terms.mjs` 并发修改 `revision`/哈希冲突中止的故障注入单测（代码逻辑已走查，正常迁移+无 `.tmp` 残留已测）。
-  - **未验证**：登录管理后台实网拦截 `/admin/audio/status` 返回 `500` 时「音频状态加载失败，点击刷新重试」文案与侧栏对比度目检。
-  - **未验证**：4 个 `math-paper/` SVG 组件挂载 `caption` 时的运行时控制台零警告检查、`DataChartSVG` 4 系列 `getBBox()` 与 `Geometry2DSVG` `combo_shadow` 底部留白目检。
-  - **未验证**：浏览器打印预览真实多页长试卷分页效果、以及横屏刘海屏真机左右安全区效果。
+- **未验证项（需人工真机/浏览器目检）**：
+  - **未验证**：浏览器打印预览真实多页长试卷分页效果。
+  - **未验证**：横屏刘海屏真机左右安全区效果。
+
+## 补充自动化验证回填（2026-12-29 16:05）
+
+- **T08（`vite preview` 4173 实测）**：`/audio/manifest.json` → `200` `Cache-Control: no-cache`；`/audio/dict_一.mp3` → `200` `Cache-Control: public, max-age=2592000, immutable`；`/api/health` → `502 Bad Gateway`（`text/plain`，确认经 proxy 转发而非回落 SPA）。
+- **T06（并发写冲突故障注入）**：模拟在 `writeFileSync(tmp)` 与校验之间并发修改 `revision`（`1 -> 2`）、同 `revision` 内容哈希变化、并发删除 `curriculum.json` 三种场景，均抛出预期中文中止错误、保留并发数据且零 `.tmp` 残留。
+- **T04 & T11（Playwright + Vite 实测）**：4 个 SVG 组件挂载传入 `caption: '测试标题'` 均渲染标题、`aria-label="测试标题"` 且 **0 条 Vue 警告**；`DataChartSVG` 4 系列柱状（`maxR=399.6`/`maxB=312.7`，`440×324`）与折线（`maxR=415.0`/`maxB=312.7`，`440×324`）均无越界；`Geometry2DSVG` `combo_shadow`（方中圆/圆中方）`maxB=293.7`/`vbH=305`（底部留白 `11.3px >= 10px`）。
+- **T14（Playwright `admin-dist` 实测）**：拦截 `/manage-api/admin/audio/status` 返回 `500` 时，渲染「音频状态加载失败，点击刷新重试」、无「加载中...」、保留「查看」徽章；精确计算 `#2C241D` 上 `amber-100/70` 对比度为 `7.44:1`、`amber-100/75` 为 `8.32:1`（原 `/35`=`2.96:1`、`/45`=`3.95:1`）。
