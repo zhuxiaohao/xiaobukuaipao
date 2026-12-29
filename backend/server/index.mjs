@@ -277,10 +277,24 @@ export function createAppServer(options = {}) {
       return serveApp(req, res, pathname)
     } catch (err) {
       appendErrorLog(DATA_DIR, 'http', err, req.requestId)
-      if (!res.headersSent) await sendJson(req, res, err.status || 500, { error: err.message || '服务器内部错误' })
+      const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500
+      const message = status < 500 ? (err.message || '请求参数有误') : '服务器内部错误'
+      const payload = { error: message, requestId: req.requestId }
+      if (status < 500 && Array.isArray(err?.errors)) payload.errors = err.errors
+      if (!res.headersSent) await sendJson(req, res, status, payload)
       else res.end()
     }
   })
+  const ratePruneTimer = setInterval(() => {
+    const cutoff = Date.now() - PUBLIC_RATE_WINDOW_MS
+    for (const [k, tsList] of publicRateWindows) {
+      if (!tsList.length || tsList[tsList.length - 1] <= cutoff) {
+        publicRateWindows.delete(k)
+      }
+    }
+  }, 5 * 60 * 1000)
+  ratePruneTimer.unref?.()
+  server.on('close', () => clearInterval(ratePruneTimer))
   server.on('clientError', (_err, socket) => {
     if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\n\r\n')
   })

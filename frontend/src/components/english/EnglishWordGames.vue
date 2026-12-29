@@ -1,12 +1,12 @@
 <template>
   <div class="space-y-4">
     <!-- ==================== 共享词源筛选条（听音选图 / 连连看 / 拼词） ==================== -->
-    <div class="bg-white border-2 border-violet-200 rounded-2xl p-3 space-y-2 shadow-2xs">
+    <div class="bg-white border-2 border-indigo-200 rounded-2xl p-3 space-y-2 shadow-2xs">
       <div class="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition touch-hit-expand"
-          :class="gameSource === 'term' ? 'bg-violet-600 text-white border-violet-600' : 'bg-white text-violet-700 border-violet-100'"
+          :class="gameSource === 'term' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-indigo-700 border-indigo-100'"
           @click="selectGameSource('term')"
         >
           📖 本学期教材
@@ -49,7 +49,7 @@
           :data-pill-active="selectedEngUnitId === u.id ? 'true' : undefined"
           type="button"
           class="btn-bounce shrink-0 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border-2 touch-hit-expand"
-          :class="selectedEngUnitId === u.id ? 'bg-violet-500 text-white border-violet-500' : 'bg-violet-50/50 text-violet-700 border-violet-100'"
+          :class="selectedEngUnitId === u.id ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-indigo-50/50 text-indigo-700 border-indigo-100'"
           @click="selectEnglishUnit(u.id)"
         >
           {{ u.short }}

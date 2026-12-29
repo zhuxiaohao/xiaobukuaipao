@@ -32,7 +32,7 @@
               ? 'bg-amber-50 border-amber-300 text-amber-800 cursor-default'
               : shopGold >= item.unlockCost
                 ? 'bg-emerald-100 border-emerald-400 text-emerald-900 animate-pulse'
-                : 'bg-stone-50 border-stone-200 text-stone-400'
+                : 'bg-stone-50 border-stone-200 text-stone-500'
           "
           @click="unlockShopItem(item)"
         >
@@ -51,7 +51,7 @@
             <div class="text-left leading-tight">
               <div class="text-xs font-extrabold text-emerald-900">
                 小步龙小店
-                <span v-if="shopGold >= 20" class="ml-1 inline-block bg-amber-200 text-amber-900 text-[10px] px-1.5 py-0.5 rounded-full">⭐ 金星店长</span>
+                <span v-if="shopGold >= 20" class="ml-1 inline-block bg-amber-200 text-amber-900 text-[11px] px-1.5 py-0.5 rounded-full">⭐ 金星店长</span>
               </div>
               <div class="text-[11px] font-bold text-emerald-700">已接待 {{ shopCustomers }} 位客人</div>
             </div>
@@ -180,7 +180,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-slate-50 border-2 border-slate-300 rounded-2xl py-3 px-1.5 flex flex-col items-center gap-1 shadow-sm"
             @click="addMoney(1)"
           >
             <svg viewBox="0 0 40 40" class="w-8 h-8">

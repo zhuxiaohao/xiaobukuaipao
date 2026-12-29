@@ -5,7 +5,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-amber-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-amber-950 tabular-nums">
           {{ q.total }} ÷ {{ q.divisor }} = <span class="text-amber-600">{{ stage === 'done' ? q.quotient : '?' }}</span>
-          <span v-if="q.remainder > 0 || stage === 'done'" class="text-sm text-rose-600 ml-1">…… {{ stage === 'done' ? q.remainder : '?' }}</span>
+          <span v-if="q.remainder > 0 || stage === 'done'" class="text-sm text-orange-600 ml-1">…… {{ stage === 'done' ? q.remainder : '?' }}</span>
         </span>
         <span class="text-xs font-extrabold px-3 py-1 rounded-full border" :class="stage === 'step1' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300'">
           已分 {{ q.divisor }} × {{ rounds }} = {{ rounds * q.divisor }} 块
@@ -21,7 +21,7 @@
         <div class="flex flex-wrap gap-1.5 min-h-[46px] items-center justify-center">
           <span v-for="i in cookiesLeft" :key="'ck-' + i" class="text-2xl animate-pop">🍪</span>
           <span v-if="cookiesLeft === 0" class="text-xs font-extrabold text-emerald-600">刚好分完，没有剩余！</span>
-          <span v-else-if="cookiesLeft < q.divisor" class="w-full text-center text-xs font-extrabold text-rose-600">
+          <span v-else-if="cookiesLeft < q.divisor" class="w-full text-center text-xs font-extrabold text-orange-600">
             ✨ 剩下的 {{ cookiesLeft }} 块不够每人再分 1 块啦（余数 &lt; 除数 {{ q.divisor }}）！
           </span>
         </div>
@@ -41,7 +41,10 @@
       </div>
 
       <!-- 小动物盘子 -->
-      <div class="grid gap-2" :style="{ gridTemplateColumns: `repeat(${q.divisor}, minmax(0, 1fr))` }">
+      <div
+        class="grid gap-2"
+        :class="q.divisor <= 2 ? 'grid-cols-2' : q.divisor === 3 ? 'grid-cols-3' : q.divisor === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3 sm:grid-cols-5'"
+      >
         <div
           v-for="(animal, idx) in activeAnimals"
           :key="idx"
@@ -57,8 +60,8 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
-      <div class="text-sm font-extrabold text-rose-900">
+    <div class="lg:col-span-5 bg-white border-4 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="text-sm font-extrabold text-orange-900">
         {{ stage === 'step1' ? '第 1 步：平均发饼干' : stage === 'step2' ? '第 2 步：选出每人几块 & 剩几块' : '🎉 分饼干通关！' }}
       </div>
 
@@ -77,7 +80,7 @@
               v-for="opt in q.qOptions"
               :key="'q-' + opt"
               type="button"
-              class="btn-bounce tablet-touch-btn min-h-[48px] rounded-xl border-2 text-lg font-extrabold tabular-nums"
+              class="btn-bounce tablet-touch-btn min-h-[48px] rounded-2xl border-2 text-lg font-extrabold tabular-nums"
               :class="pickedQ === opt ? 'bg-amber-500 text-white border-amber-600' : 'bg-amber-50 text-amber-900 border-amber-200'"
               @click="pickedQ = opt"
             >
@@ -92,8 +95,8 @@
               v-for="opt in q.rOptions"
               :key="'r-' + opt"
               type="button"
-              class="btn-bounce tablet-touch-btn min-h-[48px] min-w-[48px] px-3 rounded-xl border-2 text-lg font-extrabold tabular-nums"
-              :class="pickedR === opt ? 'bg-rose-500 text-white border-rose-600' : 'bg-rose-50 text-rose-900 border-rose-200'"
+              class="btn-bounce tablet-touch-btn min-h-[48px] min-w-[48px] px-3 rounded-2xl border-2 text-lg font-extrabold tabular-nums"
+              :class="pickedR === opt ? 'bg-orange-500 text-white border-orange-600' : 'bg-orange-50 text-orange-900 border-orange-200'"
               @click="pickedR = opt"
             >
               {{ opt }}
@@ -118,7 +121,7 @@
         <div class="text-xs font-bold text-emerald-700">牢记铁律：余数一定要比除数小！</div>
         <button
           type="button"
-          class="btn-bounce tablet-touch-btn w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-extrabold text-sm shadow-sm"
+          class="btn-bounce tablet-touch-btn w-full min-h-[48px] rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-extrabold text-sm shadow-sm"
           @click="resetQuestion"
         >
           🚀 再分一盘新饼干

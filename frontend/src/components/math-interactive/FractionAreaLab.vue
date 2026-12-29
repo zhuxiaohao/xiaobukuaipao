@@ -7,7 +7,7 @@
           <span class="bg-white border-2 border-emerald-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-emerald-950 font-mono">
             {{ exprText }}
           </span>
-          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
             {{ q.tierLabel }}
           </span>
         </div>
@@ -21,19 +21,19 @@
         <svg v-if="q.mode === 'mul'" viewBox="0 0 260 260" class="w-full max-w-[260px] mx-auto block" aria-label="分数乘法重叠网格">
           <rect x="10" y="10" width="240" height="240" fill="#F8FAFC" stroke="#0F766E" stroke-width="3" rx="6" />
           <g v-for="cell in mulCells" :key="cell.key">
-            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#94A3B8" stroke-width="1.2" />
+            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#94A3B8" stroke-width="1.2" class="transition-[fill,opacity] duration-300 ease-out" />
           </g>
         </svg>
         <svg v-else-if="q.mode === 'div_int'" viewBox="0 0 320 110" class="w-full max-w-[320px] mx-auto block" aria-label="分数除以整数网格">
           <rect x="10" y="18" width="300" height="72" fill="#F8FAFC" stroke="#0F766E" stroke-width="3" rx="8" />
           <g v-for="cell in divIntCells" :key="cell.key">
-            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#64748B" stroke-width="1.2" />
+            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#64748B" stroke-width="1.2" class="transition-[fill,opacity] duration-300 ease-out" />
           </g>
         </svg>
         <svg v-else viewBox="0 0 320 110" class="w-full max-w-[320px] mx-auto block" aria-label="分数包含除网格">
           <rect x="10" y="18" width="300" height="72" fill="#F8FAFC" stroke="#0F766E" stroke-width="3" rx="8" />
           <g v-for="cell in divFracCells" :key="cell.key">
-            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#64748B" stroke-width="1.5" />
+            <rect :x="cell.x" :y="cell.y" :width="cell.w" :height="cell.h" :fill="cell.fill" stroke="#64748B" stroke-width="1.5" class="transition-[fill,opacity] duration-300 ease-out" />
           </g>
         </svg>
         <div class="text-xs font-bold text-stone-500 text-center">{{ gridHint }}</div>

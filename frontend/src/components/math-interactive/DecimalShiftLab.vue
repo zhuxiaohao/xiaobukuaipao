@@ -7,7 +7,7 @@
           <span class="bg-white border-2 border-sky-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-sky-950 font-mono">
             {{ q.mode === 'mul_decimal' ? `${q.factorA} × ${q.factorB}` : `${q.base} ${q.opLabel}` }}
           </span>
-          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
             {{ q.tierLabel }}
           </span>
         </div>
@@ -17,19 +17,19 @@
       </div>
 
       <!-- 7 格十进制数位表 + 红点跳跃动画 -->
-      <div class="bg-white border-2 border-sky-100 rounded-2xl p-3 space-y-2 overflow-x-auto">
-        <div class="grid grid-cols-7 gap-1 min-w-[300px] text-center">
+      <div class="bg-white border-2 border-sky-100 rounded-2xl p-2 sm:p-3 space-y-2 overflow-x-auto">
+        <div class="grid grid-cols-7 gap-1 min-w-0 w-full text-center">
           <div v-for="col in PLACE_COLS" :key="col.label" class="space-y-1.5">
-            <div class="text-[10px] sm:text-xs font-extrabold text-stone-400">{{ col.label }}</div>
+            <div class="text-[11px] sm:text-xs leading-tight font-extrabold text-stone-500">{{ col.label }}</div>
             <div
-              class="h-14 rounded-xl border-2 flex items-center justify-center text-lg sm:text-2xl font-extrabold font-mono transition"
+              class="h-12 sm:h-14 rounded-xl border-2 flex items-center justify-center text-base sm:text-2xl font-extrabold font-mono transition"
               :class="col.isAutoZero ? 'border-dashed border-sky-300 bg-sky-50 text-sky-500' : col.digit !== '' ? 'border-sky-300 bg-sky-50/70 text-sky-950' : 'border-stone-200 bg-stone-50 text-stone-300'"
             >
               {{ col.digit !== '' ? col.digit : '·' }}
             </div>
           </div>
         </div>
-        <div class="relative h-6 min-w-[300px]">
+        <div class="relative h-6 min-w-0 w-full">
           <div
             class="absolute top-1 w-4 h-4 rounded-full bg-rose-500 border-2 border-white shadow-md"
             :style="{ left: `${dotPercent}%`, transform: 'translateX(-50%)', transition: 'left 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)' }"

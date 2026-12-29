@@ -15,7 +15,7 @@
             <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">
               {{ spotlightBadge }}
             </span>
-            <span class="text-[11px] font-bold text-stone-400">{{ spotlightCard.grades }}</span>
+            <span class="text-[11px] font-bold text-stone-500">{{ spotlightCard.grades }}</span>
           </div>
           <div class="text-sm sm:text-base font-extrabold text-stone-800 mt-1 truncate">{{ spotlightCard.title }}</div>
           <p class="text-xs text-stone-500 mt-0.5 line-clamp-2">{{ spotlightCard.summary }}</p>

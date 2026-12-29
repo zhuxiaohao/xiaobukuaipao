@@ -19,7 +19,7 @@
             <span>{{ gf.label }}</span>
             <span
               v-if="gf.id === recommendedGrade"
-              class="text-[9px] px-1 py-0.5 rounded-full leading-none font-extrabold"
+              class="text-[11px] px-1 py-0.5 rounded-full leading-none font-extrabold"
               :class="gradeFilter === gf.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
             >
               本年级
@@ -242,7 +242,7 @@ function optionClass(opt) {
   if (!answered.value) return 'bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-900'
   if (opt === q.value.answer && isRight.value) return 'bg-emerald-100 border-emerald-400 text-emerald-800'
   if (opt === picked.value && !isRight.value) return 'bg-rose-100 border-rose-400 text-rose-700 animate-shake'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function pickOption(opt) {

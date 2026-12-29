@@ -25,7 +25,7 @@
           <span>{{ b.icon }} {{ b.label }}</span>
           <span
             v-if="b.id === recommendedBand"
-            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
             :class="activeBand === b.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
           >
             当前年级
@@ -141,7 +141,7 @@
             class="bg-white rounded-2xl border-2 p-3 space-y-2"
             :class="qStatus[qi] === 'ok' ? 'border-emerald-300 bg-emerald-50/40' : qStatus[qi] === 'bad' ? 'border-rose-300' : 'border-rose-100'"
           >
-            <div class="text-[10px] font-extrabold text-rose-500">{{ q.skill }} · {{ q.type === 'judge' ? '判断' : '单选' }}</div>
+            <div class="text-[11px] font-extrabold text-rose-500">{{ q.skill }} · {{ q.type === 'judge' ? '判断' : '单选' }}</div>
             <div class="text-xs sm:text-sm font-extrabold text-stone-800">{{ qi + 1 }}. {{ q.prompt }}</div>
             <div class="grid gap-1.5" :class="q.type === 'judge' ? 'grid-cols-2' : 'grid-cols-1'">
               <button
@@ -185,11 +185,11 @@
           <span class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-100 flex items-center justify-center text-2xl shrink-0">{{ p.icon }}</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-stone-800 line-clamp-1">{{ p.title }}</div>
-            <div class="text-xs font-bold text-stone-400 mt-0.5">{{ p.genre }} · {{ p.paragraphs.length }} 段</div>
+            <div class="text-xs font-bold text-stone-500 mt-0.5">{{ p.genre }} · {{ p.paragraphs.length }} 段</div>
           </div>
         </div>
         <div class="flex items-center justify-between text-[11px] font-bold">
-          <span class="text-stone-400">{{ p.questions.length }} 道理解题</span>
+          <span class="text-stone-500">{{ p.questions.length }} 道理解题</span>
           <span class="px-2 py-0.5 rounded-full" :class="doneIds.includes(p.id) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'">
             {{ doneIds.includes(p.id) ? '✅ 已读' : '+4⭐' }}
           </span>

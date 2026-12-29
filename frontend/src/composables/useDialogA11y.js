@@ -17,6 +17,15 @@ export function useDialogA11y(isOpenRef, onClose, { allowEscape = true } = {}) {
     }
   }
 
+  const restoreFocus = () => {
+    if (prevFocus && typeof prevFocus.focus === 'function') {
+      try {
+        prevFocus.focus()
+      } catch {}
+    }
+    prevFocus = null
+  }
+
   watch(
     isOpenRef,
     (open) => {
@@ -26,12 +35,7 @@ export function useDialogA11y(isOpenRef, onClose, { allowEscape = true } = {}) {
         window.addEventListener('keydown', handleKeydown)
       } else {
         window.removeEventListener('keydown', handleKeydown)
-        if (prevFocus && typeof prevFocus.focus === 'function') {
-          try {
-            prevFocus.focus()
-          } catch {}
-        }
-        prevFocus = null
+        restoreFocus()
       }
     },
     { immediate: true },
@@ -41,5 +45,6 @@ export function useDialogA11y(isOpenRef, onClose, { allowEscape = true } = {}) {
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', handleKeydown)
     }
+    restoreFocus()
   })
 }

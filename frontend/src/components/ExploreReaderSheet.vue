@@ -57,7 +57,7 @@
                 <span
                   v-for="tag in activeItem.tags"
                   :key="tag"
-                  class="text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-100 px-2 py-0.5 rounded-full"
+                  class="text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-100 px-2 py-0.5 rounded-full"
                 >
                   #{{ tag }}
                 </span>
@@ -92,7 +92,7 @@
             <div class="font-extrabold">🌱 居家小实践（可选）：</div>
             <div class="leading-relaxed">{{ activeItem.offlineTask }}</div>
           </div>
-          <div class="text-[11px] text-stone-400">来源说明：{{ activeItem.source }}</div>
+          <div class="text-[11px] text-stone-500">来源说明：{{ activeItem.source }}</div>
         </div>
 
         <!-- 右栏（5 列）：4 种互动挑战 -->
@@ -104,7 +104,7 @@
             <button
               v-if="activeItem.challenge.type === 'order'"
               type="button"
-              class="tablet-touch-btn text-xs font-bold text-amber-700 bg-white border border-amber-200 px-3 py-1.5 rounded-xl"
+              class="tablet-touch-btn min-h-[44px] flex items-center justify-center text-xs font-bold text-amber-700 bg-white border border-amber-200 px-3 py-1.5 rounded-xl"
               @click="resetOrder"
             >
               重排
@@ -115,7 +115,7 @@
           <!-- 1. 排序题 -->
           <template v-if="activeItem.challenge.type === 'order'">
             <div class="min-h-[48px] bg-white rounded-xl border border-amber-200 p-2 flex flex-wrap gap-1.5 items-center">
-              <span v-if="!pickedOrder.length" class="text-xs text-stone-400 font-bold">按顺序点击下面的卡片放到这里</span>
+              <span v-if="!pickedOrder.length" class="text-xs text-stone-500 font-bold">按顺序点击下面的卡片放到这里</span>
               <span
                 v-for="(item, i) in pickedOrder"
                 :key="item"
@@ -130,7 +130,7 @@
                 :key="item"
                 type="button"
                 class="btn-bounce tablet-touch-btn min-h-[48px] py-3 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold transition"
-                :class="pickedOrder.includes(item) ? 'bg-stone-100 border-stone-200 text-stone-300' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-100'"
+                :class="pickedOrder.includes(item) ? 'bg-stone-100 border-stone-200 text-stone-500 line-through opacity-75' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-100'"
                 :disabled="pickedOrder.includes(item)"
                 @click="pickOrderItem(item)"
               >
@@ -152,7 +152,7 @@
                 <div class="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    class="btn-bounce tablet-touch-btn py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition"
+                    class="btn-bounce tablet-touch-btn min-h-[44px] py-2 px-2 rounded-2xl border-2 text-xs font-extrabold transition"
                     :class="judgePicked[si] === true ? (st.isTrue ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white') : 'bg-emerald-50 border-emerald-200 text-emerald-800'"
                     :disabled="judgeState[si] === 'ok'"
                     @click="answerJudge(si, true)"
@@ -161,7 +161,7 @@
                   </button>
                   <button
                     type="button"
-                    class="btn-bounce tablet-touch-btn py-2 px-2 rounded-xl border-2 text-xs font-extrabold transition"
+                    class="btn-bounce tablet-touch-btn min-h-[44px] py-2 px-2 rounded-2xl border-2 text-xs font-extrabold transition"
                     :class="judgePicked[si] === false ? (!st.isTrue ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-rose-500 border-rose-600 text-white') : 'bg-rose-50 border-rose-200 text-rose-800'"
                     :disabled="judgeState[si] === 'ok'"
                     @click="answerJudge(si, false)"

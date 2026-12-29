@@ -1,17 +1,17 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-    <div class="tablet-compact-card bg-white border-4 border-amber-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
+    <div class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
       <div class="flex gap-2 mb-3">
         <button
           class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 touch-hit-expand"
-          :class="clockMode === 'quiz' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
+          :class="clockMode === 'quiz' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'"
           @click="setClockMode('quiz')"
         >
           🎯 看表选时间
         </button>
         <button
           class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 touch-hit-expand"
-          :class="clockMode === 'free' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
+          :class="clockMode === 'free' ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'"
           @click="setClockMode('free')"
         >
           🖐️ 自由拨一拨
@@ -35,7 +35,7 @@
           <button
             v-for="opt in clockOptions"
             :key="opt"
-            class="btn-bounce tablet-touch-btn min-h-[48px] bg-white border-2 border-amber-200 rounded-2xl py-4 text-xl font-extrabold text-stone-700 shadow-sm"
+            class="btn-bounce tablet-touch-btn min-h-[48px] bg-white border-2 border-sky-200 rounded-2xl py-4 text-xl font-extrabold text-stone-700 shadow-sm"
             @click="answerClock(opt)"
           >
             {{ opt }}
@@ -44,8 +44,8 @@
       </div>
 
       <div v-show="clockMode === 'free'" class="space-y-4 text-center">
-        <div class="text-2xl font-extrabold text-amber-700 bg-amber-50 py-4 rounded-2xl border-2 border-amber-200">
-          {{ clockFreeText.startsWith('现在是：') ? clockFreeText : `现在是：${clockFreeText}` }}
+        <div class="text-2xl font-extrabold text-sky-700 bg-sky-50 py-4 rounded-2xl border-2 border-sky-200">
+          {{ clockFreeText }}
         </div>
         <div class="grid grid-cols-2 gap-3">
           <button

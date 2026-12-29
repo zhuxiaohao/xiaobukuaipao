@@ -22,17 +22,17 @@
             <div
               v-for="n in displayTens"
               :key="'ten-' + n"
-              class="w-9 h-14 rounded-lg bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-700 flex flex-col items-center justify-center shadow-2xs relative"
+              class="w-9 h-14 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-700 flex flex-col items-center justify-center shadow-2xs relative"
             >
-              <span class="w-full h-1.5 bg-rose-500 absolute top-1/2 -translate-y-1/2"></span>
+              <span class="w-full h-1.5 bg-orange-500 absolute top-1/2 -translate-y-1/2"></span>
               <span class="text-[10px] font-black text-amber-950 -mt-5">10</span>
             </div>
           </div>
         </div>
 
         <!-- 个位区 -->
-        <div class="sm:col-span-4 bg-rose-50/60 border-2 border-rose-200 rounded-2xl p-3 space-y-2">
-          <div class="text-xs font-extrabold text-rose-800 flex justify-between">
+        <div class="sm:col-span-4 bg-orange-50/60 border-2 border-orange-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-orange-800 flex justify-between">
             <span>个位（散装）</span>
             <span class="tabular-nums">{{ displayOnes }} 根</span>
           </div>
@@ -41,7 +41,7 @@
               v-for="n in displayOnes"
               :key="'one-' + n"
               class="w-2.5 h-10 rounded-full bg-amber-400 border border-amber-700 transition-[opacity,background-color,border-color]"
-              :class="q.mode === 'add' && !bundled && n <= 10 ? 'ring-2 ring-rose-400 animate-pulse' : q.mode === 'sub' && unbundled && n > displayOnes - q.b1 ? 'opacity-30 line-through bg-stone-300' : ''"
+              :class="q.mode === 'add' && !bundled && n <= 10 ? 'ring-2 ring-orange-400 animate-pulse' : q.mode === 'sub' && unbundled && n > displayOnes - q.b1 ? 'opacity-30 line-through bg-stone-300' : ''"
             ></span>
           </div>
         </div>
@@ -49,11 +49,11 @@
         <!-- 同步竖式草稿 -->
         <div class="sm:col-span-3 bg-white border-2 border-stone-200 rounded-2xl p-3 flex flex-col items-center justify-center font-mono text-xl font-black text-stone-800">
           <div class="w-16 relative text-right leading-7">
-            <span v-if="q.mode === 'sub' && unbundled" class="absolute -top-2 left-3 text-xs text-rose-600">•</span>
+            <span v-if="q.mode === 'sub' && unbundled" class="absolute -top-2 left-3 text-xs text-orange-600">•</span>
             <div>{{ q.a }}</div>
             <div>{{ q.mode === 'add' ? '+' : '-' }}{{ q.b }}</div>
             <div class="border-t-2 border-stone-700 mt-0.5 pt-0.5 relative">
-              <span v-if="q.mode === 'add' && bundled" class="absolute -top-3.5 left-1 text-[10px] text-rose-600 font-extrabold">1</span>
+              <span v-if="q.mode === 'add' && bundled" class="absolute -top-3.5 left-1 text-[10px] text-orange-600 font-extrabold">1</span>
               <span class="text-orange-600">{{ stage === 'done' ? q.ans : '??' }}</span>
             </div>
           </div>
@@ -65,7 +65,7 @@
         <button
           v-if="q.mode === 'add' && !bundled"
           type="button"
-          class="btn-bounce tablet-touch-btn min-h-[50px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-sm shadow-sm"
+          class="btn-bounce tablet-touch-btn min-h-[50px] px-5 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-extrabold text-sm shadow-sm"
           @click="doBundleTen"
         >
           🪄 把 10 根捆成 1 捆十（满十进一）

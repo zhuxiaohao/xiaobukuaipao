@@ -35,7 +35,7 @@
         </div>
       </template>
     </div>
-    <div class="flex justify-between text-[11px] font-bold text-stone-400 px-3 mt-1.5">
+    <div class="flex justify-between text-[11px] font-bold text-stone-500 px-3 mt-1.5">
       <span>← 左边</span>
       <span>右边 →</span>
     </div>
@@ -53,10 +53,10 @@
         >
           <span class="text-3xl">{{ it.emoji }}</span>
           <span class="text-xs font-extrabold text-stone-700 mt-0.5">{{ it.name }}</span>
-          <span class="text-[10px] font-bold text-stone-400">第{{ idx + 1 }}</span>
+          <span class="text-[11px] font-bold text-stone-500">第{{ idx + 1 }}</span>
         </div>
       </div>
-      <div class="flex justify-between text-[11px] font-bold text-stone-400 px-2">
+      <div class="flex justify-between text-[11px] font-bold text-stone-500 px-2">
         <span>← 前面（第1）</span>
         <span>后面 →</span>
       </div>
@@ -78,7 +78,7 @@
           >
             {{ n === propsData.startPos ? '美' : n === propsData.endPos ? '明' : n }}
           </div>
-          <span class="text-[10px] font-bold text-stone-400">{{ n }}</span>
+          <span class="text-[11px] font-bold text-stone-500">{{ n }}</span>
         </div>
       </div>
       <div class="text-center text-xs font-bold text-indigo-700">黄色圆点是他们“之间”的小朋友</div>

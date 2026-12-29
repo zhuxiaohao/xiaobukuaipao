@@ -1,7 +1,7 @@
 <template>
   <svg :viewBox="`0 0 ${size} ${size}`" :class="svgClass" role="img" :aria-label="`${hour}时${minute}分`">
     <!-- 外框与表盘 -->
-    <circle cx="100" cy="100" r="90" fill="#FFFFFF" stroke="#6366F1" stroke-width="6" />
+    <circle cx="100" cy="100" r="90" fill="#FFFFFF" stroke="#0284C7" stroke-width="6" />
     <circle cx="100" cy="100" r="82" fill="#F8FAFC" />
 
     <!-- 60 个小刻度 -->
@@ -60,7 +60,7 @@
     />
 
     <!-- 中心圆点 -->
-    <circle cx="100" cy="100" r="6" fill="#4F46E5" stroke="#FFFFFF" stroke-width="2" />
+    <circle cx="100" cy="100" r="6" fill="#0369A1" stroke="#FFFFFF" stroke-width="2" />
   </svg>
 </template>
 

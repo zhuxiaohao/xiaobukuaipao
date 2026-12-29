@@ -1,9 +1,9 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-    <div ref="hanziCardRef" class="bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
-      <div class="text-xs font-bold text-amber-700 text-center">一笔一划描红练习（完成 +2⭐）</div>
+    <div ref="hanziCardRef" class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
+      <div class="text-xs font-bold text-rose-700 text-center">一笔一划描红练习（完成 +2⭐）</div>
       <div
-        class="tianzige rounded-2xl border-4 border-amber-300 relative overflow-hidden touch-none shrink-0"
+        class="tianzige rounded-2xl border-4 border-rose-300 relative overflow-hidden touch-none shrink-0"
         :style="{ width: boxSize + 'px', height: boxSize + 'px' }"
       >
         <!-- HanziWriter 渲染容器（仅由 JS 管理内部节点） -->
@@ -27,9 +27,9 @@
           ></canvas>
         </template>
       </div>
-      <div class="text-sm font-extrabold text-amber-700 min-h-[20px] text-center">{{ hanziStatus }}</div>
+      <div class="text-sm font-extrabold text-rose-700 min-h-[20px] text-center">{{ hanziStatus }}</div>
       <div class="flex gap-2.5 w-full justify-center">
-        <button class="btn-bounce flex-1 bg-amber-500 text-white font-extrabold py-3 rounded-2xl text-sm shadow-sm" @click="animateCurrentHanzi">
+        <button class="btn-bounce flex-1 bg-rose-500 text-white font-extrabold py-3 rounded-2xl text-sm shadow-sm" @click="animateCurrentHanzi">
           ▶️ 演示笔顺
         </button>
         <button class="btn-bounce flex-1 bg-emerald-500 text-white font-extrabold py-3 rounded-2xl text-sm shadow-sm" @click="startHanziQuiz">
@@ -78,7 +78,7 @@
           :key="u.id"
           :data-pill-active="hanziUnitId === u.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 touch-hit-expand"
-          :class="hanziUnitId === u.id ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'"
+          :class="hanziUnitId === u.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectHanziUnit(u.id)"
         >
           {{ u.short }}
@@ -89,7 +89,7 @@
           v-for="ch in hanziPageChars"
           :key="ch"
           class="btn-bounce tablet-touch-btn min-h-[52px] py-3 rounded-2xl border-2 text-2xl font-extrabold"
-          :class="ch === currentHanzi ? 'bg-amber-500 text-white border-amber-500' : 'bg-amber-50 text-stone-800 border-amber-200'"
+          :class="ch === currentHanzi ? 'bg-rose-500 text-white border-rose-500' : 'bg-rose-50 text-stone-800 border-rose-200'"
           @click="selectHanziChar(ch)"
         >
           {{ ch }}
@@ -97,7 +97,7 @@
       </div>
       <div v-if="hanziPages > 1" class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-stone-600">
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40 touch-hit-expand"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40 touch-hit-expand"
           :disabled="hanziPageIdx === 0"
           @click="changeHanziPage(-1)"
         >
@@ -105,7 +105,7 @@
         </button>
         <span>第 {{ hanziPageIdx + 1 }} / {{ hanziPages }} 页（每页 {{ HANZI_PAGE_SIZE }} 字）</span>
         <button
-          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-amber-200 bg-amber-50 text-amber-700 disabled:opacity-40 touch-hit-expand"
+          class="btn-bounce px-2.5 py-1.5 rounded-xl border-2 border-rose-200 bg-rose-50 text-rose-700 disabled:opacity-40 touch-hit-expand"
           :disabled="hanziPageIdx >= hanziPages - 1"
           @click="changeHanziPage(1)"
         >

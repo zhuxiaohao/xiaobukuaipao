@@ -116,9 +116,9 @@ export function createEmptyProfile(username, overrides = {}) {
 }
 
 /** 统一获取并按天初始化 dailyExtra，防止跨天不重置或不同模块互相抹掉字段 */
-export function ensureDailyExtra(p = store.profile) {
+export function ensureDailyExtra(p = store.profile, nowDate = todayStr()) {
   if (!p) return null
-  const today = todayStr()
+  const today = nowDate
   if (!p.dailyExtra || p.dailyExtra.date !== today) {
     p.dailyExtra = {
       date: today,
@@ -329,7 +329,8 @@ export const termOptions = computed(() => buildTermOptions(store.remoteTerms))
 export const activeTermMeta = computed(() => {
   const id = activeTerm.value
   const remote = store.remoteTerms?.[id]
-  return getTermMeta(id, remote || DEFAULT_CURRICULUM[id] || null)
+  const builtin = store.builtinTerms?.[id] || DEFAULT_CURRICULUM[id] || null
+  return getTermMeta(id, remote || builtin)
 })
 export const activeCapabilities = computed(() => activeTermMeta.value.capabilities)
 export const gradeLabel = computed(() => activeTermMeta.value.label || GRADE_LABELS[activeTerm.value] || '一年级·上册')

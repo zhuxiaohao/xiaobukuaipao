@@ -7,7 +7,7 @@
           <span class="bg-white border-2 border-violet-200 rounded-2xl px-4 py-1.5 text-lg sm:text-2xl font-extrabold text-violet-950 font-mono">
             {{ liveEquation }}
           </span>
-          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
             {{ q.tierLabel }}
           </span>
         </div>

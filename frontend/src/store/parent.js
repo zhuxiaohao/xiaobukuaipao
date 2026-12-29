@@ -51,7 +51,7 @@ export function addCustomDictation(lines) {
   const words = lines.map((s) => s.trim()).filter(Boolean)
   if (!words.length) return 0
   if (!p.customCurriculum) p.customCurriculum = {}
-  const base = store.remoteTerms?.[p.gradeTerm] || DEFAULT_CURRICULUM[p.gradeTerm]
+  const base = store.remoteTerms?.[p.gradeTerm] || store.builtinTerms?.[p.gradeTerm] || DEFAULT_CURRICULUM[p.gradeTerm]
   const prev = extractCustomOverlay(p.customCurriculum[p.gradeTerm], base) || { _overlay: true, dictation: [], english: [] }
   prev.dictation = Array.from(new Set([...prev.dictation, ...words]))
   p.customCurriculum[p.gradeTerm] = prev
@@ -65,7 +65,7 @@ export function addCustomEnglish(pairs) {
   const valid = pairs.filter((x) => x.word && x.cn)
   if (!valid.length) return 0
   if (!p.customCurriculum) p.customCurriculum = {}
-  const base = store.remoteTerms?.[p.gradeTerm] || DEFAULT_CURRICULUM[p.gradeTerm]
+  const base = store.remoteTerms?.[p.gradeTerm] || store.builtinTerms?.[p.gradeTerm] || DEFAULT_CURRICULUM[p.gradeTerm]
   const prev = extractCustomOverlay(p.customCurriculum[p.gradeTerm], base) || { _overlay: true, dictation: [], english: [] }
   const known = new Set(prev.english.map((w) => w.word.toLowerCase()))
   valid.forEach(({ word, cn }) => {

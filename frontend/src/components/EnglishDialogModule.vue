@@ -272,7 +272,7 @@
           :key="tile.id"
           type="button"
           class="btn-bounce px-3.5 py-2 rounded-xl border-2 font-extrabold text-sm transition"
-          :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-300' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
+          :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-500 line-through opacity-75' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
           :disabled="tile.used || scrambleLocked"
           @click="pickScrambleWord(tile)"
         >

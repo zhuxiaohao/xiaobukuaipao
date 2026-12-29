@@ -2,9 +2,9 @@
   <!-- 主舞台：左动画演示区 / 右互动问答区（4 个经典玩法） -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 动画演示舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-sky-50 via-white to-amber-50/40 border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-sky-50 via-white to-amber-50/40 border-4 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <!-- 宠物老师对话气泡 -->
-      <div class="flex items-start gap-3 bg-white border-2 border-indigo-100 rounded-2xl p-3 shadow-2xs">
+      <div class="flex items-start gap-3 bg-white border-2 border-sky-100 rounded-2xl p-3 shadow-2xs">
         <button
           class="btn-bounce tablet-touch-btn w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border border-emerald-200 flex items-center justify-center p-1 shrink-0"
           :class="{ 'animate-bounce': speakingNow }"
@@ -15,8 +15,8 @@
         </button>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-indigo-500">{{ activePetName }}老师 · 动手玩算理</span>
-            <button class="tablet-touch-btn min-h-[44px] text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full" @click="speakCurrentPrompt">
+            <span class="text-[11px] font-extrabold text-sky-600">{{ activePetName }}老师 · 动手玩算理</span>
+            <button class="tablet-touch-btn min-h-[44px] text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1.5 rounded-full" @click="speakCurrentPrompt">
               🔊 再听一遍
             </button>
           </div>
@@ -30,7 +30,7 @@
       <div v-if="topic === 'make10'" class="space-y-4">
         <div class="text-center flex items-center justify-center gap-3 flex-wrap">
           <span class="inline-block bg-white border-2 border-sky-200 rounded-2xl px-5 py-2 text-2xl sm:text-3xl font-extrabold text-stone-800 shadow-2xs">
-            {{ make10.a }} + {{ make10.b }} = <span class="text-indigo-600">{{ stage === 'done' ? make10.sum : '?' }}</span>
+            {{ make10.a }} + {{ make10.b }} = <span class="text-sky-600">{{ stage === 'done' ? make10.sum : '?' }}</span>
           </span>
           <span
             v-if="stage === 'step1'"
@@ -48,8 +48,8 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
           <div
-            class="rounded-2xl border-3 p-3 transition-colors duration-500 flex flex-col justify-between"
-            :class="stage === 'step1' ? 'border-sky-300 bg-sky-50/70' : 'border-amber-400 bg-gradient-to-br from-amber-50 to-yellow-100 shadow-md'"
+            class="rounded-2xl border-2 p-3 transition-colors duration-500 flex flex-col justify-between"
+            :class="stage === 'step1' ? 'border-sky-300 ring-2 ring-sky-200/70 bg-sky-50/70' : 'border-amber-400 ring-2 ring-amber-300/70 bg-gradient-to-br from-amber-50 to-yellow-100 shadow-md'"
           >
             <div class="flex items-center justify-between text-xs font-extrabold mb-2">
               <span :class="stage === 'step1' ? 'text-sky-700' : 'text-amber-800'">
@@ -135,7 +135,7 @@
             <div v-if="stage === 'step1'" class="mt-2 flex items-center justify-center gap-2">
               <button
                 type="button"
-                class="btn-bounce bg-rose-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
+                class="btn-bounce tablet-touch-btn min-h-[44px] bg-rose-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
                 @click="addOneToTenFrame"
               >
                 放 1 个进去 ⬅
@@ -143,7 +143,7 @@
               <button
                 v-if="make10Added > 0"
                 type="button"
-                class="btn-bounce bg-white text-stone-600 border border-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl"
+                class="btn-bounce tablet-touch-btn min-h-[44px] bg-white text-stone-600 border border-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl"
                 @click="removeOneFromTenFrame"
               >
                 退回 1 个
@@ -152,8 +152,8 @@
           </div>
         </div>
 
-        <div class="bg-white/90 border border-indigo-100 rounded-2xl px-4 py-2 text-xs sm:text-sm font-bold text-stone-600 flex flex-wrap items-center justify-center gap-2">
-          <span :class="stage !== 'step1' ? 'text-indigo-600 font-extrabold' : 'text-stone-400'">
+        <div class="bg-white/90 border border-sky-100 rounded-2xl px-4 py-2 text-xs sm:text-sm font-bold text-stone-600 flex flex-wrap items-center justify-center gap-2">
+          <span :class="stage !== 'step1' ? 'text-sky-600 font-extrabold' : 'text-stone-400'">
             ① {{ make10.b }} → {{ stage === 'step1' ? make10Added || '?' : make10.need }} + {{ stage === 'step1' ? make10.b - make10Added : make10.rem }}
           </span>
           <span>➔</span>
@@ -188,7 +188,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-stretch">
-          <div class="rounded-2xl border-3 border-sky-300 bg-sky-50/70 p-3 flex flex-col justify-between">
+          <div class="rounded-2xl border-2 border-sky-300 ring-2 ring-sky-200/70 bg-sky-50/70 p-3 flex flex-col justify-between">
             <div class="flex items-center justify-between text-xs font-extrabold mb-2">
               <span class="text-sky-700">{{ stage === 'step1' ? `点气球拿走 ${break10.b} 个` : '整十气球束' }}</span>
               <span class="px-2 py-0.5 rounded-full bg-white text-sky-700 border border-sky-200 tabular-nums">
@@ -221,7 +221,7 @@
             <div v-if="stage === 'step1'" class="mt-2 flex items-center justify-center gap-2">
               <button
                 type="button"
-                class="btn-bounce bg-sky-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
+                class="btn-bounce tablet-touch-btn min-h-[44px] bg-sky-500 text-white text-xs font-extrabold px-4 py-1.5 rounded-xl shadow-2xs touch-hit-expand"
                 @click="removeOneBalloon"
               >
                 拿走 1 个 💨
@@ -229,7 +229,7 @@
               <button
                 v-if="break10Removed > 0"
                 type="button"
-                class="btn-bounce bg-white text-stone-600 border border-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl"
+                class="btn-bounce tablet-touch-btn min-h-[44px] bg-white text-stone-600 border border-stone-200 text-xs font-bold px-3 py-1.5 rounded-xl"
                 @click="restoreOneBalloon"
               >
                 放回 1 个
@@ -324,15 +324,15 @@
           <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 text-center space-y-1.5">
             <div class="text-xs font-extrabold text-sky-800">左边放积木（{{ balance.left }}）</div>
             <div class="flex items-center justify-center gap-2">
-              <button type="button" class="btn-bounce w-9 h-9 rounded-xl bg-white border border-sky-300 font-extrabold text-sky-700" @click="adjustBalance('left', -1)">−</button>
-              <button type="button" class="btn-bounce w-9 h-9 rounded-xl bg-sky-500 text-white font-extrabold" @click="adjustBalance('left', 1)">+</button>
+              <button type="button" class="btn-bounce w-11 h-11 tablet-touch-btn rounded-xl bg-white border border-sky-300 font-extrabold text-sky-700" @click="adjustBalance('left', -1)">−</button>
+              <button type="button" class="btn-bounce w-11 h-11 tablet-touch-btn rounded-xl bg-sky-500 text-white font-extrabold" @click="adjustBalance('left', 1)">+</button>
             </div>
           </div>
           <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-2.5 text-center space-y-1.5">
             <div class="text-xs font-extrabold text-rose-800">右边放积木（{{ balance.right }}）</div>
             <div class="flex items-center justify-center gap-2">
-              <button type="button" class="btn-bounce w-9 h-9 rounded-xl bg-white border border-rose-300 font-extrabold text-rose-700" @click="adjustBalance('right', -1)">−</button>
-              <button type="button" class="btn-bounce w-9 h-9 rounded-xl bg-rose-500 text-white font-extrabold" @click="adjustBalance('right', 1)">+</button>
+              <button type="button" class="btn-bounce w-11 h-11 tablet-touch-btn rounded-xl bg-white border border-rose-300 font-extrabold text-rose-700" @click="adjustBalance('right', -1)">−</button>
+              <button type="button" class="btn-bounce w-11 h-11 tablet-touch-btn rounded-xl bg-rose-500 text-white font-extrabold" @click="adjustBalance('right', 1)">+</button>
             </div>
           </div>
         </div>
@@ -377,13 +377,13 @@
           </div>
 
           <div v-if="stage === 'step1'" class="flex items-center justify-center gap-2 pt-1">
-            <button class="btn-bounce bg-amber-500 text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm shadow-sm" @click="addMulRow">
+            <button class="btn-bounce min-h-[44px] tablet-touch-btn bg-amber-500 text-white font-extrabold px-6 py-2.5 rounded-2xl text-sm shadow-sm" @click="addMulRow">
               ➕ 再摆一排（+{{ mul.cols }}）
             </button>
             <button
               v-if="mulBuiltRows > 0"
               type="button"
-              class="btn-bounce bg-white border border-stone-200 text-stone-600 font-bold px-3.5 py-2.5 rounded-2xl text-xs"
+              class="btn-bounce min-h-[44px] tablet-touch-btn bg-white border border-stone-200 text-stone-600 font-bold px-3.5 py-2.5 rounded-2xl text-xs"
               @click="mulBuiltRows = Math.max(0, mulBuiltRows - 1)"
             >
               退回 1 排
@@ -458,7 +458,7 @@
           <div class="text-xl font-extrabold text-emerald-700">太棒了！完全听懂啦！</div>
           <p class="text-xs text-stone-500">奖励 +3⭐，小步龙又长经验啦！</p>
           <button
-            class="btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-sky-500 text-white font-extrabold text-base shadow-md"
+            class="btn-bounce w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-cyan-500 text-white font-extrabold text-base shadow-md"
             @click="emit('request-replay')"
           >
             🚀 再来一题新动画

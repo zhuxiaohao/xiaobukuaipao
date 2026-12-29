@@ -25,7 +25,7 @@
       </div>
     </div>
 
-    <div v-if="loading" class="text-center py-8 text-sm font-bold text-stone-400">正在加载拼读题库…</div>
+    <div v-if="loading" class="text-center py-8 text-sm font-bold text-stone-500">正在加载拼读题库…</div>
 
     <!-- 模式 A：听音选字母组合 -->
     <div v-else-if="mode === 'combo' && comboQ" class="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 items-center text-center">
@@ -42,7 +42,7 @@
           </button>
           <div class="text-left">
             <div class="text-3xl font-extrabold tracking-widest text-indigo-950 font-mono">{{ comboQ.masked }}</div>
-            <div class="text-xs font-bold text-stone-500 mt-0.5">{{ comboQ.item.cn }} <span v-if="comboQ.item.ipa" class="font-mono text-stone-400">{{ comboQ.item.ipa }}</span></div>
+            <div class="text-xs font-bold text-stone-500 mt-0.5">{{ comboQ.item.cn }} <span v-if="comboQ.item.ipa" class="font-mono text-stone-500">{{ comboQ.item.ipa }}</span></div>
           </div>
         </div>
       </div>
@@ -78,7 +78,7 @@
       <div class="space-y-3">
         <div class="text-center lg:text-left space-y-1">
           <div class="text-xs font-bold text-emerald-700">把每个单词放进正确的押韵家族（全部放对 +3⭐）</div>
-          <div class="text-[11px] font-bold text-stone-400">进度：{{ rhymeSolvedCount }} / {{ rhymeRound.cards.length }}</div>
+          <div class="text-[11px] font-bold text-stone-500">进度：{{ rhymeSolvedCount }} / {{ rhymeRound.cards.length }}</div>
         </div>
 
         <!-- 待分类单词卡 -->
@@ -119,7 +119,7 @@
           @click="assignToFamily(fam)"
         >
           <div class="text-2xl font-extrabold text-emerald-800 font-mono">{{ fam }}</div>
-          <div class="text-[10px] font-bold text-stone-400">点击把选中单词放入这里</div>
+          <div class="text-[11px] font-bold text-stone-500">点击把选中单词放入这里</div>
           <div class="flex flex-wrap justify-center gap-1.5 pt-1">
             <span
               v-for="cw in rhymePlaced[fam] || []"
@@ -206,7 +206,7 @@ function comboOptClass(opt) {
   if (!comboLocked.value && !comboPicked.value) return 'bg-indigo-50/70 border-indigo-200 text-indigo-900 hover:border-indigo-400'
   if (opt === comboQ.value?.item?.pattern && comboLocked.value) return 'bg-emerald-100 border-emerald-400 text-emerald-800'
   if (opt === comboPicked.value && opt !== comboQ.value?.item?.pattern) return 'bg-rose-100 border-rose-400 text-rose-700 animate-shake'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function answerCombo(opt) {

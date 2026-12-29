@@ -2,20 +2,20 @@
     <!-- ==================== 1. 听音选图 ==================== -->
     <div v-show="active" class="space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        <div class="tablet-compact-card bg-white border-4 border-violet-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
+        <div class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
           <div class="flex justify-between items-center gap-2 flex-wrap mb-2">
-            <span class="text-xs font-bold text-violet-500">听英文选图 · {{ sourceLabel }} (+2⭐)</span>
+            <span class="text-xs font-bold text-indigo-500">听英文选图 · {{ sourceLabel }} (+2⭐)</span>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span v-if="engStreak >= 2" class="text-[11px] font-extrabold bg-amber-100 text-amber-700 border border-amber-300 px-2 py-0.5 rounded-full">
                 🔥 ×{{ engStreak }}
               </span>
-              <span class="text-[11px] font-bold text-stone-400">已练 {{ engPracticed }} 题</span>
+              <span class="text-[11px] font-bold text-stone-500">已练 {{ engPracticed }} 题</span>
             </div>
           </div>
           <div class="flex justify-center gap-2 flex-wrap mb-2">
             <button
               type="button"
-              class="text-xs font-bold bg-violet-50 text-violet-700 px-3 py-1 rounded-full border border-violet-200 touch-hit-expand"
+              class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full border border-indigo-200 touch-hit-expand"
               @click="showEngCn = !showEngCn"
             >
               {{ showEngCn ? '隐藏中文提示' : '显示中文提示' }}
@@ -30,16 +30,16 @@
           </div>
           <button
             type="button"
-            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-violet-400 to-purple-500 text-white text-3xl shadow-md flex items-center justify-center my-2 border-4 border-violet-200"
+            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-500 text-white text-3xl shadow-md flex items-center justify-center my-2 border-4 border-indigo-200"
             @click="playEnglishAudio"
           >
             🔊
           </button>
-          <div class="text-2xl font-extrabold text-violet-900 mt-1">{{ currentEngQ?.word || '—' }}</div>
-          <div v-if="currentEngQ?.ipa" class="text-xs font-mono text-stone-400 mt-0.5">{{ currentEngQ.ipa }}</div>
+          <div class="text-2xl font-extrabold text-indigo-900 mt-1">{{ currentEngQ?.word || '—' }}</div>
+          <div v-if="currentEngQ?.ipa" class="text-xs font-mono text-stone-500 mt-0.5">{{ currentEngQ.ipa }}</div>
           <div v-show="showEngCn" class="text-sm font-bold text-stone-500 h-5">{{ currentEngQ?.cn || '' }}</div>
           <div class="min-h-[24px] text-sm font-extrabold mt-2" :class="engFeedback.cls">{{ engFeedback.text }}</div>
-          <div class="hidden sm:block text-[10px] font-bold text-stone-400 mt-1">键盘快捷键：Space 重播 · 1–4 选图</div>
+          <div class="hidden sm:block text-[11px] font-bold text-stone-500 mt-1">键盘快捷键：Space 重播 · 1–4 选图</div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -47,10 +47,10 @@
             v-for="(opt, idx) in engOptions"
             :key="opt.word"
             type="button"
-            class="relative btn-bounce tablet-touch-btn bg-white border-2 border-violet-200 rounded-3xl py-5 lg:py-6 px-2 flex flex-col items-center justify-center gap-1 shadow-sm hover:border-violet-400"
+            class="relative btn-bounce tablet-touch-btn bg-white border-2 border-indigo-200 rounded-3xl py-5 lg:py-6 px-2 flex flex-col items-center justify-center gap-1 shadow-sm hover:border-indigo-400"
             @click="answerEnglish(opt)"
           >
-            <span class="hidden sm:inline-block absolute top-2 left-2.5 text-[10px] font-mono font-bold text-stone-400">{{ idx + 1 }}</span>
+            <span class="hidden sm:inline-block absolute top-2 left-2.5 text-[11px] font-mono font-bold text-stone-500">{{ idx + 1 }}</span>
             <span class="text-5xl sm:text-6xl leading-none">{{ opt.emoji || '📘' }}</span>
             <span v-if="showOptCn || opt.showCnOnOption" class="text-xs font-extrabold text-stone-600 mt-1">{{ opt.cn }}</span>
           </button>

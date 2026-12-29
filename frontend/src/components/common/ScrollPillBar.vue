@@ -22,7 +22,7 @@
       class="pointer-events-none absolute right-0 top-0 bottom-0 rounded-r-2xl bg-gradient-to-l to-transparent flex items-center justify-end pr-0.5 transition-opacity duration-200"
       :class="[rightFadeClass, showChevronHint ? 'w-8' : 'w-7', canScrollRight ? 'opacity-100' : 'opacity-0']"
     >
-      <span v-if="showChevronHint" class="text-[11px] font-black text-stone-400/90 leading-none select-none">›</span>
+      <span v-if="showChevronHint" class="text-sm font-black text-stone-600 leading-none select-none">›</span>
     </div>
   </div>
 </template>

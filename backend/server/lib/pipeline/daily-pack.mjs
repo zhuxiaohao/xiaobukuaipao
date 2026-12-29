@@ -156,7 +156,7 @@ function buildWeeklyContent(theme, rnd) {
       quiz.push({
         prompt: `“${w1.text}” 的英文是？`,
         answer: w1.en,
-        options: shuffle([w1.en, ...words.slice(1, 4).map((w) => w.en).filter(Boolean)], rnd),
+        options: shuffle([...new Set([w1.en, ...words.slice(1, 4).map((w) => w.en).filter(Boolean)])], rnd),
       })
     }
     const w2 = words[1] || words[0]
@@ -164,7 +164,7 @@ function buildWeeklyContent(theme, rnd) {
       quiz.push({
         prompt: `“${w2.en}” 的中文意思是？`,
         answer: w2.text,
-        options: shuffle([w2.text, ...words.filter((w) => w.text !== w2.text).slice(0, 3).map((w) => w.text)], rnd),
+        options: shuffle([...new Set([w2.text, ...words.filter((w) => w.text !== w2.text).slice(0, 3).map((w) => w.text)])], rnd),
       })
     }
   }

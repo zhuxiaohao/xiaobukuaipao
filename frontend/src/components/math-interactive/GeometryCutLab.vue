@@ -7,7 +7,7 @@
           <span class="bg-white border-2 border-teal-200 rounded-2xl px-4 py-1.5 text-base sm:text-lg font-extrabold text-teal-950">
             {{ shapeTitle }}
           </span>
-          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
             {{ q.tierLabel }}
           </span>
         </div>
@@ -41,7 +41,7 @@
           <template v-else-if="q.shape === 'triangle'">
             <polygon points="110,148 250,148 160,48" fill="#93C5FD" fill-opacity="0.85" stroke="#1D4ED8" stroke-width="2.5" />
             <line x1="160" y1="48" x2="160" y2="148" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="5 4" />
-            <g v-if="cutDone" :style="{ transform: transformed ? 'translate(140px, 0px) rotate(180deg)' : 'translate(32px, -18px) rotate(0deg)', transformOrigin: '180px 98px', transition: 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)' }">
+            <g class="transition-[transform,opacity] duration-700" :style="{ opacity: cutDone ? 1 : 0, transform: cutDone ? (transformed ? 'translate(140px, 0px) rotate(180deg)' : 'translate(32px, -18px) rotate(0deg)') : 'translate(0px, 0px) rotate(0deg)', transformOrigin: '180px 98px', transition: 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.7s ease-out', pointerEvents: cutDone ? 'auto' : 'none' }">
               <polygon points="110,148 250,148 160,48" fill="#FDE68A" fill-opacity="0.8" stroke="#B45309" stroke-width="2.5" stroke-dasharray="5 3" />
             </g>
             <text x="180" y="172" text-anchor="middle" font-size="13" font-weight="800" fill="#1D4ED8">底 a = {{ q.base }} cm</text>
@@ -52,7 +52,7 @@
           <template v-else-if="q.shape === 'trapezoid'">
             <polygon points="118,52 198,52 246,148 86,148" fill="#C4B5FD" fill-opacity="0.85" stroke="#6D28D9" stroke-width="2.5" />
             <line x1="118" y1="52" x2="118" y2="148" stroke="#E11D48" stroke-width="2.5" stroke-dasharray="5 4" />
-            <g v-if="cutDone" :style="{ transform: transformed ? 'translate(166px, 0px) rotate(180deg)' : 'translate(40px, -16px) rotate(0deg)', transformOrigin: '166px 100px', transition: 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1)' }">
+            <g class="transition-[transform,opacity] duration-700" :style="{ opacity: cutDone ? 1 : 0, transform: cutDone ? (transformed ? 'translate(166px, 0px) rotate(180deg)' : 'translate(40px, -16px) rotate(0deg)') : 'translate(0px, 0px) rotate(0deg)', transformOrigin: '166px 100px', transition: 'transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.7s ease-out', pointerEvents: cutDone ? 'auto' : 'none' }">
               <polygon points="118,52 198,52 246,148 86,148" fill="#FBCFE8" fill-opacity="0.8" stroke="#BE185D" stroke-width="2.5" stroke-dasharray="5 3" />
             </g>
             <text x="158" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#6D28D9">上底 a = {{ q.topBase }}</text>
@@ -63,23 +63,41 @@
           <!-- 4. 五六年级：L 形组合图形（补全相减法） -->
           <template v-else-if="q.shape === 'composite'">
             <polygon points="110,36 226,36 226,86 300,86 300,158 110,158" fill="#5EEAD4" fill-opacity="0.8" stroke="#0F766E" stroke-width="2.5" />
-            <rect v-if="cutDone" x="226" y="36" width="74" height="50" :fill="transformed ? '#FCA5A5' : '#FEF3C7'" fill-opacity="0.7" stroke="#E11D48" stroke-width="2" stroke-dasharray="6 4" />
-            <text v-if="cutDone" x="263" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">缺 {{ q.w }}×{{ q.h }}</text>
+            <g class="transition-[transform,opacity] duration-700" :style="{ opacity: cutDone ? 1 : 0, transform: cutDone ? 'scale(1)' : 'scale(0.95)', transformOrigin: '263px 61px', pointerEvents: cutDone ? 'auto' : 'none' }">
+              <rect x="226" y="36" width="74" height="50" :fill="transformed ? '#FCA5A5' : '#FEF3C7'" fill-opacity="0.7" stroke="#E11D48" stroke-width="2" stroke-dasharray="6 4" />
+              <text x="263" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#991B1B">缺 {{ q.w }}×{{ q.h }}</text>
+            </g>
             <text x="205" y="178" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">大宽 W = {{ q.W }} cm</text>
             <text x="98" y="102" text-anchor="end" font-size="12" font-weight="800" fill="#0F766E">H={{ q.H }}</text>
           </template>
 
           <!-- 5. 六年级：圆（16 等分扇形展开近似长方形） -->
           <template v-else-if="q.shape === 'circle'">
-            <template v-if="!transformed">
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: !transformed ? 1 : 0,
+                transform: !transformed ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '210px 96px',
+                pointerEvents: !transformed ? 'auto' : 'none',
+              }"
+            >
               <circle cx="210" cy="96" r="62" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
               <g v-for="i in 16" :key="'sec-' + i">
                 <path :d="circleSlicePath(210, 96, 62, i - 1, 16)" :fill="i % 2 === 0 ? '#60A5FA' : '#FB7185'" fill-opacity="0.82" stroke="#FFFFFF" stroke-width="1" />
               </g>
               <line x1="210" y1="96" x2="272" y2="96" stroke="#1E293B" stroke-width="2.5" />
               <text x="242" y="90" text-anchor="middle" font-size="12" font-weight="800" fill="#0F172A">r = {{ q.r }}</text>
-            </template>
-            <template v-else>
+            </g>
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: transformed ? 1 : 0,
+                transform: transformed ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '210px 96px',
+                pointerEvents: transformed ? 'auto' : 'none',
+              }"
+            >
               <rect x="92" y="66" width="236" height="60" rx="6" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" stroke-dasharray="6 4" />
               <g v-for="i in 8" :key="'top-' + i">
                 <polygon :points="`${92 + (i - 1) * 29.5},126 ${92 + i * 29.5},126 ${92 + (i - 0.5) * 29.5},66`" fill="#60A5FA" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1" />
@@ -89,7 +107,7 @@
               </g>
               <text x="210" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="#0369A1">长 ≈ πr（半圆周长）= 3.14 × {{ q.r }}</text>
               <text x="80" y="100" text-anchor="end" font-size="12" font-weight="800" fill="#E11D48">宽=r</text>
-            </template>
+            </g>
           </template>
 
           <!-- 6. 六年级：同心圆环（挖去内圆） -->

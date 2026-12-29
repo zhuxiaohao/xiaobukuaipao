@@ -9,7 +9,7 @@
             :key="'L-' + item.id"
             :ref="(el) => setLeftRef(item.id, el)"
             type="button"
-            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-3 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
+            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-2 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
             :class="leftCardClass(item.id)"
             @click="onSelectLeft(item.id)"
           >
@@ -25,7 +25,7 @@
             :key="'R-' + item.id"
             :ref="(el) => setRightRef(item.id, el)"
             type="button"
-            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-3 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
+            class="btn-bounce w-full h-16 sm:h-20 rounded-2xl border-2 px-1.5 sm:px-2 py-2 flex items-center justify-center font-extrabold text-base xs:text-xl sm:text-2xl transition overflow-hidden"
             :class="rightCardClass(item.id)"
             @click="onSelectRight(item.id)"
           >
@@ -50,6 +50,7 @@
           :stroke="line.color"
           stroke-width="3"
           stroke-linecap="round"
+          class="transition-opacity duration-200"
         />
       </svg>
     </div>
@@ -71,7 +72,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
-const COLORS = ['#6366F1', '#10B981', '#F59E0B', '#EC4899']
+const COLORS = ['#0284C7', '#10B981', '#F59E0B', '#EC4899']
 const selectedLeft = ref(null)
 const boardRef = ref(null)
 const leftEls = new Map()
@@ -159,7 +160,7 @@ const svgLines = computed(() => {
 })
 
 function leftCardClass(id) {
-  if (selectedLeft.value === id) return 'bg-indigo-100 border-indigo-500 text-indigo-900 scale-105'
+  if (selectedLeft.value === id) return 'bg-sky-100 border-sky-500 text-sky-900 ring-2 ring-sky-400 shadow-sm'
   if (pairMap.value.has(id)) return 'bg-emerald-50 border-emerald-400 text-emerald-900'
   return 'bg-white border-stone-200 text-stone-800'
 }

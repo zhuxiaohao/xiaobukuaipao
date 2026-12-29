@@ -4,7 +4,7 @@
       <button
         type="button"
         class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
-        :class="pinyinView === 'lab' ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-pink-700 border-pink-200'"
+        :class="pinyinView === 'lab' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
         @click="$emit('update:view', 'lab')"
       >
         🚂 声调小车拼装
@@ -12,7 +12,7 @@
       <button
         type="button"
         class="btn-bounce px-4 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 touch-hit-expand"
-        :class="pinyinView === 'quiz' ? 'bg-pink-500 text-white border-pink-500' : 'bg-white text-pink-700 border-pink-200'"
+        :class="pinyinView === 'quiz' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
         @click="$emit('update:view', 'quiz')"
       >
         🎧 听音选字
@@ -35,22 +35,22 @@
         </button>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
-      <div class="bg-white border-4 border-pink-200 rounded-3xl p-6 text-center shadow-sm">
-        <div class="text-xs font-bold text-pink-500 mb-2">听声音选汉字 (+2⭐ · 错超过1次不给星)</div>
+      <div class="bg-white border-4 border-rose-200 rounded-3xl p-6 text-center shadow-sm">
+        <div class="text-xs font-bold text-rose-500 mb-2">听声音选汉字 (+2⭐ · 错超过1次不给星)</div>
         <button
-          class="btn-bounce mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 text-white text-4xl shadow-md flex items-center justify-center my-3 border-4 border-pink-200"
+          class="btn-bounce mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-rose-400 to-rose-500 text-white text-4xl shadow-md flex items-center justify-center my-3 border-4 border-rose-200"
           @click="playPinyinAudio"
         >
           🔊
         </button>
-        <div class="text-sm font-bold text-stone-600">点击大喇叭再听一遍</div>
+        <div class="text-sm font-bold text-stone-600">点击大喇叭听读音</div>
         <div class="min-h-[28px] text-base font-extrabold mt-2" :class="pinyinFeedback.cls">{{ pinyinFeedback.text }}</div>
       </div>
       <div class="grid grid-cols-1 xs:grid-cols-2 gap-2.5 sm:gap-3">
         <button
           v-for="opt in pinyinOptions"
           :key="opt"
-          class="btn-bounce bg-white border-2 border-pink-200 rounded-3xl py-6 text-4xl font-extrabold text-stone-800 shadow-sm"
+          class="btn-bounce bg-white border-2 border-rose-200 rounded-3xl py-6 text-4xl font-extrabold text-stone-800 shadow-sm"
           @click="answerPinyin(opt)"
         >
           {{ opt }}

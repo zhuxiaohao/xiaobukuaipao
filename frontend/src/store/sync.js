@@ -7,7 +7,7 @@ import * as pb from '../api/pb.js'
 import { readTermsCache, readTermsCacheAsync, readPacksCache, syncContent, syncPacks, isRemoteEnabled } from '../api/contentSync.js'
 import { showToast } from './ui.js'
 import { mergeChildState } from '../api/pb.js'
-import { store, activeTerm, isCloudMode, todayStr, createEmptyProfile, normalizeProfile } from './state.js'
+import { store, activeTerm, isCloudMode, todayStr, createEmptyProfile, normalizeProfile, ensureDailyExtra } from './state.js'
 
 export const ACCOUNTS_KEY = 'xiaobu_v2_accounts'
 export const SESSION_KEY = 'xiaobu_v2_session'
@@ -273,13 +273,20 @@ export async function checkContentSync({ silent = true } = {}) {
   }
 }
 
+let packsReqSeq = 0
+
 export async function refreshPacks({ silent = true } = {}) {
+  const seq = ++packsReqSeq
   const termId = activeTerm.value
   const date = todayStr()
   const cached = readPacksCache(termId, date)
-  if (cached) store.packs = { daily: cached.daily || null, weekly: cached.weekly || null }
+  if (cached && seq === packsReqSeq && activeTerm.value === termId && todayStr() === date) {
+    store.packs = { daily: cached.daily || null, weekly: cached.weekly || null }
+  }
   const data = await syncPacks(termId, date)
-  if (data) store.packs = { daily: data.daily || null, weekly: data.weekly || null }
+  if (data && seq === packsReqSeq && activeTerm.value === termId && todayStr() === date) {
+    store.packs = { daily: data.daily || null, weekly: data.weekly || null }
+  }
   return store.packs
 }
 
@@ -290,14 +297,9 @@ export function checkDayRollover(nowDate = todayStr()) {
   if (p.lastDate === nowDate) return false
   p.lastDate = nowDate
   p.dailyTasks = { math: 0, chinese: 0, english: 0 }
-  p.dailyExtra = {
-    date: nowDate,
-    monsters: 0,
-    practice: false,
-    mathPaperFruits: 0,
-    engVocabCounts: {},
-  }
-  p.claimedQuests = { date: nowDate, ids: [] }
+  p.dailyExtra = null
+  ensureDailyExtra(p, nowDate)
+  p.claimedQuests = { date: nowDate, ids: [], bonusClaimed: false }
   if (!Array.isArray(p.historyDates)) p.historyDates = []
   if (!p.historyDates.includes(nowDate)) p.historyDates.push(nowDate)
   saveProfile(true)

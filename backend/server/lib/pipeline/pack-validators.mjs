@@ -19,8 +19,8 @@ function validatePack(pack) {
   if (!pack.id || !pack.termId || !['daily', 'weekly'].includes(pack.kind)) {
     errors.push('基础标识字段不完整')
   }
-  const serialized = JSON.stringify(pack.content || {})
-  if (/<\s*script|javascript:|onerror\s*=/i.test(serialized)) {
+  const serialized = JSON.stringify({ title: pack.title || '', content: pack.content || {} })
+  if (/<\s*(?:script|iframe|object|embed|svg)\b|\b(?:javascript|vbscript)\s*:|\bon[a-z]{2,20}\s*=/i.test(serialized)) {
     errors.push('内容包含不安全脚本片段')
   }
   if (pack.kind === 'daily') {
@@ -51,6 +51,7 @@ function validatePack(pack) {
       const opts = Array.isArray(q?.options) ? q.options.map((o) => String(o)) : []
       if (!String(q?.prompt || '').trim()) errors.push(`随堂小测 ${idx + 1} 题干为空`)
       if (opts.length < 2 || new Set(opts).size !== opts.length) errors.push(`随堂小测 ${idx + 1} 选项不合法`)
+      if (opts.some((o) => String(o).includes('·'))) errors.push(`随堂小测 ${idx + 1} 存在异常占位选项`)
       if (!opts.includes(String(q?.answer))) errors.push(`随堂小测 ${idx + 1} 答案不在选项内`)
     }
   }

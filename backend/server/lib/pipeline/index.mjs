@@ -1,9 +1,9 @@
 // =========================================================================
 // 内容流水线调度与持久化（每日一练 / 每周专题草稿 → 审核发布）
 // =========================================================================
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
-import path from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
 import crypto from 'node:crypto'
+import { atomicWriteJson } from '../json-store-helpers.mjs'
 import { validateFeedUrlSyntax } from '../ssrf.mjs'
 import { TERM_LABELS, sortTermIds, termMeta } from '../term-format.mjs'
 import { localDateStr, hashSeed, mulberry32 } from '../../../../shared/date-rng.mjs'
@@ -54,13 +54,20 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
   }
 
   function persist() {
+    atomicWriteJson(dataFile, state)
+  }
+
+  function commitWithRollback(mutator, shouldPersist = () => true) {
+    const snapshot = structuredClone(state)
+    const prevHash = cachedPublishedHash
     try {
-      mkdirSync(path.dirname(dataFile), { recursive: true })
-      const tmp = `${dataFile}.tmp`
-      writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
-      renameSync(tmp, dataFile)
+      const result = mutator()
+      if (shouldPersist(result)) persist()
+      return result
     } catch (err) {
-      console.error('[warn] 写入 packs.json 失败：', err.message)
+      state = snapshot
+      cachedPublishedHash = prevHash
+      throw err
     }
   }
 
@@ -135,6 +142,8 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     const shouldAutoPublish = typeof autoPublish === 'boolean' ? autoPublish : !!state.settings.autoPublish
     let published = 0
     const failedValidation = []
+    const snapshot = structuredClone(state)
+    const prevHash = cachedPublishedHash
     try {
       const feedUrl = state.settings.feedUrl || ''
       const week = weekStartStr(date)
@@ -194,19 +203,23 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
             failedValidation.push({ id: pack.id, errors: check.errors })
           }
         }
-        if (published > 0) {
-          onAudit({
-            action: 'pipeline-auto-publish',
-            summary: `自动校验并发布内容包 ${published} 个（${date}${failedValidation.length ? `，${failedValidation.length} 个待人工复核` : ''}）`,
-          })
-        }
       }
       pruneOldPacks(60, date)
       state.lastRun = { at: new Date().toISOString(), date, created: created.length, published, total: state.packs.length }
       state.revision++
       state.updatedAt = new Date().toISOString()
       persist()
+      if (published > 0) {
+        onAudit({
+          action: 'pipeline-auto-publish',
+          summary: `自动校验并发布内容包 ${published} 个（${date}${failedValidation.length ? `，${failedValidation.length} 个待人工复核` : ''}）`,
+        })
+      }
       return { created: created.length, published, failedValidation, packs: created, lastRun: state.lastRun }
+    } catch (err) {
+      state = snapshot
+      cachedPublishedHash = prevHash
+      throw err
     } finally {
       generating = false
     }
@@ -228,21 +241,28 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
       result = await run({ date, force: false })
     }
     if (state.settings.autoPublish) {
-      const pendingToday = state.packs.filter(
-        (p) => p.status === 'draft' && ((p.kind === 'daily' && p.date === date) || (p.kind === 'weekly' && p.week === week)),
+      const extraPublished = commitWithRollback(
+        () => {
+          const pendingToday = state.packs.filter(
+            (p) => p.status === 'draft' && ((p.kind === 'daily' && p.date === date) || (p.kind === 'weekly' && p.week === week)),
+          )
+          let count = 0
+          const nowIso = new Date().toISOString()
+          for (const p of pendingToday) {
+            if (validatePack(p).ok) {
+              publishPackInPlace(p, nowIso)
+              count++
+            }
+          }
+          if (count > 0) {
+            state.revision++
+            state.updatedAt = nowIso
+          }
+          return count
+        },
+        (count) => count > 0,
       )
-      let extraPublished = 0
-      const nowIso = new Date().toISOString()
-      for (const p of pendingToday) {
-        if (validatePack(p).ok) {
-          publishPackInPlace(p, nowIso)
-          extraPublished++
-        }
-      }
       if (extraPublished > 0) {
-        state.revision++
-        state.updatedAt = nowIso
-        persist()
         onAudit({ action: 'pipeline-auto-publish', summary: `补发今日待审核内容包 ${extraPublished} 个（${date}）` })
         result = { ...result, published: (result.published || 0) + extraPublished }
       }
@@ -252,70 +272,91 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
 
   /** 一键校验并发布当前全部待审核草稿 */
   function approveAll() {
-    const drafts = state.packs.filter((p) => p.status === 'draft')
-    const nowIso = new Date().toISOString()
-    let published = 0
-    const skipped = []
-    for (const pack of drafts) {
-      const check = validatePack(pack)
-      if (check.ok) {
-        publishPackInPlace(pack, nowIso)
-        published++
-      } else {
-        skipped.push({ id: pack.id, title: pack.title, errors: check.errors })
-      }
-    }
+    const { published, skipped } = commitWithRollback(
+      () => {
+        const drafts = state.packs.filter((p) => p.status === 'draft')
+        const nowIso = new Date().toISOString()
+        let count = 0
+        const skippedList = []
+        for (const pack of drafts) {
+          const check = validatePack(pack)
+          if (check.ok) {
+            publishPackInPlace(pack, nowIso)
+            count++
+          } else {
+            skippedList.push({ id: pack.id, title: pack.title, errors: check.errors })
+          }
+        }
+        if (count > 0) {
+          state.revision++
+          state.updatedAt = nowIso
+        }
+        return { published: count, skipped: skippedList }
+      },
+      (res) => res.published > 0,
+    )
     if (published > 0) {
-      state.revision++
-      state.updatedAt = nowIso
-      persist()
       onAudit({ action: 'pipeline-publish', summary: `一键批量发布内容包 ${published} 个${skipped.length ? `（${skipped.length} 个校验未过）` : ''}` })
     }
     return { published, skipped }
   }
 
-  function approve(id) {
-    const pack = state.packs.find((p) => p.id === id)
-    if (!pack) return null
-    publishPackInPlace(pack)
-    state.revision++
-    state.updatedAt = new Date().toISOString()
-    persist()
-    onAudit({ action: 'pipeline-publish', summary: `发布内容包：${pack.title}（${termMeta(pack.termId, getTerms()[pack.termId]).label || pack.termId}）` })
+  function approve(id, { force = false } = {}) {
+    const target = state.packs.find((p) => p.id === id)
+    if (!target) return null
+    const check = validatePack(target)
+    if (!check.ok && !force) {
+      const err = new Error(`内容包未通过质量校验：${check.errors.join('；')}`)
+      err.status = 400
+      err.errors = check.errors
+      throw err
+    }
+    const pack = commitWithRollback(() => {
+      const current = state.packs.find((p) => p.id === id)
+      publishPackInPlace(current)
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      return current
+    })
+    const forcePrefix = !check.ok && force ? '[强制]' : ''
+    onAudit({ action: 'pipeline-publish', summary: `${forcePrefix}发布内容包：${pack.title}（${termMeta(pack.termId, getTerms()[pack.termId]).label || pack.termId}）` })
     return pack
   }
 
   function reject(id) {
-    const pack = state.packs.find((p) => p.id === id)
-    if (!pack) return null
-    pack.status = 'rejected'
-    pack.reviewedAt = new Date().toISOString()
-    state.revision++
-    state.updatedAt = new Date().toISOString()
-    invalidateHash()
-    persist()
+    if (!state.packs.some((p) => p.id === id)) return null
+    const pack = commitWithRollback(() => {
+      const current = state.packs.find((p) => p.id === id)
+      current.status = 'rejected'
+      current.reviewedAt = new Date().toISOString()
+      state.revision++
+      state.updatedAt = new Date().toISOString()
+      invalidateHash()
+      return current
+    })
     onAudit({ action: 'pipeline-reject', summary: `驳回内容包：${pack.title}` })
     return pack
   }
 
   function setSettings(patch = {}) {
-    if (patch.rolloutPercent !== undefined) {
-      const n = Number(patch.rolloutPercent)
-      if (Number.isFinite(n)) state.settings.rolloutPercent = Math.max(0, Math.min(100, Math.round(n)))
-    }
-    if (patch.feedUrl !== undefined) {
-      state.settings.feedUrl = validateFeedUrlSyntax(patch.feedUrl)
-    }
-    if (patch.autoPublish !== undefined) {
-      state.settings.autoPublish = Boolean(patch.autoPublish)
-    }
-    if (patch.autoRunHour !== undefined) {
-      const h = Number(patch.autoRunHour)
-      if (Number.isFinite(h)) state.settings.autoRunHour = Math.max(0, Math.min(23, Math.floor(h)))
-    }
-    state.updatedAt = new Date().toISOString()
-    persist()
-    return state.settings
+    return commitWithRollback(() => {
+      if (patch.rolloutPercent !== undefined) {
+        const n = Number(patch.rolloutPercent)
+        if (Number.isFinite(n)) state.settings.rolloutPercent = Math.max(0, Math.min(100, Math.round(n)))
+      }
+      if (patch.feedUrl !== undefined) {
+        state.settings.feedUrl = validateFeedUrlSyntax(patch.feedUrl)
+      }
+      if (patch.autoPublish !== undefined) {
+        state.settings.autoPublish = Boolean(patch.autoPublish)
+      }
+      if (patch.autoRunHour !== undefined) {
+        const h = Number(patch.autoRunHour)
+        if (Number.isFinite(h)) state.settings.autoRunHour = Math.max(0, Math.min(23, Math.floor(h)))
+      }
+      state.updatedAt = new Date().toISOString()
+      return state.settings
+    })
   }
 
   function getPublishedHash() {

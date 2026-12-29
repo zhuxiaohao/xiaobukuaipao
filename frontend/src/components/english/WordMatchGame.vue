@@ -1,10 +1,10 @@
 <template>
     <!-- ==================== 2. 词义连连看 ==================== -->
     <div v-show="active" class="space-y-3">
-      <div class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
-            <div class="font-extrabold text-violet-900">🎯 词义连连看</div>
+            <div class="font-extrabold text-indigo-900">🎯 词义连连看</div>
             <div class="text-xs text-stone-500">先点左边{{ matchMode === 'audio' ? '播音按钮' : '英文' }}，再点右边对应意思，全部消完 +3⭐</div>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -12,20 +12,20 @@
             <span v-if="matchCombo >= 2" class="bg-amber-100 text-amber-700 border border-amber-300 px-2.5 py-1 rounded-full text-xs font-extrabold animate-pop">
               🔥 连击 ×{{ matchCombo }}
             </span>
-            <button type="button" class="btn-bounce tablet-touch-btn bg-violet-100 text-violet-700 font-bold text-xs px-3.5 py-2 rounded-xl" @click="initMatchRound">
+            <button type="button" class="btn-bounce tablet-touch-btn bg-indigo-100 text-indigo-700 font-bold text-xs px-3.5 py-2 rounded-xl" @click="initMatchRound">
               🔄 换一组
             </button>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="flex items-center gap-1 bg-violet-50 p-1 rounded-xl">
+          <div class="flex items-center gap-1 bg-indigo-50 p-1 rounded-xl">
             <button
               v-for="sz in [4, 6, 8]"
               :key="sz"
               type="button"
               class="px-2.5 py-1 rounded-lg font-extrabold transition touch-hit-expand"
-              :class="matchSize === sz ? 'bg-violet-600 text-white' : 'text-violet-700'"
+              :class="matchSize === sz ? 'bg-indigo-600 text-white' : 'text-indigo-700'"
               @click="selectMatchSize(sz)"
             >
               {{ sz }} 对{{ sz === 4 ? '（轻松）' : sz === 6 ? '（标准）' : '（挑战）' }}
@@ -145,8 +145,8 @@ function initMatchRound() {
 }
 function matchLeftClass(item) {
   if (matchSolved.value.includes(item.word)) return 'bg-emerald-50 border-emerald-200 text-emerald-500 opacity-60'
-  if (matchPickedLeft.value?.word === item.word) return 'bg-violet-500 border-violet-600 text-white shadow-sm'
-  return 'bg-white border-violet-200 text-violet-900'
+  if (matchPickedLeft.value?.word === item.word) return 'bg-indigo-500 border-indigo-600 text-white shadow-sm'
+  return 'bg-white border-indigo-200 text-indigo-900'
 }
 function matchRightClass(item) {
   if (matchSolved.value.includes(item.word)) return 'bg-emerald-50 border-emerald-200 text-emerald-500 opacity-60'

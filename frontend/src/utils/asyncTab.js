@@ -14,8 +14,15 @@ function isChunkError(err) {
  */
 export function defineResilientAsyncTab(loader) {
   let retryFn = null
+  let retryTimer = null
+  const clearRetryTimer = () => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer)
+      retryTimer = null
+    }
+  }
   return defineAsyncComponent({
-    loader,
+    loader: () => Promise.resolve().then(loader).finally(clearRetryTimer),
     delay: 80,
     timeout: 12000,
     loadingComponent: {
@@ -23,19 +30,28 @@ export function defineResilientAsyncTab(loader) {
     },
     errorComponent: {
       props: { error: { type: [Object, Error, String], default: null } },
+      beforeUnmount: clearRetryTimer,
       render() {
         return h(TabLoadState, {
           mode: 'error',
           error: this.error,
-          retry: retryFn,
+          retry: () => {
+            clearRetryTimer()
+            if (typeof retryFn === 'function') retryFn()
+            else if (typeof window !== 'undefined') window.location.reload()
+          },
         })
       },
     },
     onError(error, retry, fail, attempts) {
       console.error('[asyncTab] load failed:', error)
       retryFn = retry
+      clearRetryTimer()
       if (isChunkError(error) && attempts <= 1) {
-        setTimeout(() => retry(), 800)
+        retryTimer = setTimeout(() => {
+          retryTimer = null
+          retry()
+        }, 800)
       } else {
         fail()
       }

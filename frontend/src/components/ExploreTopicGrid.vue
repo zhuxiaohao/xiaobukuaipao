@@ -40,14 +40,14 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-sm font-extrabold text-stone-800 line-clamp-1">{{ item.title }}</span>
-                <span v-if="item.pinned" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">推荐</span>
+                <span v-if="item.pinned" class="text-[11px] font-extrabold px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 shrink-0">推荐</span>
                 <span v-else-if="isFav(item.id)" class="text-amber-500 text-xs shrink-0">★</span>
               </div>
               <p class="text-xs text-stone-500 mt-1 line-clamp-2">{{ item.summary }}</p>
             </div>
           </div>
           <div class="flex items-center justify-between text-[11px] font-bold gap-2">
-            <span class="text-stone-400 truncate">{{ item.grades }} · {{ challengeTypeLabel(item.challenge?.type) }}</span>
+            <span class="text-stone-500 truncate">{{ item.grades }} · {{ challengeTypeLabel(item.challenge?.type) }}</span>
             <span
               class="shrink-0 px-2 py-0.5 rounded-full"
               :class="isDone(item.id) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'"
@@ -69,7 +69,7 @@
       </div>
     </template>
 
-    <div v-else class="bg-white border-2 border-dashed border-teal-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+    <div v-else class="bg-white border-2 border-dashed border-teal-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-500">
       {{ searchQuery ? '没有搜到匹配的科普卡片，换个关键词试试吧～' : onlyFav ? '还没有收藏探索卡片，点开喜欢的卡片点右上角「☆ 收藏」吧！' : '该筛选条件下暂无探索卡片' }}
     </div>
   </div>

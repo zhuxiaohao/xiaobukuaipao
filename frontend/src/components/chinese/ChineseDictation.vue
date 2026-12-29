@@ -29,7 +29,7 @@
             v-if="hasDictationWords && !dictationWrongOnly"
             type="button"
             class="btn-bounce text-xs font-bold px-2.5 py-1 rounded-xl border-2 touch-hit-expand"
-            :class="dictationMode === 'word' ? 'border-sky-500 bg-sky-500 text-white' : 'border-sky-300 bg-sky-50 text-sky-800'"
+            :class="dictationMode === 'word' ? 'border-rose-500 bg-rose-500 text-white' : 'border-rose-300 bg-rose-50 text-rose-800'"
             @click="toggleDictationMode"
           >
             {{ dictationMode === 'word' ? '📖 词语听写' : '✏️ 单字听写' }}
@@ -74,8 +74,8 @@
         </button>
       </div>
 
-      <div class="bg-orange-50/80 border-2 border-orange-200 rounded-2xl p-3.5 sm:p-5 text-center">
-        <div class="text-sm font-bold text-orange-600">{{ dictationProgressText }}</div>
+      <div class="bg-rose-50/80 border-2 border-rose-200 rounded-2xl p-3.5 sm:p-5 text-center">
+        <div class="text-sm font-bold text-rose-600">{{ dictationProgressText }}</div>
         <div class="text-5xl sm:text-6xl my-2 sm:my-3">{{ dictationPlaying ? '🔊' : '🎧' }}</div>
         <div v-if="dictationHintMode === 'idle'" class="text-sm font-extrabold text-stone-700">
           点击“开始报”，纸上写完后在<span class="lg:hidden">下方</span><span class="hidden lg:inline">右侧</span>自查批改
@@ -103,7 +103,7 @@
     </div>
 
     <!-- 右侧/下方：纸面自查批改卡片 -->
-    <div class="bg-white border-4 border-orange-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-4 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h4 class="font-extrabold text-stone-800 text-sm">📝 纸面自查批改（点错自动入错题怪兽）</h4>
         <button

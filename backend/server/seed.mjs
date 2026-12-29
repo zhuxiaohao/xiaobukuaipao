@@ -6,11 +6,12 @@
  *
  * 运行：node backend/server/seed.mjs [--reset]   （或 npm run seed:server）
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { DEFAULT_CURRICULUM, loadBuiltinTerm } from '../../frontend/src/data/curriculum.js'
 import { loadTermPoems } from '../../frontend/src/data/poems/builtin.js'
+import { atomicWriteJson } from './lib/json-store-helpers.mjs'
 import { TERM_LABELS, TERM_ORDER, clone, termStats } from './lib/term-format.mjs'
 import { validateTerm } from './lib/validate.mjs'
 
@@ -90,11 +91,10 @@ export async function buildSeedTerms() {
 }
 
 export async function runSeed({ reset = false, silent = false } = {}) {
-  mkdirSync(DATA_DIR, { recursive: true })
   const terms = await buildSeedTerms()
   const now = new Date().toISOString()
   const seed = { format: 'xiaobu-curriculum', version: 1, createdAt: now, terms }
-  writeFileSync(SEED_FILE, JSON.stringify(seed, null, 2), 'utf8')
+  atomicWriteJson(SEED_FILE, seed)
 
   const shouldWrite = reset || !existsSync(DATA_FILE)
   if (shouldWrite) {
@@ -105,7 +105,7 @@ export async function runSeed({ reset = false, silent = false } = {}) {
       } catch {}
     }
     const current = { format: 'xiaobu-curriculum', version: 1, revision, updatedAt: now, terms }
-    writeFileSync(DATA_FILE, JSON.stringify(current, null, 2), 'utf8')
+    atomicWriteJson(DATA_FILE, current)
   }
 
   if (!silent) {

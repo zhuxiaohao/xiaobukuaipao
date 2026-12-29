@@ -293,10 +293,10 @@ function pickLocalWeeklyTheme(dateStr) {
   const weekStart = weekStartStr(dateStr)
   const weekEnd = addDays(weekStart, 6)
   const year = new Date(`${dateStr}T00:00:00`).getFullYear()
-  const candidates = [
-    ...solarTermsOfYear(year).map((x) => ({ name: x.name, date: x.date })),
-    ...FESTIVALS.map((f) => ({ name: f.name, date: `${year}-${String(f.month).padStart(2, '0')}-${String(f.day).padStart(2, '0')}` })),
-  ]
+  const candidates = [year - 1, year, year + 1].flatMap((y) => [
+    ...solarTermsOfYear(y).map((x) => ({ name: x.name, date: x.date })),
+    ...FESTIVALS.map((f) => ({ name: f.name, date: `${y}-${String(f.month).padStart(2, '0')}-${String(f.day).padStart(2, '0')}` })),
+  ])
   let nearest = null
   for (const c of candidates) {
     if (c.date >= weekStart && c.date <= addDays(weekEnd, 3)) {
@@ -337,6 +337,34 @@ function sanitizeFeedTheme(theme) {
 
 const MAX_FEED_BYTES = 1024 * 1024
 
+async function readTextWithLimit(res, maxBytes, ctrl) {
+  if (!res.body || typeof res.body.getReader !== 'function') {
+    const text = await res.text()
+    return Buffer.byteLength(text, 'utf8') > maxBytes ? null : text
+  }
+  const reader = res.body.getReader()
+  const decoder = new TextDecoder('utf-8')
+  const chunks = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > maxBytes) {
+        ctrl?.abort()
+        try { await reader.cancel() } catch {}
+        return null
+      }
+      chunks.push(decoder.decode(value, { stream: true }))
+    }
+    chunks.push(decoder.decode())
+    return chunks.join('')
+  } finally {
+    try { reader.releaseLock() } catch {}
+  }
+}
+
 async function fetchFeedTheme(feedUrl, dateStr) {
   if (!feedUrl) return null
   let timer = null
@@ -349,8 +377,8 @@ async function fetchFeedTheme(feedUrl, dateStr) {
     if (!res.ok) return null
     const contentLen = Number(res.headers.get('content-length') || 0)
     if (contentLen > MAX_FEED_BYTES) return null
-    const rawText = await res.text()
-    if (Buffer.byteLength(rawText, 'utf8') > MAX_FEED_BYTES) return null
+    const rawText = await readTextWithLimit(res, MAX_FEED_BYTES, ctrl)
+    if (rawText === null) return null
     const data = JSON.parse(rawText)
     const themes = Array.isArray(data?.themes) ? data.themes : Array.isArray(data) ? data : []
     const hit = themes.find((t) => {

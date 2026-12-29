@@ -1,10 +1,10 @@
 <template>
   <section class="space-y-4">
     <!-- 学段与主题列表 -->
-    <div class="bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h4 class="text-lg font-extrabold text-amber-900">✏️ 看图写话与作文五步提纲</h4>
+          <h4 class="text-lg font-extrabold text-rose-900">✏️ 看图写话与作文五步提纲</h4>
           <p class="text-xs text-stone-500 mt-0.5">本学段 {{ bandPrompts.length }} 个高频主题（全套 {{ prompts.length }} 个） · 点选好词胶囊轻松成文 · 支持保存与打印稿纸</p>
         </div>
         <div class="flex gap-1.5">
@@ -13,7 +13,7 @@
             :key="b.id"
             type="button"
             class="tablet-touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2"
-            :class="activeBand === b.id ? 'bg-amber-500 border-amber-600 text-white' : 'bg-white border-amber-100 text-amber-800'"
+            :class="activeBand === b.id ? 'bg-rose-500 border-rose-600 text-white' : 'bg-white border-rose-100 text-rose-800'"
             @click="activeBand = b.id; activePrompt = null"
           >
             {{ b.label }}
@@ -26,7 +26,7 @@
           v-for="pr in bandPrompts"
           :key="pr.id"
           type="button"
-          class="btn-bounce tablet-touch-btn text-left rounded-2xl border-2 border-amber-100 bg-amber-50/40 hover:border-amber-300 p-3 space-y-1 transition"
+          class="btn-bounce tablet-touch-btn text-left rounded-2xl border-2 border-rose-100 bg-rose-50/40 hover:border-rose-300 p-3 space-y-1 transition"
           @click="selectPrompt(pr)"
         >
           <div class="flex items-center gap-2">
@@ -39,7 +39,7 @@
     </div>
 
     <!-- 五步提纲写作区 -->
-    <div v-if="activePrompt" class="bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activePrompt" class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -58,7 +58,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce tablet-touch-btn bg-white border-2 border-amber-300 text-amber-800 font-extrabold text-xs px-3.5 py-2 rounded-xl"
+            class="btn-bounce tablet-touch-btn bg-white border-2 border-rose-300 text-rose-800 font-extrabold text-xs px-3.5 py-2 rounded-xl"
             @click="onPrint"
           >
             🖨️ 打印草稿
@@ -80,9 +80,9 @@
           <div
             v-for="st in activePrompt.steps"
             :key="st.key"
-            class="bg-amber-50/60 border border-amber-200 rounded-2xl p-3 space-y-2"
+            class="bg-rose-50/60 border border-rose-200 rounded-2xl p-3 space-y-2"
           >
-            <div class="text-xs font-extrabold text-amber-900">{{ st.label }}：{{ st.question }}</div>
+            <div class="text-xs font-extrabold text-rose-900">{{ st.label }}：{{ st.question }}</div>
             <div class="flex flex-wrap gap-1.5">
               <button
                 v-for="chip in st.chips"
@@ -98,7 +98,7 @@
               v-model="parts[st.key]"
               type="text"
               :placeholder="`填一填「${st.label}」...`"
-              class="w-full min-h-[40px] rounded-xl border border-amber-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 outline-none focus:border-amber-400"
+              class="w-full min-h-[40px] rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-bold text-stone-700 outline-none focus:border-rose-400"
             />
           </div>
         </div>
@@ -107,17 +107,17 @@
         <div class="lg:col-span-6 space-y-3 min-w-0">
           <div class="flex items-center justify-between text-xs font-extrabold">
             <span class="text-stone-700">📝 我的正文（点左侧胶囊自动拼进来）</span>
-            <button type="button" class="text-amber-700 hover:underline" @click="composeFromParts">一键拼成草稿</button>
+            <button type="button" class="text-rose-700 hover:underline" @click="composeFromParts">一键拼成草稿</button>
           </div>
           <textarea
             v-model="draftText"
             rows="9"
             :placeholder="`可以参考开头：${activePrompt.sampleOpening}`"
-            class="w-full rounded-2xl border-2 border-amber-200 bg-[var(--xb-surface)] p-3.5 text-sm font-bold text-stone-800 leading-relaxed outline-none focus:border-amber-400"
+            class="w-full rounded-2xl border-2 border-rose-200 bg-[var(--xb-surface)] p-3.5 text-sm font-bold text-stone-800 leading-relaxed outline-none focus:border-rose-400"
           ></textarea>
 
-          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3 space-y-1.5 text-xs font-bold">
-            <div class="flex items-center justify-between text-sky-900">
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 space-y-1.5 text-xs font-bold">
+            <div class="flex items-center justify-between text-rose-900">
               <span>当前字数：{{ charCount }} 字（建议 {{ activePrompt.minChars }}+ 字）</span>
               <span :class="charCount >= activePrompt.minChars ? 'text-emerald-600' : 'text-amber-700'">
                 {{ charCount >= activePrompt.minChars ? '🎉 达到目标字数啦' : '继续加油写几句～' }}
@@ -152,7 +152,7 @@
             <div class="text-[10px] font-bold text-stone-400">{{ w.charCount }} 字</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button type="button" class="tablet-touch-btn text-xs font-bold text-sky-700 px-3 py-2 rounded-xl bg-sky-50" @click="loadWork(w)">编辑</button>
+            <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-700 px-3 py-2 rounded-xl bg-rose-50" @click="loadWork(w)">编辑</button>
             <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-500 px-3 py-2 rounded-xl bg-rose-50" @click="confirmDeleteWork(w)">删除</button>
           </div>
         </div>

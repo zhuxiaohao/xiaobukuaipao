@@ -20,7 +20,18 @@ function openDb() {
           db.createObjectStore(STORE_NAME)
         }
       }
-      req.onsuccess = () => resolve(req.result)
+      req.onsuccess = () => {
+        const db = req.result
+        db.onversionchange = () => {
+          db.close()
+          dbPromise = null
+        }
+        resolve(db)
+      }
+      req.onblocked = () => {
+        dbPromise = null
+        resolve(null)
+      }
       req.onerror = () => {
         dbPromise = null
         resolve(null)

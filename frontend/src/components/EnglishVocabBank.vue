@@ -34,12 +34,12 @@
       <div
         v-for="n in 9"
         :key="n"
-        class="bg-white border-2 border-violet-100 rounded-3xl p-3.5 h-52 animate-pulse flex flex-col items-center justify-between"
+        class="bg-white border-2 border-indigo-100 rounded-3xl p-3.5 h-52 animate-pulse flex flex-col items-center justify-between"
       >
-        <div class="w-14 h-14 rounded-2xl bg-violet-100/80"></div>
-        <div class="w-24 h-4 rounded-full bg-violet-100/80"></div>
+        <div class="w-14 h-14 rounded-2xl bg-indigo-100/80"></div>
+        <div class="w-24 h-4 rounded-full bg-indigo-100/80"></div>
         <div class="w-16 h-3 rounded-full bg-stone-100"></div>
-        <div class="w-20 h-3.5 rounded-full bg-violet-50"></div>
+        <div class="w-20 h-3.5 rounded-full bg-indigo-50"></div>
         <div class="w-full h-7 rounded-xl bg-stone-100"></div>
       </div>
     </div>
@@ -72,7 +72,7 @@
       >
         <button
           type="button"
-          class="btn-bounce px-5 py-3 rounded-2xl bg-violet-600 text-white text-xs sm:text-sm font-extrabold shadow-xs"
+          class="btn-bounce px-5 py-3 rounded-2xl bg-indigo-600 text-white text-xs sm:text-sm font-extrabold shadow-xs"
           @click="loadMore"
         >
           展开更多单词（已显示 {{ displayedWords.length }} / {{ filteredWords.length }}，再加载 {{ PAGE_SIZE }} 个）
@@ -80,7 +80,7 @@
         <button
           v-if="remainingCount <= 120"
           type="button"
-          class="btn-bounce px-4 py-3 rounded-2xl bg-white border-2 border-violet-200 text-violet-700 text-xs sm:text-sm font-extrabold"
+          class="btn-bounce px-4 py-3 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 text-xs sm:text-sm font-extrabold"
           @click="visibleCount = filteredWords.length"
         >
           查看全部
@@ -303,13 +303,13 @@ function cardKey(w) {
 function levelBadgeClass(level) {
   if (level === 1) return 'bg-emerald-100 text-emerald-700'
   if (level === 2) return 'bg-sky-100 text-sky-700'
-  return 'bg-violet-100 text-violet-700'
+  return 'bg-indigo-100 text-indigo-700'
 }
 
 function levelActiveClass(level) {
   if (level === 1) return 'bg-emerald-600 text-white border-emerald-600'
   if (level === 2) return 'bg-sky-600 text-white border-sky-600'
-  if (level === 3) return 'bg-violet-600 text-white border-violet-600'
+  if (level === 3) return 'bg-indigo-600 text-white border-indigo-600'
   return 'bg-stone-700 text-white border-stone-700'
 }
 

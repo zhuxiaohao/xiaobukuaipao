@@ -1,19 +1,19 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部说明 + 难度分层 & 题型筛选 -->
-    <div class="bg-white border-4 border-purple-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-purple-900">🧠 课外思维拓展（16 大题型）</h3>
+          <h3 class="text-lg sm:text-xl font-extrabold text-sky-900">🧠 课外思维拓展（16 大题型）</h3>
           <p class="text-xs text-stone-500 mt-1">含鸡兔同笼、行程相遇、盈亏、植树方阵、逻辑推理与幻方数独 · 配图解分步解析</p>
         </div>
-        <div class="flex bg-purple-50 p-1 rounded-2xl border border-purple-100 gap-1 flex-wrap">
+        <div class="flex bg-sky-50 p-1 rounded-2xl border border-sky-100 gap-1 flex-wrap">
           <button
             v-for="g in GROUPS"
             :key="g.id"
             type="button"
             class="tablet-touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition"
-            :class="groupFilter === g.id ? 'bg-purple-500 text-white shadow-2xs' : 'text-purple-700'"
+            :class="groupFilter === g.id ? 'bg-sky-500 text-white shadow-2xs' : 'text-sky-700'"
             @click="setGroup(g.id)"
           >
             {{ g.label }}
@@ -34,8 +34,8 @@
           class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 whitespace-nowrap"
           :class="
             category === cat.id
-              ? 'bg-purple-500 border-purple-500 text-white shadow-2xs'
-              : 'bg-white border-purple-100 text-purple-800 hover:bg-purple-50'
+              ? 'bg-sky-500 border-sky-500 text-white shadow-2xs'
+              : 'bg-white border-sky-100 text-sky-800 hover:bg-sky-50'
           "
           @click="setCategory(cat.id)"
         >
@@ -45,9 +45,9 @@
     </div>
 
     <!-- 主答题区（横屏 lg+ 左右 7/5 分栏） -->
-    <div v-if="q" class="bg-white border-4 border-purple-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div v-if="q" class="bg-white border-4 border-sky-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
-        <span class="bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1 rounded-full">
+        <span class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full">
           {{ q.tag }}
         </span>
         <span class="text-amber-600">已解对 {{ solved }} 题 · 答对 +3⭐</span>
@@ -56,14 +56,14 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- 左栏：题干 + 可视化图示 -->
         <div class="lg:col-span-7 space-y-3 min-w-0">
-          <div class="bg-purple-50/60 border-2 border-purple-100 rounded-2xl p-4 sm:p-5 text-center space-y-2.5">
+          <div class="bg-sky-50/60 border-2 border-sky-100 rounded-2xl p-4 sm:p-5 text-center space-y-2.5">
             <div class="text-base sm:text-xl font-extrabold text-stone-800 leading-relaxed whitespace-pre-line">
               {{ q.prompt }}
             </div>
             <div class="flex justify-center flex-wrap gap-2">
               <button
                 type="button"
-                class="tablet-touch-btn text-xs font-bold text-purple-700 bg-white border border-purple-200 px-3 py-1.5 rounded-xl"
+                class="tablet-touch-btn text-xs font-bold text-sky-700 bg-white border border-sky-200 px-3 py-1.5 rounded-xl"
                 @click="speakPrompt"
               >
                 🔊 读一读题目
@@ -177,7 +177,7 @@
                 <tbody>
                   <tr v-for="row in q.visual.payload.rows" :key="row.name" class="bg-white">
                     <td class="p-1.5 border border-sky-200">{{ row.name }}</td>
-                    <td v-for="(c, ci) in row.cells" :key="ci" class="p-1.5 border border-sky-200" :class="c === '✓' ? 'text-emerald-600 font-extrabold' : 'text-stone-300'">{{ c }}</td>
+                    <td v-for="(c, ci) in row.cells" :key="ci" class="p-1.5 border border-sky-200" :class="c === '✓' ? 'text-emerald-600 font-extrabold' : 'text-stone-500'">{{ c }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -221,7 +221,7 @@
           <div class="flex justify-center gap-3 pt-1">
             <button
               type="button"
-              class="btn-bounce tablet-touch-btn bg-purple-500 text-white font-extrabold px-6 py-3 rounded-2xl text-sm shadow-sm w-full"
+              class="btn-bounce tablet-touch-btn bg-sky-500 text-white font-extrabold px-6 py-3 rounded-2xl text-sm shadow-sm w-full"
               @click="nextQuestion"
             >
               {{ isRight ? '🚀 挑战下一题' : '🎲 换一道新题' }}
@@ -298,10 +298,10 @@ function speakPrompt() {
 }
 
 function optionClass(opt) {
-  if (!answered.value) return 'bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-900'
+  if (!answered.value) return 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-900'
   if (opt === q.value.answer && isRight.value) return 'bg-emerald-100 border-emerald-400 text-emerald-800'
   if (opt === picked.value && !isRight.value) return 'bg-rose-100 border-rose-400 text-rose-700 animate-shake'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function pickOption(opt) {

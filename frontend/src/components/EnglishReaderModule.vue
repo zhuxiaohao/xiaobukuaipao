@@ -1,15 +1,15 @@
 <template>
   <section class="space-y-4">
     <!-- 级别与主题筛选 -->
-    <div class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-violet-900">📖 英语分级小短文</h3>
-          <p class="text-xs text-stone-500 mt-1">逐句点读 · 点击生词一键入生词本 · 联动艾宾浩斯复习</p>
+          <h3 class="text-lg sm:text-xl font-extrabold text-indigo-900">📖 英语分级小短文</h3>
+          <p class="text-xs text-stone-500 mt-1">逐句点读 · 点生词加入生词本 · 自动提醒复习</p>
         </div>
-        <div class="bg-violet-50 border border-violet-200 rounded-2xl px-3 py-1.5 text-right shrink-0">
-          <div class="text-[11px] font-bold text-violet-600">已读通关</div>
-          <div class="text-sm font-extrabold text-violet-900 tabular-nums">{{ doneIds.length }} / 48</div>
+        <div class="bg-indigo-50 border border-indigo-200 rounded-2xl px-3 py-1.5 text-right shrink-0">
+          <div class="text-[11px] font-bold text-indigo-600">已读通关</div>
+          <div class="text-sm font-extrabold text-indigo-900 tabular-nums">{{ doneIds.length }} / 48</div>
         </div>
       </div>
 
@@ -19,7 +19,7 @@
           :key="lv.id"
           type="button"
           class="btn-bounce tablet-touch-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold border-2 transition flex items-center gap-1.5"
-          :class="activeLevel === lv.id ? 'bg-violet-600 border-violet-600 text-white shadow-xs' : 'bg-white border-violet-100 text-violet-800 hover:bg-violet-50'"
+          :class="activeLevel === lv.id ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs' : 'bg-white border-indigo-100 text-indigo-800 hover:bg-indigo-50'"
           @click="selectLevel(lv.id)"
         >
           <span>{{ lv.icon }} {{ lv.label }}</span>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- 详情视图（横屏 lg+ 左右 7/5 分栏） -->
-    <div v-if="activeStory" class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activeStory" class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -67,7 +67,7 @@
           <button
             type="button"
             class="btn-bounce tablet-touch-btn text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl border-2"
-            :class="isPlayingAll ? 'bg-violet-600 border-violet-700 text-white animate-pulse' : 'bg-violet-50 border-violet-200 text-violet-800'"
+            :class="isPlayingAll ? 'bg-indigo-600 border-indigo-700 text-white animate-pulse' : 'bg-indigo-50 border-indigo-200 text-indigo-800'"
             @click="togglePlayAll"
           >
             {{ isPlayingAll ? '⏹️ 停止' : '🔊 全文连播' }}
@@ -93,7 +93,7 @@
         <!-- 左栏：短文正文 + 单词点查卡 -->
         <div class="lg:col-span-7 space-y-3 min-w-0">
           <div class="flex items-center gap-3">
-            <span class="w-12 h-12 rounded-2xl bg-violet-50 border-2 border-violet-200 flex items-center justify-center text-3xl shrink-0">
+            <span class="w-12 h-12 rounded-2xl bg-indigo-50 border-2 border-indigo-200 flex items-center justify-center text-3xl shrink-0">
               {{ activeStory.icon }}
             </span>
             <div class="min-w-0">
@@ -102,17 +102,18 @@
             </div>
           </div>
 
-          <div class="bg-violet-50/50 border-2 border-violet-100 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="bg-indigo-50/50 border-2 border-indigo-100 rounded-2xl p-3.5 sm:p-4 space-y-3">
             <div
               v-for="(s, si) in activeStory.sentences"
               :key="si"
               class="rounded-2xl p-2.5 transition border"
-              :class="playingIdx === si ? 'bg-white border-violet-400 ring-2 ring-violet-300' : 'bg-white/70 border-transparent hover:border-violet-200'"
+              :class="playingIdx === si ? 'bg-white border-indigo-400 ring-2 ring-indigo-300' : 'bg-white/70 border-transparent hover:border-indigo-200'"
             >
               <div class="flex items-start gap-2">
                 <button
                   type="button"
-                  class="btn-bounce w-8 h-8 rounded-full bg-violet-100 text-violet-700 text-xs shrink-0 mt-0.5 flex items-center justify-center"
+                  aria-label="朗读本句"
+                  class="btn-bounce tablet-touch-btn w-11 h-11 rounded-full bg-indigo-100 text-indigo-700 text-xs shrink-0 mt-0.5 flex items-center justify-center"
                   @click="playSentence(si)"
                 >
                   🔊
@@ -122,7 +123,7 @@
                     <span
                       v-for="(tok, ti) in tokenizeSentence(s.en)"
                       :key="ti"
-                      :class="isWordToken(tok) ? 'cursor-pointer rounded px-0.5 hover:bg-amber-200/70 transition ' + (isFocusWord(tok, s) ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-violet-900' : '') : ''"
+                      :class="isWordToken(tok) ? 'cursor-pointer rounded px-0.5 hover:bg-amber-200/70 transition ' + (isFocusWord(tok, s) ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-indigo-900' : '') : ''"
                       @click="onClickToken(tok)"
                     >{{ tok }}</span>
                   </p>
@@ -196,7 +197,7 @@
 
     <!-- 加载骨架态 -->
     <div v-else-if="loading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-      <div v-for="n in 6" :key="n" class="bg-white border-2 border-violet-100 rounded-3xl p-4 h-32 animate-pulse"></div>
+      <div v-for="n in 6" :key="n" class="bg-white border-2 border-indigo-100 rounded-3xl p-4 h-32 animate-pulse"></div>
     </div>
 
     <!-- 短文卡片列表 -->
@@ -206,11 +207,11 @@
         :key="st.id"
         type="button"
         class="btn-bounce tablet-touch-btn text-left bg-white border-2 rounded-3xl p-4 flex flex-col justify-between gap-2 shadow-sm transition"
-        :class="doneIds.includes(st.id) ? 'border-emerald-300 bg-emerald-50/30' : 'border-violet-100 hover:border-violet-300'"
+        :class="doneIds.includes(st.id) ? 'border-emerald-300 bg-emerald-50/30' : 'border-indigo-100 hover:border-indigo-300'"
         @click="openStory(st)"
       >
         <div class="flex items-start gap-3">
-          <span class="w-11 h-11 rounded-2xl bg-violet-50 border border-violet-100 flex items-center justify-center text-2xl shrink-0">{{ st.icon }}</span>
+          <span class="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-2xl shrink-0">{{ st.icon }}</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-stone-800 line-clamp-1">{{ st.title }}</div>
             <div class="text-xs font-bold text-stone-500 line-clamp-1 mt-0.5">{{ st.titleCn }}</div>
@@ -224,7 +225,7 @@
         </div>
       </button>
     </div>
-    <div v-else class="bg-white border-2 border-dashed border-violet-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+    <div v-else class="bg-white border-2 border-dashed border-indigo-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
       当前主题下暂无短文
     </div>
   </section>

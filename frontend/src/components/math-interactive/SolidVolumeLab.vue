@@ -7,7 +7,7 @@
           <span class="bg-white border-2 border-cyan-200 rounded-2xl px-4 py-1.5 text-base sm:text-lg font-extrabold text-cyan-950">
             {{ titleText }}
           </span>
-          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          <span v-if="q.tierLabel" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
             {{ q.tierLabel }}
           </span>
         </div>
@@ -20,7 +20,15 @@
         <svg viewBox="0 0 380 200" class="w-full max-w-[440px] mx-auto block" aria-label="立体展开与体积演示">
           <!-- 长方体/正方体 -->
           <template v-if="q.shape !== 'cylinder'">
-            <template v-if="q.mode === 'surface' && unfolded">
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: q.mode === 'surface' && unfolded ? 1 : 0,
+                transform: q.mode === 'surface' && unfolded ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '190px 100px',
+                pointerEvents: q.mode === 'surface' && unfolded ? 'auto' : 'none',
+              }"
+            >
               <!-- 十字展开图：三对彩色配对面 -->
               <rect x="130" y="16" width="80" height="44" fill="#86EFAC" stroke="#15803D" stroke-width="2" />
               <text x="170" y="42" text-anchor="middle" font-size="11" font-weight="800" fill="#14532D">上 {{ q.dims.l }}×{{ q.dims.w }}</text>
@@ -34,8 +42,16 @@
               <text x="170" y="144" text-anchor="middle" font-size="11" font-weight="800" fill="#14532D">下 {{ q.dims.l }}×{{ q.dims.w }}</text>
               <rect x="274" y="60" width="80" height="58" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2" />
               <text x="314" y="93" text-anchor="middle" font-size="11" font-weight="800" fill="#1E3A8A">后 {{ q.dims.l }}×{{ q.dims.h }}</text>
-            </template>
-            <template v-else>
+            </g>
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: !(q.mode === 'surface' && unfolded) ? 1 : 0,
+                transform: !(q.mode === 'surface' && unfolded) ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '190px 100px',
+                pointerEvents: !(q.mode === 'surface' && unfolded) ? 'auto' : 'none',
+              }"
+            >
               <!-- 2.5D 等轴测立体图 -->
               <polygon points="120,66 220,66 260,40 160,40" :fill="fillLayers > 0 ? '#86EFAC' : '#E0F2FE'" stroke="#0E7490" stroke-width="2.5" />
               <polygon points="120,66 220,66 220,148 120,148" :fill="fillLayers > 0 ? '#60A5FA' : '#BAE6FD'" stroke="#0E7490" stroke-width="2.5" />
@@ -44,25 +60,41 @@
               <text v-if="q.mode === 'volume' && fillLayers > 0" x="170" y="112" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">
                 已堆 {{ fillLayers }} / {{ q.dims.h }} 层
               </text>
-            </template>
+            </g>
           </template>
 
           <!-- 圆柱体 -->
           <template v-else>
-            <template v-if="q.mode === 'surface' && unfolded">
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: q.mode === 'surface' && unfolded ? 1 : 0,
+                transform: q.mode === 'surface' && unfolded ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '190px 100px',
+                pointerEvents: q.mode === 'surface' && unfolded ? 'auto' : 'none',
+              }"
+            >
               <circle cx="190" cy="36" r="24" fill="#86EFAC" stroke="#15803D" stroke-width="2" />
               <rect x="86" y="66" width="208" height="68" fill="#93C5FD" stroke="#1D4ED8" stroke-width="2" />
               <text x="190" y="104" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">长 = 2πr · 高 = {{ q.dims.h }} cm</text>
               <circle cx="190" cy="166" r="24" fill="#86EFAC" stroke="#15803D" stroke-width="2" />
-            </template>
-            <template v-else>
+            </g>
+            <g
+              class="transition-[opacity,transform] duration-300 ease-out"
+              :style="{
+                opacity: !(q.mode === 'surface' && unfolded) ? 1 : 0,
+                transform: !(q.mode === 'surface' && unfolded) ? 'scale(1)' : 'scale(0.95)',
+                transformOrigin: '190px 100px',
+                pointerEvents: !(q.mode === 'surface' && unfolded) ? 'auto' : 'none',
+              }"
+            >
               <ellipse cx="190" cy="54" rx="58" ry="18" fill="#86EFAC" stroke="#0F766E" stroke-width="2.5" />
               <rect x="132" y="54" width="116" height="92" :fill="fillLayers > 0 ? '#60A5FA' : '#BAE6FD'" stroke="none" />
               <line x1="132" y1="54" x2="132" y2="146" stroke="#0F766E" stroke-width="2.5" />
               <line x1="248" y1="54" x2="248" y2="146" stroke="#0F766E" stroke-width="2.5" />
               <ellipse cx="190" cy="146" rx="58" ry="18" fill="#38BDF8" stroke="#0F766E" stroke-width="2.5" />
               <text x="190" y="185" text-anchor="middle" font-size="12" font-weight="800" fill="#0F766E">底半径 r = {{ q.dims.r }} cm · 高 h = {{ q.dims.h }} cm (π≈3.14)</text>
-            </template>
+            </g>
           </template>
         </svg>
       </div>
