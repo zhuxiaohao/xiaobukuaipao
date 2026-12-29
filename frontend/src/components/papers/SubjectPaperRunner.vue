@@ -71,7 +71,7 @@
       <Transition name="quiz-slide" mode="out-in">
       <div
         :key="`${currentQ.id}-${currentIndex}`"
-        class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm"
+        class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm"
         :class="currentQ.passage ? 'grid grid-cols-1 lg:grid-cols-12 gap-5' : 'space-y-4'"
       >
         <!-- 短文材料（仅阅读理解或带材料真题显示） -->
@@ -88,7 +88,7 @@
           <div class="flex flex-wrap items-center gap-2 text-[11px] font-extrabold">
             <span class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">{{ currentQ.section || '综合题' }}</span>
             <span class="bg-amber-50 text-amber-700 px-2.5 py-1 rounded-full">{{ currentQ.score }} 分</span>
-            <span class="text-stone-400">第 {{ currentIndex + 1 }} / {{ paper.questions.length }} 题</span>
+            <span class="text-stone-500">第 {{ currentIndex + 1 }} / {{ paper.questions.length }} 题</span>
           </div>
 
           <div class="flex items-start gap-3">
@@ -178,13 +178,13 @@
 
     <!-- ==================== 红笔批改报告 ==================== -->
     <template v-else-if="phase === 'result'">
-      <div class="bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="bg-white border-2 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-xs font-extrabold text-rose-600">红笔批改报告 · {{ paper.title }}</div>
             <div class="flex items-baseline gap-3 mt-1">
               <span class="text-4xl sm:text-5xl font-extrabold text-rose-600 tabular-nums">{{ totalEarned }}</span>
-              <span class="text-lg font-extrabold text-stone-400">/ {{ paper.totalScore || 100 }} 分</span>
+              <span class="text-lg font-extrabold text-stone-500">/ {{ paper.totalScore || 100 }} 分</span>
               <span v-if="totalEarned >= 95" class="bg-amber-100 border-2 border-amber-400 text-amber-800 px-3 py-1 rounded-full text-xs font-extrabold">
                 💯 满分/卓越印章
               </span>

@@ -44,7 +44,7 @@
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-      <div class="tablet-compact-card bg-white border-4 border-emerald-200 rounded-3xl p-5 shadow-sm space-y-4">
+      <div class="tablet-compact-card bg-white border-2 border-emerald-200 rounded-3xl p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2">
           <div class="flex items-center gap-2">
             <span class="text-xl">🏪</span>

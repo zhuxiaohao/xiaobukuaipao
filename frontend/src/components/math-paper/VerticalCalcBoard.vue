@@ -5,7 +5,7 @@
         v-for="col in cols"
         :key="'c-' + col"
         type="button"
-        class="w-11 h-7 touch-hit-expand rounded-full text-[10px] font-bold flex items-center justify-center border transition"
+        class="w-11 h-7 touch-hit-expand rounded-full text-[11px] font-bold flex items-center justify-center border transition"
         :class="carries[col] ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-stone-300 border-stone-200 hover:border-rose-300'"
         :title="`点击标记/取消进位或退位点`"
         @click="toggleCarry(col)"

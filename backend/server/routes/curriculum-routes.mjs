@@ -295,8 +295,9 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
     }
     if (pathname === '/manage-api/sync/manifest') {
       const packsInfo = getPipeline().getManifestInfo()
+      const rolloutPercent = packsInfo?.rolloutPercent ?? 100
       await sendCachedJson(req, res, {
-        etag: `man-r${state.revision}-p${packsInfo?.revision ?? 0}-${packsInfo?.hash || ''}`,
+        etag: `man-r${state.revision}-p${packsInfo?.revision ?? 0}-${packsInfo?.hash || ''}-g${rolloutPercent}`,
         getPayload: () => buildSyncManifest(packsInfo),
         cacheControl: 'no-cache',
       })

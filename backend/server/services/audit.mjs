@@ -100,8 +100,8 @@ export function createAuditService(auditFile) {
     try {
       mkdirSync(dir, { recursive: true })
       rotateIfNeeded()
-      appendFileSync(auditFile, JSON.stringify(record) + '\n', 'utf8')
       const list = hydrate()
+      appendFileSync(auditFile, JSON.stringify(record) + '\n', 'utf8')
       list.push(record)
       if (list.length > MAX_MEMORY_ENTRIES) list.splice(0, list.length - MAX_MEMORY_ENTRIES)
     } catch (err) {

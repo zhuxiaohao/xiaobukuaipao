@@ -3,8 +3,8 @@
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <div class="text-xs font-extrabold tracking-widest text-amber-700/70">资源与数据</div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-stone-800 mt-0.5">📝 试卷管理（真题精选库）</h2>
-        <p class="text-xs text-stone-500 mt-1">管理学生端合并展示的固定真题卷，支持按学科/学期筛选、置顶发布与 JSON 批量导入</p>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-stone-800 mt-0.5">📝 试卷管理（模拟卷）</h2>
+        <p class="text-xs text-stone-500 mt-1">管理学生端展示的学科模拟卷，支持按学科/学期筛选、置顶发布与 JSON 批量导入</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <button
@@ -39,7 +39,7 @@
         <div class="text-2xl font-extrabold text-amber-700 mt-1">{{ stats.bySubject.math }} / {{ stats.bySubject.chinese }}</div>
       </div>
       <div class="bg-white border border-violet-200 rounded-2xl p-4">
-        <div class="text-xs font-bold text-violet-600">英语真题</div>
+        <div class="text-xs font-bold text-violet-600">英语模拟卷</div>
         <div class="text-2xl font-extrabold text-violet-700 mt-1">{{ stats.bySubject.english }}</div>
       </div>
     </div>
@@ -70,8 +70,8 @@
     </div>
     <div v-else-if="!papers.length" class="bg-white border-2 border-dashed border-stone-200 rounded-2xl p-10 text-center space-y-2">
       <div class="text-3xl">📭</div>
-      <div class="text-sm font-bold text-stone-500">当前筛选条件下暂无真题试卷</div>
-      <div class="text-xs text-stone-400">可点击右上角「JSON 批量导入」，或运行 scripts/convert-open-dataset.mjs 生成导入包</div>
+      <div class="text-sm font-bold text-stone-500">当前筛选条件下暂无模拟卷</div>
+      <div class="text-xs text-stone-400">可点击右上角「JSON 批量导入」添加模拟卷</div>
     </div>
     <div v-else class="space-y-2.5">
       <div
@@ -98,23 +98,26 @@
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
-            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-stone-700 text-xs font-extrabold"
+            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border border-stone-200 bg-stone-50 text-stone-700 text-xs font-extrabold disabled:opacity-50 disabled:cursor-not-allowed"
+            :disabled="busyId === p.id"
             @click="toggleField(p, 'pinned')"
           >
             {{ p.pinned ? '取消置顶' : '📌 置顶' }}
           </button>
           <button
             type="button"
-            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold"
+            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border text-xs font-extrabold disabled:opacity-50 disabled:cursor-not-allowed"
             :class="p.status === 'published' ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-700'"
+            :disabled="busyId === p.id"
             @click="toggleStatus(p)"
           >
             {{ p.status === 'published' ? '设为草稿' : '发布' }}
           </button>
           <button
             type="button"
-            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-extrabold"
-            @click="removePaper(p)"
+            class="admin-touch-btn min-h-[44px] px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-extrabold disabled:opacity-50 disabled:cursor-not-allowed"
+            :disabled="busyId === p.id"
+            @click="askDelete(p)"
           >
             删除
           </button>
@@ -123,12 +126,22 @@
     </div>
 
     <PaperImportModal :open="importOpen" @close="importOpen = false" @imported="onImported" />
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      title="确认删除模拟卷"
+      :message="pendingDelete ? `确定删除「${pendingDelete.title}」吗？删除后不可恢复。` : ''"
+      confirm-text="确认删除"
+      :danger="true"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = null"
+    />
   </section>
 </template>
 
 <script setup>
 import { inject, onMounted, reactive, ref } from 'vue'
 import { api } from '../api.js'
+import ConfirmDialog from './ConfirmDialog.vue'
 import PaperImportModal from './PaperImportModal.vue'
 
 const TERMS = [
@@ -143,6 +156,8 @@ const TERMS = [
 const notify = inject('notify', () => {})
 const loading = ref(false)
 const importOpen = ref(false)
+const busyId = ref('')
+const pendingDelete = ref(null)
 const filterSubject = ref('')
 const filterTerm = ref('')
 const filterStatus = ref('')
@@ -181,39 +196,57 @@ async function loadPapers() {
 }
 
 async function toggleField(p, key) {
+  if (busyId.value === p.id) return
+  busyId.value = p.id
   try {
     await api(`/admin/papers/${encodeURIComponent(p.id)}`, {
       method: 'PUT',
       body: { ...p, [key]: !p[key] },
     })
-    notify('已更新')
+    notify('已保存并发布，学生端刷新后生效')
     await loadPapers()
   } catch (err) {
     notify(err?.message || '更新失败', 'error')
+  } finally {
+    busyId.value = ''
   }
 }
 
 async function toggleStatus(p) {
+  if (busyId.value === p.id) return
   const next = p.status === 'published' ? 'draft' : 'published'
+  busyId.value = p.id
   try {
     await api(`/admin/papers/${encodeURIComponent(p.id)}`, {
       method: 'PUT',
       body: { ...p, status: next },
     })
-    notify(next === 'published' ? '已发布到学生端' : '已转为草稿')
+    notify(next === 'published' ? '已保存并发布，学生端刷新后生效' : '已转为草稿')
     await loadPapers()
   } catch (err) {
     notify(err?.message || '更新失败', 'error')
+  } finally {
+    busyId.value = ''
   }
 }
 
-async function removePaper(p) {
+function askDelete(p) {
+  pendingDelete.value = p
+}
+
+async function confirmDelete() {
+  const p = pendingDelete.value
+  if (!p || busyId.value === p.id) return
+  pendingDelete.value = null
+  busyId.value = p.id
   try {
     await api(`/admin/papers/${encodeURIComponent(p.id)}`, { method: 'DELETE' })
     notify(`已删除「${p.title}」`)
     await loadPapers()
   } catch (err) {
     notify(err?.message || '删除失败', 'error')
+  } finally {
+    busyId.value = ''
   }
 }
 

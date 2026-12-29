@@ -1,6 +1,6 @@
 <template>
       <!-- 单题卡片 -->
-      <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
+      <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
         <div
           :class="
             currentQ.visual && currentQ.interaction.kind === 'slots'
@@ -30,7 +30,7 @@
                   >
                     {{ difficultyLabel(currentQ.difficulty) }}
                   </span>
-                  <span v-if="currentQ.section" class="text-stone-400">{{ currentQ.section }}</span>
+                  <span v-if="currentQ.section" class="text-stone-500">{{ currentQ.section }}</span>
                 </div>
                 <h4 class="text-base xs:text-lg sm:text-xl font-extrabold text-stone-800 mt-1 break-words">
                   <RubyText v-if="showRuby" :text="currentQ.title" />
@@ -75,7 +75,7 @@
                 </span>
                 <button
                   type="button"
-                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-2 text-xl xs:text-2xl font-extrabold transition tabular-nums"
                   :class="slotBtnClass(0)"
                   @click="emit('update:activeSlotIdx', 0)"
                 >
@@ -84,7 +84,7 @@
                 <div class="w-16 xs:w-20 h-1 bg-stone-700 rounded-full my-0.5"></div>
                 <button
                   type="button"
-                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                  class="btn-bounce min-w-[60px] xs:min-w-[76px] h-12 xs:h-14 px-3 rounded-2xl border-2 text-xl xs:text-2xl font-extrabold transition tabular-nums"
                   :class="slotBtnClass(1)"
                   @click="emit('update:activeSlotIdx', 1)"
                 >
@@ -109,7 +109,7 @@
                   </span>
                   <button
                     type="button"
-                    class="btn-bounce min-w-[48px] xs:min-w-[60px] h-12 xs:h-14 px-2.5 xs:px-3 rounded-2xl border-3 text-xl xs:text-2xl font-extrabold transition tabular-nums"
+                    class="btn-bounce min-w-[48px] xs:min-w-[60px] h-12 xs:h-14 px-2.5 xs:px-3 rounded-2xl border-2 text-xl xs:text-2xl font-extrabold transition tabular-nums"
                     :class="slotBtnClass(sIdx)"
                     @click="emit('update:activeSlotIdx', sIdx)"
                   >
@@ -137,7 +137,7 @@
               v-for="opt in currentQ.interaction.options"
               :key="opt.value"
               type="button"
-              class="btn-bounce min-h-[64px] px-4 py-3 rounded-2xl border-3 text-xl font-extrabold transition"
+              class="btn-bounce min-h-[64px] px-4 py-3 rounded-2xl border-2 text-xl font-extrabold transition"
               :class="
                 answers[currentQ.id] === opt.value
                   ? 'bg-indigo-500 border-indigo-600 text-white shadow-sm scale-[1.02]'
@@ -164,7 +164,7 @@
               <svg v-for="i in drawCurrentCount" :key="i" viewBox="0 0 40 40" class="w-10 h-10 animate-pop">
                 <use :href="`#mp-icon-${currentQ.interaction.shape}`" />
               </svg>
-              <span v-if="drawCurrentCount === 0" class="text-xs font-bold text-stone-400">还没有画，点下面「添一个」</span>
+              <span v-if="drawCurrentCount === 0" class="text-xs font-bold text-stone-500">还没有画，点下面「添一个」</span>
             </div>
             <div class="flex items-center justify-center gap-4">
               <button type="button" class="btn-bounce h-14 px-6 rounded-2xl bg-white border-2 border-stone-300 text-base font-extrabold text-stone-700" @click="emit('update-draw-count', -1)">
@@ -184,7 +184,7 @@
                 v-for="idx in currentQ.interaction.count"
                 :key="idx"
                 type="button"
-                class="btn-bounce w-14 h-14 rounded-2xl border-3 flex items-center justify-center transition"
+                class="btn-bounce w-14 h-14 rounded-2xl border-2 flex items-center justify-center transition"
                 :class="
                   String(answers[currentQ.id]) === String(idx - 1)
                     ? 'bg-amber-300 border-amber-500 scale-110 shadow-sm'
@@ -197,7 +197,7 @@
                 </svg>
               </button>
             </div>
-            <div class="flex justify-between text-[11px] font-bold text-stone-400 px-2">
+            <div class="flex justify-between text-[11px] font-bold text-stone-500 px-2">
               <span>← 左边</span>
               <span class="text-stone-500">从{{ currentQ.interaction.direction === 'left' ? '左' : '右' }}边数，点选那一颗</span>
               <span>右边 →</span>

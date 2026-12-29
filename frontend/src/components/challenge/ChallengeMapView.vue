@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm">
+  <div class="bg-white border-2 border-violet-200 rounded-3xl p-4 sm:p-5 shadow-sm">
     <div class="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h3 class="text-xl font-extrabold text-violet-900">🎮 课程冒险</h3>
@@ -13,7 +13,7 @@
 
     <div
       v-if="!hasToc"
-      class="mt-4 bg-stone-50 border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-400"
+      class="mt-4 bg-stone-50 border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-500"
     >
       这本教材的闯关地图还在准备中，可以先切换其他已开放学期闯关
     </div>
@@ -37,7 +37,7 @@
     </div>
 
     <div class="text-[11px] text-stone-500 border-t border-stone-100 pt-2.5 mt-3 flex items-center gap-3 flex-wrap">
-      <span class="font-bold text-stone-400">自由练习入口：</span>
+      <span class="font-bold text-stone-500">自由练习入口：</span>
       <button type="button" class="text-violet-600 hover:underline font-bold min-h-[44px] px-2.5 inline-flex items-center rounded-xl" @click="switchTab('math')">🧮 数学乐园</button>
       <button type="button" class="text-violet-600 hover:underline font-bold min-h-[44px] px-2.5 inline-flex items-center rounded-xl" @click="switchTab('chinese')">📖 语文城堡</button>
       <button type="button" class="text-violet-600 hover:underline font-bold min-h-[44px] px-2.5 inline-flex items-center rounded-xl" @click="switchTab('english')">🔤 英语岛</button>
@@ -47,7 +47,7 @@
   <template v-if="hasToc && currentSubject">
     <div
       v-if="!currentSubject.groups.length || !subjectPlayable(currentSubject)"
-      class="bg-white border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-400"
+      class="bg-white border-2 border-dashed border-stone-200 rounded-2xl p-6 text-center text-sm font-bold text-stone-500"
     >
       本学期「{{ currentSubject.label }}」闯关关卡还在准备中，先去其他科目挑战吧
     </div>
@@ -58,10 +58,10 @@
     >
       <div class="flex items-center justify-between gap-2 mb-3">
         <h4 class="font-extrabold text-stone-700 text-sm">{{ g.title }}</h4>
-        <span class="text-[11px] font-bold text-stone-400 shrink-0">{{ groupProgressText(g) }}</span>
+        <span class="text-[11px] font-bold text-stone-500 shrink-0">{{ groupProgressText(g) }}</span>
       </div>
 
-      <div v-if="!g.items.length" class="text-xs font-bold text-stone-400 py-3 text-center">
+      <div v-if="!g.items.length" class="text-xs font-bold text-stone-500 py-3 text-center">
         这个板块暂时没有可闯的关卡
       </div>
 
@@ -69,34 +69,34 @@
         <div
           v-for="lv in g.items"
           :key="lv.key"
-          class="relative"
+          class="rounded-2xl border-2 p-3 min-h-[92px] flex flex-col justify-between transition-colors"
+          :class="cardClass(lv)"
         >
           <button
             :data-level="lv.key"
             type="button"
-            class="btn-bounce w-full h-full text-left rounded-2xl border-2 p-3 min-h-[92px] flex flex-col justify-between transition-colors"
-            :class="[cardClass(lv), toyForLevel(lv) ? 'pb-14' : '']"
+            class="btn-bounce w-full flex-1 text-left flex flex-col justify-between"
             @click="emit('start-level', lv)"
           >
             <div>
               <div class="flex items-start gap-1.5">
-                <span class="text-[10px] font-extrabold text-stone-400 mt-0.5 shrink-0">{{ stationLabel(lv) }}</span>
+                <span class="text-[11px] font-extrabold text-stone-500 mt-0.5 shrink-0">{{ stationLabel(lv) }}</span>
                 <div class="text-xs sm:text-sm font-extrabold leading-snug break-words line-clamp-2">{{ lv.title }}</div>
               </div>
-              <div v-if="lv.subtitle" class="text-[10px] font-bold text-stone-400 mt-0.5 leading-tight">
+              <div v-if="lv.subtitle" class="text-[11px] font-bold text-stone-500 mt-0.5 leading-tight">
                 {{ lv.subtitle }}
               </div>
             </div>
             <div class="mt-2 flex items-center justify-between gap-1 flex-wrap">
-              <span v-if="!lv.playable" class="text-[10px] font-bold text-stone-400">待补充</span>
-              <span v-else-if="!isUnlocked(lv)" class="text-[10px] font-bold text-stone-400">🔒 先过上一关</span>
+              <span v-if="!lv.playable" class="text-[11px] font-bold text-stone-500">待补充</span>
+              <span v-else-if="!isUnlocked(lv)" class="text-[11px] font-bold text-stone-500">🔒 先过上一关</span>
               <span v-else class="text-sm text-amber-400 tracking-tight">{{ starText(lv) }}</span>
             </div>
           </button>
           <button
             v-if="toyForLevel(lv)"
             type="button"
-            class="btn-bounce absolute bottom-1.5 right-1.5 min-h-[44px] px-3 rounded-xl text-[10px] font-extrabold border inline-flex items-center transition hover:scale-105"
+            class="btn-bounce mt-2 self-end min-h-[44px] px-3 rounded-xl text-[11px] font-extrabold border inline-flex items-center transition hover:scale-105"
             :class="toyForLevel(lv).badgeCls"
             @click="emit('open-toy', toyForLevel(lv))"
           >
@@ -141,20 +141,20 @@
         <div
           v-for="(lv, idx) in extraPoemLevels"
           :key="lv.key"
-          class="relative"
+          class="rounded-2xl border-2 p-3 min-h-[92px] flex flex-col justify-between transition-colors"
+          :class="starsOf(lv) >= 1 ? 'bg-amber-50 border-amber-300 text-stone-800' : 'bg-orange-50/40 border-orange-200 text-stone-800 hover:border-orange-400'"
         >
           <button
             type="button"
-            class="btn-bounce w-full h-full text-left rounded-2xl border-2 p-3 pb-14 min-h-[92px] flex flex-col justify-between transition-colors"
-            :class="starsOf(lv) >= 1 ? 'bg-amber-50 border-amber-300 text-stone-800' : 'bg-orange-50/40 border-orange-200 text-stone-800 hover:border-orange-400'"
+            class="btn-bounce w-full flex-1 text-left flex flex-col justify-between"
             @click="emit('start-extra-poem', lv)"
           >
             <div>
               <div class="flex items-start gap-1.5">
-                <span class="text-[10px] font-extrabold text-orange-400 mt-0.5 shrink-0">{{ String(idx + 1).padStart(2, '0') }}</span>
+                <span class="text-[11px] font-extrabold text-orange-500 mt-0.5 shrink-0">{{ String(idx + 1).padStart(2, '0') }}</span>
                 <div class="text-xs sm:text-sm font-extrabold leading-snug break-words line-clamp-2">{{ lv.title }}</div>
               </div>
-              <div class="text-[10px] font-bold text-stone-400 mt-0.5 truncate">{{ lv.subtitle }}</div>
+              <div class="text-[11px] font-bold text-stone-500 mt-0.5 truncate">{{ lv.subtitle }}</div>
             </div>
             <div class="mt-2 flex items-center justify-between gap-1 flex-wrap">
               <span class="text-xs tracking-tight">{{ starText(lv) }}</span>
@@ -162,7 +162,7 @@
           </button>
           <button
             type="button"
-            class="btn-bounce absolute bottom-1.5 right-1.5 min-h-[44px] px-3 rounded-xl text-[10px] font-extrabold border bg-orange-50 border-orange-300 text-orange-700 inline-flex items-center transition hover:scale-105"
+            class="btn-bounce mt-2 self-end min-h-[44px] px-3 rounded-xl text-[11px] font-extrabold border bg-orange-50 border-orange-300 text-orange-700 inline-flex items-center transition hover:scale-105"
             @click="emit('open-toy', { tab: 'chinese', sub: 'poem' })"
           >
             🎋 跟读讲解

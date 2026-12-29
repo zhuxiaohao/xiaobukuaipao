@@ -11,7 +11,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">题库数据总览</h1>
           <p class="mt-2 text-sm text-amber-100/75 leading-relaxed max-w-xl">
-            统编语文写字表 · 古诗 · 人教英语单元词汇 · 自然拼读，一处编辑、校验并发布，学生端刷新立即生效。
+            统编语文写字表 · 古诗 · 人教英语单元词汇 · 自然拼读，统一编辑与校验；已保存并发布，学生端刷新后生效。
           </p>
           <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
             <span class="rounded-lg bg-white/10 px-2.5 py-1">最近更新：{{ fmtDateTime(data.updatedAt) }}</span>
@@ -65,7 +65,7 @@
     </section>
 
     <!-- 全局指标 -->
-    <section class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
+    <section class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-3 gap-3">
       <div
         v-for="card in metricCards"
         :key="card.label"
@@ -251,7 +251,7 @@ const metricCards = computed(() => {
     {
       label: '自定义试卷库',
       value: props.data.papersCount ?? 0,
-      sub: '点击管理真题与导入试卷 →',
+      sub: '点击管理模拟卷与导入试卷 →',
       emoji: '📝',
       bg: 'bg-teal-50',
       target: 'papers',

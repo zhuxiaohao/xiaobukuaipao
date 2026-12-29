@@ -207,7 +207,7 @@
                   {{ hanziMode === 'recognize' ? hanziPinyinOf(ch) : '' }}
                 </div>
                 <div class="w-12 h-12 sm:w-14 sm:h-14 border-2 border-stone-600 tianzige relative flex items-center justify-center">
-                  <span class="text-[10px] text-stone-400 absolute top-0.5 left-1">{{ idx + 1 }}</span>
+                  <span class="text-[11px] text-stone-400 absolute top-0.5 left-1">{{ idx + 1 }}</span>
                   <span v-if="hanziMode === 'recognize'" class="text-xl font-bold text-stone-700">{{ ch }}</span>
                 </div>
               </div>
@@ -392,7 +392,7 @@
             </div>
             <div class="pt-4 border-t-2 border-dashed border-stone-400">
               <div class="text-[11px] font-extrabold text-stone-600 mb-1.5">参考答案（种子 #{{ seed }}）：</div>
-              <div class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-5 md:grid-cols-10 print:grid-cols-10 gap-1 text-[10px] font-mono text-stone-600">
+              <div class="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-5 md:grid-cols-10 print:grid-cols-10 gap-1 text-[11px] font-mono text-stone-600">
                 <span v-for="(item, i) in calcQuestions" :key="'ca-' + i">{{ i + 1 }}:{{ item.ans }}</span>
               </div>
             </div>
@@ -422,7 +422,7 @@
                     <span class="text-xs font-mono text-stone-400 pb-3 w-5 shrink-0">{{ i + 1 }}.</span>
                     <div class="flex gap-1 flex-wrap">
                       <div v-for="(ch, ci) in item.chars" :key="ci" class="flex flex-col items-center">
-                        <div class="w-10 h-4 border border-stone-400 border-b-0 text-[10px] font-bold text-stone-700 flex items-center justify-center">
+                        <div class="w-10 h-4 border border-stone-400 border-b-0 text-[11px] font-bold text-stone-700 flex items-center justify-center">
                           {{ item.pinyins[ci] }}
                         </div>
                         <div class="w-10 h-10 border-2 border-stone-600 tianzige"></div>

@@ -4,7 +4,7 @@
 import { parseGradeNum, getGradeStage } from '../../../shared/grade-stage.mjs'
 
 const MATH_TAB_MAP = {
-  paper: { id: 'paper', label: '📝 互动卷' },
+  paper: { id: 'paper', label: '📝 模拟卷' },
   interactive: { id: 'interactive', label: '🍎 玩算理' },
   sandbox: { id: 'sandbox', label: '🧰 教具箱' },
   brain: { id: 'brain', label: '🧠 思维拓展' },

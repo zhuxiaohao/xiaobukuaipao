@@ -203,7 +203,7 @@ export async function syncNow(silent = false) {
     if (store.pendingSync > 0) {
       scheduleAutoFlush()
     } else if (!silent) {
-      showToast('☁️ 已同步至 PocketBase 服务器')
+      showToast('☁️ 学习进度已同步到云端')
     }
     return true
   }

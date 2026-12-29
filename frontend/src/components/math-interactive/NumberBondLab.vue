@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左操作台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-pink-50 via-white to-amber-50/40 border-4 border-pink-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-pink-50 via-white to-amber-50/40 border-2 border-pink-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-pink-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-pink-900">
           {{ q.total }} 颗彩珠分两盘
@@ -29,7 +29,7 @@
       <div class="bg-white border-2 border-amber-200 rounded-2xl p-3 space-y-2">
         <div class="flex items-center justify-between text-xs font-extrabold text-amber-800">
           <span>🍬 盘中待分彩珠（剩 {{ remaining }} 颗）</span>
-          <span v-if="stage === 'step1'" class="text-stone-400">点彩珠或用下方按钮放入盘中</span>
+          <span v-if="stage === 'step1'" class="text-stone-500">点彩珠或用下方按钮放入盘中</span>
         </div>
         <div class="flex flex-wrap gap-2 min-h-[52px] items-center justify-center">
           <button
@@ -125,7 +125,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-amber-900">
         {{ stage === 'step1' ? '第 1 步：亲手分彩珠' : stage === 'step2' ? `第 2 步：${q.total} 可以分成 ${q.targetLeft} 和几？` : '🎉 通关啦！' }}
       </div>

@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左操作台：十位捆与个位散棒 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-orange-50/40 border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-orange-50/40 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-amber-200 rounded-2xl px-4 py-1.5 text-xl sm:text-2xl font-extrabold text-amber-950 tabular-nums">
           {{ q.a }} {{ q.mode === 'add' ? '+' : '-' }} {{ q.b }} = <span class="text-orange-600">{{ stage === 'done' ? q.ans : '?' }}</span>
@@ -25,7 +25,7 @@
               class="w-9 h-14 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 border-2 border-amber-700 flex flex-col items-center justify-center shadow-2xs relative"
             >
               <span class="w-full h-1.5 bg-orange-500 absolute top-1/2 -translate-y-1/2"></span>
-              <span class="text-[10px] font-black text-amber-950 -mt-5">10</span>
+              <span class="text-[11px] font-black text-amber-950 -mt-5">10</span>
             </div>
           </div>
         </div>
@@ -53,7 +53,7 @@
             <div>{{ q.a }}</div>
             <div>{{ q.mode === 'add' ? '+' : '-' }}{{ q.b }}</div>
             <div class="border-t-2 border-stone-700 mt-0.5 pt-0.5 relative">
-              <span v-if="q.mode === 'add' && bundled" class="absolute -top-3.5 left-1 text-[10px] text-orange-600 font-extrabold">1</span>
+              <span v-if="q.mode === 'add' && bundled" class="absolute -top-3.5 left-1 text-[11px] text-orange-600 font-extrabold">1</span>
               <span class="text-orange-600">{{ stage === 'done' ? q.ans : '??' }}</span>
             </div>
           </div>
@@ -85,7 +85,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-orange-900">
         {{ stage === 'step1' ? '第 1 步：操作小棒进/退位' : stage === 'step2' ? `第 2 步：${q.a} ${q.mode === 'add' ? '+' : '-'} ${q.b} 等于几？` : '🎉 竖式算理通关！' }}
       </div>

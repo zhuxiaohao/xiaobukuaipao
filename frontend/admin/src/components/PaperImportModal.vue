@@ -1,10 +1,10 @@
 <template>
-  <div v-if="open" role="dialog" aria-modal="true" aria-label="批量导入真题试卷 JSON" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5" @click.self="emit('close')">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="批量导入模拟卷 JSON" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5" @click.self="emit('close')">
     <div class="bg-[#FAF6ED] border-2 border-amber-200 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-stone-800">📥 批量导入真题试卷 JSON</h3>
-          <p class="text-xs text-stone-500 mt-0.5">支持 Dry Run 预校验与一键合并入库，自动拦截非法字段与不安全片段</p>
+          <h3 class="text-base sm:text-lg font-extrabold text-stone-800">📥 批量导入模拟卷 JSON</h3>
+          <p class="text-xs text-stone-500 mt-0.5">支持导入前预检与一键合并入库，自动拦截非法字段与不安全片段</p>
         </div>
         <button
           type="button"
@@ -17,29 +17,29 @@
       </div>
 
       <div class="flex-1 overflow-y-auto p-5 space-y-4">
-        <!-- 拍照转试卷 Prompt 一键复制 -->
+        <!-- 拍照转试卷格式说明模板一键复制 -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs text-amber-900 leading-relaxed">
             <span class="font-extrabold">📸 拍照/PDF 转电子卷技巧：</span>
-            把学校纸质卷或公开真题发给任意大模型，附上标准 Schema Prompt 即可生成可直接粘贴导入的 JSON。
+            把学校纸质卷或练习卷发给任意大模型，附上标准格式说明模板即可生成可直接粘贴导入的 JSON。
           </div>
           <button
             type="button"
             class="admin-touch-btn min-h-[44px] px-3.5 py-2 rounded-xl bg-amber-500 text-white text-xs font-extrabold shrink-0"
             @click="copyPrompt"
           >
-            📋 复制拍照转试卷 Prompt
+            📋 复制格式说明模板
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-stone-700">
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input v-model="mode" type="radio" value="merge" class="accent-amber-500" />
-            同 ID 覆盖更新（merge）
+            合并更新（同 ID 覆盖）
           </label>
           <label class="inline-flex items-center gap-1.5 cursor-pointer">
             <input v-model="mode" type="radio" value="skip" class="accent-amber-500" />
-            同 ID 跳过（skip）
+            跳过已存在（同 ID 跳过）
           </label>
         </div>
 
@@ -54,10 +54,10 @@
           ⛔ {{ parseError }}
         </div>
 
-        <!-- Dry Run 预览结果 -->
+        <!-- 导入前预检结果 -->
         <div v-if="preview" class="bg-white border border-stone-200 rounded-2xl p-4 space-y-2.5 text-xs">
           <div class="flex flex-wrap items-center gap-2 font-extrabold">
-            <span>{{ preview.dryRun ? '🔍 预校验结果（未写入）' : '✅ 正式导入结果' }}</span>
+            <span>{{ preview.dryRun ? '🔍 导入前预检结果（未写入）' : '✅ 正式导入结果' }}</span>
             <span class="px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">共 {{ preview.summary.total }} 套</span>
             <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">新增 {{ preview.summary.inserted }}</span>
             <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">更新 {{ preview.summary.updated }}</span>
@@ -93,7 +93,7 @@
           class="admin-touch-btn min-h-[44px] px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-extrabold disabled:opacity-50"
           @click="submitImport(true)"
         >
-          🔍 Dry Run 预校验
+          🔍 导入前预检
         </button>
         <button
           type="button"
@@ -120,7 +120,7 @@ const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐
     "subject": "math",
     "termId": "g1_s1",
     "paperType": "final",
-    "title": "一年级上册数学真题精选卷（一）",
+    "title": "一年级上册数学模拟卷（一）",
     "source": "公开教研精选 / 家长录入",
     "difficulty": "标准",
     "durationMin": 40,
@@ -163,7 +163,7 @@ const preview = ref(null)
 async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(OCR_PROMPT)
-    notify('已复制拍照转试卷 Prompt 到剪贴板')
+    notify('已复制格式说明模板到剪贴板')
   } catch {
     notify('复制失败，请检查浏览器剪贴板权限', 'warning')
   }
@@ -191,7 +191,7 @@ async function submitImport(dryRun) {
     })
     preview.value = res
     if (dryRun) {
-      notify(`预校验完成：新增 ${res.summary.inserted} / 更新 ${res.summary.updated} / 失败 ${res.summary.invalid}`, res.summary.invalid ? 'warning' : 'success')
+      notify(`导入前预检完成：新增 ${res.summary.inserted} / 更新 ${res.summary.updated} / 失败 ${res.summary.invalid}`, res.summary.invalid ? 'warning' : 'success')
     } else {
       notify(`导入完成：新增 ${res.summary.inserted}，更新 ${res.summary.updated}，跳过 ${res.summary.skipped}`)
       emit('imported')

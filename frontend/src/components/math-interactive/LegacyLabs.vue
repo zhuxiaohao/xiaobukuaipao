@@ -2,7 +2,7 @@
   <!-- 主舞台：左动画演示区 / 右互动问答区（4 个经典玩法） -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 动画演示舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-sky-50 via-white to-amber-50/40 border-4 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-sky-50 via-white to-amber-50/40 border-2 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <!-- 宠物老师对话气泡 -->
       <div class="flex items-start gap-3 bg-white border-2 border-sky-100 rounded-2xl p-3 shadow-2xs">
         <button
@@ -359,7 +359,7 @@
               class="flex items-center justify-center gap-2 transition-[transform,opacity] duration-300"
               :class="r <= mulBuiltRows ? 'opacity-100 scale-100' : 'opacity-25 scale-95'"
             >
-              <span class="text-[11px] font-bold text-stone-400 w-10 text-right">第{{ r }}排</span>
+              <span class="text-[11px] font-bold text-stone-500 w-10 text-right">第{{ r }}排</span>
               <div class="flex gap-1.5">
                 <span
                   v-for="c in mul.cols"
@@ -394,7 +394,7 @@
     </div>
 
     <!-- 右侧：我问你答互动操作台 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-sky-200 rounded-3xl p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-sky-200 rounded-3xl p-5 shadow-sm space-y-4">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-sky-600 bg-sky-50 px-3 py-1 rounded-full">
           {{ stage === 'done' ? '🎉 本题通关' : stage === 'step1' ? '第 1 步 · 动手想一想' : '第 2 步 · 算出最后结果' }}

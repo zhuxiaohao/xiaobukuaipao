@@ -19,14 +19,14 @@
           <span>{{ t.icon }} {{ t.label }}</span>
           <span
             v-if="t.recommended"
-            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
             :class="topic === t.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
           >
             推荐
           </span>
           <span
             v-else
-            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-bold"
+            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-bold"
             :class="topic === t.id ? 'bg-white/20 text-white' : 'bg-stone-100 text-stone-500'"
           >
             {{ formatTermRange(t.minTerm, t.maxTerm) }}
@@ -35,7 +35,7 @@
       </ScrollPillBar>
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-sky-50">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="text-[11px] font-bold text-stone-400">
+          <span class="text-[11px] font-bold text-stone-500">
             {{ showAllTopics ? `已展开全部 ${sortedTopics.length} 个实验室（当前 ${activeTermLabel} 推荐置顶）` : `当前 ${activeTermLabel} 精选 ${visibleTopics.length} 个推荐玩法` }}
           </span>
           <button

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border-4 border-amber-200 rounded-3xl p-6 text-center shadow-sm">
+  <div class="bg-white border-2 border-amber-200 rounded-3xl p-6 text-center shadow-sm">
     <div class="text-xs font-bold text-stone-500">{{ quizLevel?.title }}</div>
     <div class="text-4xl sm:text-5xl my-3 tracking-widest">{{ starSlots(result.stars) }}</div>
     <div class="text-xl font-extrabold text-stone-800">

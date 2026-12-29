@@ -193,11 +193,16 @@ async function runSyncContent() {
   const cache = await readTermsCacheAsync()
   const localHashes = cache.meta?.termHashes || {}
   const needFull = !cache.terms || !Object.keys(cache.terms).length
-  const manifestTerms = manifest?.terms || {}
-  const changedIds = Object.keys(manifestTerms).filter((id) => needFull || localHashes[id] !== manifestTerms[id]?.hash)
+  const hasManifestTerms = Boolean(manifest?.terms && typeof manifest.terms === 'object' && !Array.isArray(manifest.terms))
+  const manifestTerms = hasManifestTerms ? manifest.terms : {}
+  const manifestTermIds = Object.keys(manifestTerms)
+  const changedIds = manifestTermIds.filter((id) => needFull || localHashes[id] !== manifestTerms[id]?.hash)
+  const removedIds = hasManifestTerms && manifestTermIds.length > 0 && cache.terms
+    ? Object.keys(cache.terms).filter((id) => !Object.prototype.hasOwnProperty.call(manifestTerms, id))
+    : []
   const revisionChanged = !cache.meta || cache.meta.revision !== manifest.revision
 
-  if (!changedIds.length && !revisionChanged && cache.terms) {
+  if (!changedIds.length && !removedIds.length && !revisionChanged && cache.terms) {
     return { updated: false, terms: cache.terms, meta: cache.meta, manifest, hadPrevious: true, changedCount: 0 }
   }
 
@@ -209,12 +214,14 @@ async function runSyncContent() {
 
   let nextTerms = { ...(cache.terms || {}) }
   let changedCount = 0
+  let usedFullCurriculum = false
 
   if (needFull || changedIds.length > 2) {
     const full = await fetchJson('/manage-api/curriculum')
     if (!full || !full.terms || typeof full.terms !== 'object') throw new Error('题库数据格式异常')
     nextTerms = full.terms
     changedCount = Object.keys(full.terms).length
+    usedFullCurriculum = true
   } else if (changedIds.length) {
     const results = await Promise.all(
       changedIds.map((id) =>
@@ -229,9 +236,19 @@ async function runSyncContent() {
       if (!full?.terms) throw new Error('题库数据格式异常')
       nextTerms = full.terms
       changedCount = Object.keys(full.terms).length
+      usedFullCurriculum = true
     } else {
       for (const { id, r } of results) {
         nextTerms[id] = r.term
+        changedCount++
+      }
+    }
+  }
+
+  if (!usedFullCurriculum && hasManifestTerms && manifestTermIds.length > 0) {
+    for (const id of Object.keys(nextTerms)) {
+      if (!Object.prototype.hasOwnProperty.call(manifestTerms, id)) {
+        delete nextTerms[id]
         changedCount++
       }
     }

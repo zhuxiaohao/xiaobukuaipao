@@ -1,10 +1,10 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-gradient-to-r from-indigo-50 via-sky-50 to-amber-50 border-3 border-indigo-200 rounded-3xl p-4 sm:p-5 space-y-3">
+    <div class="bg-gradient-to-r from-sky-50 via-blue-50 to-amber-50 border-2 border-sky-200 rounded-3xl p-4 sm:p-5 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div class="text-xs font-extrabold text-indigo-600">人教版小学数学 · 跟随顶部当前学期 · 平板触控专属</div>
-          <h3 class="text-lg sm:text-xl font-extrabold text-indigo-950 mt-0.5">📝 交互试卷 · {{ currentTermLabel }}</h3>
+          <div class="text-xs font-extrabold text-sky-600">人教版小学数学 · 跟随顶部当前学期 · 平板触控专属</div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-sky-950 mt-0.5">📝 交互试卷 · {{ currentTermLabel }}</h3>
           <p class="text-xs font-bold text-stone-500 mt-1">
             {{ isEngineTerm ? '按人教版真实单元参数化出题 · 难度梯队 · 分步解析 · 内置大按键键盘支持小数与负数' : '参数化精确图形 · 自动拼音标注 · 点击小喇叭读题 · 内置大按键键盘不遮挡' }}
           </p>
@@ -12,7 +12,7 @@
         <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <button
             type="button"
-            class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold shadow-xs"
+            class="btn-bounce tablet-touch-btn min-h-[44px] px-3.5 py-2 rounded-2xl bg-sky-500 text-white text-xs sm:text-sm font-extrabold shadow-xs"
             @click="emit('open-builder')"
           >
             🎛️ 自定义组卷
@@ -21,7 +21,7 @@
             v-if="selectedTerm.startsWith('g1_') || selectedTerm.startsWith('g2_')"
             type="button"
             class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl text-xs font-extrabold border-2"
-            :class="showRuby ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-white text-indigo-700 border-indigo-200'"
+            :class="showRuby ? 'bg-sky-500 text-white border-sky-500' : 'bg-white text-sky-700 border-sky-200'"
             @click="emit('toggle-ruby')"
           >
             {{ showRuby ? '🔤 拼音开' : '🔤 拼音关' }}
@@ -32,7 +32,7 @@
       <!-- 试卷分类筛选条 -->
       <ScrollPillBar
         :active-key="catalogFilter"
-        fade-from-class="from-indigo-50"
+        fade-from-class="from-sky-50"
         track-class="flex items-center gap-1.5 pt-1"
       >
         <button
@@ -41,7 +41,7 @@
           type="button"
           :data-pill-active="catalogFilter === tab.id ? 'true' : undefined"
           class="btn-bounce tablet-touch-btn min-h-[44px] shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-extrabold border-2 transition"
-          :class="catalogFilter === tab.id ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-stone-600 border-stone-200 hover:border-indigo-300'"
+          :class="catalogFilter === tab.id ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-stone-600 border-stone-200 hover:border-sky-300'"
           @click="emit('update:catalogFilter', tab.id)"
         >
           {{ tab.label }}
@@ -49,8 +49,8 @@
       </ScrollPillBar>
 
       <!-- 单元专项题量档位（仅参数化引擎学期生效） -->
-      <div v-if="isEngineTerm" class="flex flex-wrap items-center gap-2 pt-1 border-t border-indigo-100">
-        <span class="text-[11px] font-extrabold text-indigo-700">单元题量：</span>
+      <div v-if="isEngineTerm" class="flex flex-wrap items-center gap-2 pt-1 border-t border-sky-100">
+        <span class="text-[11px] font-extrabold text-sky-700">单元题量：</span>
         <button
           v-for="p in paperSizePresets"
           :key="p.id"
@@ -61,7 +61,7 @@
         >
           {{ p.label }}
         </button>
-        <span class="text-[10px] font-bold text-stone-400">期中 16 题 · 期末 24 题自动组卷</span>
+        <span class="text-[11px] font-bold text-stone-500">期中 16 题 · 期末 24 题自动组卷</span>
       </div>
     </div>
 
@@ -90,7 +90,7 @@
         </p>
         <button
           type="button"
-          class="btn-bounce tablet-touch-btn min-h-[44px] px-5 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold"
+          class="btn-bounce tablet-touch-btn min-h-[44px] px-5 py-2 rounded-2xl bg-sky-500 text-white text-xs sm:text-sm font-extrabold"
           @click="emit('update:catalogFilter', 'all')"
         >
           查看全部套卷
@@ -101,20 +101,20 @@
           v-for="item in filteredCatalog"
           :key="item.id"
           class="bg-white border-2 rounded-3xl p-4 flex flex-col justify-between gap-3 shadow-2xs transition"
-          :class="item.isRemote ? 'border-amber-300 bg-amber-50/30' : 'border-stone-200 hover:border-indigo-300'"
+          :class="item.isRemote ? 'border-amber-300 bg-amber-50/30' : 'border-stone-200 hover:border-sky-300'"
         >
           <div class="space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-2xl shrink-0">{{ item.icon || '📄' }}</span>
                 <div class="flex flex-wrap items-center gap-1">
-                  <span v-if="item.isRemote" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  <span v-if="item.isRemote" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                     🏛️ 真题精选
                   </span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
                     {{ item.tier === 'C' ? 'C 卷·冲刺' : item.tier === 'B' ? 'B 卷·培优' : 'A 卷·基础' }}
                   </span>
-                  <span v-if="paperRecOf(item.id).perfect" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                  <span v-if="paperRecOf(item.id).perfect" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                     💯 满分印章
                   </span>
                 </div>
@@ -134,7 +134,7 @@
           <div class="flex items-center gap-2 pt-1">
             <button
               type="button"
-              class="btn-bounce tablet-touch-btn flex-1 min-h-[44px] px-3 py-2 rounded-2xl bg-indigo-500 text-white text-xs sm:text-sm font-extrabold"
+              class="btn-bounce tablet-touch-btn flex-1 min-h-[44px] px-3 py-2 rounded-2xl bg-sky-500 text-white text-xs sm:text-sm font-extrabold"
               @click="emit('start-catalog', item)"
             >
               ✍️ 开始作答
@@ -157,7 +157,7 @@
         v-for="m in activeModes"
         :key="m.id"
         type="button"
-        class="btn-bounce text-left bg-white border-3 border-amber-300 rounded-3xl p-4 shadow-sm hover:border-amber-400 flex items-center gap-3"
+        class="btn-bounce text-left bg-white border-2 border-amber-300 rounded-3xl p-4 shadow-sm hover:border-amber-400 flex items-center gap-3"
         @click="emit('start-paper', m.id)"
       >
         <div class="w-12 h-12 rounded-2xl bg-amber-50 border-2 border-amber-200 flex items-center justify-center text-2xl shrink-0">
@@ -171,7 +171,7 @@
             </span>
           </div>
           <div class="text-[11px] font-bold text-stone-500 mt-0.5 truncate">{{ m.desc }}</div>
-          <div v-if="masteryOf(m.id).attempts" class="text-[10px] font-bold text-emerald-600 mt-0.5">
+          <div v-if="masteryOf(m.id).attempts" class="text-[11px] font-bold text-emerald-600 mt-0.5">
             最高 {{ masteryOf(m.id).bestPct }}% · 已练 {{ masteryOf(m.id).attempts }} 次
           </div>
         </div>
@@ -179,7 +179,7 @@
 
       <button
         type="button"
-        class="btn-bounce text-left bg-white border-3 border-rose-200 rounded-3xl p-4 shadow-sm hover:border-rose-300 flex items-center gap-3"
+        class="btn-bounce text-left bg-white border-2 border-rose-200 rounded-3xl p-4 shadow-sm hover:border-rose-300 flex items-center gap-3"
         @click="emit('open-mistakes')"
       >
         <div class="w-12 h-12 rounded-2xl bg-rose-50 border-2 border-rose-200 flex items-center justify-center text-2xl shrink-0">
@@ -202,14 +202,14 @@
           v-for="u in activeUnits"
           :key="u.id"
           type="button"
-          class="btn-bounce text-left bg-white border-2 border-stone-200 hover:border-indigo-300 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between gap-2"
+          class="btn-bounce text-left bg-white border-2 border-stone-200 hover:border-sky-300 rounded-2xl p-3.5 shadow-2xs flex flex-col justify-between gap-2"
           @click="emit('start-paper', u.id)"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-2xl shrink-0">{{ u.icon }}</span>
               <div class="min-w-0">
-                <div class="text-[10px] font-extrabold text-stone-400">第 {{ u.unit }} 单元</div>
+                <div class="text-[11px] font-extrabold text-stone-500">第 {{ u.unit }} 单元</div>
                 <div class="text-sm font-extrabold text-stone-800 truncate">{{ u.title }}</div>
               </div>
             </div>

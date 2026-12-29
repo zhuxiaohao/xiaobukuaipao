@@ -13,7 +13,7 @@
               class="p-1 sm:p-1.5 rounded-xl border"
               :class="d.checked ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white text-stone-400 border-stone-200'"
             >
-              <div class="text-[10px] sm:text-xs truncate">{{ d.label }}</div>
+              <div class="text-[11px] sm:text-xs truncate">{{ d.label }}</div>
               <div class="text-xs sm:text-sm font-extrabold mt-0.5">{{ d.checked ? '✓' : '·' }}</div>
             </div>
           </div>
@@ -46,14 +46,14 @@
 
       <div v-if="mathPaperRows.length" class="bg-indigo-50/70 rounded-2xl p-3 border border-indigo-100 space-y-2">
         <div class="flex items-center justify-between">
-          <div class="text-xs font-extrabold text-indigo-800">📝 数学互动卷 · 单元掌握度</div>
-          <span class="text-[10px] font-bold text-indigo-500">按最高得分记录</span>
+          <div class="text-xs font-extrabold text-indigo-800">📝 数学模拟卷 · 单元掌握度</div>
+          <span class="text-[11px] font-bold text-indigo-500">按最高得分记录</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div v-for="row in mathPaperRows" :key="row.id" class="bg-white border border-indigo-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold text-stone-700 truncate">{{ row.icon }} {{ row.title }}</div>
-              <div class="text-[10px] text-stone-400">已练 {{ row.attempts }} 次</div>
+              <div class="text-[11px] text-stone-500">已练 {{ row.attempts }} 次</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span class="font-extrabold text-emerald-600 tabular-nums">{{ row.bestPct }}%</span>
@@ -126,7 +126,7 @@
         <div v-for="item in displayedWeakItems" :key="item.id" class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border p-3" :class="weakItemCardClass(item.subject)">
           <div class="min-w-0 space-y-0.5">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-lg" :class="item.severity === 'high' ? 'bg-rose-500 text-white' : 'bg-amber-100 text-amber-800'">
+              <span class="text-[11px] font-extrabold px-1.5 py-0.5 rounded-lg" :class="item.severity === 'high' ? 'bg-rose-500 text-white' : 'bg-amber-100 text-amber-800'">
                 {{ item.severity === 'high' ? '优先巩固' : '建议加强' }}
               </span>
               <span class="text-sm font-extrabold text-stone-800 truncate">{{ item.title }}</span>
@@ -174,7 +174,7 @@
           <div class="text-stone-700 font-bold">累计答对 <span class="text-purple-700 tabular-nums">{{ moduleSnapshots.mathBrain.brainCorrect }}</span> 题</div>
           <div v-if="moduleSnapshots.mathBrain.brainWrong" class="text-[11px] text-stone-500">累计答错 {{ moduleSnapshots.mathBrain.brainWrong }} 题</div>
           <div v-if="moduleSnapshots.mathBrain.weakCategories.length" class="flex flex-wrap gap-1 pt-0.5">
-            <span v-for="cat in moduleSnapshots.mathBrain.weakCategories" :key="cat.name" class="bg-white border border-purple-200 text-purple-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+            <span v-for="cat in moduleSnapshots.mathBrain.weakCategories" :key="cat.name" class="bg-white border border-purple-200 text-purple-700 text-[11px] font-extrabold px-2 py-0.5 rounded-full">
               薄弱：{{ cat.name }}({{ cat.count }})
             </span>
           </div>
@@ -184,7 +184,7 @@
           <div class="font-extrabold text-teal-800">🧭 知识探索馆</div>
           <div class="text-stone-700 font-bold">已探索 <span class="text-teal-700 tabular-nums">{{ moduleSnapshots.explore.doneCount }} / {{ moduleSnapshots.explore.totalCount }}</span> 篇</div>
           <div class="grid grid-cols-2 gap-x-2 gap-y-1 pt-0.5">
-            <div v-for="ec in exploreSnapshotBars" :key="ec.key" class="flex items-center gap-1 text-[10px]">
+            <div v-for="ec in exploreSnapshotBars" :key="ec.key" class="flex items-center gap-1 text-[11px]">
               <span class="w-6 shrink-0 text-stone-500">{{ ec.short }}</span>
               <div class="flex-1 h-1.5 bg-teal-100 rounded-full overflow-hidden">
                 <div class="h-full bg-teal-500 rounded-full" :style="{ width: ec.pct + '%' }"></div>

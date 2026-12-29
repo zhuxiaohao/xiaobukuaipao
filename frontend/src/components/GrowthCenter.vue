@@ -132,12 +132,12 @@
           <div class="text-[11px] font-extrabold leading-tight" :class="b.earned ? 'text-amber-800' : 'text-stone-500'">
             {{ b.name }}
           </div>
-          <div class="text-[9px] text-stone-400 leading-tight">{{ b.desc }}</div>
+          <div class="text-[11px] text-stone-500 leading-tight">{{ b.desc }}</div>
           <div class="mt-1 space-y-0.5">
             <div class="h-1.5 bg-stone-200/70 rounded-full overflow-hidden">
               <div class="h-full rounded-full transition-[width] duration-300 ease-out" :class="b.earned ? 'bg-emerald-500' : 'bg-amber-400'" :style="{ width: Math.min(100, Math.round((b.current / Math.max(1, b.target)) * 100)) + '%' }"></div>
             </div>
-            <div class="text-[9px] font-bold tabular-nums" :class="b.earned ? 'text-emerald-600' : 'text-stone-400'">
+            <div class="text-[11px] font-bold tabular-nums" :class="b.earned ? 'text-emerald-600' : 'text-stone-500'">
               {{ b.earned ? '已解锁' : `${Math.min(b.current, b.target)} / ${b.target}` }}
             </div>
           </div>
@@ -167,7 +167,7 @@
           </span>
         </div>
       </div>
-      <div v-else class="text-center text-xs font-bold text-stone-400 py-6">
+      <div v-else class="text-center text-xs font-bold text-stone-500 py-6">
         还没有成长记录，去课程冒险或知识探索完成第一个任务吧！
       </div>
     </div>

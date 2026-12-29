@@ -70,7 +70,7 @@
             {{ st.label }}
           </button>
         </div>
-        <div v-if="phonicsCard" class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+        <div v-if="phonicsCard" class="tablet-compact-card bg-white border-2 border-indigo-200 rounded-3xl p-5 sm:p-6 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
           <div class="space-y-3">
             <div class="text-xs font-bold text-indigo-500">点击字母听自然拼读，点击麦克风跟读对比</div>
             <div class="tablet-compact-emoji text-7xl animate-float">{{ phonicsCard.emoji }}</div>
@@ -133,7 +133,7 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-center text-sm font-bold text-stone-400 py-10">当前拼读阶段暂无卡片</div>
+        <div v-else class="text-center text-sm font-bold text-stone-500 py-10">当前拼读阶段暂无卡片</div>
       </div>
     </div>
 

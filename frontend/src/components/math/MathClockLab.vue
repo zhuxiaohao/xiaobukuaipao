@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-    <div class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
+    <div class="tablet-compact-card bg-white border-2 border-sky-200 rounded-3xl p-5 flex flex-col items-center justify-center shadow-sm">
       <div class="flex gap-2 mb-3">
         <button
           class="btn-bounce px-3.5 py-1.5 rounded-xl font-bold text-xs sm:text-sm border-2 touch-hit-expand"

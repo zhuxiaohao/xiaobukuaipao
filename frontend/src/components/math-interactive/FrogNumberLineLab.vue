@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左数轴舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-emerald-50 via-white to-sky-50/50 border-4 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-emerald-50 via-white to-sky-50/50 border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-emerald-200 rounded-2xl px-4 py-1.5 text-xl sm:text-2xl font-extrabold text-emerald-950 tabular-nums">
           {{ q.start }} {{ q.op }} {{ q.step }} = <span class="text-emerald-600">{{ stage === 'done' ? q.ans : '?' }}</span>
@@ -105,7 +105,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-sky-900">
         {{ stage === 'step1' ? '第 1 步：带小青蛙跳数轴' : stage === 'step2' ? `第 2 步：小青蛙最终跳到了几？` : '🎉 跳步通关！' }}
       </div>

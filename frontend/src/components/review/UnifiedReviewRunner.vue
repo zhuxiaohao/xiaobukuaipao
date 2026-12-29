@@ -30,7 +30,7 @@
 
           <div v-if="current.kind === 'dictation' || current.kind === 'vocab' || current.audioKey || current.audioText" class="flex flex-wrap items-center gap-2">
             <button type="button" class="btn-bounce tablet-touch-btn min-h-[44px] px-4 py-2 rounded-2xl bg-white border-2 border-indigo-200 text-indigo-700 font-extrabold text-sm" @click="playPrompt(current)">🔊 听读音</button>
-            <span class="text-xs text-stone-400">{{ current.kind === 'dictation' || current.kind === 'vocab' ? '听到后输入或拼出答案' : '点击可重听题目发音' }}</span>
+            <span class="text-xs text-stone-500">{{ current.kind === 'dictation' || current.kind === 'vocab' ? '听到后输入或拼出答案' : '点击可重听题目发音' }}</span>
           </div>
 
           <div v-if="isLegacyVisualSelfCheck(current)" class="space-y-3 rounded-2xl bg-amber-50 border-2 border-amber-200 p-3.5">

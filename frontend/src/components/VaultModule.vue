@@ -103,7 +103,7 @@
           💡 本学期（{{ currentTermShort }}）暂无错题，已自动展示历史学期的 {{ allWrongQuestions.length }} 道错题。
         </div>
 
-        <div v-if="!wrongQuestions.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-6 text-center text-sm font-bold text-stone-400">
+        <div v-if="!wrongQuestions.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-6 text-center text-sm font-bold text-stone-500">
           当前筛选条件下暂无错题怪兽～
         </div>
 
@@ -207,7 +207,7 @@
           >
             <div class="text-2xl">{{ f.emoji }}</div>
             <div class="text-xs font-extrabold text-stone-800">{{ f.name }}</div>
-            <div class="text-[10px] font-bold text-stone-400">+{{ f.exp }} EXP · 背包×{{ petState.inventory?.[f.code] || 0 }}</div>
+            <div class="text-[11px] font-bold text-stone-500">+{{ f.exp }} EXP · 背包×{{ petState.inventory?.[f.code] || 0 }}</div>
             <div class="text-[11px] font-extrabold text-amber-700">⭐ {{ f.cost }} 兑换</div>
           </button>
         </div>
@@ -259,11 +259,11 @@
           >
             <div class="min-w-0">
               <div class="text-sm font-bold text-stone-700 truncate">🎁 {{ h.name }}</div>
-              <div class="text-[11px] text-stone-400">{{ h.time }} (-{{ h.cost }}⭐)</div>
+              <div class="text-[11px] text-stone-500">{{ h.time }} (-{{ h.cost }}⭐)</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span
-                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full"
+                class="text-[11px] font-extrabold px-2 py-0.5 rounded-full"
                 :class="
                   h.status === 'pending'
                     ? 'bg-amber-100 text-amber-800'
@@ -277,7 +277,7 @@
               <button
                 v-if="h.status === 'pending'"
                 type="button"
-                class="text-[10px] font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-lg touch-hit-expand"
+                class="text-[11px] font-bold text-rose-600 bg-white border border-rose-200 px-2 py-0.5 rounded-lg touch-hit-expand"
                 @click="onCancelRedeem(h.id)"
               >
                 取消
@@ -285,7 +285,7 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-stone-400 text-xs">还没有兑换记录，快去攒星星吧！</div>
+        <div v-else class="text-stone-500 text-xs">还没有兑换记录，快去攒星星吧！</div>
       </div>
     </div>
 
@@ -302,14 +302,14 @@
         </div>
       </div>
 
-      <div v-if="!starLedger.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+      <div v-if="!starLedger.length" class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-500">
         还没有星星流水记录
       </div>
       <div v-else class="bg-white border-2 border-stone-200 rounded-3xl divide-y divide-stone-100 overflow-hidden">
         <div v-for="l in starLedger" :key="l.id" class="px-4 py-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-stone-800 truncate">{{ l.reason }}</div>
-            <div class="text-[11px] font-bold text-stone-400 mt-0.5">
+            <div class="text-[11px] font-bold text-stone-500 mt-0.5">
               {{ String(l.time || '').slice(0, 16).replace('T', ' ') }} · 余额 ⭐{{ l.balanceAfter }}
             </div>
           </div>
@@ -362,7 +362,7 @@
             ▶️ 听我讲的
           </button>
         </div>
-        <div v-if="retellSeconds" class="text-xs font-bold text-stone-400">已录 {{ retellSeconds }} 秒</div>
+        <div v-if="retellSeconds" class="text-xs font-bold text-stone-500">已录 {{ retellSeconds }} 秒</div>
 
         <div class="flex flex-wrap justify-center gap-2">
           <button

@@ -21,7 +21,7 @@
       </div>
 
       <div
-        class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-6 text-center shadow-sm"
+        class="tablet-compact-card bg-white border-2 border-sky-200 rounded-3xl p-6 text-center shadow-sm"
         :class="{ 'animate-shake': shaking }"
       >
         <div class="text-xs font-bold text-sky-500 mb-1">答对 +2⭐ · 答错展示算理图解并收录错题</div>

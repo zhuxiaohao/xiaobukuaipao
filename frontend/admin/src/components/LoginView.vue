@@ -54,14 +54,14 @@
           </button>
         </form>
 
-        <div class="mt-5 rounded-xl bg-amber-50/80 border border-amber-200/70 px-3.5 py-3 text-xs leading-relaxed text-amber-800">
-          <div class="font-bold mb-0.5">🔐 本地默认密码：<span class="font-mono bg-white/70 px-1.5 py-0.5 rounded">admin123</span></div>
-          <div class="text-amber-700/80">正式部署请通过环境变量 <span class="font-mono">XIAOBU_ADMIN_PASSWORD</span> 修改。</div>
+        <div v-if="isDev" class="mt-5 rounded-xl bg-amber-50/80 border border-amber-200/70 px-3.5 py-3 text-xs leading-relaxed text-amber-800">
+          <div class="font-bold mb-0.5">🔐 当前为本地开发环境</div>
+          <div class="text-amber-700/80">正式部署请通过环境变量 <span class="font-mono">XIAOBU_ADMIN_PASSWORD</span> 修改默认管理密码。</div>
         </div>
       </div>
 
       <p class="mt-4 text-center text-xs text-stone-400">
-        修改保存后立即发布到学生端 · 数据存储于 backend/data/curriculum.json
+        已保存并发布，学生端刷新后生效
       </p>
     </div>
   </div>
@@ -76,6 +76,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['success'])
 
+const isDev = import.meta.env.DEV
 const password = ref('')
 const showPassword = ref(false)
 const busy = ref(false)
@@ -103,7 +104,7 @@ async function submit() {
     emit('success', { passwordIsDefault: !!data.passwordIsDefault })
   } catch {
     clearToken()
-    error.value = '无法连接到后台服务，请确认已运行 npm run server'
+    error.value = '无法连接到后台服务，请稍后重试'
   } finally {
     busy.value = false
   }

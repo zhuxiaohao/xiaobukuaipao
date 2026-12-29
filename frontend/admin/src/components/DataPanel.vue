@@ -7,7 +7,7 @@
         导出完整题库 JSON 做备份或迁移；也可导入已有题库覆盖当前数据。所有保存、导入与恢复操作都会记录在审计日志中。
       </p>
       <p class="mt-1 text-xs text-stone-400">
-        当前数据文件：<span class="font-mono bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/data/curriculum.json</span>
+        当前数据：<span class="font-mono bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">题库主数据（JSON）</span>
         <span class="mx-1">·</span>rev.{{ data.revision }} · 更新于 {{ fmtDateTime(data.updatedAt) }}
       </p>
     </section>
@@ -73,7 +73,7 @@
               {{ importBusy ? '导入中...' : '确认导入并覆盖' }}
             </button>
             <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="importBusy" @click="pendingImport = null">取消</button>
-            <span class="text-[11px] text-stone-400">覆盖后学生端刷新立即生效</span>
+            <span class="text-[11px] text-stone-400">已保存并发布，学生端刷新后生效</span>
           </div>
         </div>
       </section>

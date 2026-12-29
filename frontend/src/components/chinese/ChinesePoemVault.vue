@@ -46,7 +46,7 @@
 
     <div
       v-if="poem"
-      class="bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm"
+      class="bg-white border-2 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm"
       :class="poemNoteOpen || poemRetellOpen ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 lg:items-start' : 'text-center'"
     >
       <div class="text-center">
@@ -155,7 +155,7 @@
         <ol class="list-decimal list-inside space-y-2 text-sm text-stone-700">
           <li v-for="(q, qi) in retellQuestions" :key="qi">{{ q }}</li>
         </ol>
-        <p class="text-xs text-stone-400 mt-3">讲完再打卡，记得更牢哦</p>
+        <p class="text-xs text-stone-500 mt-3">讲完再打卡，记得更牢哦</p>
       </div>
       </div>
     </div>

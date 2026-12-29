@@ -143,9 +143,11 @@ export function generateEnginePaper(termId, modeId, options = {}) {
     }
   }
 
+  const units = Array.isArray(cfg.units) ? cfg.units : []
   const unitMatch = /^u(\d+)$/.exec(modeId)
-  const unitNum = unitMatch ? Number(unitMatch[1]) : (cfg.units[0]?.unit || 1)
-  const unitDef = cfg.units.find((u) => u.unit === unitNum) || cfg.units[0]
+  const unitNum = unitMatch ? Number(unitMatch[1]) : (units[0]?.unit || 1)
+  const unitDef = units.find((u) => u.unit === unitNum) || units[0]
+  if (!unitDef) return { modeId, title: cfg.label || '数学练习', questions: [] }
   const presetCount = cfg.presets?.[opts.preset || 'standard'] ?? cfg.presets?.standard ?? 10
   const count = opts.count || presetCount
   const questions = buildPaperFromTemplates({

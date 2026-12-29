@@ -1,13 +1,13 @@
 <template>
   <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-    <div class="lg:col-span-7 tablet-compact-card bg-white border-4 border-teal-200 rounded-3xl p-5 sm:p-7 text-center shadow-sm">
+    <div class="lg:col-span-7 tablet-compact-card bg-white border-2 border-teal-200 rounded-3xl p-5 sm:p-7 text-center shadow-sm">
       <div class="text-4xl mb-2">⏱️</div>
       <h3 class="text-xl font-extrabold text-teal-900">专注时刻</h3>
       <p class="text-xs text-stone-500 mt-1">安安静静学一会儿，结束说一说学会了什么</p>
 
       <div class="my-4 lg:my-5">
         <div class="text-5xl sm:text-6xl xl:text-7xl font-extrabold tabular-nums text-teal-700">{{ formatted }}</div>
-        <div class="text-xs font-bold text-stone-400 mt-1">目标 {{ focusMinutes }} 分钟</div>
+        <div class="text-xs font-bold text-stone-500 mt-1">目标 {{ focusMinutes }} 分钟</div>
       </div>
 
       <div class="flex flex-wrap justify-center gap-2.5">
@@ -42,7 +42,7 @@
       </div>
 
       <div class="mt-5 space-y-2">
-        <div class="text-xs font-bold text-stone-400">选择时长（切换会重置计时）</div>
+        <div class="text-xs font-bold text-stone-500">选择时长（切换会重置计时）</div>
         <div class="flex flex-wrap items-center justify-center gap-2">
           <button
             v-for="m in [5, 10, 15, 20, 30]"
@@ -61,7 +61,7 @@
 
     <div class="lg:col-span-5 space-y-4">
       <!-- 结束复盘 -->
-      <div v-if="reviewOpen" class="bg-teal-50 border-4 border-teal-300 rounded-3xl p-5 space-y-3">
+      <div v-if="reviewOpen" class="bg-teal-50 border-2 border-teal-300 rounded-3xl p-5 space-y-3">
         <div class="text-center">
           <div class="text-4xl">🎉</div>
           <h4 class="text-lg font-extrabold text-teal-900 mt-1">专注完成！今天学会了什么？</h4>
@@ -98,14 +98,14 @@
             :key="s.date"
             class="bg-stone-50 border border-stone-100 rounded-xl px-3 py-2"
           >
-            <div class="flex justify-between text-[11px] font-bold text-stone-400">
+            <div class="flex justify-between text-[11px] font-bold text-stone-500">
               <span>{{ s.date.slice(5) }}</span>
               <span>专注 {{ s.minutes }} 分钟</span>
             </div>
             <div class="text-sm font-bold text-stone-700 mt-0.5">{{ s.reflection || '（没有写复盘）' }}</div>
           </div>
         </div>
-        <div v-else class="text-xs text-stone-400">还没有专注记录，开始一次试试吧！</div>
+        <div v-else class="text-xs text-stone-500">还没有专注记录，开始一次试试吧！</div>
       </div>
     </div>
   </section>

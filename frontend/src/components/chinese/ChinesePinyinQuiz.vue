@@ -35,10 +35,10 @@
         </button>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center">
-      <div class="bg-white border-4 border-rose-200 rounded-3xl p-6 text-center shadow-sm">
+      <div class="bg-white border-2 border-rose-200 rounded-3xl p-6 text-center shadow-sm">
         <div class="text-xs font-bold text-rose-500 mb-2">听声音选汉字 (+2⭐ · 错超过1次不给星)</div>
         <button
-          class="btn-bounce mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-rose-400 to-rose-500 text-white text-4xl shadow-md flex items-center justify-center my-3 border-4 border-rose-200"
+          class="btn-bounce mx-auto w-24 h-24 rounded-full bg-gradient-to-br from-rose-400 to-rose-500 text-white text-4xl shadow-md flex items-center justify-center my-3 border-2 border-rose-200"
           @click="playPinyinAudio"
         >
           🔊

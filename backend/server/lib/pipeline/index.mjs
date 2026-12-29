@@ -139,11 +139,10 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     if (generating) return { busy: true, created: 0, published: 0, failedValidation: 0 }
     generating = true
     const created = []
-    const shouldAutoPublish = typeof autoPublish === 'boolean' ? autoPublish : !!state.settings.autoPublish
     let published = 0
     const failedValidation = []
-    const snapshot = structuredClone(state)
-    const prevHash = cachedPublishedHash
+    let snapshot = null
+    let prevHash = null
     try {
       const feedUrl = state.settings.feedUrl || ''
       const week = weekStartStr(date)
@@ -152,6 +151,9 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
         return !ex || (force && ex.status !== 'published')
       })
       const sharedWeeklyTheme = needsWeekly ? await fetchFeedTheme(feedUrl, date) : null
+      const shouldAutoPublish = typeof autoPublish === 'boolean' ? autoPublish : !!state.settings.autoPublish
+      snapshot = structuredClone(state)
+      prevHash = cachedPublishedHash
       for (const termId of termIds()) {
         const dailyId = `daily-${date}-${termId}`
         const existingDaily = state.packs.find((p) => p.id === dailyId)
@@ -217,8 +219,10 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
       }
       return { created: created.length, published, failedValidation, packs: created, lastRun: state.lastRun }
     } catch (err) {
-      state = snapshot
-      cachedPublishedHash = prevHash
+      if (snapshot !== null) {
+        state = snapshot
+        cachedPublishedHash = prevHash
+      }
       throw err
     } finally {
       generating = false

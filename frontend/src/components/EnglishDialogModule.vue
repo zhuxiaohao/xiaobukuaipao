@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部说明 + 3 模式切换 + 场景切换 -->
-    <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold text-indigo-900">💬 日常情景小句型</h3>
@@ -50,7 +50,7 @@
               <div class="min-w-0 space-y-0.5">
                 <div class="text-xs sm:text-sm font-extrabold text-stone-800 break-words">{{ s.en }}</div>
                 <div v-show="showCn" class="text-xs font-bold text-stone-500">{{ s.cn }}</div>
-                <div v-if="s.pattern" class="text-[10px] font-bold text-emerald-700">句型：{{ s.pattern }}</div>
+                <div v-if="s.pattern" class="text-[11px] font-bold text-emerald-700">句型：{{ s.pattern }}</div>
               </div>
               <button
                 type="button"
@@ -233,7 +233,7 @@
     </template>
 
     <!-- ==================== 模式 2：连词成句 ==================== -->
-    <div v-else-if="dialogSource === 'scenes' && mode === 'scramble' && scrambleQ" class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-else-if="dialogSource === 'scenes' && mode === 'scramble' && scrambleQ" class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
         <span class="text-indigo-600">🧩 按顺序点击词块拼出整句 (+2⭐)</span>
         <span class="text-emerald-700">已过关 {{ scrambleWins }} 句</span>
@@ -295,7 +295,7 @@
     </div>
 
     <!-- ==================== 模式 3：情景问答测验 ==================== -->
-    <div v-else-if="dialogSource === 'scenes' && mode === 'quiz' && pairQ" class="bg-white border-4 border-violet-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-else-if="dialogSource === 'scenes' && mode === 'quiz' && pairQ" class="bg-white border-2 border-violet-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
         <span class="text-violet-600">🎭 听上句，选出最合适的应答句 (+2⭐)</span>
         <span class="text-emerald-700">已答对 {{ quizWins }} 题</span>

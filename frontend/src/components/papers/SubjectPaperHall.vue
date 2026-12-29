@@ -11,7 +11,7 @@
 
     <!-- 试卷大厅 -->
     <template v-else>
-      <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-sky-50 border-3 border-amber-200 rounded-3xl p-4 sm:p-5 space-y-3">
+      <div class="bg-gradient-to-r from-amber-50 via-rose-50 to-sky-50 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div class="text-xs font-extrabold" :class="subject === 'english' ? 'text-violet-600' : 'text-rose-600'">
@@ -52,7 +52,7 @@
         </ScrollPillBar>
       </div>
 
-      <div v-if="loading" class="bg-white border-2 border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+      <div v-if="loading" class="bg-white border-2 border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-500">
         正在组卷中，请稍候...
       </div>
 
@@ -86,13 +86,13 @@
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-2xl shrink-0">{{ item.icon || '📄' }}</span>
                 <div class="flex flex-wrap items-center gap-1">
-                  <span v-if="item.isRemote" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                  <span v-if="item.isRemote" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                     🏛️ 真题精选
                   </span>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
+                  <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
                     {{ item.tier === 'C' ? 'C 卷·冲刺' : item.tier === 'B' ? 'B 卷·培优' : 'A 卷·基础' }}
                   </span>
-                  <span v-if="recordOf(item.id).perfect" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
+                  <span v-if="recordOf(item.id).perfect" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">
                     💯 满分印章
                   </span>
                 </div>

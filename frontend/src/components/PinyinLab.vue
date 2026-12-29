@@ -94,7 +94,7 @@
       </div>
 
       <!-- 右栏（5 列）：合成大字展示 + 声调切换 + 口诀提示 -->
-      <div class="lg:col-span-5 bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 text-center space-y-4 min-w-0">
+      <div class="lg:col-span-5 bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 text-center space-y-4 min-w-0">
         <div class="flex items-center justify-center gap-1.5 text-lg font-extrabold text-stone-600 flex-wrap">
           <span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-xl">{{ initial }}</span>
           <template v-if="useMedial && medial">
@@ -128,7 +128,7 @@
         </div>
 
         <!-- 四声调切换 -->
-        <div class="grid grid-cols-4 gap-2">
+        <div class="grid grid-cols-2 xs:grid-cols-4 gap-2">
           <button
             v-for="t in TONES"
             :key="t.id"
@@ -218,7 +218,7 @@
       <div v-if="drillTip" class="bg-rose-50 border border-rose-200 rounded-2xl px-3.5 py-2 text-xs font-bold text-rose-800">
         💡 {{ drillTip }}
       </div>
-      <div v-if="drillQ" class="bg-white border-4 border-rose-200 rounded-3xl p-5 text-center space-y-4">
+      <div v-if="drillQ" class="bg-white border-2 border-rose-200 rounded-3xl p-5 text-center space-y-4">
         <div class="flex items-center justify-between text-xs font-extrabold">
           <span class="text-rose-600">第 {{ drillIdx + 1 }} / {{ DRILL_SIZE }} 题</span>
           <span class="text-emerald-600">本轮答对 {{ drillScore }} 题</span>
@@ -226,7 +226,7 @@
         <div v-if="!drillFinished" class="space-y-4">
           <button
             type="button"
-            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-rose-400 to-orange-400 text-white text-3xl shadow-md flex items-center justify-center border-4 border-rose-200"
+            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-rose-400 to-orange-400 text-white text-3xl shadow-md flex items-center justify-center border-2 border-rose-200"
             @click="playDrillAudio"
           >
             🔊

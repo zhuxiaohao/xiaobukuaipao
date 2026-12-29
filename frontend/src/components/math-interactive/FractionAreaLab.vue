@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左网格操作舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-emerald-50 via-white to-sky-50/40 border-4 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-emerald-50 via-white to-sky-50/40 border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="bg-white border-2 border-emerald-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-emerald-950 font-mono">
@@ -64,7 +64,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-emerald-900">
         {{ stage === 'step1' ? '第 1 步：动手涂色 / 分组观察网格' : stage === 'step2' ? '第 2 步：选出最简结果' : '🎉 挑战通关！' }}
       </div>

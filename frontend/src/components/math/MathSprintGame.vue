@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div class="tablet-compact-card bg-white border-4 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm max-w-4xl mx-auto text-center space-y-4">
+    <div class="tablet-compact-card bg-white border-2 border-amber-200 rounded-3xl p-5 sm:p-6 shadow-sm max-w-4xl mx-auto text-center space-y-4">
       <div class="flex items-center justify-between text-xs font-extrabold">
         <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-full">⚡ 60秒闪电冲刺</span>
         <span class="text-stone-500">最高纪录：{{ sprintBest }} 题</span>
@@ -42,7 +42,7 @@
               class="relative btn-bounce tablet-touch-btn min-h-[64px] bg-sky-50 hover:bg-sky-100 border-2 border-sky-200 rounded-2xl py-4 text-2xl lg:text-3xl font-extrabold text-sky-900"
               @click="answerSprint(opt)"
             >
-              <span class="hidden md:inline-flex items-center justify-center absolute top-1.5 left-2 w-5 h-5 rounded-lg bg-white/80 border border-sky-200 text-[10px] font-bold text-sky-500">{{ oi + 1 }}</span>
+              <span class="hidden md:inline-flex items-center justify-center absolute top-1.5 left-2 w-5 h-5 rounded-lg bg-white/80 border border-sky-200 text-[11px] font-bold text-sky-500">{{ oi + 1 }}</span>
               {{ opt }}
             </button>
           </div>

@@ -1,6 +1,6 @@
 <template>
     <!-- 顶部说明 + 三层筛选 + 搜索 + 小测入口 -->
-    <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-indigo-50 border-3 border-indigo-200 rounded-3xl p-4 space-y-3">
+    <div class="bg-gradient-to-r from-indigo-50 via-violet-50 to-indigo-50 border-2 border-indigo-200 rounded-3xl p-4 space-y-3">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="min-w-0">
           <h3 class="text-lg font-extrabold text-indigo-950">📚 常见英语单词图卡（{{ loading ? '加载中…' : `${mergedStats.total} 词` }}）</h3>
@@ -139,7 +139,7 @@
           @click="emit('update:activeCat', c.id)"
         >
           {{ c.emoji }} {{ c.label }}
-          <span class="ml-0.5 text-[10px] opacity-75">{{ categoryCounts[c.id] || 0 }}</span>
+          <span class="ml-0.5 text-[11px] opacity-75">{{ categoryCounts[c.id] || 0 }}</span>
         </button>
       </ScrollPillBar>
 

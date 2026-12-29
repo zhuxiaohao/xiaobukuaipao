@@ -71,9 +71,11 @@
       </button>
     </div>
 
-    <!-- 互动卷显式挂载防嵌套异步挂起白屏，其余子模块按需懒加载 -->
-    <MathPaperModule v-if="ui.sub.math === 'paper'" :key="`paper:${activeTerm}`" />
-    <component v-else :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
+    <!-- 模拟卷显式挂载防嵌套异步挂起白屏，其余子模块按需懒加载 -->
+    <Transition name="xb-page" mode="out-in">
+      <MathPaperModule v-if="ui.sub.math === 'paper'" :key="`paper:${activeTerm}`" />
+      <component v-else :is="activeSubComponent" :key="`${activeTerm}:${ui.sub.math}`" />
+    </Transition>
   </section>
 </template>
 

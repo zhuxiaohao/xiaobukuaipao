@@ -334,7 +334,7 @@ function doSubmitPaper() {
   if (reward > 0) {
     rewardStars(reward, 'math', {
       refKey: `math_paper:${props.session.attemptId}`,
-      reason: `数学互动卷：${props.session.title}（${correct}/${questions.value.length}）`,
+      reason: `数学模拟卷：${props.session.title}（${correct}/${questions.value.length}）`,
       skillTrack: 'math',
       skipPetExp: true,
       skipFoodDrop: true,

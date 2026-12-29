@@ -10,7 +10,7 @@
         >
           <span class="text-sm xs:text-base leading-none">{{ store.profile?.avatar || '🦁' }}</span>
           <span class="hidden min-[360px]:inline max-w-[3.2rem] xs:max-w-[4.5rem] truncate">{{ store.profile?.nickname || '乐乐' }}</span>
-          <span class="text-[10px]">▾</span>
+          <span class="text-[11px]">▾</span>
         </button>
         <div
           v-if="childMenuOpen"
@@ -26,7 +26,7 @@
           aria-label="切换学习小朋友"
           class="absolute left-0 top-full mt-1.5 w-56 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1 origin-top-left"
         >
-          <div class="px-2 py-1 text-[11px] font-bold text-stone-400">切换学习小朋友</div>
+          <div class="px-2 py-1 text-[11px] font-bold text-stone-500">切换学习小朋友</div>
           <button
             v-for="c in store.childrenList"
             :key="c.id"
@@ -43,12 +43,12 @@
           </button>
           <div class="border-t border-stone-100 pt-1.5 mt-1">
             <div v-if="addingChild" class="p-1.5 space-y-1.5">
-              <div class="flex gap-1">
+              <div class="flex flex-wrap gap-1.5">
                 <button
                   v-for="av in AVATARS"
                   :key="av"
                   type="button"
-                  class="w-7 h-7 rounded-lg text-base flex items-center justify-center border"
+                  class="min-w-[40px] min-h-[40px] w-10 h-10 rounded-xl tablet-touch-btn text-base flex items-center justify-center border"
                   :class="newChild.avatar === av ? 'bg-amber-100 border-amber-400' : 'border-stone-200'"
                   @click="newChild.avatar = av"
                 >
@@ -87,7 +87,7 @@
           @click="childMenuOpen = false; gradeMenuOpen = !gradeMenuOpen"
         >
           <span class="max-w-[4rem] xs:max-w-none truncate">{{ gradeLabel }}</span>
-          <span class="text-[10px] shrink-0">▾</span>
+          <span class="text-[11px] shrink-0">▾</span>
         </button>
         <div
           v-if="gradeMenuOpen"
@@ -103,7 +103,7 @@
           aria-label="切换当前年级学期"
           class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5 origin-top-left"
         >
-          <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-400">切换当前年级学期（全站同步）</div>
+          <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-500">切换当前年级学期（全站同步）</div>
           <div class="grid grid-cols-2 gap-1.5">
             <button
               v-for="t in termOptions"
@@ -156,7 +156,7 @@
 
       <!-- 护眼主题切换 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
+        class="btn-bounce w-9 h-9 md:w-[44px] md:h-[44px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand-xy"
         :title="themeTitle"
         :aria-label="themeTitle"
         @click="onCycleTheme"
@@ -166,7 +166,7 @@
 
       <!-- 一键静音开关 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
+        class="btn-bounce w-9 h-9 md:w-[44px] md:h-[44px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand-xy"
         title="静音/开启声音"
         aria-label="静音或开启声音"
         @click="onToggleMute"
@@ -189,7 +189,7 @@
       <!-- 家长后台入口（从底部主导航收拢至右上角，降低孩子误触） -->
       <button
         type="button"
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full border-2 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
+        class="btn-bounce w-9 h-9 md:w-[44px] md:h-[44px] rounded-full border-2 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand-xy"
         :class="ui.tab === 'parent' ? 'bg-amber-500 border-amber-500 text-white shadow-xs' : 'bg-stone-100 border-stone-200 text-stone-600'"
         title="家长后台"
         aria-label="家长后台"
@@ -251,7 +251,7 @@ defineEmits(['toggle-eye'])
 const subjects = [
   { k: 'math', label: '数', doneCls: 'bg-sky-500 border-sky-500 text-white' },
   { k: 'chinese', label: '语', doneCls: 'bg-rose-500 border-rose-500 text-white' },
-  { k: 'english', label: '英', doneCls: 'bg-violet-500 border-violet-500 text-white' },
+  { k: 'english', label: '英', doneCls: 'bg-indigo-500 border-indigo-500 text-white' },
 ]
 
 function bubbleClass(s) {

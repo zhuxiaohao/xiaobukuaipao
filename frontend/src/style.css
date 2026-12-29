@@ -120,8 +120,10 @@ html[data-theme='dark'] {
   }
 
   html[data-theme='dark'] .from-indigo-50,
+  html[data-theme='dark'] .from-indigo-50\/70,
   html[data-theme='dark'] .from-sky-100,
   html[data-theme='dark'] .from-sky-50,
+  html[data-theme='dark'] .from-blue-50,
   html[data-theme='dark'] .from-amber-50,
   html[data-theme='dark'] .from-amber-100,
   html[data-theme='dark'] .from-emerald-50,
@@ -130,11 +132,40 @@ html[data-theme='dark'] {
   html[data-theme='dark'] .from-violet-50,
   html[data-theme='dark'] .from-teal-50,
   html[data-theme='dark'] .from-cyan-50,
+  html[data-theme='dark'] .from-cyan-100,
+  html[data-theme='dark'] .from-slate-100,
   html[data-theme='dark'] .from-orange-50,
   html[data-theme='dark'] .from-pink-50,
   html[data-theme='dark'] .from-purple-50,
-  html[data-theme='dark'] .from-yellow-50 {
+  html[data-theme='dark'] .from-yellow-50,
+  html[data-theme='dark'] .from-white:not(.to-transparent),
+  html[data-theme='dark'] .via-white,
+  html[data-theme='dark'] .to-white {
     background-image: none !important;
+    background-color: var(--xb-surface-soft) !important;
+  }
+
+  html[data-theme='dark'] .from-white.to-transparent,
+  html[data-theme='dark'] .from-blue-50.to-transparent,
+  html[data-theme='dark'] .from-sky-100.to-transparent,
+  html[data-theme='dark'] .from-sky-50.to-transparent,
+  html[data-theme='dark'] .from-indigo-50.to-transparent,
+  html[data-theme='dark'] .from-amber-50.to-transparent {
+    --tw-gradient-from: var(--xb-surface) !important;
+  }
+
+  html[data-theme='dark'] .bg-white\/25 {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+  }
+
+  html[data-theme='dark'] .bg-emerald-50\/30,
+  html[data-theme='dark'] .bg-emerald-50\/40,
+  html[data-theme='dark'] .bg-teal-50\/60,
+  html[data-theme='dark'] .bg-stone-50\/40,
+  html[data-theme='dark'] .bg-indigo-100\/80,
+  html[data-theme='dark'] .bg-teal-100\/70,
+  html[data-theme='dark'] .bg-amber-100\/80,
+  html[data-theme='dark'] .bg-cyan-100 {
     background-color: var(--xb-surface-soft) !important;
   }
 
@@ -143,10 +174,13 @@ html[data-theme='dark'] {
   html[data-theme='dark'] .text-stone-700,
   html[data-theme='dark'] .text-indigo-950,
   html[data-theme='dark'] .text-indigo-900,
+  html[data-theme='dark'] .text-sky-950,
   html[data-theme='dark'] .text-sky-900,
   html[data-theme='dark'] .text-amber-950,
   html[data-theme='dark'] .text-amber-900,
+  html[data-theme='dark'] .text-emerald-950,
   html[data-theme='dark'] .text-emerald-900,
+  html[data-theme='dark'] .text-cyan-900,
   html[data-theme='dark'] .text-rose-900,
   html[data-theme='dark'] .text-violet-950,
   html[data-theme='dark'] .text-violet-900,
@@ -158,6 +192,8 @@ html[data-theme='dark'] {
   }
 
   html[data-theme='dark'] .text-stone-600,
+  html[data-theme='dark'] .text-slate-800,
+  html[data-theme='dark'] .text-slate-700,
   html[data-theme='dark'] .text-amber-800,
   html[data-theme='dark'] .text-emerald-800,
   html[data-theme='dark'] .text-rose-800,
@@ -173,6 +209,25 @@ html[data-theme='dark'] {
     color: #e7dfd5 !important;
   }
 
+  html[data-theme='dark'] .text-emerald-700 {
+    color: #6ee7b7 !important;
+  }
+  html[data-theme='dark'] .text-rose-700 {
+    color: #fda4af !important;
+  }
+  html[data-theme='dark'] .text-sky-700 {
+    color: #7dd3fc !important;
+  }
+  html[data-theme='dark'] .text-amber-700 {
+    color: #fcd34d !important;
+  }
+  html[data-theme='dark'] .text-indigo-700 {
+    color: #a5b4fc !important;
+  }
+  html[data-theme='dark'] .text-violet-700 {
+    color: #c4b5fd !important;
+  }
+
   html[data-theme='dark'] .text-stone-500,
   html[data-theme='dark'] .text-stone-400 {
     color: var(--xb-muted) !important;
@@ -181,17 +236,27 @@ html[data-theme='dark'] {
   html[data-theme='dark'] .border-stone-200,
   html[data-theme='dark'] .border-stone-100,
   html[data-theme='dark'] .border-stone-300,
+  html[data-theme='dark'] .border-amber-100,
   html[data-theme='dark'] .border-amber-200,
+  html[data-theme='dark'] .border-amber-300,
+  html[data-theme='dark'] .border-sky-100,
   html[data-theme='dark'] .border-sky-200,
+  html[data-theme='dark'] .border-sky-300,
+  html[data-theme='dark'] .border-indigo-100,
   html[data-theme='dark'] .border-indigo-200,
+  html[data-theme='dark'] .border-indigo-300,
+  html[data-theme='dark'] .border-rose-100,
   html[data-theme='dark'] .border-rose-200,
+  html[data-theme='dark'] .border-rose-300,
   html[data-theme='dark'] .border-emerald-200,
+  html[data-theme='dark'] .border-emerald-300,
   html[data-theme='dark'] .border-red-100,
   html[data-theme='dark'] .border-red-200,
   html[data-theme='dark'] .border-violet-200,
   html[data-theme='dark'] .border-violet-100,
   html[data-theme='dark'] .border-teal-200,
   html[data-theme='dark'] .border-teal-300,
+  html[data-theme='dark'] .border-cyan-200,
   html[data-theme='dark'] .border-purple-200,
   html[data-theme='dark'] .border-orange-200,
   html[data-theme='dark'] .border-yellow-200 {
@@ -348,6 +413,20 @@ textarea {
 .modal-fade-leave-to {
   opacity: 0;
   transform: scale(0.97);
+}
+
+/* 页面/子模块切换轻量淡入过渡 */
+.xb-page-enter-active,
+.xb-page-leave-active {
+  transition: opacity 0.14s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xb-page-enter-from {
+  opacity: 0;
+  transform: translateY(4px);
+}
+.xb-page-leave-to {
+  opacity: 0;
+  transform: translateY(-2px);
 }
 
 /* 做题切题轻量滑动过渡 */
@@ -512,6 +591,18 @@ textarea {
   right: 0;
   top: -8px;
   bottom: -8px;
+}
+
+.touch-hit-expand-xy {
+  position: relative;
+}
+.touch-hit-expand-xy::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  bottom: -8px;
+  left: -4px;
+  right: -4px;
 }
 
 @media (prefers-reduced-motion: reduce) {

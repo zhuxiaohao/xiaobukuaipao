@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 学段与主题列表 -->
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 class="text-lg font-extrabold text-rose-900">✏️ 看图写话与作文五步提纲</h4>
@@ -33,13 +33,13 @@
             <span class="text-2xl">{{ pr.icon }}</span>
             <span class="text-sm font-extrabold text-stone-800 line-clamp-1">{{ pr.title }}</span>
           </div>
-          <div class="text-[11px] font-bold text-stone-400">{{ pr.category }} · 建议 {{ pr.minChars }}+ 字</div>
+          <div class="text-[11px] font-bold text-stone-500">{{ pr.category }} · 建议 {{ pr.minChars }}+ 字</div>
         </button>
       </div>
     </div>
 
     <!-- 五步提纲写作区 -->
-    <div v-if="activePrompt" class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activePrompt" class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -149,7 +149,7 @@
         >
           <div class="min-w-0">
             <div class="text-xs font-extrabold text-stone-800 truncate">{{ w.title }}</div>
-            <div class="text-[10px] font-bold text-stone-400">{{ w.charCount }} 字</div>
+            <div class="text-[11px] font-bold text-stone-500">{{ w.charCount }} 字</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
             <button type="button" class="tablet-touch-btn text-xs font-bold text-rose-700 px-3 py-2 rounded-xl bg-rose-50" @click="loadWork(w)">编辑</button>

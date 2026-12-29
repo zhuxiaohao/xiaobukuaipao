@@ -17,7 +17,7 @@
           <span>{{ t.label }}</span>
           <span
             v-if="t.recommended"
-            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
             :class="activeTool === t.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
           >
             推荐
@@ -113,7 +113,7 @@
         </div>
       </div>
       <VerticalCalcBoard :a="vA" :b="vB" :op="vOp" />
-      <p class="text-[11px] text-stone-400">上方圆点可点击标记进位 / 退位小圆点</p>
+      <p class="text-[11px] text-stone-500">上方圆点可点击标记进位 / 退位小圆点</p>
     </div>
   </div>
 </template>

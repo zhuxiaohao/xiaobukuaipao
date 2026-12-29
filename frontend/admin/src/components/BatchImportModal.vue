@@ -55,10 +55,10 @@
       </div>
 
       <div class="px-5 py-3 border-t border-[#F0E7D8] flex items-center justify-end gap-2">
-        <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" @click="emit('close')">取消</button>
+        <button type="button" class="btn-ghost admin-touch-btn min-h-[38px] !px-4 !py-2 !text-xs" @click="emit('close')">取消</button>
         <button
           type="button"
-          class="btn-primary !py-1.5 !text-xs touch-hit-expand"
+          class="btn-primary admin-touch-btn min-h-[38px] !px-4 !py-2 !text-xs touch-hit-expand"
           :disabled="!parsed.validCount"
           @click="confirm"
         >

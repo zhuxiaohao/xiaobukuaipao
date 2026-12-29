@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 级别与主题筛选 -->
-    <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold text-indigo-900">📖 英语分级小短文</h3>
@@ -25,7 +25,7 @@
           <span>{{ lv.icon }} {{ lv.label }}</span>
           <span
             v-if="lv.id === recommendedLevel"
-            class="text-[10px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
             :class="activeLevel === lv.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
           >
             推荐
@@ -54,7 +54,7 @@
     </div>
 
     <!-- 详情视图（横屏 lg+ 左右 7/5 分栏） -->
-    <div v-if="activeStory" class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activeStory" class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
@@ -154,7 +154,7 @@
               <button type="button" aria-label="关闭生词卡片" class="tablet-touch-btn min-h-[44px] min-w-[44px] text-xs font-bold text-stone-500 hover:text-stone-800 px-2 rounded-xl" @click="selectedWord = null">关闭</button>
             </div>
           </div>
-          <div v-else class="text-[11px] font-bold text-stone-400 px-1">
+          <div v-else class="text-[11px] font-bold text-stone-500 px-1">
             💡 点击正文里带黄色下划线或任意英文单词，就能听读音、看释义并一键加入生词本。
           </div>
         </div>
@@ -172,7 +172,7 @@
             :class="qStatus[qi] === 'ok' ? 'border-emerald-300 bg-emerald-50/40' : qStatus[qi] === 'bad' ? 'border-rose-300' : 'border-indigo-100'"
           >
             <div class="text-xs sm:text-sm font-extrabold text-stone-800">{{ qi + 1 }}. {{ q.prompt }}</div>
-            <div v-if="showCn && q.promptCn" class="text-[11px] font-bold text-stone-400">{{ q.promptCn }}</div>
+            <div v-if="showCn && q.promptCn" class="text-[11px] font-bold text-stone-500">{{ q.promptCn }}</div>
             <div class="grid grid-cols-1 gap-1.5">
               <button
                 v-for="(opt, oi) in q.options"
@@ -218,14 +218,14 @@
           </div>
         </div>
         <div class="flex items-center justify-between text-[11px] font-bold">
-          <span class="text-stone-400">{{ st.level }} · {{ st.wordCount }} 词 · {{ st.questions.length }} 题</span>
+          <span class="text-stone-500">{{ st.level }} · {{ st.wordCount }} 词 · {{ st.questions.length }} 题</span>
           <span class="px-2 py-0.5 rounded-full" :class="doneIds.includes(st.id) ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'">
             {{ doneIds.includes(st.id) ? '✅ 已读' : '+4⭐' }}
           </span>
         </div>
       </button>
     </div>
-    <div v-else class="bg-white border-2 border-dashed border-indigo-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+    <div v-else class="bg-white border-2 border-dashed border-indigo-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-500">
       当前主题下暂无短文
     </div>
   </section>

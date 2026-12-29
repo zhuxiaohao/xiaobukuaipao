@@ -81,10 +81,10 @@
             <span v-if="it.pinned" class="px-2 py-0.5 rounded bg-sky-50 text-sky-700">置顶</span>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="openEdit(it)">编辑</button>
-            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="toggleField(it, 'status')">{{ it.status === 'published' ? '下线' : '发布' }}</button>
-            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="toggleField(it, 'pinned')">{{ it.pinned ? '取消置顶' : '置顶' }}</button>
-            <button type="button" class="admin-touch-btn btn-danger !py-1.5 !px-3 !text-xs" @click="removeItem(it)">删除</button>
+            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="openEdit(it)">编辑</button>
+            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="toggleField(it, 'status')">{{ it.status === 'published' ? '下线' : '发布' }}</button>
+            <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="toggleField(it, 'pinned')">{{ it.pinned ? '取消置顶' : '置顶' }}</button>
+            <button type="button" class="admin-touch-btn btn-danger !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="askDelete(it)">删除</button>
           </div>
         </div>
       </div>
@@ -117,17 +117,17 @@
                   </div>
                 </td>
                 <td class="px-3 py-3 text-xs text-stone-600 whitespace-nowrap">{{ catLabel(it.category) }} · {{ it.grades }}</td>
-                <td class="px-3 py-3 text-xs font-bold text-stone-600 whitespace-nowrap">{{ it.challenge?.type || 'quiz' }}</td>
+                <td class="px-3 py-3 text-xs font-bold text-stone-600 whitespace-nowrap">{{ challengeTypeLabel(it.challenge?.type) }}</td>
                 <td class="px-3 py-3 whitespace-nowrap">
                   <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full" :class="it.hidden ? 'bg-stone-200 text-stone-600' : it.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'">
                     {{ it.hidden ? '已屏蔽' : it.status === 'published' ? '已发布' : '草稿' }}
                   </span>
                 </td>
                 <td class="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="openEdit(it)">编辑</button>
-                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="toggleField(it, 'status')">{{ it.status === 'published' ? '下线' : '发布' }}</button>
-                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" @click="toggleField(it, 'pinned')">{{ it.pinned ? '取消置顶' : '置顶' }}</button>
-                  <button type="button" class="admin-touch-btn btn-danger !py-1.5 !px-3 !text-xs" @click="removeItem(it)">删除</button>
+                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="openEdit(it)">编辑</button>
+                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="toggleField(it, 'status')">{{ it.status === 'published' ? '下线' : '发布' }}</button>
+                  <button type="button" class="admin-touch-btn btn-ghost !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="toggleField(it, 'pinned')">{{ it.pinned ? '取消置顶' : '置顶' }}</button>
+                  <button type="button" class="admin-touch-btn btn-danger !py-1.5 !px-3 !text-xs" :disabled="busyId === it.id" @click="askDelete(it)">删除</button>
                 </td>
               </tr>
             </tbody>
@@ -214,7 +214,7 @@
           </div>
 
           <label class="block">
-            <span class="font-bold text-stone-500">居家小实践（offlineTask）</span>
+            <span class="font-bold text-stone-500">线下实践任务</span>
             <textarea v-model="editing.offlineTask" rows="2" class="mt-1 input-box"></textarea>
           </label>
 
@@ -223,10 +223,10 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="font-extrabold text-amber-900">🎮 互动挑战</span>
               <select v-model="editing.challenge.type" class="rounded-xl border border-amber-200 bg-white px-2.5 py-1.5 text-xs font-bold" @change="onChangeChallengeType">
-                <option value="quiz">quiz（单选闯关）</option>
-                <option value="order">order（排序实验）</option>
-                <option value="judge">judge（真假小侦探）</option>
-                <option value="match">match（趣味配对）</option>
+                <option value="quiz">选择题（单选闯关）</option>
+                <option value="order">排序题（排序实验）</option>
+                <option value="judge">判断题（真假小侦探）</option>
+                <option value="match">连线题（趣味配对）</option>
               </select>
             </div>
             <input v-model="editing.challenge.prompt" class="input-box" placeholder="题目描述…" />
@@ -290,6 +290,15 @@
     </div>
 
     <ExploreImportModal :open="importOpen" @close="importOpen = false" @imported="load" />
+    <ConfirmDialog
+      :open="!!pendingDelete"
+      title="确认删除科普条目"
+      :message="pendingDelete ? `确定删除「${pendingDelete.title}」吗？删除后不可恢复。` : ''"
+      confirm-text="确认删除"
+      :danger="true"
+      @confirm="confirmDelete"
+      @cancel="pendingDelete = null"
+    />
   </div>
 </template>
 
@@ -297,6 +306,7 @@
 import { useAdminDialog } from '../composables/useAdminDialog.js'
 import { computed, inject, onMounted, ref } from 'vue'
 import { api } from '../api.js'
+import ConfirmDialog from './ConfirmDialog.vue'
 import ExploreImportModal from './ExploreImportModal.vue'
 
 const CATEGORIES = [
@@ -324,7 +334,17 @@ const isNew = ref(false)
 const tagsText = ref('')
 const saving = ref(false)
 const saveErr = ref('')
+const busyId = ref('')
+const pendingDelete = ref(null)
 
+const CHALLENGE_TYPE_LABELS = {
+  quiz: '选择题',
+  order: '排序题',
+  judge: '判断题',
+  match: '连线题',
+  offlineTask: '线下实践任务',
+}
+const challengeTypeLabel = (type) => CHALLENGE_TYPE_LABELS[type || 'quiz'] || type || '选择题'
 const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || id
 
 const filteredItems = computed(() => {
@@ -403,11 +423,11 @@ async function saveItem() {
       tags: tagsText.value.split(/[,，]/).map((s) => s.trim()).filter(Boolean),
     }
     if (isNew.value) {
-      await api('/admin/explore', { method: 'POST', body: JSON.stringify(payload) })
-      notify('已新建探索科普')
+      await api('/admin/explore', { method: 'POST', body: payload })
+      notify('已保存并发布，学生端刷新后生效')
     } else {
-      await api(`/admin/explore/${editing.value.id}`, { method: 'PUT', body: JSON.stringify(payload) })
-      notify('已保存修改')
+      await api(`/admin/explore/${editing.value.id}`, { method: 'PUT', body: payload })
+      notify('已保存并发布，学生端刷新后生效')
     }
     editing.value = null
     await load()
@@ -419,22 +439,37 @@ async function saveItem() {
 }
 
 async function toggleField(it, field) {
+  if (busyId.value === it.id) return
+  busyId.value = it.id
   try {
     const next = field === 'status' ? { status: it.status === 'published' ? 'draft' : 'published' } : { pinned: !it.pinned }
-    await api(`/admin/explore/${it.id}`, { method: 'PUT', body: JSON.stringify({ ...it, ...next }) })
+    await api(`/admin/explore/${it.id}`, { method: 'PUT', body: { ...it, ...next } })
+    notify('已保存并发布，学生端刷新后生效')
     await load()
   } catch (err) {
     notify(err.message || '操作失败', 'error')
+  } finally {
+    busyId.value = ''
   }
 }
 
-async function removeItem(it) {
+function askDelete(it) {
+  pendingDelete.value = it
+}
+
+async function confirmDelete() {
+  const it = pendingDelete.value
+  if (!it || busyId.value === it.id) return
+  pendingDelete.value = null
+  busyId.value = it.id
   try {
     await api(`/admin/explore/${it.id}`, { method: 'DELETE' })
     notify(`已删除「${it.title}」`)
     await load()
   } catch (err) {
     notify(err.message || '删除失败', 'error')
+  } finally {
+    busyId.value = ''
   }
 }
 

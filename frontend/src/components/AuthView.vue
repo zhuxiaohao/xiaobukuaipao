@@ -5,7 +5,7 @@
     aria-label="登录或注册"
     class="fixed inset-0 z-[100] bg-[var(--xb-bg)] overflow-y-auto flex flex-col items-center p-3 xs:p-4 pt-[calc(0.75rem+env(safe-area-inset-top))] pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
   >
-    <div class="w-full max-w-md lg:max-w-3xl bg-white border-4 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-pop my-auto">
+    <div class="w-full max-w-md lg:max-w-3xl bg-white border-2 border-amber-200 rounded-3xl p-4 xs:p-6 sm:p-8 shadow-lg space-y-5 lg:space-y-0 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-center animate-pop my-auto">
       <div class="text-center lg:col-span-5 lg:space-y-3">
         <div class="text-5xl lg:text-6xl mb-2 animate-float">🦁</div>
         <h1 class="text-2xl lg:text-3xl font-extrabold text-amber-900">
@@ -91,7 +91,7 @@
         </button>
         <div v-show="showServerConfig" class="mt-2 bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-2">
           <p class="text-[11px] text-stone-500 leading-relaxed">
-            留空时数据仅保存在本机浏览器；如需多设备同步，可填入自建云同步服务地址（兼容 PocketBase，如 <code>https://study.yourdomain.com</code>）。
+            留空时数据仅保存在本机浏览器；如需多设备同步，可填入自建云同步服务地址（如 <code>https://study.yourdomain.com</code>）。
           </p>
           <input
             v-model="pbUrl"

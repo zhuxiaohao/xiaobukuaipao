@@ -1,7 +1,7 @@
 <template>
     <!-- ==================== 2. 词义连连看 ==================== -->
     <div v-show="active" class="space-y-3">
-      <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <div>
             <div class="font-extrabold text-indigo-900">🎯 词义连连看</div>
@@ -80,7 +80,7 @@
             </button>
           </div>
         </div>
-        <div v-else class="text-center text-sm font-bold text-stone-400 py-8">当前词源数量不足，请切换词源或添加生词后再试</div>
+        <div v-else class="text-center text-sm font-bold text-stone-500 py-8">当前词源数量不足，请切换词源或添加生词后再试</div>
         <div class="min-h-[24px] text-center text-sm font-extrabold" :class="matchFeedback.cls">{{ matchFeedback.text }}</div>
       </div>
     </div>

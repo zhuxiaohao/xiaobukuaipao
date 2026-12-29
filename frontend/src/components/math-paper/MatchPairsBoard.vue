@@ -55,7 +55,7 @@
       </svg>
     </div>
 
-    <div class="text-center text-xs font-bold text-stone-400">
+    <div class="text-center text-xs font-bold text-stone-500">
       先点左边，再点右边连线；再点已连线卡片可取消
     </div>
   </div>

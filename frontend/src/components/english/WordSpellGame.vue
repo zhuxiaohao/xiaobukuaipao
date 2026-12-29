@@ -1,7 +1,7 @@
 <template>
     <!-- ==================== 3. 字母拼词挑战 ==================== -->
     <div v-show="active" class="space-y-3">
-      <div v-if="spellTarget" class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+      <div v-if="spellTarget" class="tablet-compact-card bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-indigo-600">
             <span>✏️ 看图听音拼单词 ({{ spellHintsUsed > 0 ? '+1⭐' : '+3⭐' }})</span>
@@ -95,7 +95,7 @@
             </button>
           </div>
           <div class="min-h-[24px] text-sm font-extrabold" :class="spellFeedback.cls">{{ spellFeedback.text }}</div>
-          <div class="hidden sm:block text-[10px] font-bold text-stone-600">支持键盘直接输入字母 a–z，Backspace 退格</div>
+          <div class="hidden sm:block text-[11px] font-bold text-stone-600">支持键盘直接输入字母 a–z，Backspace 退格</div>
         </div>
       </div>
       <div v-else class="text-center text-sm font-bold text-stone-600 py-10">当前词源暂无可拼写的单词</div>

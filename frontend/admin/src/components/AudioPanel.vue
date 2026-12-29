@@ -6,7 +6,7 @@
         <div class="text-xs font-semibold text-stone-400 mb-1.5">资源管理</div>
         <h1 class="text-2xl font-extrabold tracking-tight text-stone-800 flex items-center gap-2">🔊 音频中心</h1>
         <p class="mt-1.5 text-sm text-stone-500 leading-relaxed">
-          整学期朗读 MP3 由 edge-tts 生成到 <span class="font-mono text-xs bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/audio/</span>，学生端同源优先播放并离线缓存。
+          整学期朗读 MP3 由 edge-tts 生成到 <span class="font-mono text-xs bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/audio/</span>，学生端同源优先播放。
         </p>
       </div>
       <button type="button" class="btn-ghost shrink-0" :disabled="loading" @click="loadStatus()">
@@ -175,7 +175,7 @@
           <div class="shrink-0 flex flex-col items-stretch gap-2 lg:w-56">
             <button type="button" class="btn-primary !py-2.5" :disabled="running || generating" @click="generate">
               <span v-if="running || generating" class="inline-block w-3.5 h-3.5 rounded-full border-2 border-white/40 border-t-white animate-spin"></span>
-              {{ running ? '正在生成音频...' : generating ? '提交任务...' : status.missingCount ? `补齐 ${status.missingCount} 条缺失` : '生成 / 校验音频' }}
+              {{ running ? '正在生成音频...' : generating ? '提交任务...' : displayMissingCount ? `补齐 ${displayMissingCount} 条缺失` : '生成 / 校验音频' }}
             </button>
             <button v-if="running" type="button" class="btn-danger admin-touch-btn !py-2 !text-xs" @click="cancelRunningJob">
               ⏹️ 停止当前任务
@@ -264,7 +264,7 @@
         <span class="text-2xl">🎉</span>
         <div>
           <div class="text-sm font-extrabold">全部 {{ status.total }} 条音频均已就绪</div>
-          <div class="text-xs text-emerald-700/80 mt-0.5">学生端听写、描红、古诗跟读与英语模块均可直接播放同源 MP3，离线时由 Service Worker 缓存。</div>
+          <div class="text-xs text-emerald-700/80 mt-0.5">学生端听写、描红、古诗跟读与英语模块均可直接播放同源 MP3。</div>
         </div>
       </section>
     </template>
@@ -303,6 +303,9 @@ const filteredMissing = computed(() => {
   const set = new Set(selectedKinds.value)
   return list.filter((m) => set.has(m.kind))
 })
+const displayMissingCount = computed(() =>
+  selectedKinds.value.length ? filteredMissing.value.length : (status.value?.missingCount || 0),
+)
 function selectNewKinds() {
   const available = Object.keys(status.value?.kindLabels || {})
   selectedKinds.value = ['garden', 'sentence'].filter((k) => available.includes(k))

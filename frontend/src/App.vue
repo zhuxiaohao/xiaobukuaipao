@@ -34,7 +34,7 @@
         >
           <div
             v-if="tabCrash"
-            class="bg-white border-4 border-amber-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-6"
+            class="bg-white border-2 border-amber-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto my-6"
             role="alert"
           >
             <div class="text-5xl">😴</div>
@@ -59,9 +59,11 @@
               </button>
             </div>
           </div>
-          <KeepAlive v-else :key="store.profile?.childId || 'default'" :max="4">
-            <component :is="activeTabComponent" :key="ui.tab" />
-          </KeepAlive>
+          <Transition v-else name="xb-page" mode="out-in">
+            <KeepAlive :key="store.profile?.childId || 'default'" :max="4">
+              <component :is="activeTabComponent" :key="ui.tab" />
+            </KeepAlive>
+          </Transition>
         </main>
       </div>
     </div>

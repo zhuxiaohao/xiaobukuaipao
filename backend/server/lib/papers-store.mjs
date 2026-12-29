@@ -147,33 +147,38 @@ export function validatePaper(raw) {
 
 export function createPapersStore(dataFile) {
   const fileCache = createJsonFileCache(dataFile, () => ({ format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }))
-  let loadError = null
-  let state
-  try {
-    state = fileCache.read(
-      (raw) => ({
-        format: 'xiaobu-papers',
-        version: 1,
-        revision: Number(raw?.revision) || 0,
-        updatedAt: String(raw?.updatedAt || ''),
-        papers: Array.isArray(raw?.papers) ? raw.papers : [],
-      }),
-      { allowFallback: false },
-    )
-  } catch (err) {
-    loadError = err
-    console.error('[warn] 读取 papers.json 失败，进入只读回退模式：', err.message)
-    state = { format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }
+  const normalizeState = (raw) => ({
+    format: 'xiaobu-papers',
+    version: 1,
+    revision: Number(raw?.revision) || 0,
+    updatedAt: String(raw?.updatedAt || ''),
+    papers: Array.isArray(raw?.papers) ? raw.papers : [],
+  })
+
+  function readState({ allowFallback = true } = {}) {
+    return fileCache.read(normalizeState, { allowFallback })
   }
 
-  function persist() {
-    if (loadError) throw loadError
-    state.revision++
-    state.updatedAt = new Date().toISOString()
-    fileCache.set(state, atomicWriteJson(dataFile, state))
+  try {
+    readState({ allowFallback: false })
+  } catch (err) {
+    console.error('[warn] 读取 papers.json 失败，进入只读回退模式：', err.message)
+  }
+
+  function writeState(prevState, nextPapers) {
+    const nextState = {
+      format: 'xiaobu-papers',
+      version: 1,
+      revision: (Number(prevState?.revision) || 0) + 1,
+      updatedAt: new Date().toISOString(),
+      papers: nextPapers,
+    }
+    fileCache.set(nextState, atomicWriteJson(dataFile, nextState))
+    return nextState
   }
 
   function getPublicPapers({ subject = '', termId = '', sinceRevision = null } = {}) {
+    const state = readState()
     if (sinceRevision !== null && sinceRevision === state.revision) {
       return { revision: state.revision, unchanged: true, papers: [] }
     }
@@ -186,6 +191,7 @@ export function createPapersStore(dataFile) {
   }
 
   function listAdminPapers({ subject = '', termId = '', status = '' } = {}) {
+    const state = readState()
     const filtered = state.papers
       .filter((p) => !subject || p.subject === subject)
       .filter((p) => !termId || p.termId === termId)
@@ -208,26 +214,30 @@ export function createPapersStore(dataFile) {
     const candidate = expectedId ? { ...raw, id: expectedId } : raw
     const v = validatePaper(candidate)
     if (!v.ok) return { ok: false, errors: v.errors }
-    const idx = state.papers.findIndex((p) => p.id === v.normalized.id)
+    const state = readState({ allowFallback: false })
+    const nextPapers = [...state.papers]
+    const idx = nextPapers.findIndex((p) => p.id === v.normalized.id)
     const created = idx < 0
-    if (created) state.papers.push(v.normalized)
-    else state.papers[idx] = v.normalized
-    persist()
-    return { ok: true, created, paper: v.normalized, revision: state.revision }
+    if (created) nextPapers.push(v.normalized)
+    else nextPapers[idx] = v.normalized
+    const saved = writeState(state, nextPapers)
+    return { ok: true, created, paper: v.normalized, revision: saved.revision }
   }
 
   function deletePaper(id) {
+    const state = readState({ allowFallback: false })
     const idx = state.papers.findIndex((p) => p.id === id)
     if (idx < 0) return { ok: false }
-    state.papers.splice(idx, 1)
-    persist()
-    return { ok: true, revision: state.revision }
+    const nextPapers = state.papers.filter((p) => p.id !== id)
+    const saved = writeState(state, nextPapers)
+    return { ok: true, revision: saved.revision }
   }
 
   function batchImportPapers(items, { mode = 'merge', dryRun = false } = {}) {
     const summary = { total: items.length, inserted: 0, updated: 0, skipped: 0, invalid: 0 }
     const results = []
-    const working = dryRun ? [...state.papers] : state.papers
+    const state = readState({ allowFallback: false })
+    const working = [...state.papers]
 
     items.forEach((raw, idx) => {
       const v = validatePaper(raw)
@@ -254,7 +264,8 @@ export function createPapersStore(dataFile) {
     })
 
     if (!dryRun && (summary.inserted > 0 || summary.updated > 0)) {
-      persist()
+      const saved = writeState(state, working)
+      return { ok: true, dryRun, revision: saved.revision, summary, results }
     }
     return { ok: true, dryRun, revision: state.revision, summary, results }
   }

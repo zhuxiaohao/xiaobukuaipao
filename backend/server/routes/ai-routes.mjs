@@ -155,39 +155,46 @@ export function createAiRoutes({
     if (!pathname.startsWith('/manage-api/ai/')) return false
     const method = req.method || 'GET'
     if (pathname === '/manage-api/ai/status' && method === 'GET') {
-      return sendJson(req, res, 200, status()), true
+      await sendJson(req, res, 200, status())
+      return true
     }
     if (pathname !== '/manage-api/ai/evaluate-retell' && pathname !== '/manage-api/ai/explain-mistake') {
       return false
     }
     if (method !== 'POST') {
-      return sendJson(req, res, 405, { error: '仅支持 POST 请求' }), true
+      await sendJson(req, res, 405, { error: '仅支持 POST 请求' })
+      return true
     }
     const cfg = config()
     if (!cfg.enabled || !cfg.endpoint) {
-      return sendJson(req, res, 200, { ok: true, text: '', enabled: false }), true
+      await sendJson(req, res, 200, { ok: true, text: '', enabled: false })
+      return true
     }
     let body
     try {
       body = await readJsonBody(req)
     } catch (err) {
-      return sendJson(req, res, err.status || 400, { error: err.message }), true
+      await sendJson(req, res, err.status || 400, { error: err.message })
+      return true
     }
     const input = validateInput(pathname, body)
     if (!input) {
-      return sendJson(req, res, 400, { error: '题目或作答内容无效（每项上限 600 字）' }), true
+      await sendJson(req, res, 400, { error: '题目或作答内容无效（每项上限 600 字）' })
+      return true
     }
     if (usedToday() >= cfg.dailyLimit) {
-      return sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
+      await sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
         extraHeaders: { 'Retry-After': '86400' },
-      }), true
+      })
+      return true
     }
     const ip = String(clientIp || clientIpFromReq?.(req) || req.socket?.remoteAddress || 'unknown')
     const rate = checkIpRate(ip)
     if (!rate.ok) {
-      return sendJson(req, res, 429, { error: '请求太频繁，请稍后再试' }, {
+      await sendJson(req, res, 429, { error: '请求太频繁，请稍后再试' }, {
         extraHeaders: { 'Retry-After': String(rate.retryAfter) },
-      }), true
+      })
+      return true
     }
     const isRetell = pathname === '/manage-api/ai/evaluate-retell'
     const prompt = isRetell
@@ -196,19 +203,22 @@ export function createAiRoutes({
     const quotaKey = localDateStr(new Date(now()))
     const usedBefore = dailyUsage.get(quotaKey) || 0
     if (usedBefore >= cfg.dailyLimit) {
-      return sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
+      await sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {
         extraHeaders: { 'Retry-After': '86400' },
-      }), true
+      })
+      return true
     }
     // 先同步预占名额，再 await 上游，避免并发请求穿透 dailyLimit
     dailyUsage.set(quotaKey, usedBefore + 1)
     let result = { text: '', ok: false }
     try {
       result = await forward(cfg, prompt, SYSTEM_PROMPTS[isRetell ? 'evaluate-retell' : 'explain-mistake'])
-      return sendJson(req, res, 200, { ok: true, text: result.text }), true
+      await sendJson(req, res, 200, { ok: true, text: result.text })
+      return true
     } catch (err) {
       // 包含 SSRF 拦截（422）与 URL 非法等错误
-      return sendJson(req, res, err.status || 400, { error: err.message || 'AI 辅学请求被拒绝' }), true
+      await sendJson(req, res, err.status || 400, { error: err.message || 'AI 辅学请求被拒绝' })
+      return true
     } finally {
       if (!result.ok) {
         // 上游异常/超时/非 2xx/空文本时归还预占名额

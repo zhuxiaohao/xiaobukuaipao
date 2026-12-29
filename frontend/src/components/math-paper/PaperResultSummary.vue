@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-white border-4 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
+    <div class="bg-white border-2 border-amber-300 rounded-3xl p-5 sm:p-6 text-center space-y-3 shadow-sm">
         <div class="text-5xl">{{ resultStars >= 2 ? '🎉' : '💪' }}</div>
         <h3 class="text-2xl font-extrabold text-stone-800">{{ session.title }} · 成绩单</h3>
         <div class="text-4xl font-extrabold text-amber-500 tracking-wider">

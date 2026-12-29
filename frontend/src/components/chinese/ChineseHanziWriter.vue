@@ -1,9 +1,9 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-    <div ref="hanziCardRef" class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
+    <div ref="hanziCardRef" class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 flex flex-col items-center shadow-sm space-y-3 min-w-0">
       <div class="text-xs font-bold text-rose-700 text-center">一笔一划描红练习（完成 +2⭐）</div>
       <div
-        class="tianzige rounded-2xl border-4 border-rose-300 relative overflow-hidden touch-none shrink-0"
+        class="tianzige rounded-2xl border-2 border-rose-300 relative overflow-hidden touch-none shrink-0"
         :style="{ width: boxSize + 'px', height: boxSize + 'px' }"
       >
         <!-- HanziWriter 渲染容器（仅由 JS 管理内部节点） -->
@@ -55,7 +55,7 @@
       </div>
     </div>
 
-    <div class="bg-white border-4 border-rose-100 rounded-3xl p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-rose-100 rounded-3xl p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h4 class="font-extrabold text-stone-800 text-sm">
           选择生字（{{ currentHanziUnitLabel }} · {{ hanziChars.length }} 字）

@@ -2,7 +2,7 @@
     <!-- ==================== 1. 听音选图 ==================== -->
     <div v-show="active" class="space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        <div class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
+        <div class="tablet-compact-card bg-white border-2 border-indigo-200 rounded-3xl p-5 text-center shadow-sm flex flex-col justify-center">
           <div class="flex justify-between items-center gap-2 flex-wrap mb-2">
             <span class="text-xs font-bold text-indigo-500">听英文选图 · {{ sourceLabel }} (+2⭐)</span>
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -30,7 +30,7 @@
           </div>
           <button
             type="button"
-            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-500 text-white text-3xl shadow-md flex items-center justify-center my-2 border-4 border-indigo-200"
+            class="btn-bounce mx-auto w-20 h-20 rounded-full bg-gradient-to-br from-indigo-400 to-indigo-500 text-white text-3xl shadow-md flex items-center justify-center my-2 border-2 border-indigo-200"
             @click="playEnglishAudio"
           >
             🔊

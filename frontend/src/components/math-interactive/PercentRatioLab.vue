@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左 100 格 / 地图比例尺舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-rose-50/30 border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-rose-50/30 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-amber-200 rounded-2xl px-4 py-1.5 text-sm sm:text-base font-extrabold text-amber-950">
           {{ q.scenarioTitle }}
@@ -69,7 +69,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-amber-900">
         {{ stage === 'step1' ? '第 1 步：完成左侧折扣/测距操作' : stage === 'step2' ? `第 2 步：选出正确答案 (${q.unit})` : '🎉 挑战通关！' }}
       </div>

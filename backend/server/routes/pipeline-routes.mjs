@@ -9,7 +9,7 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
   async function handlePublic(req, res, pathname, url) {
     if (req.method !== 'GET' || pathname !== '/manage-api/packs') return false
     const termId = url.searchParams.get('termId') || ''
-    if (termId && !getTerms()[termId]) return sendJson(req, res, 404, { error: '学段不存在' }), true
+    if (termId && !getTerms()[termId]) { await sendJson(req, res, 404, { error: '学段不存在' }); return true }
     const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : localDateStr()
     const info = pipeline.getManifestInfo()
     await sendCachedJson(req, res, {
@@ -24,10 +24,11 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
     const method = req.method || 'GET'
     if (pathname === '/manage-api/admin/pipeline' && method === 'GET') {
       const terms = getTerms()
-      return sendJson(req, res, 200, {
+      await sendJson(req, res, 200, {
         ...pipeline.getAdminState(),
         terms: termOrder().map((id) => ({ id, label: terms[id]?.label || TERM_LABELS[id] || id })),
-      }), true
+      })
+      return true
     }
     if (pathname === '/manage-api/admin/pipeline/run' && method === 'POST') {
       let body = {}
@@ -35,7 +36,8 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
         const hasBody = Number(req.headers['content-length'] || 0) > 0 || Boolean(req.headers['transfer-encoding'])
         if (hasBody) body = await readJsonBody(req)
       } catch (err) {
-        return sendJson(req, res, err.status || 400, { error: err.message }), true
+        await sendJson(req, res, err.status || 400, { error: err.message })
+        return true
       }
       const date = /^\d{4}-\d{2}-\d{2}$/.test(body?.date || '') ? body.date : undefined
       const force = !!body?.force
@@ -45,7 +47,8 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
         const pubText = result.published ? `，自动发布 ${result.published} 个` : ''
         audit.append({ action: 'pipeline-run', summary: `生成内容包 ${result.created} 个${pubText}（${result.lastRun?.date || ''}${force ? '，强制刷新' : ''}）` })
       }
-      return sendJson(req, res, 200, { ok: true, ...result, state: pipeline.getAdminState() }), true
+      await sendJson(req, res, 200, { ok: true, ...result, state: pipeline.getAdminState() })
+      return true
     }
     if (pathname === '/manage-api/admin/pipeline/approve-all' && method === 'POST') {
       const result = pipeline.approveAll()
@@ -54,11 +57,12 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
         : result.skipped.length
           ? `没有可发布的草稿（${result.skipped.length} 个未通过质量校验）`
           : '当前没有待审核草稿'
-      return sendJson(req, res, 200, { ok: true, ...result, message: msg, state: pipeline.getAdminState() }), true
+      await sendJson(req, res, 200, { ok: true, ...result, message: msg, state: pipeline.getAdminState() })
+      return true
     }
     if (pathname === '/manage-api/admin/pipeline/settings' && method === 'POST') {
       let body = {}
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       try {
         const settings = pipeline.setSettings({
           rolloutPercent: body?.rolloutPercent,
@@ -71,22 +75,25 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
           action: 'pipeline-settings',
           summary: `更新流水线设置：灰度 ${settings.rolloutPercent}%、${settings.autoPublish ? `自动发布（每日 ${hourLabel}）` : '仅生成草稿'}${settings.feedUrl ? '、已配置远程内容源' : ''}`,
         })
-        return sendJson(req, res, 200, { ok: true, settings, state: pipeline.getAdminState() }), true
+        await sendJson(req, res, 200, { ok: true, settings, state: pipeline.getAdminState() })
+        return true
       } catch (err) {
-        return sendJson(req, res, err.status || 422, { error: err.message }), true
+        await sendJson(req, res, err.status || 422, { error: err.message })
+        return true
       }
     }
     const pipelinePackMatch = /^\/manage-api\/admin\/pipeline\/packs\/([a-zA-Z0-9_-]+)\/(approve|reject)$/.exec(pathname)
     if (pipelinePackMatch && method === 'POST') {
       const [, packId, action] = pipelinePackMatch
       const pack = action === 'approve' ? pipeline.approve(packId) : pipeline.reject(packId)
-      if (!pack) return sendJson(req, res, 404, { error: '内容包不存在' }), true
-      return sendJson(req, res, 200, {
+      if (!pack) { await sendJson(req, res, 404, { error: '内容包不存在' }); return true }
+      await sendJson(req, res, 200, {
         ok: true,
         pack,
         message: action === 'approve' ? '已通过并发布，学生端将自动同步更新' : '已驳回该内容包',
         state: pipeline.getAdminState(),
-      }), true
+      })
+      return true
     }
     return false
   }

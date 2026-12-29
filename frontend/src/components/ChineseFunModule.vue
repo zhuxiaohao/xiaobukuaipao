@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部说明 + 分类筛选 -->
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold text-rose-900">🎯 语文趣味拓展</h3>
@@ -51,7 +51,7 @@
     </div>
 
     <!-- 主答题区 -->
-    <div v-if="q" class="tablet-compact-card bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div v-if="q" class="tablet-compact-card bg-white border-2 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex items-center justify-between text-xs font-extrabold">
         <span class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1 rounded-full">{{ q.tag }}</span>
         <span class="text-amber-600">已答对 {{ solved }} 题 · 答对 +2⭐</span>
@@ -104,7 +104,7 @@
     </div>
 
     <!-- 语文园地 · 日积月累（当前学期单元积累） -->
-    <div v-if="gardenUnits.length" class="bg-white border-4 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div v-if="gardenUnits.length" class="bg-white border-2 border-emerald-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h4 class="text-base sm:text-lg font-extrabold text-emerald-900">🌱 语文园地 · 日积月累</h4>

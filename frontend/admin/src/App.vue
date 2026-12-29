@@ -11,9 +11,12 @@
   <!-- 主界面 -->
   <div v-else-if="adminData" class="h-dvh w-full overflow-hidden flex bg-[#F6F1E7] text-[#3F362E]">
     <!-- 抽屉遮罩（平板竖屏与手机） -->
-    <div v-if="drawerOpen" role="dialog" aria-modal="true" aria-label="导航菜单" class="fixed inset-0 z-40 bg-black/45 lg:hidden" @click="drawerOpen = false"></div>
+    <div v-if="drawerOpen" aria-hidden="true" class="fixed inset-0 z-40 bg-black/45 lg:hidden" @click="drawerOpen = false"></div>
     <!-- 侧边栏（桌面常驻 / 平板竖屏与手机抽屉） -->
     <aside
+      :role="drawerOpen ? 'dialog' : undefined"
+      :aria-modal="drawerOpen ? 'true' : undefined"
+      :aria-label="drawerOpen ? '导航菜单' : undefined"
       class="flex-col lg:w-60 xl:w-64 shrink-0 bg-[#2C241D] text-[#F5EFE3]"
       :class="drawerOpen ? 'fixed inset-y-0 left-0 z-50 w-64 flex shadow-2xl' : 'hidden lg:flex'"
     >
@@ -103,7 +106,7 @@
             <span class="inline-flex items-center gap-1 text-emerald-300/80"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>已发布</span>
           </div>
           <div class="mt-0.5">更新于 {{ fmtDateTime(adminData.updatedAt) }}</div>
-          <div v-if="passwordIsDefault" class="mt-1.5 text-amber-300/80">⚠️ 正在使用默认密码 admin123</div>
+          <div v-if="passwordIsDefault" class="mt-1.5 text-amber-300/80">⚠️ 正在使用默认弱密码，请尽快修改</div>
         </div>
         <div class="flex items-center gap-1.5">
           <a
@@ -151,8 +154,8 @@
           <option value="audio" class="text-stone-800">🔊 音频中心</option>
           <option value="data" class="text-stone-800">🗂️ 导入导出与日志</option>
         </select>
-        <a href="/" target="_blank" rel="noopener" class="compact-icon-btn admin-touch-btn" title="打开学生端">↗</a>
-        <button type="button" class="compact-icon-btn admin-touch-btn" title="退出登录" @click="logout">🚪</button>
+        <a href="/" target="_blank" rel="noopener" class="compact-icon-btn admin-touch-btn min-w-[40px] min-h-[40px]" title="打开学生端" aria-label="打开学生端">↗</a>
+        <button type="button" class="compact-icon-btn admin-touch-btn min-w-[40px] min-h-[40px]" title="退出登录" aria-label="退出登录" @click="logout">🚪</button>
       </header>
 
       <main class="@container flex-1 overflow-y-auto">
@@ -445,8 +448,10 @@ async function onExternalChange() {
   box-shadow: inset 2px 0 0 #f59e0b;
 }
 .compact-icon-btn {
-  width: 2rem;
-  height: 2rem;
+  min-width: 40px;
+  min-height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;

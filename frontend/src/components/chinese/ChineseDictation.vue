@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3.5 sm:space-y-4">
       <!-- 单元选择 -->
       <ScrollPillBar
         v-if="unitFilterOptions.length > 2"
@@ -43,7 +43,7 @@
           </button>
         </div>
         <div class="flex items-center gap-1 text-xs font-bold text-stone-600 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
-          <span class="text-[11px] font-bold text-stone-400 mr-0.5 whitespace-nowrap">间隔</span>
+          <span class="text-[11px] font-bold text-stone-500 mr-0.5 whitespace-nowrap">间隔</span>
           <button
             v-for="s in [3, 5, 8]"
             :key="s"
@@ -86,12 +86,12 @@
         <div v-else class="text-sm font-extrabold text-stone-700">{{ dictationHint }}</div>
       </div>
 
-      <div class="grid grid-cols-4 gap-2">
+      <div class="grid grid-cols-2 xs:grid-cols-4 gap-2">
         <button class="btn-bounce bg-stone-100 text-stone-700 font-bold py-3 rounded-2xl text-sm whitespace-nowrap" @click="stepDictationWord(-1)">
           ⬅️ 上词
         </button>
         <button
-          class="col-span-2 btn-bounce bg-rose-500 text-white font-extrabold py-3 rounded-2xl shadow-sm text-base whitespace-nowrap"
+          class="col-span-2 order-first xs:order-none btn-bounce bg-rose-500 text-white font-extrabold py-3 rounded-2xl shadow-sm text-base whitespace-nowrap"
           @click="toggleDictationPlay"
         >
           {{ dictationPlaying ? '⏸️ 暂停' : '▶️ 开始报' }}
@@ -103,7 +103,7 @@
     </div>
 
     <!-- 右侧/下方：纸面自查批改卡片 -->
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl p-3.5 sm:p-5 shadow-sm space-y-3">
       <div class="flex items-center justify-between">
         <h4 class="font-extrabold text-stone-800 text-sm">📝 纸面自查批改（点错自动入错题怪兽）</h4>
         <button
@@ -143,7 +143,7 @@
           </div>
         </div>
       </div>
-      <div v-show="!showAnswers" class="py-10 text-center text-stone-400 text-xs font-bold">
+      <div v-show="!showAnswers" class="py-10 text-center text-stone-500 text-xs font-bold">
         听写完成后，点击右上角“显示答案”逐词核对 ✅ / ❌
       </div>
     </div>

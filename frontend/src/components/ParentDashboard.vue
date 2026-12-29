@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 乘法锁 -->
-    <div v-if="!ui.parentUnlocked" class="bg-white border-4 border-stone-200 rounded-3xl p-6 text-center space-y-4 shadow-sm max-w-md mx-auto">
+    <div v-if="!ui.parentUnlocked" class="bg-white border-2 border-stone-200 rounded-3xl p-6 text-center space-y-4 shadow-sm max-w-md mx-auto">
       <div class="text-5xl">🔒</div>
       <h3 class="text-xl font-extrabold text-stone-800">家长专属后台</h3>
       <p class="text-sm text-stone-500">请回答下面这道乘法题解锁管理功能：</p>
@@ -118,7 +118,7 @@ function onParentCustomStart(paper) {
     showToast('已启动自定义英语模拟卷')
   } else {
     switchTab('math', 'paper')
-    showToast('已启动自定义数学互动卷')
+    showToast('已启动自定义数学模拟卷')
   }
 }
 

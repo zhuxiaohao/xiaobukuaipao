@@ -1,7 +1,7 @@
 <template>
   <div
     v-if="mode === 'loading'"
-    class="bg-white border-4 border-amber-200/80 rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-3"
+    class="bg-white border-2 border-amber-200/80 rounded-3xl p-8 sm:p-10 text-center shadow-sm space-y-3"
     role="status"
     aria-live="polite"
   >
@@ -11,7 +11,7 @@
   </div>
   <div
     v-else
-    class="bg-white border-4 border-rose-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto"
+    class="bg-white border-2 border-rose-200 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4 max-w-lg mx-auto"
     role="alert"
   >
     <div class="text-5xl">🌧️</div>

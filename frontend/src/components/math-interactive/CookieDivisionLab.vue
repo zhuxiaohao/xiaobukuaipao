@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左分饼干舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-yellow-50/40 border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-amber-50 via-white to-yellow-50/40 border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="bg-white border-2 border-amber-200 rounded-2xl px-4 py-1.5 text-lg sm:text-xl font-extrabold text-amber-950 tabular-nums">
           {{ q.total }} ÷ {{ q.divisor }} = <span class="text-amber-600">{{ stage === 'done' ? q.quotient : '?' }}</span>
@@ -60,7 +60,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-orange-900">
         {{ stage === 'step1' ? '第 1 步：平均发饼干' : stage === 'step2' ? '第 2 步：选出每人几块 & 剩几块' : '🎉 分饼干通关！' }}
       </div>

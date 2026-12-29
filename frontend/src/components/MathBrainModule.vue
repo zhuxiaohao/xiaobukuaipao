@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部说明 + 难度分层 & 题型筛选 -->
-    <div class="bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 class="text-lg sm:text-xl font-extrabold text-sky-900">🧠 课外思维拓展（16 大题型）</h3>
@@ -45,7 +45,7 @@
     </div>
 
     <!-- 主答题区（横屏 lg+ 左右 7/5 分栏） -->
-    <div v-if="q" class="bg-white border-4 border-sky-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+    <div v-if="q" class="bg-white border-2 border-sky-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold">
         <span class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full">
           {{ q.tag }}

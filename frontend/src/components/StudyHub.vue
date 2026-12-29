@@ -27,9 +27,11 @@
       </button>
     </div>
 
-    <KeepAlive>
-      <component :is="currentComponent" :key="activeSubject" />
-    </KeepAlive>
+    <Transition name="xb-page" mode="out-in">
+      <KeepAlive>
+        <component :is="currentComponent" :key="activeSubject" />
+      </KeepAlive>
+    </Transition>
   </section>
 </template>
 

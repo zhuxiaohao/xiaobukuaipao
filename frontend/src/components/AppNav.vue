@@ -4,7 +4,7 @@
   >
     <div class="nav-brand hidden md:flex flex-col items-center mb-3 shrink-0">
       <span class="text-3xl">🦁</span>
-      <span class="text-[10px] lg:text-[11px] font-extrabold text-amber-800 mt-1 text-center leading-tight">小步乐园</span>
+      <span class="text-[11px] font-extrabold text-amber-800 mt-1 text-center leading-tight">小步乐园</span>
     </div>
 
     <button
@@ -12,7 +12,7 @@
       :key="t.id"
       class="nav-btn btn-bounce relative flex flex-col items-center justify-center flex-1 min-w-0 md:flex-none md:w-full lg:w-20 min-h-[52px] py-1 md:py-2 rounded-2xl shrink-0 touch-hit-expand transition-colors"
       :class="[
-        isActiveTab(t.id) ? 'text-amber-600 bg-amber-50' : 'text-stone-500 hover:text-amber-700',
+        isActiveTab(t.id) ? 'text-amber-700 bg-amber-50' : 'text-stone-500 hover:text-amber-700',
       ]"
       @click="switchTab(t.id)"
     >
@@ -34,7 +34,7 @@
           class="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"
         ></span>
       </span>
-      <span class="text-[10px] xs:text-[11px] md:text-xs font-extrabold mt-1 whitespace-nowrap">{{ t.label }}</span>
+      <span class="text-[11px] md:text-xs font-extrabold mt-1 whitespace-nowrap">{{ t.label }}</span>
     </button>
   </nav>
 </template>

@@ -88,7 +88,7 @@
       </div>
     </template>
 
-    <div v-else class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-400">
+    <div v-else class="bg-white border-2 border-dashed border-stone-200 rounded-3xl p-8 text-center text-sm font-bold text-stone-500">
       没有找到匹配的单词，换个筛选条件或关键词试试吧～
     </div>
 

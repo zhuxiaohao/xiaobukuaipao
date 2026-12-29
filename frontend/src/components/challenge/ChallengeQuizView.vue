@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border-4 border-violet-200 rounded-3xl p-5 shadow-sm">
+  <div class="bg-white border-2 border-violet-200 rounded-3xl p-5 shadow-sm">
     <div class="flex items-center justify-between gap-2">
       <button
         class="btn-bounce bg-stone-100 text-stone-600 font-extrabold text-xs px-3 py-2 rounded-xl border-2 border-stone-200"
@@ -154,7 +154,7 @@
         :key="i"
         class="text-sm font-extrabold text-stone-800 bg-white border border-amber-200 rounded-lg px-2 py-0.5"
       >
-        {{ b.char }}<span v-if="b.state === 'fixed'" class="text-[10px]">🔧</span>
+        {{ b.char }}<span v-if="b.state === 'fixed'" class="text-[11px]">🔧</span>
       </span>
     </div>
 

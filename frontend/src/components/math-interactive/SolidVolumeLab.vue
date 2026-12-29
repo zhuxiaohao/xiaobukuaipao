@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左立体展开/填块舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-cyan-50 via-white to-indigo-50/40 border-4 border-cyan-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-cyan-50 via-white to-indigo-50/40 border-2 border-cyan-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="bg-white border-2 border-cyan-200 rounded-2xl px-4 py-1.5 text-base sm:text-lg font-extrabold text-cyan-950">
@@ -123,7 +123,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-cyan-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-cyan-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-cyan-900">
         {{ stage === 'step1' ? '第 1 步：点击展开或逐层填块' : stage === 'step2' ? `第 2 步：算出${q.mode === 'surface' ? '表面积' : '体积'} (${q.unit})` : '🎉 挑战通关！' }}
       </div>

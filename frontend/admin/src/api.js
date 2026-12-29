@@ -47,7 +47,7 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
       cache: 'no-store',
     })
   } catch {
-    throw Object.assign(new Error('无法连接到后台服务，请确认已运行 npm run server'), { network: true })
+    throw Object.assign(new Error('无法连接到后台服务，请稍后重试'), { network: true })
   }
 
   const text = await res.text()

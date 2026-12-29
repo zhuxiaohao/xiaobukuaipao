@@ -18,7 +18,7 @@
 
   <!-- 2D 位置网格（3×3 储物柜，上下左右观察者视角） -->
   <div v-else-if="component === 'PositionGridSVG'" class="max-w-sm lg:max-w-md mx-auto">
-    <div class="grid grid-cols-3 gap-2 sm:gap-2.5 bg-amber-100/70 p-2.5 sm:p-3 rounded-3xl border-4 border-amber-300">
+    <div class="grid grid-cols-3 gap-2 sm:gap-2.5 bg-amber-100/70 p-2.5 sm:p-3 rounded-3xl border-2 border-amber-300">
       <template v-for="(row, rIdx) in propsData.grid" :key="rIdx">
         <div
           v-for="(cell, cIdx) in row"

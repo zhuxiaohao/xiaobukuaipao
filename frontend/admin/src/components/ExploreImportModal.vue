@@ -16,8 +16,8 @@
             <input type="file" accept=".json,application/json" class="hidden" @change="onPickFile" />
           </label>
           <select v-model="mode" class="rounded-xl border border-[#E5D9C6] bg-white px-3 py-2 text-xs font-bold text-stone-700">
-            <option value="merge">冲突策略：merge（同 ID 覆盖更新）</option>
-            <option value="skip">冲突策略：skip（同 ID 跳过）</option>
+            <option value="merge">冲突策略：合并更新（同 ID 覆盖）</option>
+            <option value="skip">冲突策略：跳过已存在（同 ID 跳过）</option>
           </select>
           <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs ml-auto" @click="copyPrompt">
             📋 复制 AI 批量生成提示词
@@ -54,7 +54,7 @@
       <div class="px-5 py-3 border-t border-[#F0E7D8] flex flex-wrap items-center justify-end gap-2 shrink-0">
         <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs" @click="emit('close')">取消</button>
         <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs" :disabled="busy || !rawText.trim()" @click="runImport(true)">
-          🔍 先校验预览（Dry Run）
+          🔍 导入前预检
         </button>
         <button type="button" class="admin-touch-btn btn-primary !py-2 !text-xs" :disabled="busy || !rawText.trim()" @click="runImport(false)">
           {{ busy ? '导入中...' : '✅ 确认导入' }}
@@ -138,7 +138,7 @@ async function onPickFile(ev) {
 async function copyPrompt() {
   try {
     await navigator.clipboard.writeText(AI_PROMPT)
-    notify('已复制 AI 批量生成 Prompt 模板')
+    notify('已复制格式说明模板')
   } catch {
     notify('复制失败，请手动授权剪贴板', 'warning')
   }
@@ -151,7 +151,7 @@ async function runImport(dryRun) {
   try {
     const res = await api('/admin/explore/import', {
       method: 'POST',
-      body: JSON.stringify({ items, mode: mode.value, dryRun }),
+      body: { items, mode: mode.value, dryRun },
     })
     preview.value = res
     if (!dryRun) {

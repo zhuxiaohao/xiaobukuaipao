@@ -8,7 +8,7 @@
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
       @click.self="emit('close')"
     >
-      <div class="bg-white border-4 border-indigo-200 rounded-3xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl">
+      <div class="bg-white border-2 border-indigo-200 rounded-3xl max-w-md w-full max-h-[92dvh] flex flex-col overflow-hidden p-4 sm:p-6 shadow-2xl">
         <template v-if="!quiz.done">
           <div class="flex items-center justify-between text-xs font-extrabold text-indigo-600 shrink-0 pb-3">
             <span>听音小测 · 第 {{ quiz.idx + 1 }} / {{ quiz.items.length }} 题</span>
@@ -31,7 +31,7 @@
                 v-for="opt in quiz.items[quiz.idx].options"
                 :key="cardKey(opt)"
                 type="button"
-                class="btn-bounce tablet-touch-btn rounded-2xl border-3 py-4 px-2 flex flex-col items-center gap-1 transition"
+                class="btn-bounce tablet-touch-btn rounded-2xl border-2 py-4 px-2 flex flex-col items-center gap-1 transition"
                 :class="quizOptClass(opt)"
                 @click="emit('answer', opt)"
               >

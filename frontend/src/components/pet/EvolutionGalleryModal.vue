@@ -54,8 +54,8 @@
             <span v-else class="text-base leading-none">{{ sp.emoji }}</span>
           </span>
           <span>{{ sp.name }}</span>
-          <span v-if="pet.activeSpecies === sp.id" class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
-          <span v-else-if="!isSpeciesUnlocked(sp.id)" class="text-[10px]">🔒</span>
+          <span v-if="pet.activeSpecies === sp.id" class="text-[11px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
+          <span v-else-if="!isSpeciesUnlocked(sp.id)" class="text-[11px]">🔒</span>
         </button>
       </ScrollPillBar>
 
@@ -92,12 +92,12 @@
         >
           <span
             v-if="isSpeciesUnlocked(currentSpecies.id) && speciesDerived.stage === s.stage"
-            class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-xs"
+            class="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full whitespace-nowrap shadow-xs"
           >
             当前形态
           </span>
 
-          <div class="text-[10px] font-extrabold px-2 py-0.5 rounded-full mx-auto" :class="isUnlocked(s.stage) ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-500'">
+          <div class="text-[11px] font-extrabold px-2 py-0.5 rounded-full mx-auto" :class="isUnlocked(s.stage) ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-200 text-stone-500'">
             阶段 {{ s.stage }} · Lv.{{ s.minLevel }}{{ s.maxLevel >= 999 ? '+' : `-${s.maxLevel}` }}
           </div>
 
@@ -121,12 +121,12 @@
               {{ isUnlocked(s.stage) ? s.title : '???' }}
             </div>
             <div
-              class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full mt-1"
+              class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded-full mt-1"
               :class="isUnlocked(s.stage) ? 'bg-amber-100 text-amber-800' : 'bg-stone-200 text-stone-500'"
             >
               {{ isUnlocked(s.stage) ? s.tagline : `Lv.${s.minLevel} 解锁` }}
             </div>
-            <p class="text-[10px] font-bold text-stone-400 mt-1.5 leading-snug">
+            <p class="text-[11px] font-bold text-stone-500 mt-1.5 leading-snug">
               {{ isUnlocked(s.stage) ? s.description : '继续学习和喂养就能解锁哦！' }}
             </p>
           </div>

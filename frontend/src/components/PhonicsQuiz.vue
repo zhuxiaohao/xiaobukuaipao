@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+  <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
     <!-- 模式切换 -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5 flex-wrap">
@@ -114,7 +114,7 @@
           v-for="fam in rhymeRound.families"
           :key="fam"
           type="button"
-          class="btn-bounce rounded-2xl border-3 p-3 text-center transition space-y-2 min-h-[132px]"
+          class="btn-bounce rounded-2xl border-2 p-3 text-center transition space-y-2 min-h-[132px]"
           :class="activeBucketClass(fam)"
           @click="assignToFamily(fam)"
         >

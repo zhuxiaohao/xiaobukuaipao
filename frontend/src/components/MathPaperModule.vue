@@ -11,7 +11,7 @@
         type="button"
         class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm"
         @click="renderError = null; phase = 'lobby'"
-      >🔄 重新加载互动卷</button>
+      >🔄 重新加载模拟卷</button>
     </div>
 
     <MathPaperRunner

@@ -31,7 +31,7 @@
           <span v-else class="text-base leading-none" :class="sp.unlocked ? '' : 'grayscale opacity-60'">{{ sp.emoji }}</span>
         </span>
         <span>{{ sp.name }}</span>
-        <span v-if="pet.activeSpecies === sp.id" class="text-[10px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
+        <span v-if="pet.activeSpecies === sp.id" class="text-[11px] bg-white/25 px-1.5 py-0.5 rounded-full">出战中</span>
         <span v-else-if="!sp.unlocked" class="text-[11px]" aria-label="未解锁">🔒</span>
       </button>
     </ScrollPillBar>
@@ -147,7 +147,7 @@
 
         <!-- 零食背包栏 -->
         <div v-if="foodButtons.length" class="flex flex-wrap items-center gap-1.5 mt-2">
-          <span class="text-[10px] font-bold text-stone-400">🎒 零食</span>
+          <span class="text-[11px] font-bold text-stone-500">🎒 零食</span>
           <button
             v-for="f in foodButtons"
             :key="f.code"
@@ -169,7 +169,7 @@
         <span>心情 {{ pet.mood }}</span>
         <span
           v-if="pet.moodBonus"
-          class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold"
+          class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold"
         >
           经验×1.2
         </span>

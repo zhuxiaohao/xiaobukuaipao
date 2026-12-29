@@ -1,7 +1,7 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部学段筛选 -->
-    <div class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 class="text-lg font-extrabold text-rose-900">📖 短文阅读理解（60 篇）</h4>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- 阅读详情（平板横屏 lg+ 左文右题 7/5） -->
-    <div v-if="activePassage" class="bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activePassage" class="bg-white border-2 border-rose-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"

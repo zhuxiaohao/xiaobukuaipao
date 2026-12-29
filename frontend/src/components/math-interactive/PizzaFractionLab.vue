@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
     <!-- 左披萨操作舞台 (7 cols) -->
-    <div class="lg:col-span-7 bg-gradient-to-b from-orange-50 via-white to-amber-50/40 border-4 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-7 bg-gradient-to-b from-orange-50 via-white to-amber-50/40 border-2 border-orange-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span class="bg-white border-2 border-orange-200 rounded-2xl px-4 py-1.5 text-base sm:text-lg font-extrabold text-orange-950">
@@ -94,7 +94,7 @@
     </div>
 
     <!-- 右互动问答区 (5 cols) -->
-    <div class="lg:col-span-5 bg-white border-4 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
+    <div class="lg:col-span-5 bg-white border-2 border-amber-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-4">
       <div class="text-sm font-extrabold text-amber-900">{{ panelTitle }}</div>
 
       <template v-if="stage !== 'done'">

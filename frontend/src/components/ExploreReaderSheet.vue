@@ -1,7 +1,7 @@
 <template>
   <div>
     <!-- 详情视图（横屏 lg+ 左右 7/5 分栏，一屏边看要点边答题） -->
-    <div v-if="activeItem" class="bg-white border-4 border-teal-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
+    <div v-if="activeItem" class="bg-white border-2 border-teal-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
