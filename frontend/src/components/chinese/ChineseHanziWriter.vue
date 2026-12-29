@@ -124,7 +124,10 @@ import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast, launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const HanziWriter = HanziWriterLib?.default || HanziWriterLib
 const HANZI_PAGE_SIZE = 16
@@ -186,7 +189,7 @@ let renderSeq = 0
 function cleanupWriter() {
   renderSeq++
   if (loadTimeoutId) {
-    clearTimeout(loadTimeoutId)
+    clearTimeoutSafe(loadTimeoutId)
     loadTimeoutId = null
   }
   hanziWriter = null
@@ -251,7 +254,7 @@ function renderCurrentHanzi() {
     try {
       const seq = renderSeq
       const targetChar = currentHanzi.value
-      loadTimeoutId = setTimeout(() => {
+      loadTimeoutId = setTimeoutSafe(() => {
         loadTimeoutId = null
         if (seq !== renderSeq || currentHanzi.value !== targetChar) return
         if (!hanziFallback.value) {
@@ -271,12 +274,12 @@ function renderCurrentHanzi() {
         drawingWidth: 16,
         onLoadCharDataSuccess: () => {
           if (seq !== renderSeq || currentHanzi.value !== targetChar) return
-          if (loadTimeoutId) { clearTimeout(loadTimeoutId); loadTimeoutId = null }
+          if (loadTimeoutId) { clearTimeoutSafe(loadTimeoutId); loadTimeoutId = null }
           hanziStatus.value = `当前生字：“${currentHanzi.value}”，点击“开始描红”练一练`
         },
         onLoadCharDataError: () => {
           if (seq !== renderSeq || currentHanzi.value !== targetChar) return
-          if (loadTimeoutId) { clearTimeout(loadTimeoutId); loadTimeoutId = null }
+          if (loadTimeoutId) { clearTimeoutSafe(loadTimeoutId); loadTimeoutId = null }
           renderFallbackCanvas()
         },
       })

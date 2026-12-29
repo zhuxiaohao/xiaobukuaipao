@@ -1,12 +1,6 @@
-// 一年级上册数学试卷：生成器、校验器与判分引擎
-import { randInt, pick, shuffle, uniqueId, normalizeToken, isValidStepSequence, isValidCubeGrid, sumCubeGrid, hasHiddenBaseCube } from './sharedHelpers.js'
-import {
-  genU1CountMatch, genU1DrawCount, genU1CompareQty, genU2PositionGrid, genU2QueueOrder,
-  genU3CompareNum, genU3Ordinal, genU3NumberBond, genBraceEquation, genU4ShapeClassify,
-  genU4IsometricCubes, genU5Equation, genU5ChainCalc, genU5MatchPairs, genU6Counter,
-  genU6PlaceValue, genU6BetweenQueue, genU7ClockRead, buildClockRead, genU7ClockCalc,
-  genU7ClockMatch, genU8MakeTen, genU8WordProblem,
-} from './lowGradeGenBundle.js'
+// 一年级上册数学试卷：判分引擎与兼容入口（出题已统一委托至 math-engine g1_s1）
+import { normalizeToken } from './sharedHelpers.js'
+import { generateEnginePaper } from '../math-engine/index.js'
 
 const PAPER_UNITS = [
   { id: 'u1', unit: 1, icon: '🍎', title: '准备课', desc: '数一数、比多少、画一画', color: 'rose' },
@@ -24,58 +18,14 @@ const PAPER_MODES = [
   { id: 'final', icon: '🏆', title: '期末模拟卷', desc: '覆盖第 1~8 单元（16 题）', units: [1, 2, 3, 4, 5, 6, 7, 8], count: 16 },
 ]
 
-const UNIT_GENERATORS = {
-  1: [genU1CountMatch, genU1CompareQty, genU1DrawCount],
-  2: [genU2PositionGrid, genU2QueueOrder],
-  3: [genU3CompareNum, genU3Ordinal, genU3NumberBond, (r) => genBraceEquation(r, 3)],
-  4: [genU4ShapeClassify, genU4IsometricCubes],
-  5: [genU5Equation, genU5ChainCalc, (r) => genBraceEquation(r, 5), genU5MatchPairs],
-  6: [genU6Counter, genU6PlaceValue, genU6BetweenQueue],
-  7: [genU7ClockRead, genU7ClockCalc, genU7ClockMatch],
-  8: [genU8MakeTen, genU8WordProblem],
-}
-
 /**
- * 生成一套专项练习或模拟试卷
+ * 生成一套专项练习或模拟试卷（统一委托至参数化引擎 g1_s1）
  * @param {string} modeId 'u1'..'u8' | 'midterm' | 'final'
  */
 function generatePaper(modeId, rng = Math.random) {
-  if (modeId === 'midterm' || modeId === 'final') {
-    const mode = PAPER_MODES.find((m) => m.id === modeId)
-    const questions = []
-    for (const u of mode.units) {
-      const gens = UNIT_GENERATORS[u] || []
-      const q = pick(gens, rng)(rng)
-      questions.push(q)
-    }
-    while (questions.length < mode.count) {
-      const u = pick(mode.units, rng)
-      const gens = UNIT_GENERATORS[u] || []
-      questions.push(pick(gens, rng)(rng))
-    }
-    return {
-      modeId,
-      title: mode.title,
-      questions: questions.slice(0, mode.count),
-    }
-  }
-
-  const unitDef = PAPER_UNITS.find((u) => u.id === modeId) || PAPER_UNITS[0]
-  const gens = UNIT_GENERATORS[unitDef.unit] || UNIT_GENERATORS[1]
-  const count = 6
-  const questions = []
-  // 先每类出 1 题保证覆盖全面，再随机补足
-  for (let i = 0; i < gens.length && questions.length < count; i++) {
-    questions.push(gens[i](rng))
-  }
-  while (questions.length < count) {
-    questions.push(pick(gens, rng)(rng))
-  }
-  return {
-    modeId: unitDef.id,
-    title: `第${unitDef.unit}单元 · ${unitDef.title}`,
-    questions,
-  }
+  const mappedMode = modeId === 'midterm' ? 'g1_s1_midterm' : modeId === 'final' ? 'g1_s1_final' : modeId
+  const count = modeId === 'midterm' ? 10 : modeId === 'final' ? 16 : 6
+  return generateEnginePaper('g1_s1', mappedMode, { rng, count })
 }
 
 // =========================================================================

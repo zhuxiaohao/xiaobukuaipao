@@ -218,6 +218,9 @@ import { ref, reactive, computed, watch, onMounted, onActivated, onBeforeUnmount
 import { MARKET_ITEMS } from '../../data/curriculum.js'
 import { store, recordStat, rewardStars, saveProfile } from '../../store/app.js'
 import { speak, stopSpeaking, playClickSfx, playWrongSound, playCelebrateSound, playCashRegisterSound } from '../../utils/audio.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const SHOP_CUSTOMERS = [
   { emoji: '🐻', name: '小熊' },
@@ -325,7 +328,7 @@ function speakShopOrder() {
 }
 
 function nextMarketItem() {
-  clearTimeout(marketNextTimer)
+  clearTimeoutSafe(marketNextTimer)
   marketLocked.value = false
   shopCustomer.value = { ...SHOP_CUSTOMERS[Math.floor(Math.random() * SHOP_CUSTOMERS.length)] }
   const pool = shopCatalog.value
@@ -389,8 +392,8 @@ function payMarket() {
     marketFeedback.text = `🎉 ${shopMode.value === 'change' ? '找零正好' : '结账成功'}！赚到 +${earnedGold} 金币、+2⭐`
     marketFeedback.cls = 'text-emerald-600'
     rewardStars(2, 'math')
-    clearTimeout(marketNextTimer)
-    marketNextTimer = setTimeout(nextMarketItem, 1100)
+    clearTimeoutSafe(marketNextTimer)
+    marketNextTimer = setTimeoutSafe(nextMarketItem, 1100)
   } else {
     playWrongSound()
     recordStat('math', false)
@@ -407,10 +410,8 @@ onActivated(() => {
 })
 onDeactivated(() => {
   stopSpeaking()
-  clearTimeout(marketNextTimer)
 })
 onBeforeUnmount(() => {
   stopSpeaking()
-  clearTimeout(marketNextTimer)
 })
 </script>

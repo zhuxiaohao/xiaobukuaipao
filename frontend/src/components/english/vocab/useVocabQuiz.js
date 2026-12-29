@@ -8,16 +8,18 @@ import {
 import { launchConfetti } from '../../../store/ui.js'
 import { playCorrectSound, playWrongSound, playCelebrateSound } from '../../../utils/audio.js'
 import { useDialogA11y } from '../../../composables/useDialogA11y.js'
+import { useManagedTimers } from '../../../composables/useManagedTimers.js'
 import { shuffle } from '../../../../../shared/date-rng.mjs'
 
 export function useVocabQuiz({ allMergedWords, filteredWords, quizLength, getWordRecord, speakWord }) {
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 const quiz = ref(null)
 const quizScopeKey = computed(() => (activeSource.value === 'current_term' ? 'current_term' : activeCat.value))
 let quizTimer = null
 useDialogA11y(computed(() => Boolean(quiz.value)), closeQuiz)
 
 function closeQuiz() {
-  clearTimeout(quizTimer)
+  clearTimeoutSafe(quizTimer)
   quiz.value = null
 }
 
@@ -57,7 +59,7 @@ function pickDistractors(target, preferredPool, globalPool) {
 }
 
 function startQuizWithPool(rawPool, scopeKey, fixedCount = null) {
-  clearTimeout(quizTimer)
+  clearTimeoutSafe(quizTimer)
   const globalPool = dedupeByWord(allMergedWords.value)
   if (globalPool.length < 2) return
   const pool = dedupeByWord(rawPool.length >= 2 ? rawPool : globalPool)
@@ -131,8 +133,8 @@ function answerQuiz(opt) {
       audioKey: target.audioKey || `en_${String(target.word || '').toLowerCase()}`,
     })
   }
-  clearTimeout(quizTimer)
-  quizTimer = setTimeout(() => {
+  clearTimeoutSafe(quizTimer)
+  quizTimer = setTimeoutSafe(() => {
     if (!quiz.value) return
     if (qz.idx + 1 >= qz.items.length) {
       qz.done = true
@@ -181,5 +183,5 @@ function answerQuiz(opt) {
     }
   }, 700)
 }
-  return { quiz, closeQuiz, startQuiz, startDueQuiz, quizOptClass, answerQuiz, cleanupQuiz: () => clearTimeout(quizTimer) }
+  return { quiz, closeQuiz, startQuiz, startDueQuiz, quizOptClass, answerQuiz, cleanupQuiz: () => clearTimeoutSafe(quizTimer) }
 }

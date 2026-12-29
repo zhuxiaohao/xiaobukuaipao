@@ -1,9 +1,11 @@
 // 探索馆 4 种互动挑战（排序 / 真假 / 配对 / 选择）状态与逻辑
-import { ref, onBeforeUnmount } from 'vue'
+import { ref } from 'vue'
 import { playClickSfx, playWrongSound } from '../../utils/audio.js'
 import { shuffle } from '../../../../shared/date-rng.mjs'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
 
 export function useExploreChallenge({ activeItem, markCompleted }) {
+  const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
   const pickedOrder = ref([])
   const shuffledOrderItems = ref([])
   const judgePicked = ref({})
@@ -19,10 +21,9 @@ export function useExploreChallenge({ activeItem, markCompleted }) {
   let wrongMatchTimer = null
 
   function cleanup() {
-    clearTimeout(wrongMatchTimer)
+    clearTimeoutSafe(wrongMatchTimer)
     wrongMatchTimer = null
   }
-  onBeforeUnmount(cleanup)
 
   function resetChallengeState(item) {
     cleanup()
@@ -116,8 +117,8 @@ function pickMatchRight(right) {
   } else {
     playWrongSound()
     wrongMatchRight.value = right
-    clearTimeout(wrongMatchTimer)
-    wrongMatchTimer = setTimeout(() => {
+    clearTimeoutSafe(wrongMatchTimer)
+    wrongMatchTimer = setTimeoutSafe(() => {
       if (wrongMatchRight.value === right) wrongMatchRight.value = ''
     }, 550)
   }

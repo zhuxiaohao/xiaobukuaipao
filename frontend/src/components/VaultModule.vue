@@ -473,7 +473,7 @@ function onBuyFood(f) {
 import { speak, stopSpeaking, playCelebrateSound, playWrongSound } from '../utils/audio.js'
 import { saveRecording } from '../utils/recordingStore.js'
 import { useDialogA11y } from '../composables/useDialogA11y.js'
-import { pickSupportedAudioMimeType } from '../composables/useVoiceRecorder.js'
+import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
 
 const FocusModule = defineResilientAsyncTab(() => import('./FocusModule.vue'))
@@ -539,119 +539,35 @@ const shopItems = computed(() => store.profile?.shopItems || [])
 const redeemHistory = computed(() => store.profile?.redeemHistory || [])
 const starLedger = computed(() => store.profile?.starLedger || [])
 
-// ---- 讲题录音 ----
+// ---- 讲题录音（复用 useVoiceRecorder 统一管理竞态/孤儿回调/释放） ----
 const retelling = ref(null)
 useDialogA11y(computed(() => Boolean(retelling.value)), closeRetell)
-const retellRecording = ref(false)
 const savingRetell = ref(false)
-const retellUrl = ref('')
-const retellSeconds = ref(0)
-let retellRec = null
-let retellStream = null
-let retellChunks = []
-let retellTimer = null
-let retellBlob = null
-let retellAudio = null
-
-function stopRetellPlayback() {
-  if (retellAudio) {
-    try { retellAudio.pause(); retellAudio.currentTime = 0 } catch {}
-    retellAudio = null
-  }
-}
+const retellRecorder = useVoiceRecorder('retell', { trackSeconds: true, toastText: '🎙️ 录好啦，点“听我讲的”检查一下' })
+const retellRecording = computed(() => retellRecorder.state.recording)
+const retellUrl = computed(() => retellRecorder.state.url)
+const retellSeconds = computed(() => retellRecorder.state.seconds)
 
 function openRetell(q) {
-  stopRetellPlayback()
-  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
-  stopRetellStream(true)
-  clearInterval(retellTimer)
+  retellRecorder.reset()
   retelling.value = q
-  retellRecording.value = false
-  retellUrl.value = ''
-  retellBlob = null
-  retellSeconds.value = 0
 }
 
 function closeRetell() {
-  stopRetellPlayback()
-  stopRetellStream(true)
-  clearInterval(retellTimer)
-  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
-  retellUrl.value = ''
+  retellRecorder.reset()
   retelling.value = null
-  retellRecording.value = false
-  retellBlob = null
 }
 
-function stopRetellStream(discard = false) {
-  if (discard && retellRec) {
-    retellRec.ondataavailable = null
-    retellRec.onstop = null
-    retellChunks = []
-  }
-  try {
-    if (retellRec && retellRec.state === 'recording') retellRec.stop()
-  } catch {}
-  if (retellStream) retellStream.getTracks().forEach((t) => t.stop())
-  retellStream = null
-  retellRecording.value = false
-}
-
-async function toggleRetellRecord() {
-  stopRetellPlayback()
-  if (retellRecording.value) {
-    stopRetellStream(false)
-    return
-  }
-  if (!navigator.mediaDevices?.getUserMedia) {
-    showToast('当前浏览器不支持录音，请在 HTTPS 或安卓端使用')
-    return
-  }
-  try {
-    retellStream = await navigator.mediaDevices.getUserMedia({ audio: true })
-    retellChunks = []
-    retellBlob = null
-    retellSeconds.value = 0
-    const preferredMime = pickSupportedAudioMimeType()
-    retellRec = preferredMime ? new MediaRecorder(retellStream, { mimeType: preferredMime }) : new MediaRecorder(retellStream)
-    retellRec.ondataavailable = (e) => {
-      if (e.data.size > 0) retellChunks.push(e.data)
-    }
-    retellRec.onstop = () => {
-      if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
-      const mime = retellChunks[0]?.type || retellRec?.mimeType || 'audio/webm'
-      retellBlob = new Blob(retellChunks, { type: mime })
-      retellUrl.value = URL.createObjectURL(retellBlob)
-      retellRecording.value = false
-      clearInterval(retellTimer)
-      showToast('🎙️ 录好啦，点“听我讲的”检查一下')
-    }
-    retellRec.start()
-    retellRecording.value = true
-    clearInterval(retellTimer)
-    retellTimer = setInterval(() => { retellSeconds.value++ }, 1000)
-  } catch {
-    stopRetellStream()
-    clearInterval(retellTimer)
-    showToast('未获取到麦克风权限，请在浏览器设置中允许')
-  }
+function toggleRetellRecord() {
+  retellRecorder.toggle()
 }
 
 function playRetell() {
-  if (!retellUrl.value) return
-  stopSpeaking()
-  stopRetellPlayback()
-  const audio = new Audio(retellUrl.value)
-  retellAudio = audio
-  audio.onended = () => { if (retellAudio === audio) retellAudio = null }
-  audio.onerror = () => { if (retellAudio === audio) retellAudio = null }
-  audio.play().catch(() => {
-    if (retellAudio === audio) retellAudio = null
-    showToast('播放失败，请再试一次')
-  })
+  retellRecorder.play()
 }
 
 async function saveRetell() {
+  const retellBlob = retellRecorder.state.blob
   if (savingRetell.value || !retellBlob || !retelling.value) return
   savingRetell.value = true
   try {
@@ -689,19 +605,6 @@ async function saveRetell() {
     savingRetell.value = false
   }
 }
-
-onDeactivated(() => {
-  stopRetellPlayback()
-  stopRetellStream(true)
-  clearInterval(retellTimer)
-})
-
-onBeforeUnmount(() => {
-  stopRetellPlayback()
-  stopRetellStream(true)
-  clearInterval(retellTimer)
-  if (retellUrl.value) URL.revokeObjectURL(retellUrl.value)
-})
 
 function resolveMonster(sel) {
   const q = fighting.value

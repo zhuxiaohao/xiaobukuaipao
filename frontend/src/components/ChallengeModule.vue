@@ -73,6 +73,9 @@ import ChallengeResultView from './challenge/ChallengeResultView.vue'
 import { toyForLevel } from './challenge/toyHelpers.js'
 import { useChallengeCatalog } from './challenge/useChallengeCatalog.js'
 import { useExtraPoems } from './challenge/useExtraPoems.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const {
   subjects, hasToc, termLabel, starsOf, playableItems, isUnlocked,
@@ -120,19 +123,19 @@ const nextLevel = computed(() => {
 })
 
 function clearAdvance() {
-  if (advanceTimer) clearTimeout(advanceTimer)
-  if (autoAudioTimer) clearTimeout(autoAudioTimer)
+  if (advanceTimer) clearTimeoutSafe(advanceTimer)
+  if (autoAudioTimer) clearTimeoutSafe(autoAudioTimer)
   advanceTimer = autoAudioTimer = null
 }
 function maybeAutoPlayQuestionAudio() {
-  if (autoAudioTimer) clearTimeout(autoAudioTimer)
+  if (autoAudioTimer) clearTimeoutSafe(autoAudioTimer)
   autoAudioTimer = null
   const lv = quizLevel.value
   const q = currentQ.value
   if (!lv || !q?.audioText) return
   const mode = resolveLevelMode(lv)
   if (!(mode === 'chinese_orchard' || lv.kind === 'pinyin' || lv.subject === 'english')) return
-  autoAudioTimer = setTimeout(() => {
+  autoAudioTimer = setTimeoutSafe(() => {
     if (phase.value === 'quiz' && currentQ.value === q) playQuestionAudio()
   }, 250)
 }
@@ -189,7 +192,7 @@ function choose(opt) {
     questionResults.value[qIndex.value] = 'fixed'
     playCorrectSound()
     clearAdvance()
-    advanceTimer = setTimeout(nextQuestion, 700)
+    advanceTimer = setTimeoutSafe(nextQuestion, 700)
     return
   }
   if (answered.value) return
@@ -206,7 +209,7 @@ function choose(opt) {
     playComboSound(combo.value)
     recordStat(subj, true)
     clearAdvance()
-    advanceTimer = setTimeout(nextQuestion, 800)
+    advanceTimer = setTimeoutSafe(nextQuestion, 800)
   } else {
     combo.value = 0
     needsFix.value = true

@@ -71,6 +71,9 @@ import { ref, reactive, computed, onMounted, onActivated, onBeforeUnmount, onDea
 import ClockSVG from '../math-paper/ClockSVG.vue'
 import { recordStat, rewardStars } from '../../store/app.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const clockMode = ref('quiz')
 const clockHour = ref(3)
@@ -94,7 +97,7 @@ function setClockMode(m) {
 }
 
 function generateClockQuiz() {
-  clearTimeout(clockNextTimer)
+  clearTimeoutSafe(clockNextTimer)
   clockLocked.value = false
   clockFeedback.text = ''
   clockFeedback.cls = ''
@@ -119,8 +122,8 @@ function answerClock(opt) {
     clockFeedback.text = '🎉 答对啦！+2⭐'
     clockFeedback.cls = 'text-emerald-600'
     rewardStars(2, 'math')
-    clearTimeout(clockNextTimer)
-    clockNextTimer = setTimeout(generateClockQuiz, 850)
+    clearTimeoutSafe(clockNextTimer)
+    clockNextTimer = setTimeoutSafe(generateClockQuiz, 850)
   } else {
     playWrongSound()
     recordStat('math', false)
@@ -142,10 +145,8 @@ onActivated(() => {
 })
 onDeactivated(() => {
   stopSpeaking()
-  clearTimeout(clockNextTimer)
 })
 onBeforeUnmount(() => {
   stopSpeaking()
-  clearTimeout(clockNextTimer)
 })
 </script>

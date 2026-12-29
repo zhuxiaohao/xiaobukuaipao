@@ -1,5 +1,6 @@
 // =========================================================================
-// 跟读录音回放（MediaRecorder），每个场景（古诗 / 自然拼读）独立实例
+// 跟读 / 讲题录音回放（MediaRecorder），每个场景（古诗 / 自然拼读 / 错题复述）独立实例
+// 统一内置：MIME 探测、getUserMedia 竞态守卫（sessionSeq + starting）、孤儿回调清理与秒数计时
 // =========================================================================
 import { reactive, onBeforeUnmount, onDeactivated } from 'vue'
 import { showToast } from '../store/ui.js'
@@ -11,14 +12,22 @@ export function pickSupportedAudioMimeType() {
   return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || ''
 }
 
-export function useVoiceRecorder(key) {
-  const state = reactive({ recording: false, hasUrl: false, url: '' })
+export function useVoiceRecorder(key, { trackSeconds = false, toastText = '' } = {}) {
+  const state = reactive({ recording: false, hasUrl: false, url: '', seconds: 0, blob: null })
   let rec = null
   let chunks = []
   let stream = null
   let playbackAudio = null
+  let secTimer = null
   let sessionSeq = 0
   let starting = false
+
+  function clearSecTimer() {
+    if (secTimer) {
+      clearInterval(secTimer)
+      secTimer = null
+    }
+  }
 
   function stopPlayback() {
     if (playbackAudio) {
@@ -32,6 +41,15 @@ export function useVoiceRecorder(key) {
       stream.getTracks().forEach((t) => t.stop())
       stream = null
     }
+  }
+
+  function revokeUrl() {
+    if (state.url) {
+      URL.revokeObjectURL(state.url)
+      state.url = ''
+    }
+    state.hasUrl = false
+    state.blob = null
   }
 
   async function toggle() {
@@ -55,25 +73,34 @@ export function useVoiceRecorder(key) {
       }
       stream = nextStream
       chunks = []
+      state.blob = null
+      if (trackSeconds) state.seconds = 0
       const preferredMime = pickSupportedAudioMimeType()
       rec = preferredMime ? new MediaRecorder(stream, { mimeType: preferredMime }) : new MediaRecorder(stream)
       rec.ondataavailable = (e) => {
         if (e.data.size > 0) chunks.push(e.data)
       }
       rec.onstop = () => {
+        clearSecTimer()
         releaseStream()
         const mime = chunks[0]?.type || rec?.mimeType || 'audio/webm'
         const blob = new Blob(chunks, { type: mime })
         if (state.url) URL.revokeObjectURL(state.url)
+        state.blob = blob
         state.url = URL.createObjectURL(blob)
         state.hasUrl = true
         state.recording = false
-        showToast(key === 'poem' ? '🎙️ 录音完成，点击“听我读的”听听吧！' : '🎙️ 录音完成，点击“回放”听听吧！')
+        showToast(toastText || (key === 'poem' ? '🎙️ 录音完成，点击“听我读的”听听吧！' : '🎙️ 录音完成，点击“回放”听听吧！'))
       }
       rec.start()
       state.recording = true
+      if (trackSeconds) {
+        clearSecTimer()
+        secTimer = setInterval(() => { state.seconds++ }, 1000)
+      }
     } catch {
       if (mySeq === sessionSeq) {
+        clearSecTimer()
         releaseStream()
         state.recording = false
         showToast('未获取到麦克风权限，请在浏览器设置中允许麦克风')
@@ -99,6 +126,7 @@ export function useVoiceRecorder(key) {
 
   function stop() {
     sessionSeq++
+    clearSecTimer()
     stopPlayback()
     if (rec) {
       rec.ondataavailable = null
@@ -113,14 +141,20 @@ export function useVoiceRecorder(key) {
     releaseStream()
   }
 
+  function reset() {
+    stop()
+    revokeUrl()
+    state.seconds = 0
+  }
+
   onDeactivated(() => {
     stop()
   })
 
   onBeforeUnmount(() => {
     stop()
-    if (state.url) URL.revokeObjectURL(state.url)
+    revokeUrl()
   })
 
-  return { state, toggle, play, stop }
+  return { state, toggle, play, stop, reset }
 }

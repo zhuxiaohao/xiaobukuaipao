@@ -158,6 +158,9 @@ import { buildChineseUnits } from '../../data/curriculum.js'
 import { showToast } from '../../store/ui.js'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const DICTATION_GROUP_SIZE = 10
 const chineseUnits = computed(() => buildChineseUnits(curriculum.value, gradeLabel.value))
@@ -259,13 +262,13 @@ function speakCurrentDictationWord() {
 
 function stopDictationPlay() {
   dictationPlaying.value = false
-  clearTimeout(dictationTimer)
+  clearTimeoutSafe(dictationTimer)
   stopSpeaking()
 }
 
 function scheduleNextDictation() {
-  clearTimeout(dictationTimer)
-  dictationTimer = setTimeout(() => {
+  clearTimeoutSafe(dictationTimer)
+  dictationTimer = setTimeoutSafe(() => {
     if (!dictationPlaying.value) return
     dictationIdx.value++
     if (dictationIdx.value >= dictationWords.value.length) {

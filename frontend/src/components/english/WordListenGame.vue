@@ -66,6 +66,9 @@ import { recordStat, rewardStars, addWrongQuestion, recordVocabReview } from '..
 import { pickListenQuestion } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const props = defineProps({ active: { type: Boolean, default: true }, activeTab: { type: String, default: 'listen' }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] }, sourceLabel: { type: String, default: '本学期全部词汇' } })
 // 1. 听音选图
@@ -83,8 +86,8 @@ let engNextTimer = null
 let engLockTimer = null
 
 function nextEnglishQuestion() {
-  clearTimeout(engNextTimer)
-  clearTimeout(engLockTimer)
+  clearTimeoutSafe(engNextTimer)
+  clearTimeoutSafe(engLockTimer)
   engFeedback.text = ''
   engFeedback.cls = ''
   engWrongCount.value = 0
@@ -112,8 +115,8 @@ function answerEnglish(opt) {
     if (engWrongCount.value <= 1) { engFeedback.text = `🎉 Great! ${q.word} = ${q.cn} (+2⭐)`; rewardStars(2, 'english') }
     else engFeedback.text = '✅ 答对啦（错超过1次不给星，已入错题）'
     engFeedback.cls = 'text-emerald-600'
-    clearTimeout(engNextTimer)
-    engNextTimer = setTimeout(() => { nextEnglishQuestion(); playEnglishAudio() }, 850)
+    clearTimeoutSafe(engNextTimer)
+    engNextTimer = setTimeoutSafe(() => { nextEnglishQuestion(); playEnglishAudio() }, 850)
   } else {
     engWrongCount.value++
     engStreak.value = 0
@@ -133,8 +136,8 @@ function answerEnglish(opt) {
       audioLang: 'en-US',
       audioKey: `en_${String(q.word || '').toLowerCase()}`,
     })
-    clearTimeout(engLockTimer)
-    engLockTimer = setTimeout(() => { engLocked.value = false }, 1500)
+    clearTimeoutSafe(engLockTimer)
+    engLockTimer = setTimeoutSafe(() => { engLocked.value = false }, 1500)
   }
 }
 
@@ -146,7 +149,7 @@ useMathKeyboard((e) => {
   const num = Number(e.key)
   if (num >= 1 && num <= 4 && engOptions.value[num - 1]) answerEnglish(engOptions.value[num - 1])
 })
-function cleanup() { clearTimeout(engNextTimer); clearTimeout(engLockTimer); stopSpeaking() }
+function cleanup() { clearTimeoutSafe(engNextTimer); clearTimeoutSafe(engLockTimer); stopSpeaking() }
 onActivated(() => {
   if (!engLocked.value) return
   if (engFeedback.cls === 'text-emerald-600') nextEnglishQuestion()

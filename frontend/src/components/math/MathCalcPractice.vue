@@ -188,11 +188,14 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onActivated, onBeforeUnmount, onDeactivated } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onActivated } from 'vue'
 import { activeCapabilities, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { playClickSfx, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useCanvasScratchpad } from '../../composables/useCanvasScratchpad.js'
 import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const SKILL_MODE_MAP = {
   add_sub_20: { id: '20', label: '20以内加减' },
@@ -253,7 +256,7 @@ function setMode(id) {
 }
 
 function generateQuestion() {
-  clearTimeout(mathNextTimer)
+  clearTimeoutSafe(mathNextTimer)
   calcLocked.value = false
   mathInputVal.value = ''
   feedback.text = ''
@@ -444,14 +447,14 @@ function keySubmit() {
     feedback.text = '🎉 答对啦！真棒！+2⭐'
     feedback.cls = 'text-emerald-600'
     rewardStars(2, 'math')
-    clearTimeout(mathNextTimer)
-    mathNextTimer = setTimeout(generateQuestion, 700)
+    clearTimeoutSafe(mathNextTimer)
+    mathNextTimer = setTimeoutSafe(generateQuestion, 700)
   } else {
     playWrongSound()
     recordStat('math', false)
     shaking.value = true
-    clearTimeout(shakeTimer)
-    shakeTimer = setTimeout(() => (shaking.value = false), 350)
+    clearTimeoutSafe(shakeTimer)
+    shakeTimer = setTimeoutSafe(() => (shaking.value = false), 350)
     feedback.text = '💡 再算一算哦，看看下方小帮手！'
     feedback.cls = 'text-rose-500'
     aid.value = buildVisualAid(q)
@@ -497,7 +500,4 @@ onMounted(() => {
 onActivated(() => {
   if (calcLocked.value) generateQuestion()
 })
-
-onDeactivated(() => { clearTimeout(mathNextTimer); clearTimeout(shakeTimer) })
-onBeforeUnmount(() => { clearTimeout(mathNextTimer); clearTimeout(shakeTimer) })
 </script>

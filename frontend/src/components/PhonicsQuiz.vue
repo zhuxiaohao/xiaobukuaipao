@@ -141,6 +141,9 @@ import { recordStat, rewardStars } from '../store/app.js'
 import { launchConfetti } from '../store/ui.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { shuffle } from '../../../shared/date-rng.mjs'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const mode = ref('combo')
 const loading = ref(true)
@@ -172,7 +175,7 @@ function maskWord(word, pattern) {
 }
 
 function nextComboQuestion() {
-  clearTimeout(comboTimer)
+  clearTimeoutSafe(comboTimer)
   comboLocked.value = false
   comboPicked.value = ''
   comboFeedback.text = ''
@@ -219,7 +222,7 @@ function answerCombo(opt) {
     rewardStars(2, 'english', { reason: `自然拼读组合：${comboQ.value.item.word}`, skillTrack: 'english' })
     comboFeedback.text = `🎉 选对啦！${comboQ.value.item.word} (${comboQ.value.item.pattern}) (+2⭐)`
     comboFeedback.cls = 'text-emerald-600'
-    comboTimer = setTimeout(() => nextComboQuestion(), 1200)
+    comboTimer = setTimeoutSafe(() => nextComboQuestion(), 1200)
   } else {
     playWrongSound()
     recordStat('english', false, 'phonics')
@@ -249,7 +252,7 @@ const pendingRhymeCards = computed(() => {
 })
 
 function initRhymeRound() {
-  clearTimeout(rhymeTimer)
+  clearTimeoutSafe(rhymeTimer)
   selectedRhyme.value = null
   rhymeWrongFam.value = ''
   rhymeFeedback.text = ''
@@ -307,7 +310,7 @@ function assignToFamily(fam) {
       rewardStars(3, 'english', { reason: `自然拼读押韵分类（${rhymeRound.value.families.join(' / ')}）`, skillTrack: 'english' })
       rhymeFeedback.text = '🎉 全部分类正确！奖励 +3⭐，即将开始下一组'
       rhymeFeedback.cls = 'text-emerald-600'
-      rhymeTimer = setTimeout(() => initRhymeRound(), 1400)
+      rhymeTimer = setTimeoutSafe(() => initRhymeRound(), 1400)
     } else {
       rhymeFeedback.text = `✅ 放对啦！${card.word} 属于 ${fam} 家族`
       rhymeFeedback.cls = 'text-emerald-600'
@@ -318,8 +321,8 @@ function assignToFamily(fam) {
     recordStat('english', false, 'phonics')
     rhymeFeedback.text = `💡 再读一遍「${card.word}」，尾音和 ${fam} 不一样哦`
     rhymeFeedback.cls = 'text-rose-500'
-    clearTimeout(rhymeWrongTimer)
-    rhymeWrongTimer = setTimeout(() => {
+    clearTimeoutSafe(rhymeWrongTimer)
+    rhymeWrongTimer = setTimeoutSafe(() => {
       if (rhymeWrongFam.value === fam) rhymeWrongFam.value = ''
     }, 650)
   }
@@ -344,9 +347,9 @@ onMounted(async () => {
 
 function clearPhonicsAudioAndTimers() {
   stopSpeaking()
-  clearTimeout(comboTimer)
-  clearTimeout(rhymeTimer)
-  clearTimeout(rhymeWrongTimer)
+  clearTimeoutSafe(comboTimer)
+  clearTimeoutSafe(rhymeTimer)
+  clearTimeoutSafe(rhymeWrongTimer)
 }
 
 onActivated(() => {

@@ -345,7 +345,10 @@ import { speak, stopSpeaking, playMagicMergeSound, playCorrectSound, playWrongSo
 import { sentenceAudioKey } from '../../../shared/audio-keys.mjs'
 import { shuffle } from '../../../shared/date-rng.mjs'
 import { useVoiceRecorder } from '../composables/useVoiceRecorder.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const MODES = [
   { id: 'read', label: '📖 情景跟读' },
@@ -404,7 +407,7 @@ function playSentence(item) {
 }
 
 function startRoleplay(pair, idx) {
-  clearTimeout(roleplayTimer)
+  clearTimeoutSafe(roleplayTimer)
   if (roleplayIdx.value === idx && rec.state.recording) {
     rec.toggle()
     roleplayHint.value = '已录完，点击回放听听吧～'
@@ -413,7 +416,7 @@ function startRoleplay(pair, idx) {
   roleplayIdx.value = idx
   roleplayHint.value = '先听 A 句提问…'
   speak(pair.a.en, 'en-US', 0.85)
-  roleplayTimer = setTimeout(() => {
+  roleplayTimer = setTimeoutSafe(() => {
     roleplayHint.value = '轮到你大声读 B 句啦！'
     if (!rec.state.recording) rec.toggle()
   }, Math.max(1200, Math.min(3000, pair.a.en.length * 75)))
@@ -450,7 +453,7 @@ function tokenizeSentence(en) {
 }
 
 function nextScrambleQuestion() {
-  clearTimeout(scrambleTimer)
+  clearTimeoutSafe(scrambleTimer)
   scrambleLocked.value = false
   scramblePicked.value = []
   scrambleFeedback.text = ''
@@ -479,7 +482,7 @@ function checkScrambleComplete() {
     rewardStars(2, 'english', { reason: `日常句型连词成句：${scrambleQ.value.item.en}`, skillTrack: 'english' })
     scrambleFeedback.text = '🎉 拼句完全正确！+2⭐，即将进入下一句'
     scrambleFeedback.cls = 'text-emerald-600'
-    scrambleTimer = setTimeout(() => nextScrambleQuestion(), 1400)
+    scrambleTimer = setTimeoutSafe(() => nextScrambleQuestion(), 1400)
   } else {
     playWrongSound()
     recordStat('english', false, 'dialog')
@@ -537,7 +540,7 @@ const pairWrongAttempts = ref(0)
 const pairFeedback = reactive({ text: '', cls: '' })
 
 function nextPairQuiz() {
-  clearTimeout(pairTimer)
+  clearTimeoutSafe(pairTimer)
   pairPicked.value = ''
   pairLocked.value = false
   pairWrongAttempts.value = 0
@@ -586,7 +589,7 @@ function answerPairQuiz(opt) {
       pairFeedback.text = '✅ 选对啦！（错超过1次不给星），即将进入下一题'
     }
     pairFeedback.cls = 'text-emerald-600'
-    pairTimer = setTimeout(() => nextPairQuiz(), 1300)
+    pairTimer = setTimeoutSafe(() => nextPairQuiz(), 1300)
   } else {
     playWrongSound()
     pairWrongAttempts.value += 1
@@ -623,9 +626,9 @@ onMounted(async () => {
 
 function clearDialogAudioAndTimers() {
   stopSpeaking()
-  clearTimeout(roleplayTimer)
-  clearTimeout(scrambleTimer)
-  clearTimeout(pairTimer)
+  clearTimeoutSafe(roleplayTimer)
+  clearTimeoutSafe(scrambleTimer)
+  clearTimeoutSafe(pairTimer)
 }
 
 onActivated(() => {

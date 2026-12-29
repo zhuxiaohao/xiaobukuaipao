@@ -186,10 +186,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch } from 'vue'
 import './petAnimations.css'
 import ScrollPillBar from '../common/ScrollPillBar.vue'
 import EvolutionGalleryModal from './EvolutionGalleryModal.vue'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
 import { store, petState, streakDays, feedPet, petTouchHead, switchPetSpecies, todayStr } from '../../store/app.js'
 import {
   PET_SPECIES_CATALOG,
@@ -212,6 +213,7 @@ const floatEffect = ref('')
 const lockedTip = ref(null)
 const mainImgFailed = ref(false)
 const failedPills = reactive({})
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 let bubbleTimer = null
 let animTimer = null
 let floatTimer = null
@@ -269,32 +271,32 @@ function onPetImgError(e, speciesId, onFinalFail) {
 
 function triggerAnim(cls, ms = 500) {
   animClass.value = cls
-  clearTimeout(animTimer)
-  animTimer = setTimeout(() => {
+  clearTimeoutSafe(animTimer)
+  animTimer = setTimeoutSafe(() => {
     animClass.value = 'pet-idle-breathe'
   }, ms)
 }
 
 function showBubble(msg) {
   bubbleText.value = msg
-  clearTimeout(bubbleTimer)
-  bubbleTimer = setTimeout(() => {
+  clearTimeoutSafe(bubbleTimer)
+  bubbleTimer = setTimeoutSafe(() => {
     bubbleText.value = ''
   }, 2200)
 }
 
 function showFloatExp(msg) {
   floatExpText.value = msg
-  clearTimeout(floatTimer)
-  floatTimer = setTimeout(() => {
+  clearTimeoutSafe(floatTimer)
+  floatTimer = setTimeoutSafe(() => {
     floatExpText.value = ''
   }, 1150)
 }
 
 function showEffect(emoji) {
   floatEffect.value = emoji
-  clearTimeout(effectTimer)
-  effectTimer = setTimeout(() => {
+  clearTimeoutSafe(effectTimer)
+  effectTimer = setTimeoutSafe(() => {
     floatEffect.value = ''
   }, 950)
 }
@@ -335,13 +337,6 @@ const foodButtons = computed(() =>
     count: pet.value.inventory?.[f.code] || 0,
   })).filter((f) => f.count > 0),
 )
-
-onBeforeUnmount(() => {
-  clearTimeout(bubbleTimer)
-  clearTimeout(animTimer)
-  clearTimeout(floatTimer)
-  clearTimeout(effectTimer)
-})
 
 function onFeed(foodCode = null) {
   const res = feedPet(foodCode === '__free__' ? null : foodCode)

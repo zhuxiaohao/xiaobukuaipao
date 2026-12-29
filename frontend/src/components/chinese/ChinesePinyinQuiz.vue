@@ -67,6 +67,9 @@ import PinyinLab from '../PinyinLab.vue'
 import { curriculum, gradeLabel, recordStat, rewardStars, addWrongQuestion } from '../../store/app.js'
 import { buildChineseUnits } from '../../data/curriculum.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 defineProps({
   pinyinView: { type: String, default: 'lab' },
@@ -168,8 +171,8 @@ function answerPinyin(opt) {
       pinyinFeedback.text = '✅ 答对啦（本题错多次不给星，已入错题）'
     }
     pinyinFeedback.cls = 'text-emerald-600'
-    clearTimeout(pinyinNextTimer)
-    pinyinNextTimer = setTimeout(() => {
+    clearTimeoutSafe(pinyinNextTimer)
+    pinyinNextTimer = setTimeoutSafe(() => {
       nextPinyinQuestion()
       playPinyinAudio()
     }, 850)
@@ -190,8 +193,8 @@ function answerPinyin(opt) {
       audioLang: 'zh-CN',
       audioKey: cur.answer ? `hz_${cur.answer}` : undefined,
     })
-    clearTimeout(lockTimer)
-    lockTimer = setTimeout(() => {
+    clearTimeoutSafe(lockTimer)
+    lockTimer = setTimeoutSafe(() => {
       pinyinLocked.value = false
     }, 1500)
   }
@@ -205,12 +208,8 @@ onActivated(() => {
 })
 onDeactivated(() => {
   stopSpeaking()
-  clearTimeout(pinyinNextTimer)
-  clearTimeout(lockTimer)
 })
 onBeforeUnmount(() => {
   stopSpeaking()
-  clearTimeout(pinyinNextTimer)
-  clearTimeout(lockTimer)
 })
 </script>

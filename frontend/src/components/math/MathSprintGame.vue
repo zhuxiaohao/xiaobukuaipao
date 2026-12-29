@@ -72,6 +72,9 @@ import { store, activeCapabilities, recordStat, rewardStars, noteMathSprintScore
 import { launchConfetti } from '../../store/ui.js'
 import { playComboSound, playWrongSound, playCelebrateSound } from '../../utils/audio.js'
 import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setIntervalSafe, clearIntervalSafe } = useManagedTimers()
 
 const sprintState = ref('idle')
 const sprintTime = ref(60)
@@ -88,7 +91,7 @@ let sprintEndsAt = 0
 
 function stopTimer() {
   if (sprintTimer) {
-    clearInterval(sprintTimer)
+    clearIntervalSafe(sprintTimer)
     sprintTimer = null
   }
 }
@@ -187,7 +190,7 @@ function startSprint() {
   sprintReward.value = 0
   sprintFeedback.value = ''
   genSprintQuestion()
-  sprintTimer = setInterval(() => {
+  sprintTimer = setIntervalSafe(() => {
     const left = Math.max(0, Math.ceil((sprintEndsAt - Date.now()) / 1000))
     sprintTime.value = left
     if (left <= 0) finishSprint()

@@ -58,7 +58,10 @@ export default defineConfig({
             if (id.includes('pinyin-pro')) return 'vendor-pinyin'
             return
           }
-          if (id.includes('utils/math-engine/terms/')) return 'math-engine-terms'
+          if (id.includes('utils/math-engine/terms/')) {
+            const m = /terms\/(g\d_s\d)\.js/.exec(id.replace(/\\/g, '/'))
+            return m ? `math-engine-${m[1]}` : 'math-engine-terms'
+          }
           if (id.includes('data/englishBank/') && !id.includes('categories.js')) {
             return 'data-english-vocab'
           }

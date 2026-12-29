@@ -116,6 +116,9 @@ import { ref, computed, watch, onActivated, onDeactivated, onBeforeUnmount } fro
 import { store, activeTerm, saveProfile, rewardStars, todayStr, noteFocusComplete } from '../store/app.js'
 import { showToast } from '../store/ui.js'
 import { playCelebrateSound } from '../utils/audio.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
+
+const { setIntervalSafe, clearIntervalSafe } = useManagedTimers()
 
 const focusMinutes = ref(store.profile?.focusMinutes || 15)
 const totalSeconds = computed(() => focusMinutes.value * 60)
@@ -144,7 +147,7 @@ const recentSessions = computed(() => {
 })
 
 function clearTimer() {
-  if (timer) clearInterval(timer)
+  if (timer) clearIntervalSafe(timer)
   timer = null
 }
 
@@ -156,7 +159,7 @@ function startTimer() {
   endsAt = Date.now() + totalSeconds.value * 1000
   running.value = true
   clearTimer()
-  timer = setInterval(tick, 250)
+  timer = setIntervalSafe(tick, 250)
   showToast('⏱️ 开始专注，加油！')
 }
 
@@ -165,7 +168,7 @@ function resumeTimer() {
   endsAt = Date.now() + remaining.value * 1000
   running.value = true
   clearTimer()
-  timer = setInterval(tick, 250)
+  timer = setIntervalSafe(tick, 250)
 }
 
 function pauseTimer() {
@@ -269,7 +272,7 @@ watch(
 onActivated(() => {
   if (running.value && !timer) {
     tick()
-    if (running.value) timer = setInterval(tick, 250)
+    if (running.value) timer = setIntervalSafe(tick, 250)
   }
 })
 

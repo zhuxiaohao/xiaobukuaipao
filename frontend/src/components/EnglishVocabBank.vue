@@ -120,6 +120,9 @@ import VocabSentencePanel from './english/vocab/VocabSentencePanel.vue'
 import VocabWordCard from './english/vocab/VocabWordCard.vue'
 import VocabQuizModal from './english/vocab/VocabQuizModal.vue'
 import { useVocabQuiz } from './english/vocab/useVocabQuiz.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const PAGE_SIZE = 24
 const showTermSentences = ref(false)
@@ -317,8 +320,8 @@ function loadMore() {
 function speakWord(w) {
   if (!w) return
   playingKey.value = cardKey(w)
-  clearTimeout(playTimer)
-  playTimer = setTimeout(() => {
+  clearTimeoutSafe(playTimer)
+  playTimer = setTimeoutSafe(() => {
     playingKey.value = ''
   }, 900)
   speak(w.word, 'en-US', 0.85, w.audioKey || normalizeEnglishAudioKey(w.word))
@@ -347,13 +350,13 @@ onMounted(async () => {
 
 onDeactivated(() => {
   stopSpeaking()
-  clearTimeout(playTimer)
+  clearTimeoutSafe(playTimer)
   cleanupQuiz()
 })
 
 onBeforeUnmount(() => {
   stopSpeaking()
-  clearTimeout(playTimer)
+  clearTimeoutSafe(playTimer)
   cleanupQuiz()
 })
 </script>

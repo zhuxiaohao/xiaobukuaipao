@@ -126,7 +126,10 @@ import { ui, launchConfetti } from '../store/ui.js'
 import { petInfo } from '../utils/game.js'
 import { speak, stopSpeaking, playWrongSound, playCelebrateSound } from '../utils/audio.js'
 import { defineResilientAsyncTab } from '../utils/asyncTab.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
 import ScrollPillBar from './common/ScrollPillBar.vue'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 import {
   NEW_LAB_IDS,
   TERM_LABELS,
@@ -180,8 +183,8 @@ function say(text) {
   if (!autoVoice.value) return
   speakingNow.value = true
   speak(text, 'zh-CN', 0.92)
-  clearTimeout(voiceTimer)
-  voiceTimer = setTimeout(() => {
+  clearTimeoutSafe(voiceTimer)
+  voiceTimer = setTimeoutSafe(() => {
     speakingNow.value = false
   }, Math.min(5000, Math.max(1500, text.length * 180)))
 }
@@ -274,12 +277,10 @@ onMounted(() => {
 })
 
 onDeactivated(() => {
-  clearTimeout(voiceTimer)
   stopSpeaking()
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(voiceTimer)
   stopSpeaking()
 })
 </script>

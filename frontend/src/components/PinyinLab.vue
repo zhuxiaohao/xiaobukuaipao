@@ -276,6 +276,9 @@ import {
 } from '../data/pinyinCatalog.js'
 import { recordStat, rewardStars, addWrongQuestion } from '../store/app.js'
 import { speak, stopSpeaking, playClickSfx, playCorrectSound, playWrongSound, playCelebrateSound } from '../utils/audio.js'
+import { useManagedTimers } from '../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const MODES = [
   { id: 'free', label: '🧪 自由拼读台' },
@@ -322,7 +325,7 @@ const drillQ = computed(() => drillList.value[drillIdx.value] || null)
 
 function switchMode(next) {
   stopSpeaking()
-  clearTimeout(drillTimer)
+  clearTimeoutSafe(drillTimer)
   mode.value = next
   if (next === 'drill' && !drillList.value.length) startDrill(drillKey.value)
 }
@@ -374,7 +377,7 @@ function pickWhole(ws) {
 const drillTip = computed(() => CONFUSE_DRILLS[drillKey.value]?.tip || '')
 
 function startDrill(key) {
-  clearTimeout(drillTimer)
+  clearTimeoutSafe(drillTimer)
   drillKey.value = key
   const raw = CONFUSE_DRILLS[key]
   const pool = [...(Array.isArray(raw) ? raw : raw?.items || [])].sort(() => Math.random() - 0.5)
@@ -431,7 +434,7 @@ function answerDrill(opt) {
       speak(`${q.char || q.answer}，不是${q.contrastChar}`, 'zh-CN', 0.8)
     }
   }
-  drillTimer = setTimeout(() => {
+  drillTimer = setTimeoutSafe(() => {
     if (drillIdx.value + 1 >= drillList.value.length) {
       drillFinished.value = true
       playCelebrateSound()
@@ -454,6 +457,6 @@ onActivated(() => {
     drillFeedback.value = ''
   }
 })
-onDeactivated(() => { stopSpeaking(); clearTimeout(drillTimer) })
-onBeforeUnmount(() => { stopSpeaking(); clearTimeout(drillTimer) })
+onDeactivated(() => { stopSpeaking() })
+onBeforeUnmount(() => { stopSpeaking() })
 </script>

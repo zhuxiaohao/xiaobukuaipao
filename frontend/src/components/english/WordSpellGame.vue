@@ -108,6 +108,9 @@ import { recordStat, rewardStars, recordVocabReview } from '../../store/app.js'
 import { buildGameWordPool } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 
 const props = defineProps({ active: { type: Boolean, default: false }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] } })
 const SPELL_LEN_FILTERS = [{ id: 'all', label: '全部' }, { id: 'short', label: '短词 2-5' }, { id: 'long', label: '长词 6-12' }]
@@ -132,7 +135,7 @@ function spellSlotClass(idx) {
   return 'bg-sky-500 text-white border-sky-600 shadow-sm'
 }
 function nextSpellWord() {
-  clearTimeout(spellTimer)
+  clearTimeoutSafe(spellTimer)
   spellLocked.value = false
   spellHintsUsed.value = 0
   spellFeedback.text = ''
@@ -166,7 +169,7 @@ function checkSpellComplete() {
     spellFeedback.text = `🎉 拼对啦！${spellTarget.value.word} (+${reward}⭐)`
     spellFeedback.cls = 'text-emerald-600'
     playSpellAudio()
-    spellTimer = setTimeout(() => nextSpellWord(), 1200)
+    spellTimer = setTimeoutSafe(() => nextSpellWord(), 1200)
   } else {
     playWrongSound()
     recordStat('english', false)
@@ -237,7 +240,7 @@ useMathKeyboard((e) => {
     if (tile) pickSpellTile(tile)
   }
 })
-function cleanup() { clearTimeout(spellTimer); stopSpeaking() }
+function cleanup() { clearTimeoutSafe(spellTimer); stopSpeaking() }
 onActivated(() => { if (spellLocked.value) nextSpellWord() })
 onDeactivated(() => cleanup())
 onBeforeUnmount(() => cleanup())

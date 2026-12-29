@@ -93,6 +93,9 @@ import { recordStat, rewardStars, recordVocabReview } from '../../store/app.js'
 import { pickMatchPairs } from '../../utils/englishGamePool.js'
 import { launchConfetti } from '../../store/ui.js'
 import { speak, stopSpeaking, playWrongSound, playComboSound, playCelebrateSound } from '../../utils/audio.js'
+import { useManagedTimers } from '../../composables/useManagedTimers.js'
+
+const { setTimeoutSafe, clearTimeoutSafe, setIntervalSafe, clearIntervalSafe } = useManagedTimers()
 
 const props = defineProps({
   active: { type: Boolean, default: false },
@@ -114,18 +117,18 @@ let matchTimer = null
 let matchWrongTimer = null
 let matchClock = null
 
-function stopMatchClock() { clearInterval(matchClock); matchClock = null }
+function stopMatchClock() { clearIntervalSafe(matchClock); matchClock = null }
 function startMatchClock() {
   stopMatchClock()
   matchElapsedSec.value = 0
-  matchClock = setInterval(() => {
+  matchClock = setIntervalSafe(() => {
     if (props.activeTab === 'match' && matchLeft.value.length && matchSolved.value.length < matchLeft.value.length) matchElapsedSec.value++
   }, 1000)
 }
 function selectMatchSize(sz) { matchSize.value = sz; initMatchRound() }
 function initMatchRound() {
-  clearTimeout(matchTimer)
-  clearTimeout(matchWrongTimer)
+  clearTimeoutSafe(matchTimer)
+  clearTimeoutSafe(matchWrongTimer)
   stopMatchClock()
   const pool = props.buildPoolFor('match')
   const pairs = pickMatchPairs(pool.length >= 2 ? pool : props.fallbackPool, matchSize.value)
@@ -169,7 +172,7 @@ function pickMatchRight(item) {
       launchConfetti()
       matchFeedback.text = `🎉 全部配对成功！用时 ${matchElapsedSec.value} 秒 ${bonusText}奖励 +3⭐`
       matchFeedback.cls = 'text-emerald-600'
-      matchTimer = setTimeout(() => initMatchRound(), 1500)
+      matchTimer = setTimeoutSafe(() => initMatchRound(), 1500)
     } else {
       matchFeedback.text = `✅ 配对成功！(${matchSolved.value.length}/${matchLeft.value.length})`
       matchFeedback.cls = 'text-emerald-600'
@@ -182,8 +185,8 @@ function pickMatchRight(item) {
     recordVocabReview(target.word, false)
     matchFeedback.text = '💡 再仔细看看，这个不是它的意思哦'
     matchFeedback.cls = 'text-rose-500'
-    clearTimeout(matchWrongTimer)
-    matchWrongTimer = setTimeout(() => { if (matchWrongRight.value === item.word) matchWrongRight.value = '' }, 650)
+    clearTimeoutSafe(matchWrongTimer)
+    matchWrongTimer = setTimeoutSafe(() => { if (matchWrongRight.value === item.word) matchWrongRight.value = '' }, 650)
   }
 }
 
@@ -197,7 +200,7 @@ function resumeIfNeeded() {
 onActivated(() => {
   if (props.active && props.activeTab === 'match') resumeIfNeeded()
 })
-onDeactivated(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
-onBeforeUnmount(() => { clearTimeout(matchTimer); clearTimeout(matchWrongTimer); stopMatchClock(); stopSpeaking() })
+onDeactivated(() => { clearTimeoutSafe(matchTimer); clearTimeoutSafe(matchWrongTimer); stopMatchClock(); stopSpeaking() })
+onBeforeUnmount(() => { clearTimeoutSafe(matchTimer); clearTimeoutSafe(matchWrongTimer); stopMatchClock(); stopSpeaking() })
 defineExpose({ initMatchRound, startMatchClock, stopMatchClock, hasRound: () => matchLeft.value.length > 0, resumeIfNeeded })
 </script>
