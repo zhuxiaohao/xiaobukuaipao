@@ -110,7 +110,7 @@
           class="rounded-3xl p-5 border-2 space-y-2 transition"
           :class="combo.valid ? 'bg-gradient-to-b from-amber-50 to-rose-50 border-amber-200' : 'bg-stone-50 border-dashed border-stone-300'"
         >
-          <div class="text-5xl font-black tracking-wide" :class="combo.valid ? 'text-rose-700' : 'text-stone-400'">
+          <div class="text-5xl font-black tracking-wide" :class="combo.valid ? 'text-rose-700' : 'text-stone-500'">
             {{ combo.valid ? combo.syllable : '—' }}
           </div>
           <div v-if="combo.valid && combo.example" class="flex items-center justify-center gap-2 text-lg font-extrabold text-stone-700">
@@ -401,7 +401,7 @@ function drillOptCls(opt) {
   if (!drillPicked.value) return 'bg-rose-50 border-rose-200 text-stone-800 hover:bg-rose-100'
   if (opt === drillQ.value.answer) return 'bg-emerald-500 border-emerald-600 text-white'
   if (opt === drillPicked.value && !drillOk.value) return 'bg-rose-500 border-rose-600 text-white'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function answerDrill(opt) {

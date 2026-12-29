@@ -17,6 +17,16 @@ export function localDateTimeStr(d = new Date()) {
   return `${localDateStr(d)} ${hh}:${mm}`
 }
 
+/** 基于 YYYY-MM-DD 安全加减天数并返回本地 YYYY-MM-DD */
+export function addDays(dateStr, delta = 0) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim())
+  const base = m
+    ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+    : new Date()
+  base.setDate(base.getDate() + (Number(delta) || 0))
+  return localDateStr(base)
+}
+
 /** FNV-1a 32 位字符串哈希 */
 export function hashSeed(str) {
   let h = 2166136261 >>> 0

@@ -567,7 +567,7 @@ function pairOptClass(opt) {
   if (!pairLocked.value && !pairPicked.value) return 'bg-violet-50/50 border-violet-200 text-stone-800 hover:border-violet-400'
   if (opt.en === pairQ.value?.pair?.b?.en && pairLocked.value) return 'bg-emerald-100 border-emerald-400 text-emerald-900'
   if (opt.en === pairPicked.value && opt.en !== pairQ.value?.pair?.b?.en) return 'bg-rose-100 border-rose-400 text-rose-800 animate-shake'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function answerPairQuiz(opt) {

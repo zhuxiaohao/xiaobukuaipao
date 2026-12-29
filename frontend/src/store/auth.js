@@ -108,7 +108,7 @@ export async function submitAuth(mode, usernameRaw, passwordRaw, pbUrlRaw) {
       if (epoch !== authEpoch) return { ok: false, error: '登录已取消' }
       cloudLoadFailed = true
     }
-    completeLogin(username, 'pocketbase', pb.getAuthRecord()?.token || '', cloudState, cloudChildId, cloudChildren, { cloudLoadFailed })
+    completeLogin(username, 'pocketbase', pb.getPb().authStore.token || '', cloudState, cloudChildId, cloudChildren, { cloudLoadFailed })
     return { ok: true }
   }
 
@@ -271,7 +271,7 @@ export function handleLogout() {
 
 export async function initStore() {
   if (store.booted) return
-  loadRemoteCurriculum()
+  loadRemoteCurriculum().catch(() => {})
   const autoSync = () => {
     if (store.online && store.session) checkContentSync({ silent: true })
   }

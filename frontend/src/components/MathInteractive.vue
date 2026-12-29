@@ -19,7 +19,7 @@
           <span>{{ t.icon }} {{ t.label }}</span>
           <span
             v-if="t.recommended"
-            class="text-[11px] px-1.5 py-0.5 rounded-full leading-none font-extrabold"
+            class="text-xs px-1.5 py-0.5 rounded-full leading-none font-extrabold"
             :class="topic === t.id ? 'bg-white/25 text-white' : 'bg-amber-100 text-amber-800'"
           >
             推荐
@@ -81,7 +81,7 @@
         </button>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-sky-500">{{ activePetName }}老师 · 动手玩算理</span>
+            <span class="text-xs font-extrabold text-sky-500">{{ activePetName }}老师 · 动手玩算理</span>
             <button type="button" class="tablet-touch-btn min-h-[44px] text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1.5 rounded-full" @click="say(newLabTeacherLine)">
               🔊 再听一遍
             </button>

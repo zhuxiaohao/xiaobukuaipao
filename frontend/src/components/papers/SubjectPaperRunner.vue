@@ -74,7 +74,7 @@
         class="bg-white border-2 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm"
         :class="currentQ.passage ? 'grid grid-cols-1 lg:grid-cols-12 gap-5' : 'space-y-4'"
       >
-        <!-- 短文材料（仅阅读理解或带材料真题显示） -->
+        <!-- 短文材料（仅阅读理解或带材料模拟卷显示） -->
         <div
           v-if="currentQ.passage"
           class="lg:col-span-6 bg-amber-50/70 border-2 border-amber-200 rounded-2xl p-4 max-h-[45dvh] lg:max-h-[60dvh] overflow-y-auto space-y-2"

@@ -7,13 +7,16 @@
         每天按设定时间自动生成「每日一练」与「每周专题」；开启自动审核发布后，通过质量校验的内容包会自动上线，学生端联网自动增量同步，也可随时切回人工审核。
       </p>
       <p class="mt-1 text-xs text-stone-400">
-        数据文件 <span class="font-mono bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/data/packs.json</span>
-        <span class="mx-1">·</span>内容包 rev.{{ data?.revision ?? '-' }}
+        内容包 rev.{{ data?.revision ?? '-' }}
         <span class="mx-1">·</span>上次生成 {{ fmtDateTime(data?.lastRun?.at) }}
       </p>
     </section>
 
     <div v-if="loading" class="card p-8 text-center text-sm text-stone-400">加载中...</div>
+    <div v-else-if="loadError" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-3">
+      <span>⚠️ {{ loadError }}</span>
+      <button type="button" class="text-xs font-bold underline shrink-0" @click="load">重试</button>
+    </div>
 
     <template v-else-if="data">
       <!-- 概览 -->
@@ -152,7 +155,7 @@
                 v-if="p.status !== 'published'"
                 type="button"
                 class="btn-primary text-xs"
-                :disabled="busyId === p.id"
+                :disabled="Boolean(busyId)"
                 @click="approve(p.id)"
               >
                 通过并发布
@@ -161,7 +164,7 @@
                 v-if="p.status === 'draft'"
                 type="button"
                 class="btn-ghost text-xs text-rose-600"
-                :disabled="busyId === p.id"
+                :disabled="Boolean(busyId)"
                 @click="reject(p.id)"
               >
                 驳回
@@ -212,7 +215,7 @@
         </section>
       </div>
       <div v-else class="card p-8 text-center text-sm text-stone-400">
-        当前筛选条件下没有内容包，点击「立即生成今日草稿」试试。
+        当前筛选条件下没有内容包，点击「立即生成今日内容」试试。
       </div>
     </template>
   </div>
@@ -227,6 +230,7 @@ const notify = inject('notify', () => {})
 
 const data = ref(null)
 const loading = ref(true)
+const loadError = ref('')
 const running = ref(false)
 const approvingAll = ref(false)
 const savingSettings = ref(false)
@@ -241,6 +245,7 @@ function formatHour(h) {
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const d = await api('/admin/pipeline')
     data.value = d
@@ -249,7 +254,8 @@ async function load() {
     settings.autoPublish = d.settings?.autoPublish ?? true
     settings.autoRunHour = d.settings?.autoRunHour ?? 2
   } catch (err) {
-    notify(err.message || '加载内容流水线失败', 'error')
+    loadError.value = err.message || '加载内容流水线失败'
+    notify(loadError.value, 'error')
   } finally {
     loading.value = false
   }
@@ -289,6 +295,7 @@ async function approveAll() {
 }
 
 async function approve(id) {
+  if (busyId.value) return
   busyId.value = id
   try {
     const res = await api(`/admin/pipeline/packs/${id}/approve`, { method: 'POST' })
@@ -302,6 +309,7 @@ async function approve(id) {
 }
 
 async function reject(id) {
+  if (busyId.value) return
   busyId.value = id
   try {
     const res = await api(`/admin/pipeline/packs/${id}/reject`, { method: 'POST' })

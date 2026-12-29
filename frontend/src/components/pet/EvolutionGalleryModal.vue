@@ -117,7 +117,7 @@
           </div>
 
           <div>
-            <div class="text-sm font-extrabold" :class="isUnlocked(s.stage) ? 'text-stone-800' : 'text-stone-400'">
+            <div class="text-sm font-extrabold" :class="isUnlocked(s.stage) ? 'text-stone-800' : 'text-stone-500'">
               {{ isUnlocked(s.stage) ? s.title : '???' }}
             </div>
             <div

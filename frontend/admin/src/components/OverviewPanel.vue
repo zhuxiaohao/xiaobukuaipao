@@ -11,7 +11,7 @@
           </div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">题库数据总览</h1>
           <p class="mt-2 text-sm text-amber-100/75 leading-relaxed max-w-xl">
-            统编语文写字表 · 古诗 · 人教英语单元词汇 · 自然拼读，统一编辑与校验；已保存并发布，学生端刷新后生效。
+            统编语文写字表 · 古诗 · 人教英语单元词汇 · 自然拼读，统一编辑与校验；保存后学生端刷新即可生效。
           </p>
           <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
             <span class="rounded-lg bg-white/10 px-2.5 py-1">最近更新：{{ fmtDateTime(data.updatedAt) }}</span>

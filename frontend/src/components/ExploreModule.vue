@@ -72,7 +72,7 @@
             v-if="searchQuery"
             type="button"
             aria-label="清空搜索"
-            class="tablet-touch-btn absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-stone-400 hover:text-stone-700 text-sm font-bold"
+            class="tablet-touch-btn absolute right-1 top-1/2 -translate-y-1/2 px-2 py-1 text-stone-500 hover:text-stone-700 text-sm font-bold"
             @click="searchQuery = ''"
           >
             ×

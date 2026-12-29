@@ -25,7 +25,7 @@
                 <div class="text-[11px] sm:text-xs leading-tight font-extrabold text-stone-500 px-0.5 whitespace-nowrap">{{ col.label }}</div>
                 <div
                   class="h-11 sm:h-14 rounded-xl border-2 flex items-center justify-center text-base sm:text-2xl font-extrabold font-mono transition"
-                  :class="col.isAutoZero ? 'border-dashed border-sky-300 bg-sky-50 text-sky-500' : col.digit !== '' ? 'border-sky-300 bg-sky-50/70 text-sky-950' : 'border-stone-200 bg-stone-50 text-stone-300'"
+                  :class="col.isAutoZero ? 'border-dashed border-sky-300 bg-sky-50 text-sky-500' : col.digit !== '' ? 'border-sky-300 bg-sky-50/70 text-sky-950' : 'border-stone-200 bg-stone-50 text-stone-500'"
                 >
                   {{ col.digit !== '' ? col.digit : '·' }}
                 </div>

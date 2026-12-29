@@ -6,7 +6,7 @@
 
 import { pinyin } from 'pinyin-pro'
 import { getTermMeta } from '../data/curriculum.js'
-import { localDateStr, hashSeed, mulberry32, shuffle, pickN, randInt } from '../../../shared/date-rng.mjs'
+import { localDateStr, hashSeed, mulberry32, shuffle, pickN, randInt, addDays } from '../../../shared/date-rng.mjs'
 import { parseGradeNum } from '../../../shared/grade-stage.mjs'
 
 export { localDateStr }
@@ -521,7 +521,5 @@ export function countDueWrong(wrongQuestions = [], dateStr = '') {
 }
 
 export function addDaysStr(dateStr, n) {
-  const d = new Date(`${dateStr}T00:00:00`)
-  d.setDate(d.getDate() + n)
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+  return addDays(dateStr, n)
 }

@@ -2,23 +2,15 @@
 // 英语单词掌握度与简版艾宾浩斯间隔复习（SRS）纯函数引擎
 // 无 Vue 依赖，统一使用本地日期工具避免 UTC 跨日偏移
 // =========================================================================
-import { localDateStr } from '../../../shared/date-rng.mjs'
+import { localDateStr, addDays } from '../../../shared/date-rng.mjs'
+
+export { addDays }
 
 export const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 15, 30]
 
 /** 规范化单词存储键 */
 export function normalizeVocabKey(word) {
   return String(word || '').trim().toLowerCase()
-}
-
-/** 基于 YYYY-MM-DD 安全加减天数并返回本地 YYYY-MM-DD */
-export function addDays(dateStr, days = 0) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || '').trim())
-  const base = m
-    ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
-    : new Date()
-  base.setDate(base.getDate() + (Number(days) || 0))
-  return localDateStr(base)
 }
 
 /** 清洗单条掌握度记录 */

@@ -155,7 +155,7 @@ function optionClass(opt) {
   const ans = String(current.value?.answer || '')
   if (String(opt) === ans) return 'bg-emerald-100 border-emerald-400 text-emerald-800'
   if (String(opt) === String(picked.value)) return 'bg-rose-100 border-rose-400 text-rose-700'
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 const picked = ref('')

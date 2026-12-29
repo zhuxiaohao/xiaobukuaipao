@@ -7,6 +7,7 @@
 // - 支持灰度发布（rolloutPercent）：设备 hash 落在灰度比例内才更新
 // =========================================================================
 import { kvGet, kvSet } from '../utils/kvStore.js'
+import { hashSeed } from '../../../shared/date-rng.mjs'
 
 const TERMS_KEY = 'xiaobu_v2_content_terms'
 const META_KEY = 'xiaobu_v2_content_meta'
@@ -49,12 +50,7 @@ function deviceBucket() {
       id = `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
       localStorage.setItem(DEVICE_KEY, id)
     }
-    let h = 2166136261 >>> 0
-    for (let i = 0; i < id.length; i++) {
-      h ^= id.charCodeAt(i)
-      h = Math.imul(h, 16777619)
-    }
-    return (h >>> 0) % 100
+    return hashSeed(id) % 100
   } catch {
     return 0
   }
@@ -112,18 +108,21 @@ export async function readTermsCacheAsync() {
 
 async function writeTermsCache(terms, meta) {
   memoryTermsCache = terms
+  let persisted = false
   try {
-    await kvSet(TERMS_KEY, terms)
+    persisted = await kvSet(TERMS_KEY, terms)
     // 成功写入 IndexedDB 后移除旧 localStorage 大对象，释放配额
-    if (typeof indexedDB !== 'undefined') {
+    if (persisted && typeof indexedDB !== 'undefined') {
       try {
         localStorage.removeItem(TERMS_KEY)
       } catch {}
     }
   } catch {}
-  try {
-    safeSet(META_KEY, JSON.stringify(meta))
-  } catch {}
+  if (persisted) {
+    try {
+      safeSet(META_KEY, JSON.stringify(meta))
+    } catch {}
+  }
 }
 
 export function readPacksCache(termId, date) {

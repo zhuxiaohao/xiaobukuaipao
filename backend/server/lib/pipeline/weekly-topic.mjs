@@ -3,7 +3,7 @@
 // =========================================================================
 import { assertSafeFeedUrl, validateFeedUrlSyntax } from '../ssrf.mjs'
 import { TERM_LABELS, flattenTerm, sortTermIds, termMeta } from '../term-format.mjs'
-import { localDateStr, hashSeed, mulberry32, pickN, randInt, shuffle } from '../../../../shared/date-rng.mjs'
+import { localDateStr, hashSeed, mulberry32, pickN, randInt, shuffle, addDays } from '../../../../shared/date-rng.mjs'
 import { pinyin } from 'pinyin-pro'
 
 // -------------------------------------------------------------------------
@@ -14,12 +14,6 @@ function weekStartStr(dateStr) {
   const d = new Date(`${dateStr}T00:00:00`)
   const offset = (d.getDay() + 6) % 7
   d.setDate(d.getDate() - offset)
-  return localDateStr(d)
-}
-
-function addDays(dateStr, n) {
-  const d = new Date(`${dateStr}T00:00:00`)
-  d.setDate(d.getDate() + n)
   return localDateStr(d)
 }
 

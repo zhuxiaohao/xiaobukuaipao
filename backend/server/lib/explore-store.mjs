@@ -197,7 +197,7 @@ export function createExploreStore(dataFile) {
       }
       return publicViewCache.hiddenIds
     }
-    if (sinceRevision !== null && Number.isFinite(sinceRevision) && store.revision <= sinceRevision) {
+    if (sinceRevision !== null && Number.isFinite(sinceRevision) && store.revision === sinceRevision) {
       return { revision: store.revision, updatedAt: store.updatedAt, unchanged: true, items: [], hiddenIds: getHiddenIds() }
     }
     if (!publicViewCache.byCategory.has(key)) {

@@ -20,7 +20,7 @@
             <option value="skip">冲突策略：跳过已存在（同 ID 跳过）</option>
           </select>
           <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs ml-auto" @click="copyPrompt">
-            📋 复制 AI 批量生成提示词
+            📋 复制格式说明模板
           </button>
         </div>
 

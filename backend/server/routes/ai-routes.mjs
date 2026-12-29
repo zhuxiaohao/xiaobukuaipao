@@ -141,10 +141,11 @@ export function createAiRoutes({
 
   function validateInput(pathname, body) {
     const question = String(body?.question || '').trim()
-    const second = pathname === '/manage-api/ai/evaluate-retell'
+    const isRetell = pathname === '/manage-api/ai/evaluate-retell'
+    const second = isRetell
       ? String(body?.transcript || '').trim()
       : String(body?.userAnswer || '').trim()
-    if (!second || (pathname === '/manage-api/ai/explain-mistake' && !question)
+    if ((isRetell && !second) || (!isRetell && !question)
       || question.length > MAX_INPUT_CHARS || second.length > MAX_INPUT_CHARS) {
       return null
     }

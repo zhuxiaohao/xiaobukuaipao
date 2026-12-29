@@ -5,7 +5,7 @@
 import { mkdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
-const XSS_RE = /<\s*script|javascript:|onerror\s*=|onload\s*=/i
+const XSS_RE = /<\s*(?:script|iframe|object|embed|svg)\b|\b(?:javascript|vbscript)\s*:|\bon[a-z]{2,20}\s*=/i
 
 /** 清洗字符串并去首尾空白 */
 export function cleanStr(val) {

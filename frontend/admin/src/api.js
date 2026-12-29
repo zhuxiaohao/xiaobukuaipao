@@ -2,6 +2,11 @@
 import { localDateStr } from '../../../shared/date-rng.mjs'
 
 const TOKEN_KEY = 'xiaobu_admin_token'
+const REQUEST_TIMEOUT_MS = 15000
+
+function isTimeoutError(err, ctrl) {
+  return err?.name === 'AbortError' || ctrl.signal.aborted
+}
 
 export function getToken() {
   try {
@@ -38,63 +43,89 @@ export async function api(path, { method = 'GET', body, auth = true } = {}) {
   const token = getToken()
   if (auth && token) headers.Authorization = `Bearer ${token}`
 
-  let res
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS)
   try {
-    res = await fetch(`/manage-api${path}`, {
-      method,
-      headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-      cache: 'no-store',
-    })
-  } catch {
-    throw Object.assign(new Error('无法连接到后台服务，请稍后重试'), { network: true })
-  }
-
-  const text = await res.text()
-  let data = null
-  if (text) {
+    let res
     try {
-      data = JSON.parse(text)
-    } catch {}
-  }
+      res = await fetch(`/manage-api${path}`, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        cache: 'no-store',
+        signal: ctrl.signal,
+      })
+    } catch (err) {
+      if (isTimeoutError(err, ctrl)) {
+        throw Object.assign(new Error('网络超时，请稍后重试'), { network: true, timeout: true })
+      }
+      throw Object.assign(new Error('无法连接到后台服务，请稍后重试'), { network: true })
+    }
 
-  if (res.status === 401 && auth) {
-    emitUnauthorized()
-    throw Object.assign(new Error(data?.error || '登录已过期，请重新登录'), { status: 401, data })
+    const text = await res.text()
+    let data = null
+    if (text) {
+      try {
+        data = JSON.parse(text)
+      } catch {}
+    }
+
+    if (res.status === 401 && auth) {
+      emitUnauthorized()
+      throw Object.assign(new Error(data?.error || '登录已过期，请重新登录'), { status: 401, data })
+    }
+    if (!res.ok) {
+      throw Object.assign(new Error(data?.error || `请求失败（${res.status}）`), { status: res.status, data })
+    }
+    return data
+  } catch (err) {
+    if (isTimeoutError(err, ctrl)) {
+      throw Object.assign(new Error('网络超时，请稍后重试'), { network: true, timeout: true })
+    }
+    throw err
+  } finally {
+    clearTimeout(timer)
   }
-  if (!res.ok) {
-    throw Object.assign(new Error(data?.error || `请求失败（${res.status}）`), { status: res.status, data })
-  }
-  return data
 }
 
 /** 下载题库导出 JSON（需要令牌，因此用 fetch 取 Blob） */
 export async function downloadExport() {
   const token = getToken()
-  let res
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS)
   try {
-    res = await fetch('/manage-api/admin/export', {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
-      cache: 'no-store',
-    })
-  } catch {
-    throw new Error('无法连接到后台服务')
-  }
-  if (res.status === 401) {
-    emitUnauthorized()
-    throw new Error('登录已过期，请重新登录')
-  }
-  if (!res.ok) {
-    let msg = `导出失败（${res.status}）`
+    let res
     try {
-      const data = await res.json()
-      if (data?.error) msg = data.error
-    } catch {}
-    throw new Error(msg)
+      res = await fetch('/manage-api/admin/export', {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        cache: 'no-store',
+        signal: ctrl.signal,
+      })
+    } catch (err) {
+      if (isTimeoutError(err, ctrl)) throw new Error('网络超时，请稍后重试')
+      throw new Error('无法连接到后台服务')
+    }
+    if (res.status === 401) {
+      emitUnauthorized()
+      throw new Error('登录已过期，请重新登录')
+    }
+    if (!res.ok) {
+      let msg = `导出失败（${res.status}）`
+      try {
+        const data = await res.json()
+        if (data?.error) msg = data.error
+      } catch {}
+      throw new Error(msg)
+    }
+    const blob = await res.blob()
+    const disposition = res.headers.get('Content-Disposition') || ''
+    const match = /filename="?([^";]+)"?/.exec(disposition)
+    const filename = match ? match[1] : `xiaobu-curriculum-${localDateStr()}.json`
+    return { blob, filename }
+  } catch (err) {
+    if (isTimeoutError(err, ctrl)) throw new Error('网络超时，请稍后重试')
+    throw err
+  } finally {
+    clearTimeout(timer)
   }
-  const blob = await res.blob()
-  const disposition = res.headers.get('Content-Disposition') || ''
-  const match = /filename="?([^";]+)"?/.exec(disposition)
-  const filename = match ? match[1] : `xiaobu-curriculum-${localDateStr()}.json`
-  return { blob, filename }
 }

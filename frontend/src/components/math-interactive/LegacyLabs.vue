@@ -153,15 +153,15 @@
         </div>
 
         <div class="bg-white/90 border border-sky-100 rounded-2xl px-4 py-2 text-xs sm:text-sm font-bold text-stone-600 flex flex-wrap items-center justify-center gap-2">
-          <span :class="stage !== 'step1' ? 'text-sky-600 font-extrabold' : 'text-stone-400'">
+          <span :class="stage !== 'step1' ? 'text-sky-600 font-extrabold' : 'text-stone-500'">
             ① {{ make10.b }} → {{ stage === 'step1' ? make10Added || '?' : make10.need }} + {{ stage === 'step1' ? make10.b - make10Added : make10.rem }}
           </span>
           <span>➔</span>
-          <span :class="stage !== 'step1' ? 'text-amber-600 font-extrabold' : 'text-stone-400'">
+          <span :class="stage !== 'step1' ? 'text-amber-600 font-extrabold' : 'text-stone-500'">
             ② {{ make10.a }} + {{ stage === 'step1' ? '?' : make10.need }} = 10
           </span>
           <span>➔</span>
-          <span :class="stage === 'done' ? 'text-emerald-600 font-extrabold' : 'text-stone-400'">
+          <span :class="stage === 'done' ? 'text-emerald-600 font-extrabold' : 'text-stone-500'">
             ③ 10 + {{ stage === 'done' ? make10.rem : '?' }} = {{ stage === 'done' ? make10.sum : '?' }}
           </span>
         </div>
@@ -265,11 +265,11 @@
         <div class="bg-white/90 border border-rose-100 rounded-2xl px-4 py-2 text-xs sm:text-sm font-bold text-stone-600 flex flex-wrap items-center justify-center gap-2">
           <span>① 拆成 10 和 {{ break10.ones }}</span>
           <span>➔</span>
-          <span :class="stage !== 'step1' ? 'text-sky-600 font-extrabold' : 'text-stone-400'">
+          <span :class="stage !== 'step1' ? 'text-sky-600 font-extrabold' : 'text-stone-500'">
             ② 10 - {{ stage === 'step1' ? break10Removed || '?' : break10.b }} = {{ stage === 'step1' ? 10 - break10Removed : break10.left }}
           </span>
           <span>➔</span>
-          <span :class="stage === 'done' ? 'text-emerald-600 font-extrabold' : 'text-stone-400'">
+          <span :class="stage === 'done' ? 'text-emerald-600 font-extrabold' : 'text-stone-500'">
             ③ {{ stage === 'step1' ? '?' : break10.left }} + {{ break10.ones }} = {{ stage === 'done' ? break10.ans : '?' }}
           </span>
         </div>

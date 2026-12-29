@@ -141,89 +141,108 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     const created = []
     let published = 0
     const failedValidation = []
-    let snapshot = null
-    let prevHash = null
     try {
+      // 异步阶段：只读 state，先在本地收集全部内容包，不在 await 前修改 state
       const feedUrl = state.settings.feedUrl || ''
       const week = weekStartStr(date)
-      const needsWeekly = termIds().some((termId) => {
+      const termIdList = termIds()
+      const needsWeekly = termIdList.some((termId) => {
         const ex = state.packs.find((p) => p.id === `weekly-${week}-${termId}`)
         return !ex || (force && ex.status !== 'published')
       })
       const sharedWeeklyTheme = needsWeekly ? await fetchFeedTheme(feedUrl, date) : null
       const shouldAutoPublish = typeof autoPublish === 'boolean' ? autoPublish : !!state.settings.autoPublish
-      snapshot = structuredClone(state)
-      prevHash = cachedPublishedHash
-      for (const termId of termIds()) {
+      const plans = []
+      for (const termId of termIdList) {
         const dailyId = `daily-${date}-${termId}`
         const existingDaily = state.packs.find((p) => p.id === dailyId)
-        if (!existingDaily || (force && existingDaily.status !== 'published')) {
-          const pack = buildDailyPack(termId, date)
-          if (existingDaily) {
-            existingDaily.content = pack.content
-            existingDaily.title = pack.title
-            existingDaily.status = 'draft'
-            existingDaily.createdAt = pack.createdAt
-            existingDaily.reviewedAt = null
-            existingDaily.source = 'auto'
-            created.push(existingDaily)
-          } else {
-            state.packs.push(pack)
-            created.push(pack)
-          }
-        }
-        const week = weekStartStr(date)
+        const dailyPack = (!existingDaily || (force && existingDaily.status !== 'published'))
+          ? buildDailyPack(termId, date)
+          : null
         const weeklyId = `weekly-${week}-${termId}`
         const existingWeekly = state.packs.find((p) => p.id === weeklyId)
-        if (!existingWeekly || (force && existingWeekly.status !== 'published')) {
-          const pack = await buildWeeklyPack(termId, date, feedUrl, sharedWeeklyTheme)
-          if (existingWeekly) {
-            Object.assign(existingWeekly, {
-              content: pack.content,
-              title: pack.title,
-              subtitle: pack.subtitle,
-              source: pack.source,
-              status: 'draft',
-              createdAt: pack.createdAt,
-              reviewedAt: null,
-            })
-            created.push(existingWeekly)
-          } else {
-            state.packs.push(pack)
-            created.push(pack)
+        const weeklyPack = (!existingWeekly || (force && existingWeekly.status !== 'published'))
+          ? await buildWeeklyPack(termId, date, feedUrl, sharedWeeklyTheme)
+          : null
+        plans.push({ dailyId, existingDaily, dailyPack, weeklyId, existingWeekly, weeklyPack })
+      }
+      // 同步阶段：快照、应用并落盘；失败仅回滚本次同步写入，不覆盖异步期间并发提交
+      const snapshot = structuredClone(state)
+      const prevHash = cachedPublishedHash
+      try {
+        for (const plan of plans) {
+          if (plan.dailyPack) {
+            const pack = plan.dailyPack
+            if (plan.existingDaily) {
+              const target = state.packs.find((p) => p.id === plan.dailyId)
+              if (target) {
+                Object.assign(target, {
+                  content: pack.content,
+                  title: pack.title,
+                  status: 'draft',
+                  createdAt: pack.createdAt,
+                  reviewedAt: null,
+                  source: 'auto',
+                })
+                created.push(target)
+              }
+            } else {
+              state.packs.push(pack)
+              created.push(pack)
+            }
+          }
+          if (plan.weeklyPack) {
+            const pack = plan.weeklyPack
+            if (plan.existingWeekly) {
+              const target = state.packs.find((p) => p.id === plan.weeklyId)
+              if (target) {
+                Object.assign(target, {
+                  content: pack.content,
+                  title: pack.title,
+                  subtitle: pack.subtitle,
+                  source: pack.source,
+                  status: 'draft',
+                  createdAt: pack.createdAt,
+                  reviewedAt: null,
+                })
+                created.push(target)
+              }
+            } else {
+              state.packs.push(pack)
+              created.push(pack)
+            }
           }
         }
-      }
-      if (shouldAutoPublish && created.length > 0) {
-        const nowIso = new Date().toISOString()
-        for (const pack of created) {
-          const check = validatePack(pack)
-          if (check.ok) {
-            publishPackInPlace(pack, nowIso)
-            published++
-          } else {
-            failedValidation.push({ id: pack.id, errors: check.errors })
+        if (shouldAutoPublish && created.length > 0) {
+          const nowIso = new Date().toISOString()
+          for (const pack of created) {
+            const check = validatePack(pack)
+            if (check.ok) {
+              publishPackInPlace(pack, nowIso)
+              published++
+            } else {
+              failedValidation.push({ id: pack.id, errors: check.errors })
+            }
           }
         }
+        pruneOldPacks(60, date)
+        state.lastRun = { at: new Date().toISOString(), date, created: created.length, published, total: state.packs.length }
+        state.revision++
+        state.updatedAt = new Date().toISOString()
+        persist()
+      } catch (err) {
+        state = snapshot
+        cachedPublishedHash = prevHash
+        throw err
       }
-      pruneOldPacks(60, date)
-      state.lastRun = { at: new Date().toISOString(), date, created: created.length, published, total: state.packs.length }
-      state.revision++
-      state.updatedAt = new Date().toISOString()
-      persist()
+      // 审计移出回滚段：避免 onAudit 抛错覆盖已持久化的并发提交
       if (published > 0) {
         onAudit({
           action: 'pipeline-auto-publish',
           summary: `自动校验并发布内容包 ${published} 个（${date}${failedValidation.length ? `，${failedValidation.length} 个待人工复核` : ''}）`,
         })
       }
-      return { created: created.length, published, failedValidation, packs: created, lastRun: state.lastRun }
-    } catch (err) {
-      if (snapshot !== null) {
-        state = snapshot
-        cachedPublishedHash = prevHash
-      }
-      throw err
+      return { created: created.length, published, failedValidation, packs: [...created], lastRun: state.lastRun }
     } finally {
       generating = false
     }
@@ -243,6 +262,7 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     let result = { created: 0, published: 0, failedValidation: [] }
     if (missing) {
       result = await run({ date, force: false })
+      if (result.busy) return result
     }
     if (state.settings.autoPublish) {
       const extraPublished = commitWithRollback(

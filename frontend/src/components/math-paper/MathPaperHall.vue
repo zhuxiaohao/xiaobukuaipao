@@ -65,7 +65,7 @@
       </div>
     </div>
 
-    <!-- 阶梯标准套卷库（16+ 套 + 远程真题精选） -->
+    <!-- 阶梯标准套卷库（16+ 套 + 远程模拟卷） -->
     <div class="space-y-2.5">
       <div class="flex items-center justify-between px-1 gap-2 flex-wrap">
         <h4 class="font-extrabold text-stone-700 text-sm">{{ currentTermLabel }} · 标准套卷库（{{ filteredCatalog.length }} 套）</h4>
@@ -82,7 +82,7 @@
         <p class="text-sm font-bold text-stone-600 max-w-md mx-auto leading-relaxed">
           {{
             catalogFilter === 'remote'
-              ? '当前学期暂无后台发布的真题卷，可在管理后台导入真题，或先练习本学期内置标准套卷。'
+              ? '当前学期暂无后台发布的模拟卷，可在管理后台导入模拟卷，或先练习本学期内置标准套卷。'
               : catalogFilter === 'wrong'
                 ? '当前还没有生成专属错题卷，先做几套练习或去错题本消灭错题怪兽吧。'
                 : '当前分类下暂无试卷。'
@@ -109,7 +109,7 @@
                 <span class="text-2xl shrink-0">{{ item.icon || '📄' }}</span>
                 <div class="flex flex-wrap items-center gap-1">
                   <span v-if="item.isRemote" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                    🏛️ 真题精选
+                    🏛️ 模拟卷
                   </span>
                   <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
                     {{ item.tier === 'C' ? 'C 卷·冲刺' : item.tier === 'B' ? 'B 卷·培优' : 'A 卷·基础' }}

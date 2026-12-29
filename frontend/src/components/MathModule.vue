@@ -20,7 +20,7 @@
               v-for="t in playTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
+              class="btn-bounce shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
               :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
               @click="selectMathTab(t.id)"
             >
@@ -32,7 +32,7 @@
               v-for="t in drillTabs"
               :key="t.id"
               :data-pill-active="ui.sub.math === t.id ? 'true' : undefined"
-              class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
+              class="btn-bounce shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-2 rounded-xl font-extrabold text-xs sm:text-sm transition touch-hit-expand"
               :class="ui.sub.math === t.id ? 'bg-sky-500 text-white shadow-xs' : 'text-sky-800/80 hover:bg-sky-50'"
               @click="selectMathTab(t.id)"
             >
@@ -43,7 +43,7 @@
             v-if="reviewTabs.length"
             type="button"
             :data-pill-active="isReviewTabActive ? 'true' : undefined"
-            class="shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm border transition flex items-center gap-1 touch-hit-expand"
+            class="btn-bounce shrink-0 whitespace-nowrap tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-2xl font-extrabold text-xs sm:text-sm border transition flex items-center gap-1 touch-hit-expand"
             :class="isReviewTabActive || showReviewBar ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs' : 'bg-white/75 text-stone-600 border-sky-100 hover:bg-amber-50'"
             @click="showReviewBar = !showReviewBar"
           >
@@ -54,6 +54,7 @@
     </div>
 
     <!-- 中高段「低段复习」轻量展开条 -->
+    <Transition name="xb-drop">
     <div
       v-if="reviewTabs.length && showReviewBar"
       class="flex flex-wrap items-center justify-end gap-2 bg-amber-50/90 border-2 border-amber-200 rounded-2xl px-3 py-2"
@@ -70,6 +71,7 @@
         {{ t.label }}
       </button>
     </div>
+    </Transition>
 
     <!-- 模拟卷显式挂载防嵌套异步挂起白屏，其余子模块按需懒加载 -->
     <Transition name="xb-page" mode="out-in">

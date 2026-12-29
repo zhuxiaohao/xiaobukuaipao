@@ -10,7 +10,7 @@
           v-for="tab in englishTabs"
           :key="tab.id"
           :data-pill-active="ui.sub.english === tab.id ? 'true' : undefined"
-          class="flex-auto shrink-0 snap-start tablet-touch-btn min-h-[44px] py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-3 touch-hit-expand transition"
+          class="btn-bounce flex-auto shrink-0 snap-start tablet-touch-btn min-h-[44px] py-2 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap px-3 touch-hit-expand transition"
           :class="ui.sub.english === tab.id ? 'bg-indigo-500 text-white shadow-sm' : 'text-indigo-700 hover:bg-indigo-50'"
           @click="onSwitchEnglishTab(tab.id)"
         >
@@ -106,7 +106,7 @@
           <div class="space-y-4">
             <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
               <template v-for="(l, i) in phonicsCard.letters" :key="l + i">
-                <span v-if="i > 0" class="text-lg font-bold text-stone-300">-</span>
+                <span v-if="i > 0" class="text-lg font-bold text-stone-500">-</span>
                 <button
                   class="btn-bounce tablet-touch-btn w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 font-extrabold text-2xl sm:text-3xl shadow-sm"
                   :class="letterColors[i % letterColors.length]"

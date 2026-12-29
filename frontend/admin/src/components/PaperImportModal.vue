@@ -1,7 +1,7 @@
 <template>
   <div v-if="open" role="dialog" aria-modal="true" aria-label="批量导入模拟卷 JSON" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3 sm:p-5" @click.self="emit('close')">
-    <div class="bg-[#FAF6ED] border-2 border-amber-200 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between gap-2">
+    <div class="bg-white border-2 border-[#EDE3D3] rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#F0E7D8] flex items-center justify-between gap-2">
         <div>
           <h3 class="text-base sm:text-lg font-extrabold text-stone-800">📥 批量导入模拟卷 JSON</h3>
           <p class="text-xs text-stone-500 mt-0.5">支持导入前预检与一键合并入库，自动拦截非法字段与不安全片段</p>
@@ -9,7 +9,7 @@
         <button
           type="button"
           aria-label="关闭"
-          class="admin-touch-btn min-w-[44px] min-h-[44px] rounded-xl text-stone-500 hover:bg-stone-100 text-xl font-bold"
+          class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold"
           @click="emit('close')"
         >
           ×
@@ -76,32 +76,30 @@
                 class="shrink-0 font-extrabold px-2 py-0.5 rounded-full"
                 :class="r.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
               >
-                {{ r.action }}
+                {{ actionLabel(r.action) }}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="px-5 py-3.5 bg-white border-t border-stone-200 flex flex-wrap items-center justify-end gap-2">
-        <button type="button" class="admin-touch-btn min-h-[44px] px-4 py-2 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold" @click="emit('close')">
-          取消
-        </button>
+      <div class="px-5 py-3 border-t border-[#F0E7D8] flex flex-wrap items-center justify-end gap-2">
+        <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs" @click="emit('close')">取消</button>
         <button
           type="button"
-          :disabled="busy"
-          class="admin-touch-btn min-h-[44px] px-4 py-2 rounded-xl bg-sky-500 text-white text-xs font-extrabold disabled:opacity-50"
+          :disabled="busy || !rawJson.trim()"
+          class="admin-touch-btn btn-ghost !py-2 !text-xs"
           @click="submitImport(true)"
         >
           🔍 导入前预检
         </button>
         <button
           type="button"
-          :disabled="busy"
-          class="admin-touch-btn min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold disabled:opacity-50"
+          :disabled="busy || !rawJson.trim()"
+          class="admin-touch-btn btn-primary !py-2 !text-xs"
           @click="submitImport(false)"
         >
-          ✅ 正式导入入库
+          {{ busy ? '导入中...' : '✅ 正式导入入库' }}
         </button>
       </div>
     </div>
@@ -113,7 +111,7 @@ import { inject, ref, toRef } from 'vue'
 import { useAdminDialog } from '../composables/useAdminDialog.js'
 import { api } from '../api.js'
 
-const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐园 Schema 的 JSON 数组，不要输出多余解释文字：
+const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐园标准格式的 JSON 数组，不要输出多余解释文字：
 [
   {
     "id": "ext_math_g1_s1_custom_01",
@@ -146,6 +144,9 @@ const OCR_PROMPT = `请把下面试卷内容转换为严格符合小步成长乐
   }
 ]
 要求：id 仅用小写字母/数字/_/-；subject 仅限 math|chinese|english；termId 仅限 g1_s1~g6_s2；type 仅限 choice|judge|fill|reading；choice/reading 的 answer 为 0-based 整数索引且 options 含 2-4 个不重复选项。`
+
+const ACTION_LABEL = { inserted: '新增', updated: '更新', skipped: '跳过', invalid: '失败' }
+const actionLabel = (a) => ACTION_LABEL[a] || a
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -193,8 +194,9 @@ async function submitImport(dryRun) {
     if (dryRun) {
       notify(`导入前预检完成：新增 ${res.summary.inserted} / 更新 ${res.summary.updated} / 失败 ${res.summary.invalid}`, res.summary.invalid ? 'warning' : 'success')
     } else {
-      notify(`导入完成：新增 ${res.summary.inserted}，更新 ${res.summary.updated}，跳过 ${res.summary.skipped}`)
+      notify(`导入完成：新增 ${res.summary.inserted}，更新 ${res.summary.updated}，跳过 ${res.summary.skipped}`, res.summary.invalid ? 'warning' : 'success')
       emit('imported')
+      if (res.summary.invalid === 0) emit('close')
     }
   } catch (err) {
     parseError.value = err?.message || '导入请求失败'

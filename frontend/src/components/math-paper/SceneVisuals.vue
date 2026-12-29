@@ -73,7 +73,7 @@
                 ? 'bg-indigo-600 border-indigo-700 text-white'
                 : n > propsData.startPos && n < propsData.endPos
                   ? 'bg-amber-200 border-amber-400 text-amber-900'
-                  : 'bg-white border-stone-300 text-stone-400'
+                  : 'bg-white border-stone-300 text-stone-500'
             "
           >
             {{ n === propsData.startPos ? '美' : n === propsData.endPos ? '明' : n }}

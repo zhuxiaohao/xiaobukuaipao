@@ -9,7 +9,7 @@
       <p class="text-xs text-rose-600">{{ renderError }}</p>
       <button
         type="button"
-        class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm"
+        class="btn-bounce tablet-touch-btn min-h-[48px] px-5 py-2.5 rounded-2xl bg-sky-600 text-white font-extrabold text-sm"
         @click="renderError = null; phase = 'lobby'"
       >🔄 重新加载模拟卷</button>
     </div>
@@ -101,7 +101,7 @@ const CATALOG_TABS = [
   { id: 'monthly', label: '月考' },
   { id: 'midterm', label: '期中' },
   { id: 'final', label: '期末' },
-  { id: 'remote', label: '🏛️ 真题' },
+  { id: 'remote', label: '🏛️ 模拟卷' },
   { id: 'wrong', label: '错题卷' },
 ]
 
@@ -148,7 +148,7 @@ const remoteCatalogItems = computed(() =>
     tier: r.difficulty === '培优' ? 'C' : r.difficulty === '基础' ? 'A' : 'B',
     icon: '🏛️',
     title: r.title,
-    subtitle: `${r.source || '真题精选'} · ${r.questionCount || 0} 题 / ${r.totalScore || 100} 分`,
+    subtitle: `${r.source || '模拟卷'} · ${r.questionCount || 0} 题 / ${r.totalScore || 100} 分`,
     isRemote: true,
     raw: r,
   })),

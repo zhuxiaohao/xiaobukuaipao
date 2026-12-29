@@ -169,6 +169,39 @@ html[data-theme='dark'] {
     background-color: var(--xb-surface-soft) !important;
   }
 
+  html[data-theme='dark'] .bg-white\/75 {
+    background-color: var(--xb-surface) !important;
+  }
+  html[data-theme='dark'] .bg-white\/20 {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+  }
+  html[data-theme='dark'] .bg-stone-200,
+  html[data-theme='dark'] .bg-stone-200\/70,
+  html[data-theme='dark'] .bg-stone-50\/60,
+  html[data-theme='dark'] .bg-slate-200 {
+    background-color: #3f3a36 !important;
+  }
+  html[data-theme='dark'] .bg-amber-200,
+  html[data-theme='dark'] .bg-amber-200\/80,
+  html[data-theme='dark'] .bg-amber-50\/90,
+  html[data-theme='dark'] .bg-amber-50\/20,
+  html[data-theme='dark'] .bg-sky-200,
+  html[data-theme='dark'] .bg-sky-200\/70,
+  html[data-theme='dark'] .bg-emerald-200,
+  html[data-theme='dark'] .bg-emerald-50\/50,
+  html[data-theme='dark'] .bg-violet-50\/50,
+  html[data-theme='dark'] .bg-orange-50\/80,
+  html[data-theme='dark'] .bg-orange-50\/40,
+  html[data-theme='dark'] .bg-rose-50\/40,
+  html[data-theme='dark'] .bg-indigo-200,
+  html[data-theme='dark'] .bg-purple-200 {
+    background-color: #2f2a27 !important;
+  }
+  html[data-theme='dark'] .from-indigo-100 {
+    background-image: none !important;
+    background-color: var(--xb-surface-soft) !important;
+  }
+
   html[data-theme='dark'] .text-stone-900,
   html[data-theme='dark'] .text-stone-800,
   html[data-theme='dark'] .text-stone-700,
@@ -233,6 +266,26 @@ html[data-theme='dark'] {
     color: var(--xb-muted) !important;
   }
 
+  html[data-theme='dark'] .text-emerald-600 { color: #34d399 !important; }
+  html[data-theme='dark'] .text-amber-600 { color: #fbbf24 !important; }
+  html[data-theme='dark'] .text-rose-600,
+  html[data-theme='dark'] .text-red-600,
+  html[data-theme='dark'] .text-red-700 { color: #fb7185 !important; }
+  html[data-theme='dark'] .text-sky-600 { color: #38bdf8 !important; }
+  html[data-theme='dark'] .text-orange-600,
+  html[data-theme='dark'] .text-orange-700,
+  html[data-theme='dark'] .text-orange-800 { color: #fdba74 !important; }
+  html[data-theme='dark'] .text-indigo-600 { color: #a5b4fc !important; }
+  html[data-theme='dark'] .text-violet-600 { color: #c4b5fd !important; }
+  html[data-theme='dark'] .text-teal-600 { color: #5eead4 !important; }
+  html[data-theme='dark'] .text-pink-700,
+  html[data-theme='dark'] .text-pink-800,
+  html[data-theme='dark'] .text-fuchsia-800 { color: #f9a8d4 !important; }
+  html[data-theme='dark'] .text-teal-950,
+  html[data-theme='dark'] .text-orange-950,
+  html[data-theme='dark'] .text-cyan-950,
+  html[data-theme='dark'] .text-fuchsia-950 { color: var(--xb-fg) !important; }
+
   html[data-theme='dark'] .border-stone-200,
   html[data-theme='dark'] .border-stone-100,
   html[data-theme='dark'] .border-stone-300,
@@ -261,6 +314,30 @@ html[data-theme='dark'] {
   html[data-theme='dark'] .border-orange-200,
   html[data-theme='dark'] .border-yellow-200 {
     border-color: var(--xb-border) !important;
+  }
+
+  html[data-theme='dark'] .border-emerald-100,
+  html[data-theme='dark'] .border-teal-100,
+  html[data-theme='dark'] .border-orange-100,
+  html[data-theme='dark'] .border-pink-200,
+  html[data-theme='dark'] .border-fuchsia-200,
+  html[data-theme='dark'] .border-amber-200\/70,
+  html[data-theme='dark'] .border-amber-200\/80,
+  html[data-theme='dark'] .border-orange-300,
+  html[data-theme='dark'] .border-violet-300,
+  html[data-theme='dark'] .border-slate-300,
+  html[data-theme='dark'] .border-cyan-300 {
+    border-color: var(--xb-border) !important;
+  }
+  html[data-theme='dark'] .border-white {
+    border-color: var(--xb-surface) !important;
+  }
+  html[data-theme='dark'] .ring-sky-200\/70,
+  html[data-theme='dark'] .ring-indigo-300,
+  html[data-theme='dark'] .ring-emerald-200,
+  html[data-theme='dark'] .ring-violet-300\/60,
+  html[data-theme='dark'] .ring-amber-300\/70 {
+    --tw-ring-color: var(--xb-border) !important;
   }
 
   html[data-theme='dark'] .tianzige {
@@ -617,7 +694,15 @@ textarea {
   .modal-fade-enter-from,
   .modal-fade-leave-to,
   .quiz-slide-enter-from,
-  .quiz-slide-leave-to {
+  .quiz-slide-leave-to,
+  .xb-modal-enter-from .xb-modal-panel,
+  .xb-modal-leave-to .xb-modal-panel,
+  .xb-toast-enter-from,
+  .xb-toast-leave-to,
+  .xb-drop-enter-from,
+  .xb-drop-leave-to,
+  .xb-page-enter-from,
+  .xb-page-leave-to {
     transform: none;
   }
 }

@@ -1,5 +1,5 @@
 // 通用展示与草稿转换工具
-export const TERM_EMOJI = { g1_s1: '🌱', g1_s2: '🌿', g2_s1: '🌳' }
+export const TERM_EMOJI = { g1_s1: '🌱', g1_s2: '🌿' }
 const GRADE_CN = ['', '一', '二', '三', '四', '五', '六']
 
 export function termEmoji(id) {
@@ -25,10 +25,20 @@ export const AUDIT_ACTION = {
   update: { label: '保存题库', cls: 'bg-emerald-50 text-emerald-700', emoji: '💾' },
   import: { label: '导入数据', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
   reset: { label: '恢复初始', cls: 'bg-amber-50 text-amber-700', emoji: '↩️' },
+  restore: { label: '回滚快照', cls: 'bg-amber-50 text-amber-700', emoji: '⏪' },
   'audio-generate': { label: '音频生成', cls: 'bg-violet-50 text-violet-700', emoji: '🔊' },
   'audio-cancel': { label: '停止音频', cls: 'bg-amber-50 text-amber-700', emoji: '⏹️' },
   'terms.migrate': { label: '增量迁移', cls: 'bg-sky-50 text-sky-700', emoji: '🧩' },
+  'explore.create': { label: '新建科普', cls: 'bg-emerald-50 text-emerald-700', emoji: '➕' },
+  'explore.update': { label: '更新科普', cls: 'bg-emerald-50 text-emerald-700', emoji: '💾' },
+  'explore.import': { label: '导入科普', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
+  'explore.delete': { label: '删除科普', cls: 'bg-rose-50 text-rose-700', emoji: '🗑️' },
+  'papers.create': { label: '新建模拟卷', cls: 'bg-emerald-50 text-emerald-700', emoji: '➕' },
+  'papers.update': { label: '更新模拟卷', cls: 'bg-emerald-50 text-emerald-700', emoji: '💾' },
+  'papers.import': { label: '导入模拟卷', cls: 'bg-sky-50 text-sky-700', emoji: '📥' },
+  'papers.delete': { label: '删除模拟卷', cls: 'bg-rose-50 text-rose-700', emoji: '🗑️' },
   'pipeline-run': { label: '生成草稿', cls: 'bg-sky-50 text-sky-700', emoji: '🤖' },
+  'pipeline-auto-publish': { label: '自动补发内容包', cls: 'bg-emerald-50 text-emerald-700', emoji: '🚀' },
   'pipeline-publish': { label: '发布内容包', cls: 'bg-emerald-50 text-emerald-700', emoji: '🚀' },
   'pipeline-reject': { label: '驳回内容包', cls: 'bg-rose-50 text-rose-700', emoji: '✖️' },
   'pipeline-settings': { label: '流水线设置', cls: 'bg-stone-100 text-stone-700', emoji: '⚙️' },

@@ -281,8 +281,8 @@ function stationLabel(lv) {
 }
 
 function cardClass(lv) {
-  if (!lv.playable) return 'bg-stone-50 border-dashed border-stone-200 text-stone-400'
-  if (!isUnlocked(lv)) return 'bg-stone-100 border-stone-200 text-stone-400'
+  if (!lv.playable) return 'bg-stone-50 border-dashed border-stone-200 text-stone-500'
+  if (!isUnlocked(lv)) return 'bg-stone-100 border-stone-200 text-stone-500'
   if (starsOf(lv) >= 1) return 'bg-amber-50 border-amber-300 text-stone-800 hover:border-amber-400'
   return 'bg-white border-violet-200 text-stone-800 hover:border-violet-400'
 }

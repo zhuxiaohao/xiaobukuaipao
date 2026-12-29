@@ -193,6 +193,7 @@ async function createChild(profile) {
   const payload = buildChildPayload(profile)
   const created = await client.collection('children').create(payload)
   setActiveChildId(created.id)
+  setLastSyncedVersion(created.id, Number(payload.state?.stateVersion || 1))
   return { id: created.id, state: created.state || payload.state }
 }
 
@@ -206,7 +207,7 @@ async function saveChildState(profile, explicitChildId = '') {
   let mergedState = null
   let nextProfile = profile
   let payload = buildChildPayload(nextProfile)
-  let childId = explicitChildId || profile?.childId || getActiveChildId()
+  let childId = explicitChildId || (profile?.childId && profile.childId !== 'default' ? profile.childId : '') || getActiveChildId()
 
   if (childId) {
     try {

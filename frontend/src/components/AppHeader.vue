@@ -4,13 +4,13 @@
       <!-- 孩子头像快捷切换 -->
       <div class="relative shrink-0">
         <button
-          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-[11px] xs:text-xs sm:text-sm shrink-0 touch-hit-expand"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-rose-50 border-2 border-rose-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-rose-800 font-extrabold text-xs xs:text-xs sm:text-sm shrink-0 touch-hit-expand"
           title="切换小朋友档案"
           @click="gradeMenuOpen = false; childMenuOpen = !childMenuOpen"
         >
           <span class="text-sm xs:text-base leading-none">{{ store.profile?.avatar || '🦁' }}</span>
           <span class="hidden min-[360px]:inline max-w-[3.2rem] xs:max-w-[4.5rem] truncate">{{ store.profile?.nickname || '乐乐' }}</span>
-          <span class="text-[11px]">▾</span>
+          <span class="text-xs">▾</span>
         </button>
         <div
           v-if="childMenuOpen"
@@ -26,7 +26,7 @@
           aria-label="切换学习小朋友"
           class="absolute left-0 top-full mt-1.5 w-56 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1 origin-top-left"
         >
-          <div class="px-2 py-1 text-[11px] font-bold text-stone-500">切换学习小朋友</div>
+          <div class="px-2 py-1 text-xs font-bold text-stone-500">切换学习小朋友</div>
           <button
             v-for="c in store.childrenList"
             :key="c.id"
@@ -82,12 +82,12 @@
       <div class="relative shrink min-w-0">
         <button
           type="button"
-          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-[11px] xs:text-xs sm:text-sm min-w-0 max-w-full touch-hit-expand"
+          class="btn-bounce flex items-center gap-0.5 xs:gap-1 bg-sky-50 border-2 border-sky-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full text-sky-800 font-extrabold text-xs xs:text-xs sm:text-sm min-w-0 max-w-full touch-hit-expand"
           title="切换当前年级学期"
           @click="childMenuOpen = false; gradeMenuOpen = !gradeMenuOpen"
         >
           <span class="max-w-[4rem] xs:max-w-none truncate">{{ gradeLabel }}</span>
-          <span class="text-[11px] shrink-0">▾</span>
+          <span class="text-xs shrink-0">▾</span>
         </button>
         <div
           v-if="gradeMenuOpen"
@@ -103,7 +103,7 @@
           aria-label="切换当前年级学期"
           class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5 origin-top-left"
         >
-          <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-500">切换当前年级学期（全站同步）</div>
+          <div class="px-1.5 py-0.5 text-xs font-bold text-stone-500">切换当前年级学期（全站同步）</div>
           <div class="grid grid-cols-2 gap-1.5">
             <button
               v-for="t in termOptions"
@@ -138,7 +138,7 @@
       </button>
       <!-- 离线 / 同步状态徽章 -->
       <button
-        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border-2 shrink-0 touch-hit-expand"
+        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold btn-bounce border-2 shrink-0 touch-hit-expand"
         :class="syncBadgeClass"
         title="点击立即同步"
         @click="syncNow(false)"
@@ -177,7 +177,7 @@
       <!-- 护眼倒计时（不可由孩子直接暂停，防绕过） -->
       <div class="flex items-center gap-0.5 xs:gap-1 bg-emerald-50 border-2 border-emerald-200 px-1.5 xs:px-2.5 py-0.5 xs:py-1 md:min-h-[38px] rounded-full shrink-0">
         <button
-          class="flex items-center gap-0.5 xs:gap-1 text-emerald-700 font-bold text-[11px] xs:text-xs sm:text-sm btn-bounce"
+          class="flex items-center gap-0.5 xs:gap-1 text-emerald-700 font-bold text-xs xs:text-xs sm:text-sm btn-bounce"
           title="护眼计时中（调整请前往家长后台）"
           @click="$emit('toggle-eye')"
         >
@@ -257,8 +257,8 @@ const subjects = [
 function bubbleClass(s) {
   const done = (store.profile?.dailyTasks?.[s.k] || 0) >= 5
   return done
-    ? `w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 scale-110 ${s.doneCls}`
-    : 'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 bg-white border-stone-200 text-stone-500'
+    ? `w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border-2 scale-110 ${s.doneCls}`
+    : 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border-2 bg-white border-stone-200 text-stone-500'
 }
 
 const syncText = computed(() => {

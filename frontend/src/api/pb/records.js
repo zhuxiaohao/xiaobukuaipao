@@ -2,6 +2,7 @@
 // pb/records.js —— 日常记录与奖励增量推送
 // =========================================================================
 import { getPb, getUserId, lastRewardsHashByUser } from './client.js'
+import { localDateStr } from '../../../../shared/date-rng.mjs'
 
 const SUBJECT_LABEL = { math: '数学', chinese: '语文', english: '英语' }
 
@@ -37,20 +38,15 @@ async function pushDailyRecords(profile, childId) {
   if (!dates.length) return
 
   const minDate = dates[0]
-  let existingMap = new Map()
-  try {
-    const existingList = await client.collection('records').getFullList({
-      filter: client.filter('child_id = {:cid} && date >= {:minDate}', { cid: childId, minDate }),
-    })
-    for (const rec of existingList) {
-      existingMap.set(`${rec.date}::${rec.subject}`, rec)
-    }
-  } catch {
-    existingMap = new Map()
+  const existingMap = new Map()
+  const existingList = await client.collection('records').getFullList({
+    filter: client.filter('child_id = {:cid} && date >= {:minDate}', { cid: childId, minDate }),
+  })
+  for (const rec of existingList) {
+    existingMap.set(`${rec.date}::${rec.subject}`, rec)
   }
 
-  const nowD = new Date()
-  const today = `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
+  const today = localDateStr()
   const mistakesBySubject = {}
   for (const subject of ['math', 'chinese', 'english']) {
     mistakesBySubject[subject] = (profile.wrongQuestions || [])
@@ -120,13 +116,11 @@ async function pushRewards(profile) {
   const signature = JSON.stringify({ shopItems, history })
   if (lastRewardsHashByUser.get(userId) === signature) return
 
-  let existingMap = new Map()
-  try {
-    const existingList = await client.collection('rewards').getFullList({
-      filter: client.filter('parent_id = {:uid}', { uid: userId }),
-    })
-    for (const rec of existingList) existingMap.set(rec.title, rec)
-  } catch {}
+  const existingMap = new Map()
+  const existingList = await client.collection('rewards').getFullList({
+    filter: client.filter('parent_id = {:uid}', { uid: userId }),
+  })
+  for (const rec of existingList) existingMap.set(rec.title, rec)
 
   const tasks = []
   for (let i = 0; i < shopItems.length; i++) {
@@ -155,9 +149,11 @@ async function pushRewards(profile) {
   }
 
   if (tasks.length) {
-    await runWithConcurrency(tasks, 4)
+    const results = await runWithConcurrency(tasks, 4)
+    if (results.some((r) => r === null)) return false
   }
   lastRewardsHashByUser.set(userId, signature)
+  return true
 }
 
 // -------------------------------------------------------------------------

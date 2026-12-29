@@ -61,7 +61,7 @@
       </div>
 
       <p class="mt-4 text-center text-xs text-stone-400">
-        已保存并发布，学生端刷新后生效
+        保存后的修改会在学生端刷新后生效
       </p>
     </div>
   </div>

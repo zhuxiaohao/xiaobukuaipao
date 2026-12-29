@@ -203,7 +203,11 @@ export async function syncNow(silent = false) {
     if (store.pendingSync > 0) {
       scheduleAutoFlush()
     } else if (!silent) {
-      showToast('☁️ 学习进度已同步到云端')
+      if (Number(res.droppedCount) > 0) {
+        showToast(`⚠️ 已同步到云端，但跳过 ${res.droppedCount} 条无法恢复的异常记录，请检查学习数据`)
+      } else {
+        showToast('☁️ 学习进度已同步到云端')
+      }
     }
     return true
   }

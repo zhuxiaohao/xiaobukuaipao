@@ -5,7 +5,7 @@
       <div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-stone-800">🧭 探索馆内容管理</h1>
         <p class="mt-1 text-xs sm:text-sm text-stone-500">
-          维护后台扩展科普（<span class="font-mono bg-white border border-[#EDE3D3] rounded px-1 py-0.5">backend/data/explore.json</span>）· 支持 4 种互动题型与节气置顶
+          维护后台扩展科普 · 支持 4 种互动题型与节气置顶
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -55,6 +55,10 @@
     </section>
 
     <div v-if="loading" class="card p-8 text-center text-sm text-stone-400">加载中...</div>
+    <div v-else-if="loadError" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-3">
+      <span>⚠️ {{ loadError }}</span>
+      <button type="button" class="text-xs font-bold underline shrink-0" @click="load">重试</button>
+    </div>
     <div v-else-if="!filteredItems.length" class="card p-8 text-center text-sm text-stone-400">
       暂无后台扩展科普条目（学生端默认已内置 160 篇）。点击右上角「＋ 新建科普」或「📥 JSON 批量导入」即可扩充。
     </div>
@@ -322,6 +326,7 @@ const CATEGORIES = [
 
 const notify = inject('notify', () => {})
 const loading = ref(true)
+const loadError = ref('')
 const items = ref([])
 const counts = ref({ total: 0, published: 0, draft: 0, pinned: 0 })
 const filterCat = ref('all')
@@ -359,12 +364,14 @@ const filteredItems = computed(() => {
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const res = await api('/admin/explore')
     items.value = res.items || []
     counts.value = res.counts || { total: 0, published: 0, draft: 0, pinned: 0 }
   } catch (err) {
-    notify(err.message || '加载失败', 'error')
+    loadError.value = err.message || '加载失败'
+    notify(loadError.value, 'error')
   } finally {
     loading.value = false
   }
@@ -444,7 +451,7 @@ async function toggleField(it, field) {
   try {
     const next = field === 'status' ? { status: it.status === 'published' ? 'draft' : 'published' } : { pinned: !it.pinned }
     await api(`/admin/explore/${it.id}`, { method: 'PUT', body: { ...it, ...next } })
-    notify('已保存并发布，学生端刷新后生效')
+    notify(field === 'status' ? (next.status === 'published' ? '已发布，学生端刷新后生效' : '已下线为草稿') : (next.pinned ? '已置顶推荐' : '已取消置顶'))
     await load()
   } catch (err) {
     notify(err.message || '操作失败', 'error')

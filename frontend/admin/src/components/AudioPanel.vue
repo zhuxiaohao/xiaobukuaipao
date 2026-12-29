@@ -6,7 +6,7 @@
         <div class="text-xs font-semibold text-stone-400 mb-1.5">资源管理</div>
         <h1 class="text-2xl font-extrabold tracking-tight text-stone-800 flex items-center gap-2">🔊 音频中心</h1>
         <p class="mt-1.5 text-sm text-stone-500 leading-relaxed">
-          整学期朗读 MP3 由 edge-tts 生成到 <span class="font-mono text-xs bg-white border border-[#EDE3D3] rounded px-1.5 py-0.5">backend/audio/</span>，学生端同源优先播放。
+          整学期朗读 MP3 由服务端统一生成，学生端同源优先播放。
         </p>
       </div>
       <button type="button" class="btn-ghost shrink-0" :disabled="loading" @click="loadStatus()">
@@ -57,9 +57,9 @@
               ></div>
             </div>
             <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-stone-400">
-              <span>清单：{{ status.manifestPresent ? 'manifest.json 已生成' : '尚未生成 manifest.json' }}</span>
+              <span>清单：{{ status.manifestPresent ? '已生成' : '尚未生成' }}</span>
               <span v-if="status.manifestGeneratedAt">生成时间：{{ status.manifestGeneratedAt }}</span>
-              <span>目录：{{ status.audioDirExists ? 'backend/audio 可访问' : '音频目录不存在' }}</span>
+              <span>音频存储：{{ status.audioDirExists ? '可访问' : '目录未就绪' }}</span>
             </div>
           </div>
         </div>
@@ -112,9 +112,7 @@
           <div class="min-w-0">
             <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">⚡ 生成 / 补齐音频</h2>
             <p class="mt-1.5 text-sm text-stone-500 leading-relaxed max-w-2xl">
-              自动按当前后台题库刷新词库（<span class="font-mono text-xs">scripts/wordbank.json</span>）后调用
-              <span class="font-mono text-xs bg-[#FBF7EF] border border-[#EDE3D3] rounded px-1 py-0.5">python scripts/gen_audio.py --refresh</span>。
-              已存在的音频默认跳过；需要本机已安装 Python 与 <span class="font-mono text-xs">edge-tts</span>。
+              自动按当前后台题库同步词库并生成朗读音频，已存在文件默认跳过。
             </p>
             <p v-if="status.autoFill" class="mt-2 text-xs text-stone-500">
               后台自动补齐：
@@ -167,7 +165,7 @@
             <label class="mt-3 inline-flex items-start gap-2 text-sm text-stone-600 cursor-pointer select-none">
               <input v-model="force" type="checkbox" class="mt-0.5 w-4 h-4 accent-orange-500" :disabled="running" />
               <span>
-                强制重新生成全部音频（<span class="font-mono text-xs">--force</span>）
+                强制重新生成全部音频
                 <span class="block text-xs text-stone-400">修改了已有词条文案 / 古诗正文后，增量生成会跳过旧文件，需要此选项重建；耗时较长</span>
               </span>
             </label>
@@ -180,7 +178,7 @@
             <button v-if="running" type="button" class="btn-danger admin-touch-btn !py-2 !text-xs" @click="cancelRunningJob">
               ⏹️ 停止当前任务
             </button>
-            <span v-if="running" class="text-[11px] text-center text-stone-400">正在调用 edge-tts，请保持页面打开或稍后回来查看</span>
+            <span v-if="running" class="text-[11px] text-center text-stone-400">正在调用语音服务，请保持页面打开或稍后回来查看</span>
           </div>
         </div>
 
@@ -197,7 +195,7 @@
               <span v-if="job.startedAt">开始 {{ fmtClock(job.startedAt) }}</span>
               <span v-if="job.finishedAt">结束 {{ fmtClock(job.finishedAt) }}</span>
               <span v-if="job.exitCode !== null && job.exitCode !== undefined">退出码 {{ job.exitCode }}</span>
-              <span v-if="job.force">--force</span>
+              <span v-if="job.force">强制重生成</span>
             </div>
           </div>
           <pre class="px-4 py-3 text-[11px] leading-relaxed font-mono whitespace-pre-wrap break-all max-h-64 overflow-y-auto thin-scroll">{{ jobLogText }}</pre>
@@ -208,7 +206,7 @@
       <section v-if="status.staleCount" class="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
         <h2 class="text-sm font-extrabold text-amber-800">📝 有 {{ status.staleCount }} 条音频文案已变化</h2>
         <p class="mt-1 text-xs text-amber-700/80 leading-relaxed">
-          这些词条在题库中的文本与已生成音频不一致；后台自动补齐与增量补齐会自动单条重生成并覆盖旧 MP3（无需全量 --force）。
+          这些词条在题库中的文本与已生成音频不一致；已存在文件默认跳过，如需重生成可勾选强制选项。
         </p>
         <div class="mt-2 flex flex-wrap gap-1.5">
           <span v-for="s in status.stale.slice(0, 12)" :key="s.key" class="text-[11px] rounded-md bg-white/80 border border-amber-200 px-2 py-0.5 text-amber-800">
@@ -221,7 +219,7 @@
       <!-- 试听抽查 -->
       <section v-if="status.samples?.length" class="card p-5">
         <h2 class="text-base font-extrabold text-stone-800 mb-1">🎧 试听抽查</h2>
-        <p class="text-xs text-stone-400 mb-3">点击即从学生端同源地址 <span class="font-mono">/audio/*.mp3</span> 播放，用于快速确认音频可用</p>
+        <p class="text-xs text-stone-400 mb-3">点击即可试听学生端同源音频，按学科/年级筛选音频用于快速确认可用性</p>
         <div class="flex flex-wrap gap-2">
           <button
             v-for="s in status.samples"
@@ -252,7 +250,7 @@
             <span class="text-xs font-bold text-stone-500">{{ status.kindLabels?.[m.kind] || m.kind }}</span>
             <span class="font-semibold text-stone-800 truncate">{{ m.text }}</span>
             <span class="hidden sm:inline text-[11px] font-mono text-stone-400 truncate">{{ m.key }}</span>
-            <span class="hidden sm:inline text-[11px] text-stone-400">{{ termShort(m.term) }}</span>
+            <span class="hidden sm:inline text-[11px] text-stone-400">{{ termShortLabel(m.term) }}</span>
           </div>
         </div>
         <div v-if="filteredMissing.length > 120" class="px-5 py-2.5 text-xs text-stone-400 border-t border-[#F4EDE0] bg-[#FCFAF6]">
@@ -277,10 +275,6 @@ import { api } from '../api.js'
 import { fmtClock, termShortLabel } from '../utils.js'
 
 const notify = inject('notify', () => {})
-const TERM_SHORT = new Proxy(
-  { g1_s1: '一上', g1_s2: '一下', g2_s1: '二上' },
-  { get: (t, k) => t[k] || termShortLabel(String(k)) },
-)
 
 const status = ref(null)
 const loading = ref(false)
@@ -334,14 +328,6 @@ const jobLogText = computed(() => {
   const lines = j.lines?.length ? j.lines : j.tail || []
   return lines.length ? lines.join('\n') : '任务已提交，等待日志输出...'
 })
-
-const GRADE_CN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九']
-function termShort(term) {
-  if (TERM_SHORT[term]) return TERM_SHORT[term]
-  const m = /^g(\d+)_s(\d+)$/i.exec(String(term || ''))
-  if (m && GRADE_CN[Number(m[1])]) return `${GRADE_CN[Number(m[1])]}${m[2] === '1' ? '上' : '下'}`
-  return term || ''
-}
 
 function stopPolling() {
   pollSeq++

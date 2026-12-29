@@ -241,7 +241,7 @@
           </div>
           <button
             class="btn-bounce px-4 py-2.5 rounded-2xl font-extrabold text-sm"
-            :class="(store.profile?.stars || 0) >= item.cost ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+            :class="(store.profile?.stars || 0) >= item.cost ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-500'"
             @click="redeemShopItem(item)"
           >
             兑换

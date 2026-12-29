@@ -1,6 +1,9 @@
 // =========================================================================
 // 可复现伪随机数与采样工具（Mulberry32，纯 ESM，无 DOM 依赖）
 // =========================================================================
+import { shuffle } from '../../../../shared/date-rng.mjs'
+
+export { shuffle }
 
 /** 创建种子化 PRNG：相同 seed 必然产生完全一致的题目序列 */
 export function createSeededRng(seed = Date.now()) {
@@ -32,16 +35,6 @@ export function ri(min, max, rng = Math.random) {
 export function pick(arr, rng = Math.random) {
   if (!arr || !arr.length) return undefined
   return arr[ri(0, arr.length - 1, rng)]
-}
-
-/** Fisher-Yates 洗牌（不修改原数组） */
-export function shuffle(arr, rng = Math.random) {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
 }
 
 /** 不重复采样 n 个元素 */

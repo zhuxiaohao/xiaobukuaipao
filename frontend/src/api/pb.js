@@ -3,7 +3,7 @@
 // 全部 25 个 named exports 保持原签名不变
 // =========================================================================
 export {
-  setLastSyncedVersion, getLastSyncedVersion, getServerUrl, setServerUrl,
+  getPb, setLastSyncedVersion, getLastSyncedVersion, getServerUrl, setServerUrl,
   getAuthRecord, getUserId, isCloudAuthed, logoutCloud, registerAccount, loginAccount,
   describePbError, setActiveChildId, getActiveChildId, listChildren, loadChildState,
   createChild, saveChildState,

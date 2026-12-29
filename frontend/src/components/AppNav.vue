@@ -4,7 +4,7 @@
   >
     <div class="nav-brand hidden md:flex flex-col items-center mb-3 shrink-0">
       <span class="text-3xl">🦁</span>
-      <span class="text-[11px] font-extrabold text-amber-800 mt-1 text-center leading-tight">小步乐园</span>
+      <span class="text-xs font-extrabold text-amber-800 mt-1 text-center leading-tight">小步乐园</span>
     </div>
 
     <button
@@ -34,7 +34,7 @@
           class="absolute -top-0.5 -right-1.5 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-white"
         ></span>
       </span>
-      <span class="text-[11px] md:text-xs font-extrabold mt-1 whitespace-nowrap">{{ t.label }}</span>
+      <span class="text-xs md:text-xs font-extrabold mt-1 whitespace-nowrap">{{ t.label }}</span>
     </button>
   </nav>
 </template>

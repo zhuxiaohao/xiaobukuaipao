@@ -153,7 +153,7 @@
               <div class="text-sky-900 font-extrabold">假设法对照条</div>
               <div>假设全是{{ q.visual.payload.aName }}（{{ q.visual.payload.aIcon }} × {{ q.visual.payload.heads }}）：共 {{ q.visual.payload.assumed }} {{ q.visual.payload.legName }}</div>
               <div class="h-3 bg-sky-200 rounded-full overflow-hidden">
-                <div class="h-full bg-sky-500 rounded-full" :style="{ width: Math.min(100, Math.round((q.visual.payload.assumed / Math.max(1, q.visual.payload.totalLegs)) * 100)) + '%' }"></div>
+                <div class="h-full bg-sky-500 rounded-full transition-[width] duration-300 ease-out" :style="{ width: Math.min(100, Math.round((q.visual.payload.assumed / Math.max(1, q.visual.payload.totalLegs)) * 100)) + '%' }"></div>
               </div>
               <div>实际共有：{{ q.visual.payload.totalLegs }} {{ q.visual.payload.legName }}（相差 {{ q.visual.payload.diff }}）</div>
             </div>

@@ -286,7 +286,7 @@ function optionClass(opt) {
       ? 'bg-rose-100 border-rose-400 text-rose-700'
       : 'bg-rose-50 border-rose-200 text-rose-400'
   }
-  return 'bg-stone-50 border-stone-200 text-stone-400'
+  return 'bg-stone-50 border-stone-200 text-stone-500'
 }
 
 function plankState(i) {

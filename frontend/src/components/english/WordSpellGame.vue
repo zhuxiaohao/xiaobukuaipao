@@ -73,7 +73,7 @@
               :key="tile.id"
               type="button"
               class="btn-bounce tablet-touch-btn w-11 h-11 sm:w-12 sm:h-12 lg:w-[52px] lg:h-[52px] rounded-2xl border-2 font-extrabold text-xl shadow-xs"
-              :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-300' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
+              :class="tile.used ? 'bg-stone-100 border-stone-200 text-stone-500' : 'bg-white border-amber-300 text-stone-800 hover:bg-amber-50'"
               :disabled="tile.used || spellLocked"
               @click="pickSpellTile(tile)"
             >

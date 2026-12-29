@@ -138,7 +138,7 @@
           <button
             type="button"
             class="btn-bounce tablet-touch-btn min-h-[44px] inline-flex items-center justify-center text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0"
-            :class="!fedToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-400'"
+            :class="!fedToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-500'"
             @click="onFeed('__free__')"
           >
             {{ !fedToday ? '🍎 每日免费喂' : '今日已喂' }}

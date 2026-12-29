@@ -119,7 +119,7 @@
       <!-- 实时关联算式 -->
       <div class="flex flex-wrap items-center justify-center gap-3 text-sm font-extrabold text-stone-700 bg-white rounded-2xl border border-stone-200 px-3 py-2">
         <span>{{ leftCount }} + {{ stage === 'done' ? rightCount : '?' }} = {{ q.total }}</span>
-        <span class="text-stone-300">|</span>
+        <span class="text-stone-500">|</span>
         <span>{{ q.total }} - {{ q.targetLeft }} = {{ stage === 'done' ? q.targetRight : '?' }}</span>
       </div>
     </div>

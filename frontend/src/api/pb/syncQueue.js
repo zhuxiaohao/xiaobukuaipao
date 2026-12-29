@@ -62,7 +62,7 @@ export function ackQueueOp(processedOp) {
 
 async function processOp(op, onMerged = null) {
   if (op.type === 'save_state') {
-    const res = await saveChildState(op.profile, op.childId || '')
+    const res = await saveChildState(op.profile, op.childId && op.childId !== 'default' ? op.childId : '')
     const childId = typeof res === 'string' ? res : res.childId
     const effectiveProfile = (typeof res === 'object' && res?.mergedState) ? res.mergedState : op.profile
     if (typeof res === 'object' && res?.mergedState && typeof onMerged === 'function') {

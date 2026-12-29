@@ -1,4 +1,6 @@
 // 数学试卷公共辅助工具与校验器
+import { shuffle } from '../../../../shared/date-rng.mjs'
+
 const ASSETS = [
   { id: 'apple', name: '苹果', unit: '个' },
   { id: 'peach', name: '桃子', unit: '个' },
@@ -33,15 +35,6 @@ function randInt(min, max, rng = Math.random) {
 
 function pick(arr, rng = Math.random) {
   return arr[randInt(0, arr.length - 1, rng)]
-}
-
-function shuffle(arr, rng = Math.random) {
-  const out = [...arr]
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1))
-    ;[out[i], out[j]] = [out[j], out[i]]
-  }
-  return out
 }
 
 function uniqueId(prefix) {

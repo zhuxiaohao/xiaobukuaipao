@@ -73,7 +73,7 @@
               {{ importBusy ? '导入中...' : '确认导入并覆盖' }}
             </button>
             <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="importBusy" @click="pendingImport = null">取消</button>
-            <span class="text-[11px] text-stone-400">已保存并发布，学生端刷新后生效</span>
+            <span class="text-[11px] text-stone-400">导入覆盖后立即发布，学生端刷新生效</span>
           </div>
         </div>
       </section>
@@ -91,7 +91,11 @@
           刷新
         </button>
       </div>
-      <div v-if="snapshots.length" class="max-h-72 overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
+      <div v-if="snapshotsError" class="m-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-3">
+        <span>⚠️ {{ snapshotsError }}</span>
+        <button type="button" class="text-xs font-bold underline shrink-0" @click="loadSnapshots()">重试</button>
+      </div>
+      <div v-else-if="snapshots.length" class="max-h-72 overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
         <div v-for="snap in snapshots" :key="snap.filename" class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
           <div class="min-w-0">
             <div class="font-bold text-stone-700 font-mono text-xs truncate">rev.{{ snap.revision }} · {{ snap.filename }}</div>
@@ -118,7 +122,7 @@
         <div class="min-w-0 flex-1">
           <h2 class="text-base font-extrabold text-stone-800">恢复内置初始版本</h2>
           <p class="text-sm text-stone-500 leading-relaxed mt-0.5">
-            从初始快照 <span class="font-mono text-xs">backend/data/seed.json</span> 恢复数据（统编版语文写字表 + 人教新起点英语 + 古诗 + 拼读）。可用于误操作后回滚。
+            从内置初始版本恢复数据（统编版语文写字表 + 人教新起点英语 + 古诗 + 拼读）。可用于误操作后回滚。
           </p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <button
@@ -147,14 +151,18 @@
       <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-[#F0E7D8]">
         <div class="min-w-0">
           <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-1.5">🕒 操作日志</h2>
-          <p class="text-xs text-stone-400 mt-0.5">最近 {{ audit.length }} 条记录 · 保存于 backend/data/audit.jsonl</p>
+          <p class="text-xs text-stone-400 mt-0.5">最近 {{ audit.length }} 条记录 · 自动归档</p>
         </div>
         <button type="button" class="btn-ghost admin-touch-btn !py-2 !text-xs" :disabled="loadingAudit" @click="loadAudit()">
           <span v-if="loadingAudit" class="inline-block w-3 h-3 rounded-full border-2 border-stone-300 border-t-orange-500 animate-spin"></span>
           刷新
         </button>
       </div>
-      <div v-if="audit.length" class="max-h-[26rem] overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
+      <div v-if="auditError" class="m-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-3">
+        <span>⚠️ {{ auditError }}</span>
+        <button type="button" class="text-xs font-bold underline shrink-0" @click="loadAudit()">重试</button>
+      </div>
+      <div v-else-if="audit.length" class="max-h-[26rem] overflow-y-auto thin-scroll divide-y divide-[#F4EDE0]">
         <div v-for="(item, i) in audit" :key="i" class="flex flex-wrap sm:flex-nowrap items-start gap-2.5 px-5 py-3 text-sm">
           <span class="w-28 shrink-0 text-[11px] font-mono text-stone-400 pt-0.5">{{ fmtDateTime(item.time) }}</span>
           <span
@@ -194,6 +202,7 @@ const emit = defineEmits(['changed'])
 const notify = inject('notify', () => {})
 
 const audit = ref([])
+const auditError = ref('')
 const loadingAudit = ref(false)
 const exporting = ref(false)
 const fileInput = ref(null)
@@ -202,6 +211,7 @@ const importBusy = ref(false)
 const importErrors = ref([])
 const resetting = ref('')
 const snapshots = ref([])
+const snapshotsError = ref('')
 const loadingSnapshots = ref(false)
 const restoringSnap = ref('')
 const confirmState = reactive({
@@ -231,11 +241,13 @@ function runConfirmAction() {
 
 async function loadSnapshots() {
   loadingSnapshots.value = true
+  snapshotsError.value = ''
   try {
     const res = await api('/admin/snapshots')
     snapshots.value = res?.items || []
   } catch (err) {
-    if (err.status !== 401) notify(err.message || '加载快照列表失败', 'error')
+    snapshotsError.value = err.message || '加载快照列表失败'
+    if (err.status !== 401) notify(snapshotsError.value, 'error')
   } finally {
     loadingSnapshots.value = false
   }
@@ -266,11 +278,13 @@ function restoreSnapshot(snap) {
 
 async function loadAudit() {
   loadingAudit.value = true
+  auditError.value = ''
   try {
     const res = await api('/admin/audit?limit=40')
     audit.value = res?.items || []
   } catch (err) {
-    if (err.status !== 401) notify(err.message || '加载操作日志失败', 'error')
+    auditError.value = err.message || '加载操作日志失败'
+    if (err.status !== 401) notify(auditError.value, 'error')
   } finally {
     loadingAudit.value = false
   }

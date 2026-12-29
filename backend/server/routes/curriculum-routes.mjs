@@ -3,7 +3,7 @@
 // =========================================================================
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,6 +11,7 @@ import { TERM_LABELS, clone, flattenTerm, sortTermIds, termMeta, termStats } fro
 import { validateTerm } from '../lib/validate.mjs'
 import { migrateCurriculumFile } from '../migrate-terms.mjs'
 import { invalidateJsonCache, isInside, readJsonBody, sendCachedJson, sendJson } from '../lib/http.mjs'
+import { atomicWriteJson } from '../lib/json-store-helpers.mjs'
 import { localDateStr } from '../../../shared/date-rng.mjs'
 
 const SEED_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed.mjs')
@@ -188,9 +189,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
   function persistState({ skipSnapshot = false } = {}) {
     mkdirSync(dataDir, { recursive: true })
     if (!skipSnapshot) snapshotBeforeWrite()
-    const tmp = `${dataFile}.${process.pid}.${Date.now()}.tmp`
-    writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
-    renameSync(tmp, dataFile)
+    atomicWriteJson(dataFile, state)
     resetPublicCache()
   }
 
@@ -327,7 +326,10 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
     if (pathname === '/manage-api/admin/terms/sync-builtin' && method === 'POST') {
       try {
         const resMig = migrateCurriculumFile({ dataDir, seedFile, dryRun: false, onAudit: (entry) => audit.append(entry) })
-        if (resMig.mutated) state = loadCurriculum()
+        if (resMig.mutated) {
+          state = loadCurriculum()
+          resetPublicCache()
+        }
         await sendJson(req, res, 200, {
           ok: true,
           mutated: resMig.mutated,

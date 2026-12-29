@@ -12,7 +12,7 @@
           <button type="button" class="btn-bounce tablet-touch-btn bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold" @click="doPrint">
             🖨️ 打印当前练习纸
           </button>
-          <button type="button" aria-label="关闭" class="tablet-touch-btn min-w-[44px] min-h-[44px] text-stone-400 hover:text-stone-700 font-bold text-xl px-2" @click="emit('close')">×</button>
+          <button type="button" aria-label="关闭" class="tablet-touch-btn min-w-[44px] min-h-[44px] text-stone-500 hover:text-stone-700 font-bold text-xl px-2" @click="emit('close')">×</button>
         </div>
       </div>
 
@@ -125,7 +125,7 @@
               <input v-model="showAnswerKey" type="checkbox" class="w-5 h-5 accent-emerald-500" />
               末页附带参考答案与解析
             </label>
-            <span class="text-[11px] font-bold text-stone-400">
+            <span class="text-[11px] font-bold text-stone-500">
               共 {{ customPaperGroups.reduce((s, g) => s + g.items.length, 0) }} 题 · 满分 {{ props.customPaper?.totalScore || 100 }} 分
             </span>
           </div>
@@ -181,7 +181,7 @@
                       {{ OPTION_LETTERS[oi] || oi + 1 }}. {{ opt }}
                     </div>
                   </div>
-                  <div v-else class="pl-5 pt-1 text-xs text-stone-400">
+                  <div v-else class="pl-5 pt-1 text-xs text-stone-500">
                     答：__________________________________
                   </div>
                 </div>
@@ -207,7 +207,7 @@
                   {{ hanziMode === 'recognize' ? hanziPinyinOf(ch) : '' }}
                 </div>
                 <div class="w-12 h-12 sm:w-14 sm:h-14 border-2 border-stone-600 tianzige relative flex items-center justify-center">
-                  <span class="text-[11px] text-stone-400 absolute top-0.5 left-1">{{ idx + 1 }}</span>
+                  <span class="text-[11px] text-stone-500 absolute top-0.5 left-1">{{ idx + 1 }}</span>
                   <span v-if="hanziMode === 'recognize'" class="text-xl font-bold text-stone-700">{{ ch }}</span>
                 </div>
               </div>
@@ -251,7 +251,7 @@
             <div v-if="keySentenceItems.length" class="space-y-4">
               <div v-for="(s, idx) in keySentenceItems" :key="idx" class="space-y-1.5 break-inside-avoid">
                 <div class="text-xs font-bold text-stone-700">
-                  <span class="font-mono text-stone-400 mr-1">{{ idx + 1 }}.</span>
+                  <span class="font-mono text-stone-500 mr-1">{{ idx + 1 }}.</span>
                   <span class="text-[11px] text-violet-700 mr-1">[{{ s.unitTitle }}]</span>
                   <template v-if="sentenceMode === 'copy'">
                     <span class="text-sm font-extrabold text-stone-900">{{ s.en }}</span>
@@ -283,7 +283,7 @@
                 :key="`${item.word}-${idx}`"
                 class="flex items-end gap-2 break-inside-avoid"
               >
-                <span class="text-xs font-mono text-stone-400 pb-3 w-5 shrink-0">{{ idx + 1 }}.</span>
+                <span class="text-xs font-mono text-stone-500 pb-3 w-5 shrink-0">{{ idx + 1 }}.</span>
                 <div class="flex gap-1 flex-wrap">
                   <div v-for="(ch, ci) in item.chars" :key="ci" class="flex flex-col items-center">
                     <div class="w-11 h-5 border border-stone-400 border-b-0 text-[11px] font-bold text-stone-700 flex items-center justify-center leading-none">
@@ -317,13 +317,13 @@
                 class="flex flex-col gap-1 break-inside-avoid"
               >
                 <div class="flex items-baseline gap-1.5 text-sm font-bold text-stone-800">
-                  <span class="text-xs font-mono text-stone-400 w-5 shrink-0">{{ idx + 1 }}.</span>
+                  <span class="text-xs font-mono text-stone-500 w-5 shrink-0">{{ idx + 1 }}.</span>
                   <template v-if="item.dir === 'cn2en'">
                     <span>{{ item.cn }}</span>
                   </template>
                   <template v-else>
                     <span class="tracking-wide">{{ item.word }}</span>
-                    <span v-if="showEnIpa && item.ipa" class="text-[11px] font-mono text-stone-400">{{ item.ipa }}</span>
+                    <span v-if="showEnIpa && item.ipa" class="text-[11px] font-mono text-stone-500">{{ item.ipa }}</span>
                   </template>
                 </div>
                 <div v-if="item.dir === 'cn2en'" class="ml-6 en-lines h-7"></div>
@@ -346,7 +346,7 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-1.5 text-xs text-stone-700">
                 <div v-for="(item, idx) in enDictWords" :key="'ea-' + idx">
                   <b>{{ idx + 1 }}.</b> {{ item.word }}
-                  <span v-if="item.ipa" class="font-mono text-stone-400 ml-1">{{ item.ipa }}</span>
+                  <span v-if="item.ipa" class="font-mono text-stone-500 ml-1">{{ item.ipa }}</span>
                   <span class="ml-1.5 text-stone-600">{{ item.cn }}</span>
                 </div>
               </div>
@@ -362,7 +362,7 @@
                 class="border border-stone-300 rounded-xl p-3 flex items-center justify-between gap-4 break-inside-avoid"
               >
                 <div class="text-sm font-bold text-stone-800">
-                  <span class="inline-block w-6 text-stone-400">{{ i + 1 }}.</span>
+                  <span class="inline-block w-6 text-stone-500">{{ i + 1 }}.</span>
                   <span class="text-[11px] bg-stone-100 px-1.5 py-0.5 rounded mr-1.5">{{ q.type || q.subject }}</span>
                   {{ q.prompt || q.q }}
                 </div>
@@ -386,7 +386,7 @@
           <div v-else-if="kind === 'calc'" class="space-y-4">
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-sm font-bold text-stone-800">
               <div v-for="(item, i) in calcQuestions" :key="i" class="flex items-center justify-between border-b border-dotted border-stone-300 pb-1">
-                <span><span class="text-xs text-stone-400 mr-1">{{ i + 1 }}.</span>{{ item.text }} =</span>
+                <span><span class="text-xs text-stone-500 mr-1">{{ i + 1 }}.</span>{{ item.text }} =</span>
                 <span class="w-10 inline-block"></span>
               </div>
             </div>
@@ -409,7 +409,7 @@
                   class="border border-stone-300 rounded-xl p-2.5 flex items-center justify-between gap-4 break-inside-avoid"
                 >
                   <div class="text-sm font-bold text-stone-800">
-                    <span class="text-stone-400 mr-1">{{ i + 1 }}.</span>{{ q.prompt || q.q }}
+                    <span class="text-stone-500 mr-1">{{ i + 1 }}.</span>{{ q.prompt || q.q }}
                   </div>
                   <div class="w-28 border-b border-stone-500 h-5 shrink-0"></div>
                 </div>
@@ -419,7 +419,7 @@
                 <h4 class="text-sm font-extrabold text-amber-900 border-l-4 border-amber-500 pl-2">二、语文易错词看拼音写词语</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-4">
                   <div v-for="(item, i) in consolidationCnItems" :key="item.word + i" class="flex items-end gap-2 break-inside-avoid">
-                    <span class="text-xs font-mono text-stone-400 pb-3 w-5 shrink-0">{{ i + 1 }}.</span>
+                    <span class="text-xs font-mono text-stone-500 pb-3 w-5 shrink-0">{{ i + 1 }}.</span>
                     <div class="flex gap-1 flex-wrap">
                       <div v-for="(ch, ci) in item.chars" :key="ci" class="flex flex-col items-center">
                         <div class="w-10 h-4 border border-stone-400 border-b-0 text-[11px] font-bold text-stone-700 flex items-center justify-center">
@@ -437,7 +437,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-x-8 gap-y-3">
                   <div v-for="(item, i) in consolidationEnItems" :key="item.word + i" class="space-y-1 break-inside-avoid">
                     <div class="text-sm font-bold text-stone-800">
-                      <span class="text-xs text-stone-400 mr-1">{{ i + 1 }}.</span>
+                      <span class="text-xs text-stone-500 mr-1">{{ i + 1 }}.</span>
                       {{ item.cn || item.word }}
                     </div>
                     <div class="ml-5 en-lines h-7"></div>

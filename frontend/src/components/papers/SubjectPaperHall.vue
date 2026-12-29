@@ -61,7 +61,7 @@
         <p class="text-sm font-bold text-stone-600 max-w-md mx-auto leading-relaxed">
           {{
             filterCat === 'remote'
-              ? '当前学期暂无后台发布的真题卷，可在管理后台导入真题，或先练习本学期内置标准套卷。'
+              ? '当前学期暂无后台发布的模拟卷，可在管理后台导入模拟卷，或先练习本学期内置标准套卷。'
               : '当前分类下暂无试卷。'
           }}
         </p>
@@ -87,7 +87,7 @@
                 <span class="text-2xl shrink-0">{{ item.icon || '📄' }}</span>
                 <div class="flex flex-wrap items-center gap-1">
                   <span v-if="item.isRemote" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
-                    🏛️ 真题精选
+                    🏛️ 模拟卷
                   </span>
                   <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full" :class="tierBadgeClass(item.tier)">
                     {{ item.tier === 'C' ? 'C 卷·冲刺' : item.tier === 'B' ? 'B 卷·培优' : 'A 卷·基础' }}
@@ -170,7 +170,7 @@ const FILTER_TABS = [
   { id: 'unit', label: '单元卷' },
   { id: 'midterm', label: '期中' },
   { id: 'final', label: '期末' },
-  { id: 'remote', label: '🏛️ 真题' },
+  { id: 'remote', label: '🏛️ 模拟卷' },
   { id: 'wrong', label: '错题卷' },
 ]
 
@@ -202,7 +202,7 @@ const remoteCatalog = computed(() =>
       tier: r.difficulty === '培优' ? 'C' : r.difficulty === '基础' ? 'A' : 'B',
       icon: '🏛️',
       title: r.title,
-      subtitle: `${r.source || '真题精选'} · ${r.questionCount || 0} 题 / ${r.totalScore || 100} 分`,
+      subtitle: `${r.source || '模拟卷'} · ${r.questionCount || 0} 题 / ${r.totalScore || 100} 分`,
       isRemote: true,
       raw: r,
     })),

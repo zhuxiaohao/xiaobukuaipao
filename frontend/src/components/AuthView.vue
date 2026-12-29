@@ -72,7 +72,7 @@
 
       <div class="relative flex items-center py-0.5">
         <div class="flex-grow border-t border-stone-200"></div>
-        <span class="shrink-0 mx-3 text-xs font-bold text-stone-400">或者</span>
+        <span class="shrink-0 mx-3 text-xs font-bold text-stone-500">或者</span>
         <div class="flex-grow border-t border-stone-200"></div>
       </div>
 

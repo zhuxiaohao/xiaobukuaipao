@@ -43,7 +43,7 @@
     <div class="bg-white border-2 border-violet-200 rounded-3xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-violet-900">🎮 动手玩一玩</h3>
-        <span class="text-[11px] font-bold text-violet-500">点一下直接开玩</span>
+        <span class="text-xs font-bold text-violet-500">点一下直接开玩</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <button
@@ -54,7 +54,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">📝</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-sky-900 truncate">数学模拟卷</div>
-            <div class="text-[11px] font-bold text-sky-700 truncate">1~6 年级同步真题</div>
+            <div class="text-xs font-bold text-sky-700 truncate">1~6 年级同步模拟卷</div>
           </div>
         </button>
 
@@ -66,7 +66,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">{{ isLowGrade ? '🍎' : '🧪' }}</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-sky-900 truncate">{{ isLowGrade ? '凑十/破十操作台' : '数学互动实验台' }}</div>
-            <div class="text-[11px] font-bold text-sky-700 truncate">{{ isLowGrade ? '动手摆一摆，秒懂加减法' : '分数/方程/几何可视化操作' }}</div>
+            <div class="text-xs font-bold text-sky-700 truncate">{{ isLowGrade ? '动手摆一摆，秒懂加减法' : '分数/方程/几何可视化操作' }}</div>
           </div>
         </button>
 
@@ -78,7 +78,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">🏪</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-sky-900 truncate">小步龙小店</div>
-            <div class="text-[11px] font-bold text-sky-700 truncate">接单算账 · 找零解锁</div>
+            <div class="text-xs font-bold text-sky-700 truncate">接单算账 · 找零解锁</div>
           </div>
         </button>
 
@@ -90,7 +90,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">🧠</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-sky-900 truncate">数学思维拓展</div>
-            <div class="text-[11px] font-bold text-sky-700 truncate">课外逻辑 · 无限出题</div>
+            <div class="text-xs font-bold text-sky-700 truncate">课外逻辑 · 无限出题</div>
           </div>
         </button>
 
@@ -102,7 +102,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-2xl shrink-0">{{ isLowGrade ? '🚂' : '📖' }}</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-rose-900 truncate">{{ isLowGrade ? '声调小车拼装台' : '语文读写工坊' }}</div>
-            <div class="text-[11px] font-bold text-rose-700 truncate">{{ isLowGrade ? '听音拼读 · 轻松学拼音' : '精读赏析 · 写作小教练' }}</div>
+            <div class="text-xs font-bold text-rose-700 truncate">{{ isLowGrade ? '听音拼读 · 轻松学拼音' : '精读赏析 · 写作小教练' }}</div>
           </div>
         </button>
 
@@ -114,7 +114,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-2xl shrink-0">🎯</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-rose-900 truncate">语文趣味拓展</div>
-            <div class="text-[11px] font-bold text-rose-700 truncate">反义词 · 成语歇后语</div>
+            <div class="text-xs font-bold text-rose-700 truncate">反义词 · 成语歇后语</div>
           </div>
         </button>
 
@@ -126,7 +126,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">💬</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-indigo-900 truncate">英语日常句型</div>
-            <div class="text-[11px] font-bold text-indigo-700 truncate">点读发音 · 跟读录音</div>
+            <div class="text-xs font-bold text-indigo-700 truncate">点读发音 · 跟读录音</div>
           </div>
         </button>
 
@@ -138,7 +138,7 @@
           <span class="w-11 h-11 rounded-xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">🔤</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-indigo-900 truncate">单词趣味闯关</div>
-            <div class="text-[11px] font-bold text-indigo-700 truncate">听音选图 · 连连看 · 拼词</div>
+            <div class="text-xs font-bold text-indigo-700 truncate">听音选图 · 连连看 · 拼词</div>
           </div>
         </button>
       </div>
@@ -163,7 +163,7 @@
         </div>
         <button
           class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold"
-          :class="q.claimed ? 'bg-stone-100 text-stone-400' : q.done ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+          :class="q.claimed ? 'bg-stone-100 text-stone-500' : q.done ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-500'"
           @click="onClaimQuest(q.id)"
         >
           {{ q.claimed ? '已领取' : `+${q.reward}⭐` }}
@@ -176,7 +176,7 @@
         <button
           type="button"
           class="btn-bounce tablet-touch-btn shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold"
-          :class="bonusClaimed ? 'bg-stone-100 text-stone-400' : allQuestsDone ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+          :class="bonusClaimed ? 'bg-stone-100 text-stone-500' : allQuestsDone ? 'bg-amber-500 text-white shadow-sm' : 'bg-stone-100 text-stone-500'"
           :disabled="!allQuestsDone || bonusClaimed"
           @click="claimAllQuestsBonus()"
         >
@@ -191,12 +191,12 @@
         <div>
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-sky-900">🎯 每日一练</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" :class="dailyPack ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full" :class="dailyPack ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-100 text-sky-700'">
               {{ dailyPack ? '后台精选' : '智能组题' }}
             </span>
           </div>
           <p class="text-xs text-stone-500 mt-1.5">{{ dailyTitle }}</p>
-          <p class="text-[11px] text-stone-500 mt-0.5">{{ dailyQuestions.length }} 道题 · 语文 / 数学 / 英语混合</p>
+          <p class="text-xs text-stone-500 mt-0.5">{{ dailyQuestions.length }} 道题 · 语文 / 数学 / 英语混合</p>
           <div v-if="dailyRecord" class="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-600 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-1">
             ✅ 今日已完成 {{ dailyRecord.done ?? dailyRecord.total }}/{{ dailyRecord.total }} 题 · 答对 {{ dailyRecord.correct }} 题
           </div>
@@ -214,14 +214,14 @@
         <div>
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-rose-900">⚔️ 错题变式练</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">间隔复习</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">间隔复习</span>
           </div>
           <p class="text-xs text-stone-500 mt-1.5">根据错题自动生成同类新题，答对后按 1→3→7→15 天安排下次复习。</p>
-          <p class="text-[11px] text-stone-500 mt-0.5">待复习 {{ dueCount }} 题 · 错题本共 {{ wrongTotal }} 题</p>
+          <p class="text-xs text-stone-500 mt-0.5">待复习 {{ dueCount }} 题 · 错题本共 {{ wrongTotal }} 题</p>
         </div>
         <button
           class="btn-bounce w-full py-3 rounded-2xl font-extrabold text-sm"
-          :class="wrongTotal ? 'bg-rose-500 text-white shadow-sm' : 'bg-stone-100 text-stone-400'"
+          :class="wrongTotal ? 'bg-rose-500 text-white shadow-sm' : 'bg-stone-100 text-stone-500'"
           :disabled="!wrongTotal"
           @click="startQuiz('review')"
         >
@@ -241,7 +241,7 @@
           <span class="text-xl">🏅</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-stone-700 truncate">更多：我的成就、本周专题与同步</div>
-            <div class="text-[11px] font-bold text-stone-500">
+            <div class="text-xs font-bold text-stone-500">
               徽章 {{ earnedCount }}/{{ BADGES.length }} · 题库 rev.{{ store.contentSync.revision ?? store.remoteRevision ?? '内置' }}
             </div>
           </div>
@@ -256,14 +256,14 @@
         <div class="bg-white border-2 border-violet-200 rounded-3xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <h3 class="font-extrabold text-violet-900">🌈 本周专题</h3>
-            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">{{ weeklyPack ? '后台精选' : '本周主题' }}</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">{{ weeklyPack ? '后台精选' : '本周主题' }}</span>
           </div>
           <template v-if="weeklyTheme">
             <div class="flex items-center gap-2">
               <span class="text-3xl">{{ weeklyTheme.emoji }}</span>
               <div>
                 <div class="font-extrabold text-stone-800">{{ weeklyTheme.title }}</div>
-                <div class="text-[11px] text-stone-500">{{ weeklyTheme.source === 'feed' ? '来自远程内容源' : '每周自动更新' }}</div>
+                <div class="text-xs text-stone-500">{{ weeklyTheme.source === 'feed' ? '来自远程内容源' : '每周自动更新' }}</div>
               </div>
             </div>
             <p class="text-xs text-stone-600 leading-relaxed">{{ weeklyTheme.intro }}</p>
@@ -274,7 +274,7 @@
                 class="btn-bounce text-xs font-bold bg-violet-50 border border-violet-200 text-violet-800 rounded-full px-2.5 py-1 touch-hit-expand"
                 @click="speakWord(w)"
               >
-                {{ w.text }} <span class="text-[11px] font-normal text-violet-500">{{ w.pinyin }}</span>
+                {{ w.text }} <span class="text-xs font-normal text-violet-500">{{ w.pinyin }}</span>
               </button>
             </div>
           </template>
@@ -315,24 +315,24 @@
               >
                 <span class="text-lg">🦁</span>
                 <span class="flex-1 text-sm font-extrabold text-stone-700 truncate">{{ u.nickname }}</span>
-                <span class="text-[11px] font-bold text-emerald-600">已坚持 {{ u.streak }} 天</span>
+                <span class="text-xs font-bold text-emerald-600">已坚持 {{ u.streak }} 天</span>
                 <span class="text-xs font-extrabold text-amber-600">⭐{{ u.stars }}</span>
               </div>
             </div>
-            <p class="text-[11px] text-stone-500">每个小朋友都有自己的成长节奏，不作排名比较，只记录一起学习的足迹。</p>
+            <p class="text-xs text-stone-500">每个小朋友都有自己的成长节奏，不作排名比较，只记录一起学习的足迹。</p>
           </div>
 
           <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="font-extrabold text-sky-900">☁️ 内容自动同步</h3>
-              <span class="inline-flex items-center gap-1 text-[11px] font-bold" :class="syncStatus.cls">
+              <span class="inline-flex items-center gap-1 text-xs font-bold" :class="syncStatus.cls">
                 <span class="w-2 h-2 rounded-full" :class="syncStatus.dot"></span>{{ syncStatus.text }}
               </span>
             </div>
             <div class="text-xs text-stone-600 space-y-1">
               <div>题库版本：<span class="font-extrabold">rev.{{ store.contentSync.revision ?? store.remoteRevision ?? '内置' }}</span></div>
               <div>上次检查：{{ lastCheckedText }}</div>
-              <div class="text-[11px] text-stone-500">联网后自动比对版本，只下载变化内容；离线也能继续玩。</div>
+              <div class="text-xs text-stone-500">联网后自动比对版本，只下载变化内容；离线也能继续玩。</div>
             </div>
             <button
               class="btn-bounce w-full py-2 rounded-xl bg-sky-500 text-white font-extrabold text-xs"
@@ -347,6 +347,7 @@
     </div>
 
     <!-- 答题弹窗 -->
+    <Transition name="xb-modal">
     <div
       v-if="quiz"
       role="dialog"
@@ -354,7 +355,7 @@
       :aria-label="quiz.mode === 'daily' ? '每日一练' : '错题变式练'"
       class="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     >
-      <div class="bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-2 border-amber-200 space-y-4 max-h-[92dvh] overflow-y-auto">
+      <div class="xb-modal-panel bg-white rounded-3xl max-w-lg w-full p-4 sm:p-6 shadow-xl border-2 border-amber-200 space-y-4 max-h-[92dvh] overflow-y-auto">
         <template v-if="!quiz.finished">
           <div class="flex items-center justify-between">
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-full" :class="quiz.mode === 'daily' ? 'bg-sky-100 text-sky-700' : 'bg-rose-100 text-rose-700'">
@@ -366,8 +367,8 @@
             <div class="h-full bg-amber-400 rounded-full transition-[width] duration-300 ease-out" :style="{ width: (quiz.index / quiz.questions.length) * 100 + '%' }"></div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-[11px] font-extrabold bg-stone-100 text-stone-600 px-2 py-0.5 rounded-lg">{{ currentQ.type }}</span>
-            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg" :class="subjectBadgeCls">{{ subjectLabel(currentQ.subject) }}</span>
+            <span class="text-xs font-extrabold bg-stone-100 text-stone-600 px-2 py-0.5 rounded-lg">{{ currentQ.type }}</span>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded-lg" :class="subjectBadgeCls">{{ subjectLabel(currentQ.subject) }}</span>
           </div>
           <div class="text-xl sm:text-2xl font-extrabold text-stone-800 text-center py-2 flex items-center justify-center gap-2 flex-wrap">
             <span>{{ currentQ.prompt }}</span>
@@ -414,6 +415,7 @@
         </template>
       </div>
     </div>
+    </Transition>
 
     <UnifiedReviewRunner :open="showSrsRunner" :queue="srsDueQueue" @close="showSrsRunner = false" />
   </section>

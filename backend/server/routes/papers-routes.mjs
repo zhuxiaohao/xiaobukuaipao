@@ -30,7 +30,7 @@ export function createPapersRoutes({ papersStore, audit }) {
       try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const r = papersStore.upsertPaper(body)
       if (!r.ok) { await sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors }); return true }
-      audit.append({ action: r.created ? 'papers.create' : 'papers.update', summary: `${r.created ? '新建' : '更新'}真题卷「${r.paper.title}」(${r.paper.id})` })
+      audit.append({ action: r.created ? 'papers.create' : 'papers.update', summary: `${r.created ? '新建' : '更新'}模拟卷「${r.paper.title}」(${r.paper.id})` })
       await sendJson(req, res, r.created ? 201 : 200, { ok: true, paper: r.paper, revision: r.revision })
       return true
     }
@@ -43,7 +43,7 @@ export function createPapersRoutes({ papersStore, audit }) {
       const dryRun = Boolean(body?.dryRun)
       const r = papersStore.batchImportPapers(items, { mode, dryRun })
       if (!dryRun && (r.summary.inserted > 0 || r.summary.updated > 0)) {
-        audit.append({ action: 'papers.import', summary: `批量导入真题卷：新增 ${r.summary.inserted}，更新 ${r.summary.updated}，跳过 ${r.summary.skipped}，失败 ${r.summary.invalid}` })
+        audit.append({ action: 'papers.import', summary: `批量导入模拟卷：新增 ${r.summary.inserted}，更新 ${r.summary.updated}，跳过 ${r.summary.skipped}，失败 ${r.summary.invalid}` })
       }
       await sendJson(req, res, 200, r)
       return true
@@ -55,7 +55,7 @@ export function createPapersRoutes({ papersStore, audit }) {
       try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const r = papersStore.upsertPaper(body, { expectedId: id })
       if (!r.ok) { await sendJson(req, res, 400, { error: r.errors.join('；'), errors: r.errors }); return true }
-      audit.append({ action: 'papers.update', summary: `更新真题卷「${r.paper.title}」(${r.paper.id})` })
+      audit.append({ action: 'papers.update', summary: `更新模拟卷「${r.paper.title}」(${r.paper.id})` })
       await sendJson(req, res, 200, { ok: true, paper: r.paper, revision: r.revision })
       return true
     }
@@ -63,7 +63,7 @@ export function createPapersRoutes({ papersStore, audit }) {
       const id = paperIdMatch[1]
       const r = papersStore.deletePaper(id)
       if (!r.ok) { await sendJson(req, res, 404, { error: '试卷不存在' }); return true }
-      audit.append({ action: 'papers.delete', summary: `删除真题卷 ${id}` })
+      audit.append({ action: 'papers.delete', summary: `删除模拟卷 ${id}` })
       await sendJson(req, res, 200, { ok: true, revision: r.revision })
       return true
     }

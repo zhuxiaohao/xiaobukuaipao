@@ -6,7 +6,7 @@
           <h3 class="text-base font-extrabold text-stone-800">📋 批量导入向导（CSV / 竖线表格）</h3>
           <p class="text-xs text-stone-400 mt-0.5">支持格式：每行 <span class="font-mono">英文 | 中文 | 表情</span>（英语）或单汉字序列（语文）</p>
         </div>
-        <button type="button" aria-label="关闭" class="text-stone-400 hover:text-stone-700 font-bold text-lg px-2" @click="emit('close')">×</button>
+        <button type="button" aria-label="关闭" class="admin-touch-btn inline-flex items-center justify-center w-9 h-9 rounded-xl bg-stone-100 text-stone-500 font-bold" @click="emit('close')">×</button>
       </div>
 
       <div class="p-5 space-y-3 overflow-y-auto thin-scroll flex-1">
@@ -55,10 +55,10 @@
       </div>
 
       <div class="px-5 py-3 border-t border-[#F0E7D8] flex items-center justify-end gap-2">
-        <button type="button" class="btn-ghost admin-touch-btn min-h-[38px] !px-4 !py-2 !text-xs" @click="emit('close')">取消</button>
+        <button type="button" class="admin-touch-btn btn-ghost !py-2 !text-xs" @click="emit('close')">取消</button>
         <button
           type="button"
-          class="btn-primary admin-touch-btn min-h-[38px] !px-4 !py-2 !text-xs touch-hit-expand"
+          class="admin-touch-btn btn-primary !py-2 !text-xs touch-hit-expand"
           :disabled="!parsed.validCount"
           @click="confirm"
         >

@@ -128,7 +128,7 @@
                 v-for="chk in structureChecks"
                 :key="chk.label"
                 class="px-2 py-0.5 rounded-full text-[11px]"
-                :class="chk.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-stone-200 text-stone-400'"
+                :class="chk.ok ? 'bg-emerald-100 text-emerald-700' : 'bg-white border border-stone-200 text-stone-500'"
               >
                 {{ chk.ok ? '✓' : '○' }} {{ chk.label }}
               </span>

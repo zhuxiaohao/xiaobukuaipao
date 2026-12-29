@@ -176,9 +176,9 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     try {
       const st = await fs.stat(file)
       if (!st.isFile()) return null
-      if (manifestCache && manifestCache.mtimeMs === st.mtimeMs) return manifestCache.data
+      if (manifestCache && manifestCache.mtimeMs === st.mtimeMs && manifestCache.size === st.size) return manifestCache.data
       const data = JSON.parse(await fs.readFile(file, 'utf8'))
-      manifestCache = { mtimeMs: st.mtimeMs, data }
+      manifestCache = { mtimeMs: st.mtimeMs, size: st.size, data }
       return data
     } catch {
       return null
