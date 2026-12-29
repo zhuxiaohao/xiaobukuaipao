@@ -62,6 +62,9 @@ export default defineConfig({
             const m = /terms\/(g\d_s\d)\.js/.exec(id.replace(/\\/g, '/'))
             return m ? `math-engine-${m[1]}` : 'math-engine-terms'
           }
+          if (id.includes('utils/math-engine/')) {
+            return 'math-engine-core'
+          }
           if (id.includes('data/englishBank/') && !id.includes('categories.js')) {
             return 'data-english-vocab'
           }

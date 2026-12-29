@@ -11,7 +11,7 @@ import { useDialogA11y } from '../../../composables/useDialogA11y.js'
 import { useManagedTimers } from '../../../composables/useManagedTimers.js'
 import { shuffle } from '../../../../../shared/date-rng.mjs'
 
-export function useVocabQuiz({ allMergedWords, filteredWords, quizLength, getWordRecord, speakWord }) {
+export function useVocabQuiz({ allMergedWords, filteredWords, activeSource, activeCat, quizLength, getWordRecord, speakWord }) {
 const { setTimeoutSafe, clearTimeoutSafe } = useManagedTimers()
 const quiz = ref(null)
 const quizScopeKey = computed(() => (activeSource.value === 'current_term' ? 'current_term' : activeCat.value))

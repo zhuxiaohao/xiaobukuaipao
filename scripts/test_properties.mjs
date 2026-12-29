@@ -12,9 +12,11 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { parse as parseAst } from 'acorn'
 import { mulberry32 } from '../shared/date-rng.mjs'
 import { mergeChildState } from '../frontend/src/api/pb/mergeState.js'
-import { describePbError } from '../frontend/src/api/pb/client.js'
+import { describePbError, lastRewardsHashByUser } from '../frontend/src/api/pb/client.js'
+import { MATH_GENS_PART2 } from '../frontend/src/utils/challenge-engine/mathGenPart2.js'
 import { applyVocabReview, isVocabDue, normalizeVocabRecord } from '../frontend/src/utils/vocabSrs.js'
 import { computeMasteryScore } from '../frontend/src/utils/masteryEngine.js'
 import { calculateMoodDecay, derivePetFromTotalExp } from '../frontend/src/utils/petEngine.js'
@@ -374,4 +376,210 @@ test('静态契约[防 42ed653 复发]: 全部 Vue <script setup> 调用的生�
     }
   }
   assert.deepEqual(missing, [], `发现未从 vue 导入的生命周期钩子: ${missing.join(', ')}`)
+})
+
+test('属性[V3.3 回归]: mul16 200轮无ReferenceError且pb缓存Map共享', () => {
+  assert.ok(lastRewardsHashByUser instanceof Map, 'lastRewardsHashByUser 应由 client.js 导出为 Map')
+  for (let i = 0; i < 200; i++) {
+    const q = MATH_GENS_PART2.mul16()
+    assert.ok(q && q.prompt && Array.isArray(q.options) && q.options.length >= 2)
+  }
+})
+
+test('静态契约[防 ReferenceError 复发]: 315 个源码文件 AST 未声明标识符为 0', () => {
+  const GLOBALS = new Set([
+    'window', 'document', 'navigator', 'location', 'history', 'localStorage', 'sessionStorage',
+    'console', 'Math', 'Date', 'JSON', 'Object', 'Array', 'String', 'Number', 'Boolean', 'Symbol',
+    'Set', 'Map', 'WeakSet', 'WeakMap', 'Promise', 'RegExp', 'Error', 'TypeError', 'RangeError',
+    'SyntaxError', 'ReferenceError', 'URL', 'URLSearchParams', 'Blob', 'File', 'FileReader',
+    'FormData', 'Headers', 'Request', 'Response', 'fetch', 'AbortController', 'AbortSignal',
+    'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame',
+    'cancelAnimationFrame', 'queueMicrotask', 'Event', 'CustomEvent', 'KeyboardEvent',
+    'MouseEvent', 'Audio', 'AudioContext', 'webkitAudioContext', 'MediaRecorder', 'Image',
+    'ResizeObserver', 'IntersectionObserver', 'MutationObserver', 'performance', 'crypto',
+    'TextEncoder', 'TextDecoder', 'Uint8Array', 'Int8Array', 'Uint16Array', 'Int32Array',
+    'Uint32Array', 'Float32Array', 'Float64Array', 'ArrayBuffer', 'DataView', 'atob', 'btoa',
+    'encodeURIComponent', 'decodeURIComponent', 'encodeURI', 'decodeURI', 'parseInt', 'parseFloat',
+    'isNaN', 'isFinite', 'Infinity', 'NaN', 'undefined', 'globalThis', 'process', 'Buffer',
+    'require', 'module', 'exports', '__dirname', '__filename', 'structuredClone', 'Intl', 'Reflect',
+    'Proxy', 'BigInt', 'CanvasRenderingContext2D', 'HTMLCanvasElement', 'HTMLElement', 'Element',
+    'Node', 'CSS', 'getComputedStyle', 'matchMedia', 'devicePixelRatio', 'speechSynthesis',
+    'SpeechSynthesisUtterance', 'Worker', 'alert', 'confirm', 'prompt', 'Notification',
+    'defineProps', 'defineEmits', 'defineExpose', 'defineModel', 'defineSlots', 'defineOptions',
+    'withDefaults', 'useSlots', 'useAttrs', 'useTemplateRef', 'useId', 'arguments', 'eval',
+    'escape', 'unescape', 'isSecureContext', 'visualViewport', 'screen', 'print', 'open',
+    'addEventListener', 'removeEventListener', 'dispatchEvent', 'ClipboardItem', 'OffscreenCanvas',
+    'ReadableStream', 'WritableStream', 'TransformStream', 'EventSource', 'WebSocket', 'DOMParser',
+    'XMLSerializer', 'Path2D', 'createImageBitmap', 'fonts', 'scrollTo', 'scrollBy',
+    'requestIdleCallback', 'cancelIdleCallback', 'ImageData', 'Function', 'indexedDB', 'caches',
+    'HTMLInputElement', 'HTMLTextAreaElement', 'HTMLSelectElement', 'HTMLVideoElement',
+    'HTMLAudioElement', 'SVGElement', 'FileList', 'DataTransfer', 'ClipboardEvent', 'PointerEvent',
+    'TouchEvent', 'FocusEvent', 'WheelEvent', 'DragEvent', 'AudioBuffer', 'GainNode',
+    'OscillatorNode', 'MediaStream', 'MediaStreamTrack', 'PromiseRejectionEvent',
+  ])
+  const collectPat = (pat, sc) => {
+    if (!pat) return
+    if (pat.type === 'Identifier') sc.add(pat.name)
+    else if (pat.type === 'AssignmentPattern') collectPat(pat.left, sc)
+    else if (pat.type === 'RestElement') collectPat(pat.argument, sc)
+    else if (pat.type === 'ArrayPattern') pat.elements.forEach((e) => collectPat(e, sc))
+    else if (pat.type === 'ObjectPattern') pat.properties.forEach((p) => collectPat(p.type === 'RestElement' ? p.argument : p.value, sc))
+  }
+  const collectHoisted = (stmts, sc) => {
+    for (const n of stmts) {
+      if (!n) continue
+      if ((n.type === 'FunctionDeclaration' || n.type === 'ClassDeclaration') && n.id) sc.add(n.id.name)
+      else if (n.type === 'VariableDeclaration') n.declarations.forEach((d) => collectPat(d.id, sc))
+      else if (n.type === 'ImportDeclaration') n.specifiers.forEach((s) => sc.add(s.local.name))
+      else if (n.type === 'ExportNamedDeclaration' && n.declaration) collectHoisted([n.declaration], sc)
+      else if (n.type === 'ExportDefaultDeclaration' && (n.declaration?.type === 'FunctionDeclaration' || n.declaration?.type === 'ClassDeclaration') && n.declaration.id) sc.add(n.declaration.id.name)
+    }
+  }
+  const collectVar = (node, sc) => {
+    if (!node || typeof node !== 'object') return
+    if (node.type === 'FunctionDeclaration' || node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression') return
+    if (node.type === 'VariableDeclaration' && node.kind === 'var') { node.declarations.forEach((d) => collectPat(d.id, sc)); return }
+    for (const k of Object.keys(node)) {
+      const v = node[k]
+      if (Array.isArray(v)) v.forEach((c) => c && typeof c === 'object' && c.type && collectVar(c, sc))
+      else if (v && typeof v === 'object' && v.type) collectVar(v, sc)
+    }
+  }
+  const scanAst = (ast, rel, lineOffset) => {
+    const out = []
+    const scopes = [new Set()]
+    const has = (name) => GLOBALS.has(name) || scopes.some((s) => s.has(name))
+    const withScope = (fn) => { scopes.push(new Set()); fn(scopes[scopes.length - 1]); scopes.pop() }
+    const visitPatDefaults = (pat) => {
+      if (!pat) return
+      if (pat.type === 'AssignmentPattern') { visitPatDefaults(pat.left); visit(pat.right, pat, 'right') }
+      else if (pat.type === 'ArrayPattern') pat.elements.forEach(visitPatDefaults)
+      else if (pat.type === 'ObjectPattern') pat.properties.forEach((p) => { if (p.type === 'Property') { if (p.computed) visit(p.key, p, 'key'); visitPatDefaults(p.value) } })
+      else if (pat.type === 'RestElement') visitPatDefaults(pat.argument)
+    }
+    const visit = (node, parent = null, key = '') => {
+      if (!node || typeof node !== 'object') return
+      switch (node.type) {
+        case 'Program':
+          collectHoisted(node.body, scopes[scopes.length - 1])
+          node.body.forEach((s) => collectVar(s, scopes[scopes.length - 1]))
+          node.body.forEach((s) => visit(s, node, 'body'))
+          return
+        case 'BlockStatement':
+          withScope((sc) => {
+            for (const s of node.body) {
+              if (s.type === 'VariableDeclaration' && s.kind !== 'var') s.declarations.forEach((d) => collectPat(d.id, sc))
+              else if ((s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration') && s.id) sc.add(s.id.name)
+            }
+            node.body.forEach((s) => visit(s, node, 'body'))
+          })
+          return
+        case 'FunctionDeclaration':
+        case 'FunctionExpression':
+        case 'ArrowFunctionExpression':
+          withScope((sc) => {
+            if (node.type === 'FunctionExpression' && node.id) sc.add(node.id.name)
+            node.params.forEach((p) => collectPat(p, sc))
+            if (node.body.type === 'BlockStatement') {
+              collectVar(node.body, sc)
+              for (const s of node.body.body) {
+                if (s.type === 'VariableDeclaration' && s.kind !== 'var') s.declarations.forEach((d) => collectPat(d.id, sc))
+                else if ((s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration') && s.id) sc.add(s.id.name)
+              }
+              node.body.body.forEach((s) => visit(s, node.body, 'body'))
+            } else visit(node.body, node, 'body')
+            node.params.forEach((p) => { if (p.type === 'AssignmentPattern') visit(p.right, p, 'right'); else visitPatDefaults(p) })
+          })
+          return
+        case 'ClassDeclaration':
+        case 'ClassExpression':
+          withScope((sc) => {
+            if (node.id) sc.add(node.id.name)
+            if (node.superClass) visit(node.superClass, node, 'superClass')
+            node.body.body.forEach((m) => visit(m, node.body, 'body'))
+          })
+          return
+        case 'CatchClause':
+          withScope((sc) => {
+            collectPat(node.param, sc)
+            for (const s of node.body.body) {
+              if (s.type === 'VariableDeclaration' && s.kind !== 'var') s.declarations.forEach((d) => collectPat(d.id, sc))
+              else if (s.type === 'FunctionDeclaration' && s.id) sc.add(s.id.name)
+            }
+            node.body.body.forEach((s) => visit(s, node.body, 'body'))
+          })
+          return
+        case 'ForStatement':
+        case 'ForInStatement':
+        case 'ForOfStatement':
+          withScope((sc) => {
+            const init = node.init || node.left
+            if (init?.type === 'VariableDeclaration' && init.kind !== 'var') init.declarations.forEach((d) => collectPat(d.id, sc))
+            for (const k of Object.keys(node)) { const v = node[k]; if (v && typeof v === 'object' && v.type) visit(v, node, k) }
+          })
+          return
+        case 'ImportDeclaration': case 'ExportSpecifier': case 'BreakStatement':
+        case 'ContinueStatement': case 'Literal': case 'MetaProperty': case 'ThisExpression': case 'Super':
+          return
+        case 'LabeledStatement': visit(node.body, node, 'body'); return
+        case 'ExportNamedDeclaration': if (node.declaration) visit(node.declaration, node, 'declaration'); return
+        case 'MemberExpression': visit(node.object, node, 'object'); if (node.computed) visit(node.property, node, 'property'); return
+        case 'Property':
+          if (node.computed) visit(node.key, node, 'key')
+          if (node.shorthand && parent?.type === 'ObjectPattern') return
+          visit(node.value, node, 'value'); return
+        case 'MethodDefinition': case 'PropertyDefinition':
+          if (node.computed) visit(node.key, node, 'key')
+          if (node.value) visit(node.value, node, 'value'); return
+        case 'VariableDeclarator': visitPatDefaults(node.id); if (node.init) visit(node.init, node, 'init'); return
+        case 'AssignmentExpression':
+          if (node.left.type === 'Identifier') { if (!has(node.left.name)) out.push(`${rel}:L${(node.left.loc?.start?.line || 0) + lineOffset}:${node.left.name}`) }
+          else visit(node.left, node, 'left')
+          visit(node.right, node, 'right'); return
+        case 'Identifier':
+          if (parent?.type === 'Property' && key === 'key' && !parent.computed) return
+          if (parent?.type === 'MethodDefinition' && key === 'key' && !parent.computed) return
+          if (parent?.type === 'MemberExpression' && key === 'property' && !parent.computed) return
+          if (!has(node.name)) out.push(`${rel}:L${(node.loc?.start?.line || 0) + lineOffset}:${node.name}`)
+          return
+        default:
+          for (const k of Object.keys(node)) {
+            if (k === 'loc' || k === 'start' || k === 'end') continue
+            const v = node[k]
+            if (Array.isArray(v)) v.forEach((c) => c && typeof c === 'object' && c.type && visit(c, node, k))
+            else if (v && typeof v === 'object' && v.type) visit(v, node, k)
+          }
+      }
+    }
+    visit(ast)
+    return out
+  }
+  const files = []
+  const walk = (d) => {
+    for (const ent of readdirSync(d, { withFileTypes: true })) {
+      if (ent.name === 'node_modules' || ent.name === 'dist' || ent.name === 'admin-dist') continue
+      const full = path.join(d, ent.name)
+      if (ent.isDirectory()) walk(full)
+      else if (/\.(js|mjs|vue)$/.test(ent.name)) files.push(full)
+    }
+  }
+  for (const dir of ['frontend/src', 'frontend/admin/src', 'backend/server', 'shared']) walk(path.join(ROOT, dir))
+  const found = []
+  for (const file of files) {
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/')
+    const raw = readFileSync(file, 'utf8')
+    let code = raw, lineOffset = 0
+    if (file.endsWith('.vue')) {
+      const blocks = []
+      for (const m of raw.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
+        if (!blocks.length) lineOffset = raw.slice(0, m.index).split('\n').length - 1
+        blocks.push(m[1])
+      }
+      if (!blocks.length) continue
+      code = blocks.join('\n;\n')
+    }
+    const ast = parseAst(code, { ecmaVersion: 'latest', sourceType: 'module', locations: true })
+    found.push(...scanAst(ast, rel, lineOffset))
+  }
+  assert.deepEqual([...new Set(found)], [], `发现未声明标识符（潜伏 ReferenceError）: ${found.join(', ')}`)
 })

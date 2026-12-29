@@ -1,7 +1,7 @@
 // =========================================================================
 // pb/records.js —— 日常记录与奖励增量推送
 // =========================================================================
-import { getPb, getUserId } from './client.js'
+import { getPb, getUserId, lastRewardsHashByUser } from './client.js'
 
 const SUBJECT_LABEL = { math: '数学', chinese: '语文', english: '英语' }
 

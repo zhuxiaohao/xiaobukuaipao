@@ -1,5 +1,5 @@
 // 数学生成器（一下后半～二上）
-import { randInt, pick, shuffle, makeOptions, numOptions } from './helpers.js'
+import { randInt, pick, shuffle, makeOptions, nearbyNumbers, numOptions } from './helpers.js'
 import { mathQuestion, arithmeticQuestion, toCnNumber } from './mathBase.js'
 
 export const MATH_GENS_PART2 = {

@@ -3,7 +3,7 @@
 // DAG 层级：依赖 store/state.js、store/sync.js、store/ledger.js、store/gamification.js
 // =========================================================================
 import { playCelebrateSound } from '../utils/audio.js'
-import { levelReward } from '../utils/challenge.js'
+import { levelReward } from '../utils/challenge-engine/scoring.js'
 import { updateMasteryEntry } from '../utils/masteryEngine.js'
 import { normalizeVocabKey, normalizeVocabRecord, applyVocabReview, toggleVocabMastered } from '../utils/vocabSrs.js'
 import { showToast, launchConfetti } from './ui.js'

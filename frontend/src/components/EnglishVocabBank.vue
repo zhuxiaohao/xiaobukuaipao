@@ -337,7 +337,7 @@ function toggleExpand(key) {
 }
 
 const { quiz, closeQuiz, startQuiz, startDueQuiz, quizOptClass, answerQuiz, cleanupQuiz } = useVocabQuiz({
-  allMergedWords, filteredWords, quizLength, getWordRecord, speakWord,
+  allMergedWords, filteredWords, activeSource, activeCat, quizLength, getWordRecord, speakWord,
 })
 
 onMounted(async () => {

@@ -2,7 +2,7 @@
 // pb/client.js —— PocketBase 连接、鉴权与孩子档案读写
 // =========================================================================
 import PocketBase from 'pocketbase'
-import { derivePetFromTotalExp, normalizePetState } from '../../utils/petEngine.js'
+import { mergeChildState } from './mergeState.js'
 
 export const PB_URL_KEY = 'xiaobu_v2_pb_url'
 export const QUEUE_KEY = 'xiaobu_v2_sync_queue'
@@ -254,7 +254,7 @@ async function saveChildState(profile, explicitChildId = '') {
 }
 
 export {
-  getPb,
+  getPb, lastRewardsHashByUser,
   setLastSyncedVersion, getLastSyncedVersion, getServerUrl, setServerUrl,
   getAuthRecord, getUserId, isCloudAuthed, logoutCloud, registerAccount, loginAccount,
   describePbError, setActiveChildId, getActiveChildId, listChildren, loadChildState,
