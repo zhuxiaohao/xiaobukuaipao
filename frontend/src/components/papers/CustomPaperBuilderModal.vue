@@ -1,6 +1,6 @@
 <template>
-  <Transition name="xb-modal">
-  <div v-if="open" role="dialog" aria-modal="true" aria-label="自定义组卷器" class="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-3 sm:p-5">
+  <Transition name="modal-fade">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="自定义组卷器" class="fixed inset-0 z-[90] bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" @click.self="emit('close')">
     <div class="xb-modal-panel bg-white rounded-3xl border-2 border-indigo-200 shadow-2xl w-full max-w-2xl max-h-[90dvh] flex flex-col overflow-hidden">
       <div class="px-5 py-4 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2">
         <div>
@@ -26,7 +26,7 @@
               v-for="s in SUBJECTS"
               :key="s.id"
               type="button"
-              class="btn-bounce tablet-touch-btn min-h-[46px] rounded-2xl border-2 text-sm font-extrabold transition"
+              class="btn-bounce tablet-touch-btn min-h-[46px] rounded-xl border-2 text-sm font-extrabold transition"
               :class="subject === s.id ? 'bg-indigo-500 text-white border-indigo-600' : 'bg-white text-stone-600 border-stone-200'"
               @click="subject = s.id"
             >

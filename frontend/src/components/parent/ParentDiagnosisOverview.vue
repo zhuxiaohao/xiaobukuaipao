@@ -256,7 +256,7 @@
         <div v-for="r in pendingRedeems" :key="r.id" class="bg-white border border-amber-100 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-extrabold text-stone-800 truncate">🎁 {{ r.name }}（{{ r.cost }}⭐）</div>
-            <div class="text-[10px] text-stone-400">{{ r.time }}</div>
+            <div class="text-xs text-stone-600">{{ r.time }}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" class="btn-bounce bg-emerald-500 text-white font-bold px-2.5 py-1 rounded-lg touch-hit-expand" @click="onApproveRedeem(r.id)">确认兑现</button>
@@ -268,12 +268,12 @@
         <div v-for="l in (store.profile?.starLedger || []).slice(0, 20)" :key="l.id" class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-stone-700 truncate">{{ l.reason }}</div>
-            <div class="text-[10px] text-stone-400">{{ String(l.time || '').slice(0, 16).replace('T', ' ') }} · 结余 ⭐{{ l.balanceAfter }}</div>
+            <div class="text-xs text-stone-600">{{ String(l.time || '').slice(0, 16).replace('T', ' ') }} · 结余 ⭐{{ l.balanceAfter }}</div>
           </div>
           <span class="font-extrabold shrink-0" :class="l.delta >= 0 ? 'text-emerald-600' : 'text-rose-500'">{{ l.delta >= 0 ? `+${l.delta}` : l.delta }}⭐</span>
         </div>
       </div>
-      <div v-else class="text-xs text-stone-400">暂无流水记录</div>
+      <div v-else class="text-xs text-stone-600">暂无流水记录</div>
     </div>
 
     <!-- 1.8 讲题录音回放 -->
@@ -281,7 +281,7 @@
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h4 class="font-extrabold text-sky-900">🗣️ 讲题录音（孩子讲思路）</h4>
         <div class="flex items-center gap-2">
-          <span class="text-[11px] font-bold text-sky-500">{{ retellList.length }} 条</span>
+          <span class="text-[11px] font-bold text-sky-700">{{ retellList.length }} 条</span>
           <button v-if="retellList.length" class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 font-bold px-2.5 py-1 rounded-lg text-[11px] touch-hit-expand" @click="exportRetells">📤 导出备份</button>
           <button class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-2.5 py-1 rounded-lg text-[11px] touch-hit-expand" @click="importRetells">📥 导入备份</button>
         </div>
@@ -295,12 +295,12 @@
           </div>
           <div class="flex shrink-0 flex-col gap-1.5">
             <button class="btn-bounce bg-sky-500 text-white font-extrabold text-xs px-3 py-1.5 rounded-lg touch-hit-expand" @click="playRetellClip(r)">▶️ 播放</button>
-            <button class="btn-bounce bg-stone-100 text-stone-500 font-extrabold text-xs px-3 py-1.5 rounded-lg touch-hit-expand" @click="removeRetellClip(r)">删除</button>
+            <button class="btn-bounce bg-rose-50 border border-rose-200 text-rose-700 font-extrabold text-xs px-3 py-1.5 rounded-lg touch-hit-expand" @click="removeRetellClip(r)">删除</button>
           </div>
         </div>
       </div>
-      <div v-else class="text-xs text-stone-400">孩子还没有讲题录音。让他在「成长宝库」对错题点「🗣️ 讲思路」吧。</div>
-      <p class="text-[11px] text-stone-400">录音存本机浏览器（IndexedDB），不随学习档案 JSON 或云端同步；可用上方「导出/导入备份」在两台平板间迁移。</p>
+      <div v-else class="text-xs text-stone-600">孩子还没有讲题录音。让他在「成长宝库」对错题点「🗣️ 讲思路」吧。</div>
+      <p class="text-xs text-stone-600">录音仅保存在当前设备中，不会自动同步到其他设备；换平板时可点上方「导出备份 / 导入备份」迁移。</p>
     </div>
   </div>
 </template>

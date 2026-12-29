@@ -13,7 +13,7 @@
             <div class="flex items-start gap-2.5 sm:gap-3">
               <button
                 type="button"
-                class="btn-bounce w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-xl sm:text-2xl shrink-0"
+                class="btn-bounce w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-indigo-100 border-2 border-indigo-200 flex items-center justify-center text-xl sm:text-2xl shrink-0"
                 title="点击朗读题目"
                 @click="emit('read')"
               >

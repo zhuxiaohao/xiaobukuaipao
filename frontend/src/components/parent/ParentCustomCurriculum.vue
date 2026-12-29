@@ -2,7 +2,7 @@
   <div class="space-y-4">
     <!-- 3. 去 JSON 化极简题库录入 -->
     <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
-      <h4 class="font-extrabold text-emerald-800">📝 极简题库录入（免手写 JSON）</h4>
+      <h4 class="font-extrabold text-emerald-800">📝 快速批量录入题库</h4>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="space-y-2">
           <label class="text-xs font-bold text-stone-600">批量追加听写词（每行一个词）</label>
@@ -15,7 +15,7 @@
 阳光
 小草"
           ></textarea>
-          <button class="btn-bounce bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitDictationWords">
+          <button class="btn-bounce min-h-[44px] bg-emerald-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitDictationWords">
             ➕ 追加到本学期听写
           </button>
         </div>
@@ -29,7 +29,7 @@
 Moon=月亮
 Star=星星"
           ></textarea>
-          <button class="btn-bounce bg-violet-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitEnglishWords">
+          <button class="btn-bounce min-h-[44px] bg-violet-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs" @click="submitEnglishWords">
             ➕ 追加到本学期英语
           </button>
         </div>
@@ -52,13 +52,22 @@ Star=星星"
           placeholder="所需星星"
           class="w-full sm:w-28 border-2 border-stone-200 rounded-xl px-3 py-2 text-sm font-bold outline-none focus:border-amber-400"
         />
-        <button class="btn-bounce bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm" @click="addShopItem">添加奖励</button>
+        <button class="btn-bounce min-h-[44px] bg-amber-500 text-white font-bold px-4 py-2 rounded-xl text-sm" @click="addShopItem">添加奖励</button>
       </div>
-      <div class="space-y-1.5 pt-1">
+      <div v-if="shopItems.length" class="space-y-1.5 pt-1">
         <div v-for="i in shopItems" :key="i.id" class="flex justify-between items-center bg-stone-50 px-3 py-2 rounded-xl text-sm">
           <span class="font-bold">{{ i.name }} ({{ i.cost }}⭐)</span>
-          <button class="text-xs text-rose-500 font-bold" @click="deleteShopItem(i.id)">删除</button>
+          <button
+            type="button"
+            class="btn-bounce min-h-[44px] px-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold"
+            @click="deleteShopItem(i.id)"
+          >
+            删除
+          </button>
         </div>
+      </div>
+      <div v-else class="text-xs font-bold text-stone-500 bg-stone-50 border border-dashed border-stone-200 rounded-xl px-3 py-3 text-center">
+        还没有自定义奖励，添加一条鼓励孩子吧！
       </div>
     </div>
   </div>
@@ -67,7 +76,7 @@ Star=星星"
 <script setup>
 import { ref, computed } from 'vue'
 import { store, addCustomDictation, addCustomEnglish, saveProfile } from '../../store/app.js'
-import { showToast } from '../../store/ui.js'
+import { showToast, showModal } from '../../store/ui.js'
 
 const quickDictation = ref('')
 const quickEnglish = ref('')
@@ -105,7 +114,23 @@ function addShopItem() {
 }
 
 function deleteShopItem(id) {
-  store.profile.shopItems = store.profile.shopItems.filter((i) => i.id !== id)
-  saveProfile()
+  const target = shopItems.value.find((i) => i.id === id)
+  showModal({
+    emoji: '🗑️',
+    title: '确认删除这条奖励？',
+    bodyParts: [{ text: '删除后「' }, { text: String(target?.name || '该奖励'), bold: true }, { text: '」将从积分商城移除。' }],
+    buttons: [
+      { text: '取消', cls: 'bg-stone-200 text-stone-700' },
+      {
+        text: '确认删除',
+        cls: 'bg-rose-500 text-white',
+        onClick: () => {
+          store.profile.shopItems = store.profile.shopItems.filter((i) => i.id !== id)
+          saveProfile()
+          showToast('已删除奖励')
+        },
+      },
+    ],
+  })
 }
 </script>

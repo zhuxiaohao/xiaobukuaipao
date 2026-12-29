@@ -243,10 +243,11 @@ export function readJsonBody(req) {
       size += chunk.length
       if (size > MAX_BODY_BYTES) {
         aborted = true
+        req.pause()
         const err = new Error('请求体过大（上限 4MB）')
         err.status = 413
         reject(err)
-        req.resume()
+        setTimeout(() => { if (!req.destroyed) req.destroy() }, 50).unref?.()
         return
       }
       chunks.push(chunk)
@@ -382,6 +383,7 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
         if (req.method === 'HEAD') return res.end(), true
         const stream = createReadStream(file, { start, end })
         stream.on('error', () => res.destroy())
+        res.on('close', () => { if (!res.writableEnded) stream.destroy() })
         stream.pipe(res)
         return true
       }
@@ -397,6 +399,7 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
   if (req.method === 'HEAD') return res.end(), true
   const stream = createReadStream(file)
   stream.on('error', () => res.destroy())
+  res.on('close', () => { if (!res.writableEnded) stream.destroy() })
   stream.pipe(res)
   return true
 }

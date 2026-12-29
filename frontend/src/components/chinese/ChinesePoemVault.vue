@@ -1,17 +1,17 @@
 <template>
   <div class="space-y-4">
     <!-- 按年级学期自由切换（盘活仓库全部 12 学期古诗） -->
-    <div class="bg-orange-50/70 border-2 border-orange-200 rounded-2xl p-2">
+    <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-2">
       <ScrollPillBar
         :active-key="poemTermFilter"
-        fade-from-class="from-orange-50"
+        fade-from-class="from-rose-50"
         track-class="flex items-center gap-1.5"
       >
         <button
           type="button"
           :data-pill-active="poemTermFilter === 'current' ? 'true' : undefined"
           class="btn-bounce shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand"
-          :class="poemTermFilter === 'current' ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
+          :class="poemTermFilter === 'current' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectPoemTerm('current')"
         >
           本学期
@@ -22,7 +22,7 @@
           type="button"
           :data-pill-active="poemTermFilter === t.id ? 'true' : undefined"
           class="btn-bounce shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold border touch-hit-expand"
-          :class="poemTermFilter === t.id ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
+          :class="poemTermFilter === t.id ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
           @click="selectPoemTerm(t.id)"
         >
           {{ t.label }}
@@ -30,14 +30,14 @@
       </ScrollPillBar>
     </div>
 
-    <div v-if="poemLoading" class="text-center text-xs font-bold text-orange-600 py-4">古诗加载中...</div>
+    <div v-if="poemLoading" class="text-center text-xs font-bold text-rose-600 py-4">古诗加载中...</div>
 
     <div v-else class="flex gap-2 justify-center flex-wrap">
       <button
         v-for="(p, i) in poems"
         :key="p.title"
         class="btn-bounce px-4 py-1.5 rounded-xl font-bold text-sm border-2 touch-hit-expand"
-        :class="i === currentPoemIdx ? 'bg-orange-500 text-white border-orange-500' : 'bg-white text-orange-700 border-orange-200'"
+        :class="i === currentPoemIdx ? 'bg-rose-500 text-white border-rose-500' : 'bg-white text-rose-700 border-rose-200'"
         @click="selectPoem(i)"
       >
         《{{ p.title }}》
@@ -46,7 +46,7 @@
 
     <div
       v-if="poem"
-      class="bg-white border-4 border-orange-200 rounded-3xl p-5 sm:p-6 shadow-sm"
+      class="bg-white border-4 border-rose-200 rounded-3xl p-5 sm:p-6 shadow-sm"
       :class="poemNoteOpen || poemRetellOpen ? 'grid grid-cols-1 lg:grid-cols-2 gap-5 lg:items-start' : 'text-center'"
     >
       <div class="text-center">
@@ -58,7 +58,7 @@
             <span v-if="!py">{{ ch }}</span>
             <button
               v-else-if="poemBlankMode && ci % 2 === 1 && !revealed.has(li + '-' + ci)"
-              class="inline-block bg-amber-100 text-amber-500 px-2 rounded-lg mx-0.5 border border-amber-300"
+              class="inline-block bg-amber-100 text-amber-800 px-2 rounded-lg mx-0.5 border border-amber-400"
               @click="revealPoemChar(li, ci)"
             >
               ?
@@ -68,12 +68,12 @@
         </div>
       </div>
       <div class="mt-6 flex flex-wrap justify-center gap-2.5">
-        <button class="btn-bounce tablet-touch-btn bg-orange-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="readCurrentPoem">
+        <button class="btn-bounce tablet-touch-btn bg-rose-500 text-white font-extrabold px-4 py-3 rounded-2xl shadow-sm text-sm" @click="readCurrentPoem">
           🔊 整首朗读
         </button>
         <button
           class="btn-bounce tablet-touch-btn font-extrabold px-4 py-3 rounded-2xl text-sm border-2"
-          :class="poemBlankMode ? 'bg-orange-100 text-orange-800 border-orange-300' : 'bg-amber-100 text-amber-800 border-amber-300'"
+          :class="poemBlankMode ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300'"
           @click="togglePoemBlankMode"
         >
           {{ poemBlankMode ? '📖 显示全文' : '🧩 挖空背诵' }}
@@ -87,7 +87,7 @@
         </button>
         <button
           v-show="poemRec.state.hasUrl"
-          class="btn-bounce tablet-touch-btn bg-sky-50 text-sky-700 border-2 border-sky-300 font-extrabold px-4 py-3 rounded-2xl text-sm"
+          class="btn-bounce tablet-touch-btn bg-amber-50 text-amber-800 border-2 border-amber-300 font-extrabold px-4 py-3 rounded-2xl text-sm"
           @click="poemRec.play"
         >
           ▶️ 听我读的
@@ -100,7 +100,7 @@
       <div class="mt-4 flex flex-wrap justify-center gap-2.5">
         <button
           class="btn-bounce tablet-touch-btn font-extrabold px-4 py-2 rounded-2xl text-sm border-2"
-          :class="poemNoteOpen ? 'bg-sky-100 text-sky-800 border-sky-300' : 'bg-white text-sky-700 border-sky-200'"
+          :class="poemNoteOpen ? 'bg-amber-100 text-amber-900 border-amber-300' : 'bg-white text-amber-800 border-amber-200'"
           @click="poemNoteOpen = !poemNoteOpen"
         >
           {{ poemNoteOpen ? '📕 收起讲解' : '📖 看讲解' }}
@@ -116,37 +116,36 @@
       </div>
 
       <div v-if="poemNoteOpen || poemRetellOpen" class="space-y-4">
-      <div v-if="poemNoteOpen" class="text-left bg-sky-50/60 border-2 border-sky-100 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div v-if="poemNoteOpen" class="text-left bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
         <template v-if="poemNote">
           <div v-if="poemNote.translation">
-            <div class="text-sm font-extrabold text-sky-800 mb-1">这首诗在说什么</div>
+            <div class="text-sm font-extrabold text-amber-900 mb-1">这首诗在说什么</div>
             <p class="text-sm text-stone-700 leading-relaxed">{{ poemNote.translation }}</p>
           </div>
           <div v-if="poemNote.notes && poemNote.notes.length">
-            <div class="text-sm font-extrabold text-sky-800 mb-1">词语小注释</div>
+            <div class="text-sm font-extrabold text-amber-900 mb-1">词语小注释</div>
             <div class="flex flex-wrap gap-2">
               <span
                 v-for="(n, ni) in poemNote.notes"
                 :key="ni"
-                class="bg-white border border-sky-200 rounded-xl px-3 py-1.5 text-sm text-stone-700"
+                class="bg-white border border-amber-200 rounded-xl px-3 py-1.5 text-sm text-stone-700"
               >
-                <b class="text-sky-700">{{ n.word }}</b>：{{ n.meaning }}
+                <b class="text-amber-800">{{ n.word }}</b>：{{ n.meaning }}
               </span>
             </div>
           </div>
           <div v-if="poemNote.famousLines && poemNote.famousLines.length">
-            <div class="text-sm font-extrabold text-sky-800 mb-1">记住这两句</div>
+            <div class="text-sm font-extrabold text-amber-900 mb-1">记住这两句</div>
             <p class="text-base font-bold text-stone-800">{{ poemNote.famousLines.join('　') }}</p>
           </div>
           <div v-if="poemNote.appreciation">
-            <div class="text-sm font-extrabold text-sky-800 mb-1">好在哪里</div>
+            <div class="text-sm font-extrabold text-amber-900 mb-1">好在哪里</div>
             <p class="text-sm text-stone-700 leading-relaxed">{{ poemNote.appreciation }}</p>
           </div>
           <div v-if="poemNote.background">
-            <div class="text-sm font-extrabold text-sky-800 mb-1">小故事</div>
+            <div class="text-sm font-extrabold text-amber-900 mb-1">小故事</div>
             <p class="text-sm text-stone-700 leading-relaxed">{{ poemNote.background }}</p>
           </div>
-          <p class="text-xs text-stone-400 pt-1">讲解数据来源：PoeMath（Apache-2.0），由 poem-viz 整理</p>
         </template>
         <p v-else class="text-sm text-stone-500">这首诗暂时还没有讲解，先大声读几遍吧！</p>
       </div>

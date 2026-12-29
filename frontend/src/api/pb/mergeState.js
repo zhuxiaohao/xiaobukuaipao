@@ -225,7 +225,17 @@ function mergePetAssets(rpRaw, lpRaw) {
       lp.unlockedStages,
     ).sort((a, b) => Number(a) - Number(b)),
     roomTheme: newerPet.roomTheme || olderPet.roomTheme || 'meadow',
-    inventory: newerPet.inventory ? { ...newerPet.inventory } : undefined,
+    inventory: (() => {
+      const rInv = isPlainObject(rp.inventory) ? rp.inventory : null
+      const lInv = isPlainObject(lp.inventory) ? lp.inventory : null
+      if (!rInv && !lInv) return undefined
+      const mergedInv = {}
+      for (const k of new Set([...Object.keys(rInv || {}), ...Object.keys(lInv || {})])) {
+        if (!isSafeKey(k)) continue
+        mergedInv[k] = Math.max(Number(rInv?.[k]) || 0, Number(lInv?.[k]) || 0)
+      }
+      return mergedInv
+    })(),
   })
 }
 
@@ -481,7 +491,7 @@ export function mergeChildState(local, remote) {
       Number(remote.stats?.[subject]?.total) || 0,
       Number(local.stats?.[subject]?.total) || 0,
     )
-    mergedStats[subject] = { ...(remote.stats?.[subject] || {}), ...(local.stats?.[subject] || {}), right, total }
+    mergedStats[subject] = { ...(other.stats?.[subject] || {}), ...(base.stats?.[subject] || {}), right, total }
   }
   merged.stats = mergedStats
   merged.focusSessions = mergeFocusSessions(remote.focusSessions, local.focusSessions)

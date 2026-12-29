@@ -3,16 +3,16 @@
     <!-- 顶部 3 大模式切换 -->
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h4 class="text-base sm:text-lg font-extrabold text-sky-900">🔤 拼音全集实验室</h4>
-        <p class="text-[11px] font-bold text-stone-400">23 声母 · 24 韵母 · 16 整体认读音节 · 三拼音节 · 易混音听辨</p>
+        <h4 class="text-base sm:text-lg font-extrabold text-rose-900">🔤 拼音全集实验室</h4>
+        <p class="text-[11px] font-bold text-stone-600">23 声母 · 24 韵母 · 16 整体认读音节 · 三拼音节 · 易混音听辨</p>
       </div>
-      <div class="flex bg-sky-100 p-1 rounded-2xl gap-1 flex-wrap">
+      <div class="flex bg-rose-100 p-1 rounded-2xl gap-1 flex-wrap">
         <button
           v-for="m in MODES"
           :key="m.id"
           type="button"
           class="tablet-touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition whitespace-nowrap"
-          :class="mode === m.id ? 'bg-white text-sky-700 shadow-2xs' : 'text-sky-800/70'"
+          :class="mode === m.id ? 'bg-white text-rose-700 shadow-2xs' : 'text-rose-800/70'"
           @click="switchMode(m.id)"
         >
           {{ m.label }}
@@ -24,11 +24,11 @@
     <div v-if="mode === 'free'" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- 左栏（7 列）：声母 + 介母（可选）+ 韵母 -->
       <div class="lg:col-span-7 space-y-3 min-w-0">
-        <div class="flex flex-wrap items-center gap-2 bg-white border-2 border-sky-200 rounded-2xl px-3 py-2">
+        <div class="flex flex-wrap items-center gap-2 bg-white border-2 border-rose-200 rounded-2xl px-3 py-2">
           <button
             type="button"
             class="tablet-touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
-            :class="!useMedial ? 'bg-sky-500 border-sky-500 text-white' : 'bg-sky-50 border-sky-100 text-sky-800'"
+            :class="!useMedial ? 'bg-rose-500 border-rose-500 text-white' : 'bg-rose-50 border-rose-100 text-rose-800'"
             @click="useMedial = false; medial = ''"
           >
             双拼模式
@@ -36,19 +36,19 @@
           <button
             type="button"
             class="tablet-touch-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
-            :class="useMedial ? 'bg-indigo-500 border-indigo-500 text-white' : 'bg-indigo-50 border-indigo-100 text-indigo-800'"
+            :class="useMedial ? 'bg-amber-500 border-amber-500 text-white' : 'bg-amber-50 border-amber-100 text-amber-800'"
             @click="useMedial = true; medial = medial || 'i'"
           >
             三拼模式（加介母）
           </button>
           <div v-if="useMedial" class="flex items-center gap-1.5 ml-auto">
-            <span class="text-[11px] font-bold text-stone-400">介母：</span>
+            <span class="text-[11px] font-bold text-stone-600">介母：</span>
             <button
               v-for="md in MEDIALS"
               :key="md"
               type="button"
               class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl border-2 text-base font-extrabold"
-              :class="medial === md ? 'bg-indigo-500 border-indigo-600 text-white' : 'bg-white border-indigo-200 text-indigo-800'"
+              :class="medial === md ? 'bg-amber-500 border-amber-600 text-white' : 'bg-white border-amber-200 text-amber-800'"
               @click="selectMedial(md)"
             >
               {{ md }}
@@ -57,16 +57,16 @@
         </div>
 
         <!-- 23 个声母分组 -->
-        <div class="bg-sky-50/70 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
-          <div class="text-xs font-extrabold text-sky-800">① 选声母（23 个）</div>
+        <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-3 space-y-2">
+          <div class="text-xs font-extrabold text-rose-800">① 选声母（23 个）</div>
           <div v-for="grp in PINYIN_INITIAL_GROUPS" :key="grp.label" class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold text-sky-700 w-14 shrink-0">{{ grp.label }}</span>
+            <span class="text-xs font-bold text-rose-700 w-14 shrink-0">{{ grp.label }}</span>
             <button
               v-for="ch in grp.items"
               :key="ch"
               type="button"
               class="btn-bounce tablet-touch-btn min-w-[42px] h-11 px-2 rounded-2xl border-2 text-base font-extrabold"
-              :class="initial === ch ? 'bg-sky-500 border-sky-600 text-white shadow-xs' : 'bg-white border-sky-200 text-sky-800 hover:bg-sky-100'"
+              :class="initial === ch ? 'bg-rose-500 border-rose-600 text-white shadow-xs' : 'bg-white border-rose-200 text-rose-800 hover:bg-rose-100'"
               @click="selectInitial(ch)"
             >
               {{ ch }}
@@ -78,7 +78,7 @@
         <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-3 space-y-2">
           <div class="text-xs font-extrabold text-emerald-800">② 选韵母（24 个）</div>
           <div v-for="grp in PINYIN_FINAL_GROUPS" :key="grp.label" class="flex flex-wrap items-center gap-1.5">
-            <span class="text-[10px] font-bold text-emerald-700 w-14 shrink-0">{{ grp.label }}</span>
+            <span class="text-xs font-bold text-emerald-700 w-14 shrink-0">{{ grp.label }}</span>
             <button
               v-for="v in grp.items"
               :key="v"
@@ -94,12 +94,12 @@
       </div>
 
       <!-- 右栏（5 列）：合成大字展示 + 声调切换 + 口诀提示 -->
-      <div class="lg:col-span-5 bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 text-center space-y-4 min-w-0">
-        <div class="flex items-center justify-center gap-1.5 text-lg font-extrabold text-stone-400 flex-wrap">
-          <span class="bg-sky-100 text-sky-800 px-3 py-1 rounded-xl">{{ initial }}</span>
+      <div class="lg:col-span-5 bg-white border-4 border-rose-200 rounded-3xl p-4 sm:p-5 text-center space-y-4 min-w-0">
+        <div class="flex items-center justify-center gap-1.5 text-lg font-extrabold text-stone-600 flex-wrap">
+          <span class="bg-rose-100 text-rose-800 px-3 py-1 rounded-xl">{{ initial }}</span>
           <template v-if="useMedial && medial">
             <span>+</span>
-            <span class="bg-indigo-100 text-indigo-800 px-3 py-1 rounded-xl">{{ medial }}</span>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1 rounded-xl">{{ medial }}</span>
           </template>
           <span>+</span>
           <span class="bg-emerald-100 text-emerald-800 px-3 py-1 rounded-xl">{{ finalVowel }}</span>
@@ -108,9 +108,9 @@
 
         <div
           class="rounded-3xl p-5 border-2 space-y-2 transition"
-          :class="combo.valid ? 'bg-gradient-to-b from-amber-50 to-sky-50 border-amber-200' : 'bg-stone-50 border-dashed border-stone-300'"
+          :class="combo.valid ? 'bg-gradient-to-b from-amber-50 to-rose-50 border-amber-200' : 'bg-stone-50 border-dashed border-stone-300'"
         >
-          <div class="text-5xl font-black tracking-wide" :class="combo.valid ? 'text-sky-700' : 'text-stone-400'">
+          <div class="text-5xl font-black tracking-wide" :class="combo.valid ? 'text-rose-700' : 'text-stone-400'">
             {{ combo.valid ? combo.syllable : '—' }}
           </div>
           <div v-if="combo.valid && combo.example" class="flex items-center justify-center gap-2 text-lg font-extrabold text-stone-700">
@@ -144,7 +144,7 @@
 
         <button
           type="button"
-          class="btn-bounce tablet-touch-btn w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-extrabold shadow-xs"
+          class="btn-bounce tablet-touch-btn w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-sm font-extrabold shadow-xs"
           :disabled="!combo.valid"
           @click="playCombined"
         >
@@ -152,13 +152,13 @@
         </button>
 
         <div v-if="useMedial" class="text-left space-y-1.5 pt-1 border-t border-stone-100">
-          <div class="text-[11px] font-extrabold text-indigo-800">常见三拼快捷示例：</div>
+          <div class="text-[11px] font-extrabold text-amber-800">常见三拼快捷示例：</div>
           <div class="flex flex-wrap gap-1.5">
             <button
               v-for="m in MEDIAL_COMBOS.slice(0, 12)"
               :key="`${m.initial}-${m.medial}-${m.final}`"
               type="button"
-              class="btn-bounce px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] font-bold text-indigo-800 touch-hit-expand"
+              class="btn-bounce px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-800 touch-hit-expand"
               @click="applyMedialPreset(m)"
             >
               {{ m.syllable }}（{{ m.char }}）
@@ -179,11 +179,11 @@
           :key="ws.syllable"
           type="button"
           class="btn-bounce tablet-touch-btn rounded-3xl border-2 p-3.5 text-left transition space-y-2"
-          :class="selectedWhole === ws.syllable ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-white border-sky-100 hover:border-sky-300'"
+          :class="selectedWhole === ws.syllable ? 'bg-amber-50 border-amber-400 shadow-sm' : 'bg-white border-rose-100 hover:border-rose-300'"
           @click="pickWhole(ws)"
         >
           <div class="flex items-center justify-between">
-            <span class="text-2xl font-black text-sky-700">{{ ws.syllable }}</span>
+            <span class="text-2xl font-black text-rose-700">{{ ws.syllable }}</span>
             <span class="text-sm">🔊</span>
           </div>
           <div class="text-[11px] font-bold text-stone-500">{{ ws.tip }}</div>

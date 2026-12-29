@@ -5,7 +5,7 @@
         <div class="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            class="btn-bounce px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold shrink-0 touch-hit-expand"
+            class="btn-bounce min-h-[44px] px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-extrabold shrink-0 touch-hit-expand"
             @click="emit('back')"
           >
             ← 返回

@@ -1,11 +1,11 @@
 <template>
-  <Transition name="xb-modal">
+  <Transition name="modal-fade">
   <div
     v-if="visible"
     role="dialog"
     aria-modal="true"
     aria-label="萌宠图鉴与成长进化"
-    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[70] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
+    class="fixed inset-0 bg-black/50 backdrop-blur-xs z-[80] flex items-center justify-center p-3 sm:p-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))]"
     @click.self="$emit('close')"
   >
     <div class="xb-modal-panel bg-[var(--xb-bg)] border-2 border-emerald-200 rounded-3xl max-w-4xl w-full max-h-[88dvh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
@@ -86,7 +86,7 @@
           v-for="s in currentSpecies.stages"
           :key="`${currentSpecies.id}-${s.stage}`"
           type="button"
-          class="rounded-3xl p-3 text-center flex flex-col justify-between gap-2 border-3 transition relative"
+          class="rounded-2xl p-3 text-center flex flex-col justify-between gap-2 border-2 transition relative"
           :class="cardCls(s.stage)"
           @click="onClickStageCard(s)"
         >
@@ -108,12 +108,12 @@
               :alt="isUnlocked(s.stage) ? s.title : '未解锁形态'"
               class="w-full h-full object-contain select-none pointer-events-none"
               :class="[
-                isUnlocked(s.stage) ? (bounceStage === s.stage ? 'pet-happy-hop' : 'pet-idle-breathe') : 'grayscale opacity-45 blur-[0.5px]',
+                isUnlocked(s.stage) ? (bounceStage === s.stage ? 'pet-happy-hop' : (speciesDerived.stage === s.stage ? 'pet-idle-breathe' : '')) : 'grayscale opacity-45 blur-[0.5px]',
               ]"
               draggable="false"
               @error="onImgError($event, currentSpecies.id, () => (failedCards[`${currentSpecies.id}-${s.stage}`] = true))"
             />
-            <span v-else class="text-5xl select-none" :class="isUnlocked(s.stage) ? 'pet-idle-breathe' : 'grayscale opacity-35'">{{ s.emoji }}</span>
+            <span v-else class="text-5xl select-none" :class="isUnlocked(s.stage) ? (speciesDerived.stage === s.stage ? 'pet-idle-breathe' : '') : 'grayscale opacity-35'">{{ s.emoji }}</span>
           </div>
 
           <div>

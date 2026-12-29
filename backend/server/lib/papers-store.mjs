@@ -147,15 +147,27 @@ export function validatePaper(raw) {
 
 export function createPapersStore(dataFile) {
   const fileCache = createJsonFileCache(dataFile, () => ({ format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }))
-  let state = fileCache.read((raw) => ({
-    format: 'xiaobu-papers',
-    version: 1,
-    revision: Number(raw?.revision) || 0,
-    updatedAt: String(raw?.updatedAt || ''),
-    papers: Array.isArray(raw?.papers) ? raw.papers : [],
-  }))
+  let loadError = null
+  let state
+  try {
+    state = fileCache.read(
+      (raw) => ({
+        format: 'xiaobu-papers',
+        version: 1,
+        revision: Number(raw?.revision) || 0,
+        updatedAt: String(raw?.updatedAt || ''),
+        papers: Array.isArray(raw?.papers) ? raw.papers : [],
+      }),
+      { allowFallback: false },
+    )
+  } catch (err) {
+    loadError = err
+    console.error('[warn] 读取 papers.json 失败，进入只读回退模式：', err.message)
+    state = { format: 'xiaobu-papers', version: 1, revision: 0, updatedAt: '', papers: [] }
+  }
 
   function persist() {
+    if (loadError) throw loadError
     state.revision++
     state.updatedAt = new Date().toISOString()
     fileCache.set(state, atomicWriteJson(dataFile, state))

@@ -74,6 +74,7 @@ export function isPrivateOrReservedIp(ip) {
     if ((h[0] & 0xfe00) === 0xfc00) return true // ULA 私有段 fc00::/7
     if ((h[0] & 0xffc0) === 0xfe80) return true // 链路本地 fe80::/10
     if ((h[0] & 0xff00) === 0xff00) return true // 组播 ff00::/8
+    if (h[0] === 0x2002) return true // 6to4 隧道段 2002::/16
     return false
   }
   return true
@@ -118,7 +119,21 @@ export async function assertSafeFeedUrl(rawUrl, opts = {}) {
     }
     return safeUrl
   }
-  const records = await dns.lookup(host, { all: true })
+  let timer
+  let records
+  try {
+    records = await Promise.race([
+      dns.lookup(host, { all: true }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          reject(Object.assign(new Error('内容源域名解析超时'), { status: 504 }))
+        }, 3000)
+        timer.unref?.()
+      }),
+    ])
+  } finally {
+    if (timer) clearTimeout(timer)
+  }
   if (!records.length || records.some((r) => isPrivateOrReservedIp(r.address))) {
     throw Object.assign(new Error('内容源域名解析到内网或保留地址，已拦截'), { status: 422 })
   }

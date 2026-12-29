@@ -162,12 +162,12 @@ export function createExploreStore(dataFile) {
   const fileCache = createJsonFileCache(dataFile, () => ({ revision: 0, updatedAt: '', items: [] }))
   let publicViewCache = { rev: -1, byCategory: new Map() }
 
-  function readExploreStore() {
+  function readExploreStore(opts = {}) {
     const data = fileCache.read((parsed) => ({
       revision: Number(parsed?.revision) || 0,
       updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : '',
       items: Array.isArray(parsed?.items) ? parsed.items : [],
-    }))
+    }), opts)
     if (publicViewCache.rev !== data.revision) {
       publicViewCache = { rev: data.revision, byCategory: new Map() }
     }
@@ -235,7 +235,7 @@ export function createExploreStore(dataFile) {
 
   function upsertExploreItem(raw, { expectedId = '' } = {}) {
     const mergedRaw = expectedId ? { ...raw, id: expectedId } : raw
-    const store = readExploreStore()
+    const store = readExploreStore({ allowFallback: false })
     const prev = store.items.find((it) => it.id === cleanStr(mergedRaw?.id))
     const v = validateExploreItem(prev ? { ...prev, ...mergedRaw, createdAt: prev.createdAt } : mergedRaw)
     if (!v.ok) return { ok: false, errors: v.errors }
@@ -248,7 +248,7 @@ export function createExploreStore(dataFile) {
   }
 
   function deleteExploreItem(id) {
-    const store = readExploreStore()
+    const store = readExploreStore({ allowFallback: false })
     const idx = store.items.findIndex((it) => it.id === id)
     if (idx < 0) return { ok: false, notFound: true }
     const nextItems = store.items.filter((it) => it.id !== id)
@@ -258,7 +258,7 @@ export function createExploreStore(dataFile) {
 
   function batchImportExploreItems(rawItems, { mode = 'merge', dryRun = false } = {}) {
     const list = Array.isArray(rawItems) ? rawItems : []
-    const store = readExploreStore()
+    const store = readExploreStore({ allowFallback: false })
     const existingMap = new Map(store.items.map((it) => [it.id, it]))
     const nextMap = new Map(existingMap)
     const errors = []

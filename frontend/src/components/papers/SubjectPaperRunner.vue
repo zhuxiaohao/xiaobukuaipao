@@ -68,7 +68,9 @@
       </ScrollPillBar>
 
       <!-- 主作答卡片（平板横屏 lg+ 阅读题左短文右答题卡） -->
+      <Transition name="quiz-slide" mode="out-in">
       <div
+        :key="`${currentQ.id}-${currentIndex}`"
         class="bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-6 shadow-sm"
         :class="currentQ.passage ? 'grid grid-cols-1 lg:grid-cols-12 gap-5' : 'space-y-4'"
       >
@@ -139,7 +141,7 @@
               v-model.trim="answers[currentQ.id]"
               type="text"
               placeholder="请输入你的答案"
-              class="w-full min-h-[48px] border-2 border-indigo-200 rounded-2xl px-4 py-2.5 text-base font-bold outline-none focus:border-indigo-500"
+              class="w-full min-h-[48px] border-2 border-indigo-200 rounded-2xl px-4 py-2.5 text-base font-bold outline-none focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-300"
             />
           </div>
 
@@ -171,6 +173,7 @@
           </div>
         </div>
       </div>
+      </Transition>
     </template>
 
     <!-- ==================== 红笔批改报告 ==================== -->

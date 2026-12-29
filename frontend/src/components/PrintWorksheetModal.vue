@@ -1,6 +1,6 @@
 <template>
-  <Transition name="xb-modal">
-  <div v-if="open" role="dialog" aria-modal="true" aria-label="混合学习印刷工坊" class="fixed inset-0 z-[70] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
+  <Transition name="modal-fade">
+  <div v-if="open" role="dialog" aria-modal="true" aria-label="混合学习印刷工坊" class="fixed inset-0 z-[95] bg-black/50 flex items-center justify-center p-3 sm:p-5 pb-[calc(0.75rem+env(safe-area-inset-bottom))] print:static print:bg-white print:p-0">
     <div class="xb-modal-panel bg-white rounded-3xl border-2 border-amber-200 shadow-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden print:max-w-none print:max-h-none print:border-0 print:shadow-none print:rounded-none">
       <!-- 顶部控制栏（打印时隐藏） -->
       <div class="no-print px-5 py-3.5 border-b border-stone-100 flex flex-wrap items-center justify-between gap-2 bg-amber-50/60">
@@ -30,17 +30,19 @@
         </button>
 
         <template v-if="kind === 'hanzi'">
-          <select v-model="hanziMode" class="ml-auto border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
-            <option value="write">写字表（会写字）</option>
-            <option value="recognize">识字表（二类认读字）</option>
-          </select>
-          <select v-model="selectedUnitIdx" class="border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
-            <option v-for="(u, i) in chineseUnits" :key="u.id || i" :value="i">{{ u.title || `第 ${i + 1} 单元` }}</option>
-          </select>
-          <label class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
-            <input v-model="showPinyinGrid" type="checkbox" class="accent-amber-500" />
-            带拼音格
-          </label>
+          <div class="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
+            <select v-model="hanziMode" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
+              <option value="write">写字表（会写字）</option>
+              <option value="recognize">识字表（二类认读字）</option>
+            </select>
+            <select v-model="selectedUnitIdx" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
+              <option v-for="(u, i) in chineseUnits" :key="u.id || i" :value="i">{{ u.title || `第 ${i + 1} 单元` }}</option>
+            </select>
+            <label class="min-h-[44px] inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
+              <input v-model="showPinyinGrid" type="checkbox" class="w-5 h-5 accent-amber-500" />
+              带拼音格
+            </label>
+          </div>
         </template>
 
         <template v-else-if="kind === 'garden_poem'">
@@ -54,7 +56,7 @@
 
         <template v-else-if="kind === 'key_sentences'">
           <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
-            <select v-model="sentenceMode" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model="sentenceMode" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option value="copy">四线三格抄写</option>
               <option value="cn2en">看中文默写英文</option>
             </select>
@@ -66,21 +68,21 @@
 
         <template v-else-if="kind === 'dictation_words'">
           <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
-            <select v-model="cnWordSource" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model="cnWordSource" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option value="unit">当前单元词语</option>
               <option value="all">本学期全部词语</option>
               <option value="wrong">语文错词本</option>
             </select>
-            <select v-if="cnWordSource === 'unit'" v-model="selectedUnitIdx" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-if="cnWordSource === 'unit'" v-model="selectedUnitIdx" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option v-for="(u, i) in chineseUnits" :key="u.id || i" :value="i">{{ u.title || `第 ${i + 1} 单元` }}</option>
             </select>
-            <select v-model.number="cnWordCount" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model.number="cnWordCount" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option :value="12">12 词</option>
               <option :value="16">16 词</option>
               <option :value="20">20 词</option>
             </select>
-            <label class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
-              <input v-model="showDictPinyin" type="checkbox" class="accent-amber-500" />
+            <label class="min-h-[44px] inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
+              <input v-model="showDictPinyin" type="checkbox" class="w-5 h-5 accent-amber-500" />
               显示拼音提示
             </label>
             <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
@@ -91,24 +93,24 @@
 
         <template v-else-if="kind === 'english_dictation'">
           <div class="w-full flex flex-wrap items-center gap-2 pt-1 border-t border-stone-100 mt-1">
-            <select v-model="enWordSource" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model="enWordSource" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option value="term">当前学期教材词</option>
               <option value="bookmarked">⭐ 英语生词本</option>
               <option value="due">⏰ 今日待复习词</option>
               <option value="bank">图卡词库随机抽测</option>
             </select>
-            <select v-model="enMode" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model="enMode" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option value="cn2en">看中文写英文</option>
               <option value="en2cn">看英文写中文</option>
               <option value="mixed">中英混合</option>
             </select>
-            <select v-model.number="enWordCount" class="border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
+            <select v-model.number="enWordCount" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1 font-bold bg-white">
               <option :value="15">15 词</option>
               <option :value="20">20 词</option>
               <option :value="30">30 词</option>
             </select>
-            <label v-if="enMode !== 'cn2en'" class="inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
-              <input v-model="showEnIpa" type="checkbox" class="accent-amber-500" />
+            <label v-if="enMode !== 'cn2en'" class="min-h-[44px] inline-flex items-center gap-1.5 font-bold text-stone-600 cursor-pointer">
+              <input v-model="showEnIpa" type="checkbox" class="w-5 h-5 accent-amber-500" />
               显示音标
             </label>
             <button type="button" class="tablet-touch-btn px-3.5 py-2 rounded-xl border border-sky-200 bg-sky-50 text-sky-700 font-bold ml-auto" @click="refreshSeed">
@@ -119,8 +121,8 @@
 
         <template v-else-if="kind === 'custom_paper'">
           <div class="w-full flex flex-wrap items-center gap-3 pt-1 border-t border-stone-100 mt-1">
-            <label class="inline-flex items-center gap-1.5 font-bold text-stone-700 cursor-pointer">
-              <input v-model="showAnswerKey" type="checkbox" class="accent-emerald-500" />
+            <label class="min-h-[44px] inline-flex items-center gap-1.5 font-bold text-stone-700 cursor-pointer">
+              <input v-model="showAnswerKey" type="checkbox" class="w-5 h-5 accent-emerald-500" />
               末页附带参考答案与解析
             </label>
             <span class="text-[11px] font-bold text-stone-400">
@@ -130,8 +132,8 @@
         </template>
 
         <template v-else-if="kind === 'calc'">
-          <div class="ml-auto flex items-center gap-2">
-            <select v-model.number="calcRange" class="border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
+          <div class="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2">
+            <select v-model.number="calcRange" class="min-h-[44px] border border-stone-200 rounded-xl px-2.5 py-1.5 font-bold bg-white">
               <option :value="20">20 以内加减</option>
               <option :value="100">100 以内加减</option>
             </select>
@@ -229,7 +231,7 @@
                   <span class="font-mono mr-1">{{ idx + 1 }}.</span>{{ it.label }}
                 </div>
                 <div class="text-sm sm:text-base font-bold text-stone-800 leading-relaxed">
-                  {{ it.prompt }} <span class="inline-block min-w-[140px] border-b-2 border-stone-600 h-5 align-bottom"></span>
+                  {{ it.prompt }} <span class="inline-block min-w-[96px] sm:min-w-[140px] border-b-2 border-stone-600 h-5 align-bottom"></span>
                 </div>
               </div>
               <div class="pt-6 mt-6 border-t-2 border-dashed border-stone-400 break-before-page">

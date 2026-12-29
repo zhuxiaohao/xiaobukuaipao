@@ -1,8 +1,8 @@
 <template>
   <div class="space-y-4">
-    <div class="bg-white border-2 border-indigo-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
+    <div class="bg-white border-2 border-sky-200 rounded-3xl p-4 flex flex-wrap items-center justify-between gap-2">
       <div>
-        <h3 class="text-base font-extrabold text-indigo-900">🧰 数学自由教具箱</h3>
+        <h3 class="text-base font-extrabold text-sky-900">🧰 数学自由教具箱</h3>
         <p class="text-xs text-stone-500">无计时、无打分，方便家长辅导作业时随时演示算理</p>
       </div>
       <div class="flex flex-wrap gap-1.5">
@@ -11,7 +11,7 @@
           :key="t.id"
           type="button"
           class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold border touch-hit-expand flex items-center gap-1"
-          :class="activeTool === t.id ? 'bg-indigo-500 text-white border-indigo-500' : 'bg-indigo-50/50 text-indigo-700 border-indigo-200'"
+          :class="activeTool === t.id ? 'bg-sky-500 text-white border-sky-500' : 'bg-sky-50/50 text-sky-700 border-sky-200'"
           @click="activeTool = t.id"
         >
           <span>{{ t.label }}</span>
@@ -29,12 +29,12 @@
     <!-- 1. 自由拨动钟表 -->
     <div v-if="activeTool === 'clock'" class="bg-white border-2 border-stone-200 rounded-3xl p-6 text-center space-y-4">
       <ClockSVG :hour="clockHour" :minute="clockMin" />
-      <div class="text-2xl font-extrabold text-indigo-700 tabular-nums">
+      <div class="text-2xl font-extrabold text-sky-700 tabular-nums">
         {{ String(clockHour).padStart(2, '0') }} : {{ String(clockMin).padStart(2, '0') }}
       </div>
       <div class="flex flex-wrap justify-center gap-2">
-        <button type="button" class="btn-bounce bg-rose-50 border border-rose-200 text-rose-700 px-3 py-2 rounded-xl text-xs font-bold" @click="clockHour = clockHour === 1 ? 12 : clockHour - 1">-1 时</button>
-        <button type="button" class="btn-bounce bg-rose-500 text-white px-3 py-2 rounded-xl text-xs font-bold" @click="clockHour = clockHour === 12 ? 1 : clockHour + 1">+1 时</button>
+        <button type="button" class="btn-bounce bg-amber-50 border border-amber-200 text-amber-700 px-3 py-2 rounded-xl text-xs font-bold" @click="clockHour = clockHour === 1 ? 12 : clockHour - 1">-1 时</button>
+        <button type="button" class="btn-bounce bg-amber-500 text-white px-3 py-2 rounded-xl text-xs font-bold" @click="clockHour = clockHour === 12 ? 1 : clockHour + 1">+1 时</button>
         <button type="button" class="btn-bounce bg-sky-50 border border-sky-200 text-sky-700 px-3 py-2 rounded-xl text-xs font-bold" @click="clockMin = (clockMin + 55) % 60">-5 分</button>
         <button type="button" class="btn-bounce bg-sky-500 text-white px-3 py-2 rounded-xl text-xs font-bold" @click="clockMin = (clockMin + 5) % 60">+5 分</button>
         <button type="button" class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-2 rounded-xl text-xs font-bold" @click="clockMin = (clockMin + 1) % 60">+1 分</button>
@@ -56,13 +56,13 @@
           <span>加数 A</span>
           <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-lg font-extrabold" @click="bondA = Math.max(1, (bondA || 1) - 1)">−</button>
           <input v-model.number="bondA" type="number" inputmode="numeric" min="1" max="9" class="w-12 h-10 border-2 border-stone-200 rounded-lg px-1 py-1 text-center" />
-          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-lg font-extrabold" @click="bondA = Math.min(9, (bondA || 1) + 1)">+</button>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 text-lg font-extrabold" @click="bondA = Math.min(9, (bondA || 1) + 1)">+</button>
         </div>
         <div class="flex items-center gap-1.5">
           <span>加数 B</span>
           <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-lg font-extrabold" @click="bondB = Math.max(1, (bondB || 1) - 1)">−</button>
           <input v-model.number="bondB" type="number" inputmode="numeric" min="1" max="9" class="w-12 h-10 border-2 border-stone-200 rounded-lg px-1 py-1 text-center" />
-          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-lg font-extrabold" @click="bondB = Math.min(9, (bondB || 1) + 1)">+</button>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 text-lg font-extrabold" @click="bondB = Math.min(9, (bondB || 1) + 1)">+</button>
         </div>
       </div>
       <NumberBondSVG
@@ -99,7 +99,7 @@
         <div class="flex items-center gap-1">
           <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-base font-extrabold" @click="vA = Math.max(0, (vA || 0) - 1)">−</button>
           <input v-model.number="vA" type="number" inputmode="numeric" class="w-16 h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
-          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-base font-extrabold" @click="vA = Math.min(999, (vA || 0) + 1)">+</button>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 text-base font-extrabold" @click="vA = Math.min(999, (vA || 0) + 1)">+</button>
         </div>
         <select v-model="vOp" class="h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 font-extrabold">
           <option value="+">+</option>
@@ -109,7 +109,7 @@
         <div class="flex items-center gap-1">
           <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-stone-100 border border-stone-200 text-base font-extrabold" @click="vB = Math.max(0, (vB || 0) - 1)">−</button>
           <input v-model.number="vB" type="number" inputmode="numeric" class="w-16 h-10 border-2 border-stone-200 rounded-xl px-2 py-1.5 text-center" />
-          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-indigo-100 border border-indigo-200 text-indigo-700 text-base font-extrabold" @click="vB = Math.min(999, (vB || 0) + 1)">+</button>
+          <button type="button" class="btn-bounce tablet-touch-btn w-10 h-10 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 text-base font-extrabold" @click="vB = Math.min(999, (vB || 0) + 1)">+</button>
         </div>
       </div>
       <VerticalCalcBoard :a="vA" :b="vB" :op="vOp" />

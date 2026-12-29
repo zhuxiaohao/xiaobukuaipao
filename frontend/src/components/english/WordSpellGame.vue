@@ -1,19 +1,19 @@
 <template>
     <!-- ==================== 3. 字母拼词挑战 ==================== -->
     <div v-show="active" class="space-y-3">
-      <div v-if="spellTarget" class="tablet-compact-card bg-white border-4 border-sky-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
+      <div v-if="spellTarget" class="tablet-compact-card bg-white border-4 border-indigo-200 rounded-3xl p-4 sm:p-5 text-center shadow-sm max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6 items-center">
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-sky-600">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-indigo-600">
             <span>✏️ 看图听音拼单词 ({{ spellHintsUsed > 0 ? '+1⭐' : '+3⭐' }})</span>
-            <button type="button" class="tablet-touch-btn bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-full" @click="nextSpellWord">换一个 ↻</button>
+            <button type="button" class="tablet-touch-btn bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-full" @click="nextSpellWord">换一个 ↻</button>
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-2 text-[11px] font-extrabold">
-            <div class="flex bg-sky-50 p-1 rounded-xl gap-1">
+            <div class="flex bg-indigo-50 p-1 rounded-xl gap-1">
               <button
                 type="button"
                 class="px-2.5 py-1 rounded-lg transition touch-hit-expand"
-                :class="spellMode === 'blank' ? 'bg-sky-600 text-white' : 'text-sky-700'"
+                :class="spellMode === 'blank' ? 'bg-indigo-600 text-white' : 'text-indigo-700'"
                 @click="selectSpellMode('blank')"
               >
                 🌱 缺字母填空
@@ -21,7 +21,7 @@
               <button
                 type="button"
                 class="px-2.5 py-1 rounded-lg transition touch-hit-expand"
-                :class="spellMode === 'full' ? 'bg-sky-600 text-white' : 'text-sky-700'"
+                :class="spellMode === 'full' ? 'bg-indigo-600 text-white' : 'text-indigo-700'"
                 @click="selectSpellMode('full')"
               >
                 🔥 全字母拼写
@@ -43,10 +43,10 @@
 
           <div class="tablet-compact-emoji text-6xl animate-float">{{ spellTarget.emoji || '📘' }}</div>
           <div class="text-lg font-extrabold text-stone-700">{{ spellTarget.cn }}</div>
-          <div v-if="spellTarget.ipa" class="text-xs font-mono text-stone-400">{{ spellTarget.ipa }}</div>
+          <div v-if="spellTarget.ipa" class="text-xs font-mono text-stone-600">{{ spellTarget.ipa }}</div>
           <button
             type="button"
-            class="btn-bounce tablet-touch-btn mx-auto px-5 py-2 rounded-2xl bg-sky-100 text-sky-700 font-extrabold text-sm border border-sky-200"
+            class="btn-bounce tablet-touch-btn mx-auto px-5 py-2 rounded-2xl bg-indigo-100 text-indigo-700 font-extrabold text-sm border border-indigo-200"
             @click="playSpellAudio"
           >
             🔊 听发音
@@ -95,10 +95,10 @@
             </button>
           </div>
           <div class="min-h-[24px] text-sm font-extrabold" :class="spellFeedback.cls">{{ spellFeedback.text }}</div>
-          <div class="hidden sm:block text-[10px] font-bold text-stone-400">支持键盘直接输入字母 a–z，Backspace 退格</div>
+          <div class="hidden sm:block text-[10px] font-bold text-stone-600">支持键盘直接输入字母 a–z，Backspace 退格</div>
         </div>
       </div>
-      <div v-else class="text-center text-sm font-bold text-stone-400 py-10">当前词源暂无可拼写的单词</div>
+      <div v-else class="text-center text-sm font-bold text-stone-600 py-10">当前词源暂无可拼写的单词</div>
     </div>
 </template>
 
@@ -130,9 +130,9 @@ function selectSpellLen(lf) { spellLenFilter.value = lf; nextSpellWord() }
 function playSpellAudio() { if (spellTarget.value) speak(spellTarget.value.word, 'en-US', 0.85, `en_${spellTarget.value.word.toLowerCase()}`) }
 function spellSlotClass(idx) {
   const slot = spellSlots.value[idx]
-  if (!slot) return 'bg-sky-50 text-sky-300 border-dashed border-sky-300'
+  if (!slot) return 'bg-indigo-50 text-indigo-300 border-dashed border-indigo-300'
   if (slot.fixed) return 'bg-emerald-50 text-emerald-700 border-emerald-300'
-  return 'bg-sky-500 text-white border-sky-600 shadow-sm'
+  return 'bg-indigo-500 text-white border-indigo-600 shadow-sm'
 }
 function nextSpellWord() {
   clearTimeoutSafe(spellTimer)

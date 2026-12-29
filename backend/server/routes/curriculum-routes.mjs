@@ -305,7 +305,7 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
     const syncTermMatch = /^\/manage-api\/sync\/terms\/([a-zA-Z0-9_]+)$/.exec(pathname)
     if (syncTermMatch) {
       const id = syncTermMatch[1]
-      if (!state.terms[id]) return sendJson(req, res, 404, { error: '学段不存在' }), true
+      if (!state.terms[id]) { await sendJson(req, res, 404, { error: '学段不存在' }); return true }
       const hash = termHash(state.terms[id], id)
       await sendCachedJson(req, res, {
         etag: `term-${id}-${hash}`,
@@ -320,29 +320,32 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
   async function handleAdmin(req, res, pathname, url) {
     const method = req.method || 'GET'
     if (pathname === '/manage-api/admin/curriculum' && method === 'GET') {
-      return sendJson(req, res, 200, buildAdminCurriculum()), true
+      await sendJson(req, res, 200, buildAdminCurriculum())
+      return true
     }
     if (pathname === '/manage-api/admin/terms/sync-builtin' && method === 'POST') {
       try {
         const resMig = migrateCurriculumFile({ dataDir, seedFile, dryRun: false, onAudit: (entry) => audit.append(entry) })
         if (resMig.mutated) state = loadCurriculum()
-        return sendJson(req, res, 200, {
+        await sendJson(req, res, 200, {
           ok: true,
           mutated: resMig.mutated,
           changes: resMig.changes,
           ...buildAdminCurriculum(),
           message: resMig.mutated ? `已无损补齐 ${resMig.changes.length} 个学段与增量教材字段` : '全部 12 学期教材与增量字段已齐全',
-        }), true
+        })
+        return true
       } catch (err) {
-        return sendJson(req, res, 500, { error: err?.message || '同步内置教材失败' }), true
+        await sendJson(req, res, 500, { error: err?.message || '同步内置教材失败' })
+        return true
       }
     }
     if (pathname === '/manage-api/admin/terms' && method === 'POST') {
       let body
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const id = String(body?.id || '').trim()
-      if (!/^[a-zA-Z0-9_]{2,32}$/.test(id)) return sendJson(req, res, 422, { error: '学段 ID 仅支持 2-32 位字母、数字或下划线（如 g2_s2）' }), true
-      if (state.terms[id]) return sendJson(req, res, 409, { error: `学段 ${id} 已存在` }), true
+      if (!/^[a-zA-Z0-9_]{2,32}$/.test(id)) { await sendJson(req, res, 422, { error: '学段 ID 仅支持 2-32 位字母、数字或下划线（如 g2_s2）' }); return true }
+      if (state.terms[id]) { await sendJson(req, res, 409, { error: `学段 ${id} 已存在` }); return true }
       const meta = termMeta(id, body || {})
       state.terms[id] = {
         id,
@@ -361,17 +364,18 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
       state.updatedAt = new Date().toISOString()
       persistState()
       audit.append({ action: 'create', termId: id, summary: `新增学段 ${state.terms[id].label} (${id})` })
-      return sendJson(req, res, 201, { ok: true, ...buildAdminCurriculum(), term: adminTerm(id), message: `已新增学段 ${state.terms[id].label}` }), true
+      await sendJson(req, res, 201, { ok: true, ...buildAdminCurriculum(), term: adminTerm(id), message: `已新增学段 ${state.terms[id].label}` })
+      return true
     }
     const termMatch = /^\/manage-api\/admin\/terms\/([a-zA-Z0-9_]+)$/.exec(pathname)
     if (termMatch && method === 'PUT') {
       const id = termMatch[1]
-      if (!state.terms[id]) return sendJson(req, res, 404, { error: '学段不存在' }), true
+      if (!state.terms[id]) { await sendJson(req, res, 404, { error: '学段不存在' }); return true }
       let body
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const rawTerm = body?.term ?? body
       const result = validateTerm(rawTerm, { existing: state.terms[id] })
-      if (!result.ok) return sendJson(req, res, 422, { error: '校验未通过，请修正标出的问题后再保存', errors: result.errors }), true
+      if (!result.ok) { await sendJson(req, res, 422, { error: '校验未通过，请修正标出的问题后再保存', errors: result.errors }); return true }
       const mergedExisting = {
         ...state.terms[id],
         ...(rawTerm?.label ? { label: String(rawTerm.label).trim() } : {}),
@@ -384,29 +388,32 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
       state.updatedAt = new Date().toISOString()
       persistState()
       audit.append({ action: 'update', termId: id, summary: `保存 ${normalized.label}：${statsSummary(termStats(normalized))}` })
-      return sendJson(req, res, 200, { ok: true, revision: state.revision, updatedAt: state.updatedAt, term: adminTerm(id), message: '已保存并发布，学生端刷新后生效' }), true
+      await sendJson(req, res, 200, { ok: true, revision: state.revision, updatedAt: state.updatedAt, term: adminTerm(id), message: '已保存并发布，学生端刷新后生效' })
+      return true
     }
     if (pathname === '/manage-api/admin/export' && method === 'GET') {
       const stamp = localDateStr().replace(/-/g, '')
-      return sendJson(
+      await sendJson(
         req,
         res,
         200,
         { format: 'xiaobu-curriculum', version: 1, revision: state.revision, exportedAt: new Date().toISOString(), terms: clone(state.terms) },
         { extraHeaders: { 'Content-Disposition': `attachment; filename="xiaobu-curriculum-${stamp}.json"` } },
-      ), true
+      )
+      return true
     }
     if (pathname === '/manage-api/admin/import' && method === 'POST') {
       let body
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const payload = body?.data ?? body
       if (!payload || typeof payload !== 'object' || !payload.terms || typeof payload.terms !== 'object') {
-        return sendJson(req, res, 422, { error: '导入失败：文件格式不正确', errors: ['需要包含 terms 字段的题库导出 JSON 文件'] }), true
+        await sendJson(req, res, 422, { error: '导入失败：文件格式不正确', errors: ['需要包含 terms 字段的题库导出 JSON 文件'] })
+        return true
       }
       const errors = []
       const nextTerms = {}
       const importIds = sortTermIds(payload.terms)
-      if (!importIds.length) return sendJson(req, res, 422, { error: '导入失败：terms 中没有任何学段', errors: ['导入文件 terms 对象为空'] }), true
+      if (!importIds.length) { await sendJson(req, res, 422, { error: '导入失败：terms 中没有任何学段', errors: ['导入文件 terms 对象为空'] }); return true }
       for (const id of importIds) {
         if (!/^[a-zA-Z0-9_]{2,32}$/.test(id)) { errors.push(`非法学段 ID：${id}`); continue }
         const rawTerm = payload.terms[id]
@@ -416,48 +423,52 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
         if (!result.ok) { result.errors.forEach((msg) => errors.push(`[${meta.label}] ${msg}`)); continue }
         nextTerms[id] = normalizeTermForStorage(id, result.term, { ...(state.terms[id] || {}), ...rawTerm })
       }
-      if (errors.length) return sendJson(req, res, 422, { error: '导入校验未通过，现有数据未改动', errors: [...new Set(errors)].slice(0, 40) }), true
+      if (errors.length) { await sendJson(req, res, 422, { error: '导入校验未通过，现有数据未改动', errors: [...new Set(errors)].slice(0, 40) }); return true }
       for (const id of importIds) state.terms[id] = nextTerms[id]
       state.revision++
       state.updatedAt = new Date().toISOString()
       persistState()
       audit.append({ action: 'import', summary: `导入题库 JSON（覆盖 ${importIds.length} 个学段）` })
-      return sendJson(req, res, 200, { ok: true, ...buildAdminCurriculum(), message: `导入成功，已更新 ${importIds.length} 个学段` }), true
+      await sendJson(req, res, 200, { ok: true, ...buildAdminCurriculum(), message: `导入成功，已更新 ${importIds.length} 个学段` })
+      return true
     }
     if (pathname === '/manage-api/admin/reset' && method === 'POST') {
       let body
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const termId = body?.termId ? String(body.termId) : null
-      if (termId && !state.terms[termId]) return sendJson(req, res, 404, { error: '学段不存在' }), true
+      if (termId && !state.terms[termId]) { await sendJson(req, res, 404, { error: '学段不存在' }); return true }
       let ids
-      try { ids = resetFromSeed(termId) } catch (err) { return sendJson(req, res, err.status || 500, { error: err.message }), true }
+      try { ids = resetFromSeed(termId) } catch (err) { await sendJson(req, res, err.status || 500, { error: err.message }); return true }
       const labels = ids.map((id) => state.terms[id]?.label || TERM_LABELS[id] || id).join('、')
       audit.append({ action: 'reset', termId: termId || 'all', summary: `恢复初始版本：${labels}` })
-      return sendJson(req, res, 200, {
+      await sendJson(req, res, 200, {
         ok: true,
         ...buildAdminCurriculum(),
         message: termId ? `${state.terms[termId]?.label || termId} 已恢复为内置初始版本` : '内置初始学段已恢复为初始版本',
-      }), true
+      })
+      return true
     }
     if (pathname === '/manage-api/admin/audit' && method === 'GET') {
       const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get('limit') || '50', 10) || 50))
-      return sendJson(req, res, 200, { items: audit.read(limit) }), true
+      await sendJson(req, res, 200, { items: audit.read(limit) })
+      return true
     }
     if (pathname === '/manage-api/admin/snapshots' && method === 'GET') {
-      return sendJson(req, res, 200, { items: listSnapshots() }), true
+      await sendJson(req, res, 200, { items: listSnapshots() })
+      return true
     }
     if (pathname === '/manage-api/admin/snapshots/restore' && method === 'POST') {
       let body
-      try { body = await readJsonBody(req) } catch (err) { return sendJson(req, res, err.status || 400, { error: err.message }), true }
+      try { body = await readJsonBody(req) } catch (err) { await sendJson(req, res, err.status || 400, { error: err.message }); return true }
       const filename = String(body?.filename || '').trim()
-      if (!SNAPSHOT_NAME_RE.test(filename)) return sendJson(req, res, 400, { error: '非法的快照文件名' }), true
+      if (!SNAPSHOT_NAME_RE.test(filename)) { await sendJson(req, res, 400, { error: '非法的快照文件名' }); return true }
       const fullPath = path.resolve(snapshotsDir, filename)
-      if (!isInside(snapshotsDir, fullPath) || !existsSync(fullPath)) return sendJson(req, res, 404, { error: '快照文件不存在' }), true
+      if (!isInside(snapshotsDir, fullPath) || !existsSync(fullPath)) { await sendJson(req, res, 404, { error: '快照文件不存在' }); return true }
       let snap
-      try { snap = JSON.parse(readFileSync(fullPath, 'utf8')) } catch { return sendJson(req, res, 422, { error: '快照文件损坏，无法解析' }), true }
-      if (!snap || typeof snap !== 'object' || !snap.terms || typeof snap.terms !== 'object') return sendJson(req, res, 422, { error: '快照格式不正确' }), true
+      try { snap = JSON.parse(readFileSync(fullPath, 'utf8')) } catch { await sendJson(req, res, 422, { error: '快照文件损坏，无法解析' }); return true }
+      if (!snap || typeof snap !== 'object' || !snap.terms || typeof snap.terms !== 'object') { await sendJson(req, res, 422, { error: '快照格式不正确' }); return true }
       const ids = sortTermIds(snap.terms)
-      if (!ids.length) return sendJson(req, res, 422, { error: '快照中没有学段数据' }), true
+      if (!ids.length) { await sendJson(req, res, 422, { error: '快照中没有学段数据' }); return true }
       const errors = []
       const nextTerms = {}
       for (const id of ids) {
@@ -465,13 +476,14 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
         if (!result.ok) { result.errors.forEach((msg) => errors.push(`[${id}] ${msg}`)); continue }
         nextTerms[id] = normalizeTermForStorage(id, result.term, { ...(state.terms[id] || {}), ...snap.terms[id] })
       }
-      if (errors.length) return sendJson(req, res, 422, { error: '快照校验未通过，现有数据未改动', errors: errors.slice(0, 40) }), true
+      if (errors.length) { await sendJson(req, res, 422, { error: '快照校验未通过，现有数据未改动', errors: errors.slice(0, 40) }); return true }
       state.terms = nextTerms
       state.revision++
       state.updatedAt = new Date().toISOString()
       persistState()
       audit.append({ action: 'restore', summary: `回滚至快照 ${filename}（rev.${snap.revision ?? '?'} → rev.${state.revision}）` })
-      return sendJson(req, res, 200, { ok: true, ...buildAdminCurriculum(), message: `已回滚至快照 ${filename}（当前 rev.${state.revision}）` }), true
+      await sendJson(req, res, 200, { ok: true, ...buildAdminCurriculum(), message: `已回滚至快照 ${filename}（当前 rev.${state.revision}）` })
+      return true
     }
     return false
   }

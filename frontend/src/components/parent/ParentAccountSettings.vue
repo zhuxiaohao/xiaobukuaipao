@@ -29,9 +29,9 @@
         >
           🔒 立即测试护眼锁屏
         </button>
-        <button class="btn-bounce bg-emerald-100 text-emerald-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(10)">+10 星星</button>
-        <button class="btn-bounce bg-rose-100 text-rose-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(-5)">-5 星星</button>
-        <button class="btn-bounce bg-amber-100 text-amber-800 font-bold px-3 py-2 rounded-xl text-sm" @click="onArchiveMastered">🧹 归档已掌握错题</button>
+        <button class="btn-bounce min-h-[44px] bg-emerald-100 text-emerald-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(10)">+10 星星</button>
+        <button class="btn-bounce min-h-[44px] bg-rose-100 text-rose-700 font-bold px-3 py-2 rounded-xl text-sm" @click="adjustStars(-5)">-5 星星</button>
+        <button class="btn-bounce min-h-[44px] bg-amber-100 text-amber-800 font-bold px-3 py-2 rounded-xl text-sm" @click="onArchiveMastered">🧹 归档已掌握错题</button>
       </div>
     </div>
 
@@ -40,7 +40,7 @@
       <h4 class="font-extrabold text-stone-700">☁️ 云同步、语音服务与档案备份</h4>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
         <div>
-          <label class="text-xs font-bold text-stone-500">自托管 MP3 音频基础 URL（默认 /audio/，留空则用系统 TTS）</label>
+          <label class="text-xs font-bold text-stone-500">离线语音包地址（默认 /audio/，留空则使用设备自带朗读）</label>
           <input v-model="form.audioUrl" type="text" placeholder="/audio/" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400" />
         </div>
         <div>
@@ -59,7 +59,7 @@
         </button>
         <button class="btn-bounce bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold px-3.5 py-2 rounded-xl text-xs" @click="copyBackup">📋 复制档案备份</button>
         <button class="btn-bounce bg-amber-50 border border-amber-200 text-amber-700 font-bold px-3.5 py-2 rounded-xl text-xs" @click="openRestore">🔄 恢复档案</button>
-        <button class="btn-bounce bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs ml-auto" @click="emit('logout')">🚪 退出登录</button>
+        <button class="btn-bounce min-h-[44px] bg-rose-500 text-white font-bold px-3.5 py-2 rounded-xl text-xs ml-auto" @click="emit('logout')">🚪 退出登录</button>
       </div>
       <div v-if="precacheStatus && !precacheBusy" class="text-[11px] font-bold text-sky-700">{{ precacheStatus }}</div>
     </div>
@@ -152,7 +152,7 @@ async function copyBackup() {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(text)
-      showToast('📋 学习档案 JSON 已复制到剪贴板！')
+      showToast('📋 学习档案备份文本已复制到剪贴板！')
       return
     }
     throw new Error('no clipboard')
@@ -166,7 +166,7 @@ async function copyBackup() {
       ta.select()
       const ok = document.execCommand('copy')
       document.body.removeChild(ta)
-      showToast(ok ? '📋 学习档案 JSON 已复制到剪贴板！' : '复制失败，请检查浏览器权限')
+      showToast(ok ? '📋 学习档案备份文本已复制到剪贴板！' : '复制失败，请检查浏览器权限')
     } catch { showToast('复制失败，请检查浏览器权限') }
   }
 }
@@ -175,7 +175,7 @@ function openRestore() {
   showModal({
     emoji: '🔄',
     title: '恢复学习档案',
-    textarea: { placeholder: '粘贴备份的档案 JSON...', value: '' },
+    textarea: { placeholder: '粘贴备份文本...', value: '' },
     buttons: [
       { text: '取消', cls: 'bg-stone-200 text-stone-700' },
       {
@@ -186,7 +186,7 @@ function openRestore() {
             if (!restoreProfile(JSON.parse(rawText || ''))) throw new Error('invalid')
             populate()
             showToast('🎉 学习档案恢复成功！')
-          } catch { showToast('恢复失败：JSON 格式不正确') }
+          } catch { showToast('恢复失败：备份内容格式不正确') }
         },
       },
     ],

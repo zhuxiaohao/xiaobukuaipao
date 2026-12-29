@@ -57,14 +57,14 @@
         <!-- 鼓励气泡 -->
         <div
           v-if="bubbleText"
-          class="absolute -top-10 left-0 whitespace-nowrap bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm z-30 animate-pop pointer-events-none"
+          class="absolute -top-10 left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 max-w-[200px] whitespace-normal text-center bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-sm z-30 animate-pop pointer-events-none"
         >
           {{ bubbleText }}
         </div>
         <!-- 经验飘字 -->
         <div
           v-if="floatExpText"
-          class="absolute top-0 left-full ml-3 whitespace-nowrap text-xs font-extrabold text-emerald-600 z-20 pointer-events-none pet-float-up"
+          class="absolute -top-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold text-emerald-600 z-20 pointer-events-none pet-float-up"
         >
           {{ floatExpText }}
         </div>
@@ -78,7 +78,7 @@
 
         <button
           type="button"
-          class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-2 flex items-center justify-center p-1.5 cursor-pointer focus:outline-none touch-manipulation shadow-inner transition-colors duration-300"
+          class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl border-2 flex items-center justify-center p-1.5 cursor-pointer focus:outline-none focus-visible:ring-3 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 touch-manipulation shadow-inner transition-colors duration-300"
           :class="stageBgClass"
           title="点我摸摸头"
           @click="onTouchPet"
@@ -114,7 +114,7 @@
             </span>
             <button
               type="button"
-              class="btn-bounce tablet-touch-btn text-[11px] font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full"
+              class="btn-bounce tablet-touch-btn min-h-[44px] inline-flex items-center justify-center text-[11px] font-extrabold text-amber-800 bg-amber-100 border border-amber-300 px-3 py-1 rounded-full"
               @click="showGallery = true"
             >
               图鉴
@@ -137,7 +137,7 @@
           </span>
           <button
             type="button"
-            class="btn-bounce tablet-touch-btn text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0"
+            class="btn-bounce tablet-touch-btn min-h-[44px] inline-flex items-center justify-center text-[11px] font-extrabold px-3 py-1.5 rounded-xl shrink-0"
             :class="!fedToday ? 'bg-emerald-500 text-white shadow-2xs' : 'bg-stone-100 text-stone-400'"
             @click="onFeed('__free__')"
           >
@@ -152,7 +152,7 @@
             v-for="f in foodButtons"
             :key="f.code"
             type="button"
-            class="btn-bounce tablet-touch-btn text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 shadow-2xs"
+            class="btn-bounce tablet-touch-btn min-h-[44px] inline-flex items-center justify-center text-[11px] font-extrabold px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 shadow-2xs"
             :title="`喂${f.name} (+${f.exp} EXP)`"
             @click="onFeed(f.code)"
           >
@@ -290,7 +290,7 @@ function showFloatExp(msg) {
   clearTimeoutSafe(floatTimer)
   floatTimer = setTimeoutSafe(() => {
     floatExpText.value = ''
-  }, 1150)
+  }, 1300)
 }
 
 function showEffect(emoji) {
@@ -298,7 +298,7 @@ function showEffect(emoji) {
   clearTimeoutSafe(effectTimer)
   effectTimer = setTimeoutSafe(() => {
     floatEffect.value = ''
-  }, 950)
+  }, 1100)
 }
 
 function onClickSpeciesPill(sp) {

@@ -1,6 +1,7 @@
 <template>
-  <div v-if="open" class="fixed inset-0 z-50 bg-stone-900/50 flex items-center justify-center p-3" role="dialog" aria-modal="true" aria-label="今日必复习">
-    <div class="w-full max-w-xl bg-white rounded-3xl border-2 border-indigo-200 shadow-xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+  <Transition name="modal-fade">
+  <div v-if="open" class="fixed inset-0 z-[80] bg-stone-900/50 flex items-center justify-center p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" role="dialog" aria-modal="true" aria-label="今日必复习">
+    <div class="w-full max-w-xl bg-white rounded-3xl border-2 border-indigo-200 shadow-xl p-5 space-y-4 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between gap-3">
         <div>
           <h3 class="text-lg font-extrabold text-indigo-900">⚡ 今日必复习</h3>
@@ -18,7 +19,8 @@
           <div class="h-full rounded-full bg-indigo-500 transition-[width] duration-300 ease-out" :style="{ width: `${Math.round((index / Math.max(1, queue.length)) * 100)}%` }" />
         </div>
 
-        <div v-if="current" class="rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-4 space-y-3">
+        <Transition name="quiz-slide" mode="out-in">
+        <div v-if="current" :key="`${current.id || 'r'}-${index}`" class="rounded-2xl border-2 border-indigo-100 bg-indigo-50/60 p-4 space-y-3">
           <div class="flex items-center gap-2">
             <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-indigo-700 border border-indigo-200">{{ subjectLabel(current.subject) }}</span>
             <span class="text-xs font-bold text-stone-500">第 {{ current.srsStage + 1 }} 阶 · 艾宾浩斯复习</span>
@@ -69,7 +71,7 @@
             <input
               v-model="typed"
               type="text"
-              class="flex-1 min-h-[48px] px-4 rounded-2xl border-2 border-indigo-200 bg-white font-bold text-stone-800 outline-none focus:border-indigo-400"
+              class="flex-1 min-h-[48px] px-4 rounded-2xl border-2 border-indigo-200 bg-white font-bold text-stone-800 outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-indigo-300"
               placeholder="输入你的答案"
               :disabled="locked"
               @keyup.enter="submit(typed)"
@@ -81,6 +83,7 @@
             {{ feedback }}
           </div>
         </div>
+        </Transition>
 
         <button v-if="locked" type="button" class="w-full min-h-[48px] py-3 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm" @click="next">
           {{ index + 1 >= queue.length ? '查看复习成果' : '下一题 →' }}
@@ -96,6 +99,7 @@
       </div>
     </div>
   </div>
+  </Transition>
 </template>
 
 <script setup>

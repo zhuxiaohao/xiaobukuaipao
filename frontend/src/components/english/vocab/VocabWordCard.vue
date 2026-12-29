@@ -8,7 +8,7 @@
             <button
               type="button"
               class="btn-bounce px-1.5 py-0.5 rounded-lg text-xs leading-none transition touch-hit-expand"
-              :class="bookmarked ? 'bg-amber-100 text-amber-500' : 'text-stone-300 hover:text-amber-400'"
+              :class="bookmarked ? 'bg-amber-100 text-amber-700' : 'text-stone-500 hover:text-amber-600'"
               :title="bookmarked ? '移出生词本' : '加入生词本'"
               @click.stop="emit('toggle-bookmark', w.word)"
             >
@@ -17,7 +17,7 @@
             <div class="flex items-center gap-1 flex-wrap justify-end">
               <button
                 type="button"
-                class="px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold leading-none transition touch-hit-expand"
+                class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold leading-none transition touch-hit-expand"
                 :class="masteryBadgeClass(w.word)"
                 :title="masteryTitle(w.word)"
                 @click.stop="emit('toggle-known', w.word)"
@@ -26,13 +26,13 @@
               </button>
               <span
                 v-if="w.inCurrentTerm"
-                class="px-1.5 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[9px] font-extrabold leading-none"
+                class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 text-[11px] font-extrabold leading-none"
               >
                 教材
               </span>
               <span
                 v-if="w.level"
-                class="px-1.5 py-0.5 rounded-lg text-[9px] font-extrabold leading-none"
+                class="px-2 py-0.5 rounded-lg text-[11px] font-extrabold leading-none"
                 :class="levelBadgeClass(w.level)"
               >
                 L{{ w.level }}
@@ -48,7 +48,7 @@
           >
             <div class="text-5xl leading-none py-1">{{ w.emoji || '📘' }}</div>
             <div class="text-lg font-extrabold text-violet-950 tracking-wide break-words">{{ w.word }}</div>
-            <div class="text-[11px] font-bold text-stone-400 font-mono min-h-[16px]">
+            <div class="text-[11px] font-bold text-stone-600 font-mono min-h-[16px]">
               <template v-if="w.ipa">{{ w.ipa }}</template>
             </div>
             <div class="text-sm font-extrabold text-violet-700">{{ w.cn }}</div>
@@ -57,10 +57,10 @@
           <!-- 例句折叠展开 -->
           <div v-if="w.ex && expanded" class="bg-violet-50/80 border border-violet-100 rounded-2xl p-2 text-left space-y-1">
             <div class="text-[11px] font-extrabold text-violet-900 leading-snug">{{ w.ex }}</div>
-            <div class="text-[10px] font-bold text-stone-500">{{ w.exCn }}</div>
+            <div class="text-xs font-bold text-stone-500">{{ w.exCn }}</div>
             <button
               type="button"
-              class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-[10px] font-extrabold text-violet-700 touch-hit-expand"
+              class="btn-bounce w-full mt-1 py-1 rounded-lg bg-white border border-violet-200 text-xs font-extrabold text-violet-700 touch-hit-expand"
               @click="emit('speak-sentence', w)"
             >
               🔊 读例句

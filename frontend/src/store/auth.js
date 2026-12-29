@@ -21,7 +21,9 @@ import {
   checkContentSync,
 } from './sync.js'
 
-function completeLogin(username, mode, token, cloudState = null, cloudChildId = null, cloudChildren = []) {
+let authEpoch = 0
+
+function completeLogin(username, mode, token, cloudState = null, cloudChildId = null, cloudChildren = [], { cloudLoadFailed = false } = {}) {
   const accounts = getLocalAccounts()
   if (!accounts[username]) {
     accounts[username] = { password: '', profile: createEmptyProfile(username) }
@@ -64,7 +66,7 @@ function completeLogin(username, mode, token, cloudState = null, cloudChildId = 
     saveProfile(false)
   }
 
-  if (mode === 'pocketbase' && !cloudState) {
+  if (mode === 'pocketbase' && !cloudState && !cloudLoadFailed) {
     store.pendingSync = pb.enqueueSnapshot(store.profile)
     scheduleAutoFlush()
   } else {
@@ -82,23 +84,31 @@ export async function submitAuth(mode, usernameRaw, passwordRaw, pbUrlRaw) {
   store.pbUrl = url
 
   if (url) {
+    const epoch = ++authEpoch
     try {
       if (mode === 'register') await pb.registerAccount(username, password)
       await pb.loginAccount(username, password)
     } catch (e) {
+      if (epoch !== authEpoch) return { ok: false, error: '登录已取消' }
       pb.logoutCloud()
       return { ok: false, error: `云端连接失败(${pb.describePbError(e, { isAuthAction: true })})，可清空服务器地址用本地模式` }
     }
+    if (epoch !== authEpoch) return { ok: false, error: '登录已取消' }
     let cloudState = null
     let cloudChildId = null
     let cloudChildren = []
+    let cloudLoadFailed = false
     try {
       const res = await pb.loadChildState()
+      if (epoch !== authEpoch) return { ok: false, error: '登录已取消' }
       cloudState = res.state
       cloudChildId = res.childId
       cloudChildren = res.children || []
-    } catch {}
-    completeLogin(username, 'pocketbase', pb.getAuthRecord()?.token || '', cloudState, cloudChildId, cloudChildren)
+    } catch {
+      if (epoch !== authEpoch) return { ok: false, error: '登录已取消' }
+      cloudLoadFailed = true
+    }
+    completeLogin(username, 'pocketbase', pb.getAuthRecord()?.token || '', cloudState, cloudChildId, cloudChildren, { cloudLoadFailed })
     return { ok: true }
   }
 
@@ -137,12 +147,15 @@ export function guestLogin() {
 
 export async function switchChildProfile(childId) {
   if (!store.session || !childId || store.profile?.childId === childId) return true
+  const epoch = ++authEpoch
   stopSpeaking()
   saveProfile(isCloudMode.value)
   if (isCloudMode.value) {
     await syncNow(true)
+    if (epoch !== authEpoch) return false
     try {
       const res = await pb.loadChildState(childId)
+      if (epoch !== authEpoch) return false
       if (!res.state) return false
       const base = createEmptyProfile(store.session.username)
       store.profile = normalizeProfile(base, { ...res.state, childId: res.childId })
@@ -153,10 +166,11 @@ export async function switchChildProfile(childId) {
         gradeTerm: c.gradeTerm || 'g1_s1',
         stars: c.stars ?? 0,
       }))
-      saveProfile(false)
+      saveProfile(false, { bumpVersion: false })
       showToast(`👋 已切换到「${store.profile.nickname}」`)
       return true
     } catch (e) {
+      if (epoch !== authEpoch) return false
       showToast(`切换失败：${pb.describePbError(e)}`)
       return false
     }
@@ -192,11 +206,14 @@ export async function addChildProfile({ nickname, avatar = '🐰', gradeTerm = '
   if (store.profile?.customCurriculum) newProf.customCurriculum = JSON.parse(JSON.stringify(store.profile.customCurriculum))
 
   if (isCloudMode.value) {
+    const epoch = ++authEpoch
     try {
       const created = await pb.createChild(newProf)
+      if (epoch !== authEpoch) return false
       newProf.childId = created.id
       store.profile = normalizeProfile(createEmptyProfile(store.session.username), newProf)
       const list = await pb.listChildren()
+      if (epoch !== authEpoch) return false
       store.childrenList = list.map((c) => ({
         id: c.id,
         nickname: c.nickname,
@@ -204,10 +221,11 @@ export async function addChildProfile({ nickname, avatar = '🐰', gradeTerm = '
         gradeTerm: c.gradeTerm || 'g1_s1',
         stars: c.stars ?? 0,
       }))
-      saveProfile(false)
+      saveProfile(false, { bumpVersion: false })
       showToast(`🎉 已添加并切换到「${cleanName}」`)
       return true
     } catch (e) {
+      if (epoch !== authEpoch) return false
       showToast(`添加孩子失败：${pb.describePbError(e)}`)
       return false
     }
@@ -234,6 +252,7 @@ export function completeOnboarding(nickname, term) {
 }
 
 export function handleLogout() {
+  authEpoch++
   stopSpeaking()
   clearAutoFlushTimer()
   if (store.session?.mode === 'pocketbase') {
@@ -275,16 +294,22 @@ export async function initStore() {
       if (s.mode === 'pocketbase') {
         pb.setServerUrl(store.pbUrl)
         if (pb.isCloudAuthed()) {
+          const epoch = authEpoch
           let cloudState = null
           let cloudChildId = null
           let cloudChildren = []
+          let cloudLoadFailed = false
           try {
             const res = await pb.loadChildState()
+            if (epoch !== authEpoch) { store.booted = true; return }
             cloudState = res.state
             cloudChildId = res.childId
             cloudChildren = res.children || []
-          } catch {}
-          completeLogin(s.username, 'pocketbase', '', cloudState, cloudChildId, cloudChildren)
+          } catch {
+            if (epoch !== authEpoch) { store.booted = true; return }
+            cloudLoadFailed = true
+          }
+          completeLogin(s.username, 'pocketbase', '', cloudState, cloudChildId, cloudChildren, { cloudLoadFailed })
         } else {
           localStorage.removeItem(SESSION_KEY)
         }

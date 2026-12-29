@@ -1001,7 +1001,7 @@ test('V2.4 T1 多端并发冲突全字段合并：0 字段丢失、较新端标�
   assert.equal(m.pet.accessories.dino, 'flower')
   assert.equal(m.pet.accessories.lion, 'crown')
   assert.equal(m.pet.mood, 90)
-  assert.equal(m.pet.inventory.math_fruit, 1)
+  assert.equal(m.pet.inventory.math_fruit, 3, 'V2.9.19 T06：跨端道具库存按键取大，防止另一设备掉落被覆写')
   assert.equal(m.pet.inventory.honey_cake, 2)
   assert.equal(m.pet.level, 4, '260 经验应派生 Lv.4')
   assert.equal(m.pet.stage, 1)

@@ -35,7 +35,6 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
   let audioJob = null
   let activeChild = null
   let jobTimer = null
-  let killTimer = null
   let autoTimer = null
   let autoEnabled = false
   let autoPausedUntil = 0
@@ -153,10 +152,6 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     if (jobTimer) {
       clearTimeout(jobTimer)
       jobTimer = null
-    }
-    if (killTimer) {
-      clearTimeout(killTimer)
-      killTimer = null
     }
   }
 
@@ -282,9 +277,14 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     if ((audioJob && audioJob.status === 'running') || activeChild) return { conflict: true, job: jobSummary() }
 
     const cfg = defaultGenConfig()
-    const effConcurrency = concurrency ?? cfg.concurrency
-    const effDelay = delay ?? cfg.delay
-    const effRetries = retries ?? cfg.retries
+    const rawConcurrency = concurrency === null || concurrency === undefined || concurrency === '' ? cfg.concurrency : Number(concurrency)
+    const effConcurrency = Number.isFinite(rawConcurrency) ? Math.max(1, Math.min(8, Math.floor(rawConcurrency))) : cfg.concurrency
+    const rawDelay = delay === null || delay === undefined || delay === '' ? cfg.delay : Number(delay)
+    const effDelay = Number.isFinite(rawDelay) ? Math.max(0, Math.min(30, rawDelay)) : cfg.delay
+    const rawRetries = retries === null || retries === undefined || retries === '' ? cfg.retries : Number(retries)
+    const effRetries = Number.isFinite(rawRetries) ? Math.max(0, Math.min(20, Math.floor(rawRetries))) : cfg.retries
+    const rawMaxItems = Number(maxItems)
+    const effMaxItems = Number.isFinite(rawMaxItems) ? Math.max(0, Math.floor(rawMaxItems)) : 0
     const isAuto = source === 'auto'
     const validKinds = Array.isArray(kinds)
       ? [...new Set(kinds.map((k) => String(k || '').trim()).filter((k) => Object.hasOwn(AUDIO_KIND_LABELS, k)))]
@@ -326,10 +326,10 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     const python = process.env.XIAOBU_PYTHON || 'python'
     const args = ['-u', scriptPath, '--refresh', '--concurrency', String(effConcurrency), '--delay', String(effDelay), '--retries', String(effRetries)]
     if (force) args.push('--force')
-    if (maxItems > 0) args.push('--max-items', String(maxItems))
+    if (effMaxItems > 0) args.push('--max-items', String(effMaxItems))
     if (shuffle) args.push('--shuffle')
     if (validKinds.length) args.push('--kinds', validKinds.join(','))
-    push(`[config] source=${audioJob.source} concurrency=${effConcurrency} delay=${effDelay}s retries=${effRetries}${maxItems > 0 ? ` batch=${maxItems}` : ''}${validKinds.length ? ` kinds=${validKinds.join(',')}` : ''}`)
+    push(`[config] source=${audioJob.source} concurrency=${effConcurrency} delay=${effDelay}s retries=${effRetries}${effMaxItems > 0 ? ` batch=${effMaxItems}` : ''}${validKinds.length ? ` kinds=${validKinds.join(',')}` : ''}`)
 
     let child
     try {

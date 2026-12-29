@@ -32,11 +32,26 @@ export function getAudioBaseUrl() {
   return audioBaseUrl
 }
 
-export function setAudioBaseUrl(url) {
-  audioBaseUrl = (url || '').trim()
+export function isSafeAudioBaseUrl(rawUrl) {
+  const clean = String(rawUrl || '').trim()
+  if (!clean) return true
+  if (clean.startsWith('/') && !clean.startsWith('//')) return true
   try {
-    localStorage.setItem(AUDIO_URL_KEY, audioBaseUrl)
+    const parsed = new URL(clean)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
+export function setAudioBaseUrl(url) {
+  const clean = String(url || '').trim()
+  if (!isSafeAudioBaseUrl(clean)) return false
+  audioBaseUrl = clean
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(AUDIO_URL_KEY, audioBaseUrl)
   } catch {}
+  return true
 }
 
 export function toggleMute() {
@@ -331,23 +346,32 @@ export function collectTermAudioUrls(termData) {
 }
 
 /** 并发池预下载当前学段 MP3 触发 SW CacheFirst 缓存，返回 { done, failed, total } */
-export async function precacheTermAudio(termData, onProgress = null, { concurrency = 4 } = {}) {
+export async function precacheTermAudio(termData, onProgress = null, { concurrency = 4, signal = null, timeoutMs = 10000 } = {}) {
   const urls = collectTermAudioUrls(termData)
   const total = urls.length
-  if (!total) return { done: 0, failed: 0, total: 0 }
+  if (!total || signal?.aborted) return { done: 0, failed: 0, total }
   let done = 0
   let failed = 0
   let cursor = 0
+  const safeTimeout = Math.max(1000, Number(timeoutMs) || 10000)
   const worker = async () => {
-    while (cursor < total) {
+    while (cursor < total && !signal?.aborted) {
       const idx = cursor++
       const url = urls[idx]
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null
+      let timer = null
+      const onOuterAbort = () => ctrl?.abort()
+      if (ctrl && signal) signal.addEventListener('abort', onOuterAbort, { once: true })
+      if (ctrl) timer = setTimeout(() => ctrl.abort(), safeTimeout)
       try {
-        const res = await fetch(url, { cache: 'force-cache' })
+        const res = await fetch(url, { cache: 'force-cache', ...(ctrl ? { signal: ctrl.signal } : {}) })
         if (res.ok) done++
         else failed++
       } catch {
         failed++
+      } finally {
+        if (timer) clearTimeout(timer)
+        if (ctrl && signal) signal.removeEventListener('abort', onOuterAbort)
       }
       if (typeof onProgress === 'function') {
         onProgress({ done, failed, processed: done + failed, total })

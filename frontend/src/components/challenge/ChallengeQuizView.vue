@@ -52,7 +52,7 @@
             v-for="(q, i) in questions"
             :key="i"
             :data-plank-state="plankState(i)"
-            class="h-7 rounded-lg border-2 flex items-center justify-center text-xs font-extrabold"
+            class="h-7 rounded-lg border-2 flex items-center justify-center text-xs font-extrabold transition-colors duration-300"
             :class="plankClass(i)"
           >
             {{ plankLabel(i) }}
@@ -66,75 +66,79 @@
       </div>
     </div>
 
-    <!-- 题干区（按玩法换皮肤） -->
-    <div
-      class="mt-3 border-2 rounded-2xl p-5 min-h-[120px] flex flex-col items-center justify-center text-center"
-      :class="promptPanelClass"
-    >
-      <div class="text-[11px] font-extrabold mb-1 text-stone-500">{{ promptTag }}</div>
-      <div
-        data-testid="challenge-prompt"
-        class="font-extrabold text-stone-800 whitespace-pre-wrap break-words"
-        :class="promptTextClass"
-      >
-        {{ currentQ.prompt }}
-      </div>
-      <button
-        v-if="currentQ.audioText"
-        class="btn-bounce mt-3 bg-white border-2 border-violet-300 text-violet-700 font-extrabold px-5 py-2.5 rounded-2xl text-sm shadow-sm"
-        @click="emit('play-audio')"
-      >
-        🔊 听一听
-      </button>
-      <div
-        v-if="currentQ.visual"
-        class="mt-3 w-full max-w-lg max-h-[34dvh] sm:max-h-[42dvh] flex items-center justify-center overflow-hidden [&>svg]:max-h-[32dvh] sm:[&>svg]:max-h-[40dvh] [&>svg]:w-auto [&>svg]:max-w-full"
-      >
-        <component
-          v-if="parametricVisualComponents[currentQ.visual.component]"
-          :is="parametricVisualComponents[currentQ.visual.component]"
-          :props-data="currentQ.visual.props"
-        />
-        <component
-          v-else-if="legacyVisualComponents[currentQ.visual.component]"
-          :is="legacyVisualComponents[currentQ.visual.component]"
-          v-bind="currentQ.visual.props"
-        />
-        <SceneVisuals
-          v-else
-          :component="currentQ.visual.component"
-          :props-data="currentQ.visual.props"
-        />
-      </div>
-      <span
-        v-if="currentQ.difficultyLabel"
-        class="mt-2 inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border"
-        :class="currentQ.difficulty === 3 ? 'bg-rose-50 border-rose-200 text-rose-600' : currentQ.difficulty === 2 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'"
-      >
-        {{ currentQ.difficultyLabel }}
-      </span>
-    </div>
+    <Transition name="quiz-slide" mode="out-in">
+      <div :key="`${quizLevel?.key || 'q'}-${qIndex}`">
+        <!-- 题干区（按玩法换皮肤） -->
+        <div
+          class="mt-3 border-2 rounded-2xl p-5 min-h-[120px] flex flex-col items-center justify-center text-center"
+          :class="promptPanelClass"
+        >
+          <div class="text-[11px] font-extrabold mb-1 text-stone-500">{{ promptTag }}</div>
+          <div
+            data-testid="challenge-prompt"
+            class="font-extrabold text-stone-800 whitespace-pre-wrap break-words"
+            :class="promptTextClass"
+          >
+            {{ currentQ.prompt }}
+          </div>
+          <button
+            v-if="currentQ.audioText"
+            class="btn-bounce mt-3 bg-white border-2 border-violet-300 text-violet-700 font-extrabold px-5 py-2.5 rounded-2xl text-sm shadow-sm"
+            @click="emit('play-audio')"
+          >
+            🔊 听一听
+          </button>
+          <div
+            v-if="currentQ.visual"
+            class="mt-3 w-full max-w-lg max-h-[34dvh] sm:max-h-[42dvh] flex items-center justify-center overflow-hidden [&>svg]:max-h-[32dvh] sm:[&>svg]:max-h-[40dvh] [&>svg]:w-auto [&>svg]:max-w-full"
+          >
+            <component
+              v-if="parametricVisualComponents[currentQ.visual.component]"
+              :is="parametricVisualComponents[currentQ.visual.component]"
+              :props-data="currentQ.visual.props"
+            />
+            <component
+              v-else-if="legacyVisualComponents[currentQ.visual.component]"
+              :is="legacyVisualComponents[currentQ.visual.component]"
+              v-bind="currentQ.visual.props"
+            />
+            <SceneVisuals
+              v-else
+              :component="currentQ.visual.component"
+              :props-data="currentQ.visual.props"
+            />
+          </div>
+          <span
+            v-if="currentQ.difficultyLabel"
+            class="mt-2 inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border"
+            :class="currentQ.difficulty === 3 ? 'bg-rose-50 border-rose-200 text-rose-600' : currentQ.difficulty === 2 ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-emerald-50 border-emerald-200 text-emerald-700'"
+          >
+            {{ currentQ.difficultyLabel }}
+          </span>
+        </div>
 
-    <!-- 选项 -->
-    <div :class="optionsGridClass">
-      <button
-        v-for="(opt, idx) in currentQ.options"
-        :key="idx"
-        data-option
-        :data-value="opt"
-        class="btn-bounce border-2 font-extrabold transition-colors break-words relative"
-        :class="[optionClass(opt), optionShapeClass(idx)]"
-        :disabled="answered && !needsFix"
-        @click="emit('choose', opt)"
-      >
-        <span
-          v-if="levelMode === 'chinese_orchard'"
-          aria-hidden="true"
-          class="absolute -top-2 -right-1.5 text-lg leading-none select-none"
-        >{{ fruitEmoji(idx) }}</span>
-        <span>{{ opt }}</span>
-      </button>
-    </div>
+        <!-- 选项 -->
+        <div :class="optionsGridClass">
+          <button
+            v-for="(opt, idx) in currentQ.options"
+            :key="`${qIndex}-${idx}`"
+            data-option
+            :data-value="opt"
+            class="btn-bounce border-2 font-extrabold transition-colors break-words relative"
+            :class="[optionClass(opt), optionShapeClass(idx)]"
+            :disabled="answered && !needsFix"
+            @click="emit('choose', opt)"
+          >
+            <span
+              v-if="levelMode === 'chinese_orchard'"
+              aria-hidden="true"
+              class="absolute -top-2 -right-1.5 text-lg leading-none select-none"
+            >{{ fruitEmoji(idx) }}</span>
+            <span>{{ opt }}</span>
+          </button>
+        </div>
+      </div>
+    </Transition>
 
     <!-- 语文果园：摘字篮子 -->
     <div
@@ -261,8 +265,8 @@ function fruitEmoji(idx) {
 }
 
 function optionShapeClass(idx) {
-  const m = props.levelMode
-  if (m === 'chinese_orchard') return 'min-h-[76px] px-4 py-4 text-xl relative'
+  const m = levelMode.value
+  if (m === 'chinese_orchard') return 'min-h-[76px] px-4 py-4 pr-6 text-xl'
   if (m === 'poem_scroll' && props.currentQ?.variant === 'fill') return 'min-h-[76px] px-3 py-3 text-2xl text-center'
   if (m === 'poem_scroll') return 'min-h-[64px] px-4 py-3 text-sm sm:text-base text-left leading-relaxed'
   return 'min-h-[64px] px-3 py-3 text-base sm:text-lg'
@@ -273,7 +277,7 @@ function optionClass(opt) {
   const q = props.currentQ
   if (q && opt === q.answer) {
     if (props.needsFix) {
-      return 'bg-emerald-100 border-emerald-500 text-emerald-800 ring-2 ring-emerald-300 animate-pulse'
+      return 'bg-emerald-100 border-emerald-500 text-emerald-800 animate-pop ring-2 ring-emerald-400'
     }
     return 'bg-emerald-100 border-emerald-400 text-emerald-800'
   }

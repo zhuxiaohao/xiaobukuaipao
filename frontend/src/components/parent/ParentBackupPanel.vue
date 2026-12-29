@@ -4,9 +4,9 @@
     <div class="bg-white border-2 border-emerald-200 rounded-2xl p-4 space-y-3">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h4 class="font-extrabold text-emerald-900">💾 学习档案备份与恢复</h4>
-        <span class="text-[11px] font-bold text-emerald-600">防清缓存丢档 · SHA-256 校验</span>
+        <span class="text-[11px] font-bold text-emerald-600">防误删丢记录 · 自动完整性校验</span>
       </div>
-      <p class="text-xs text-stone-500">纯本地模式下建议每月导出一次 JSON 备份；换平板时导入即可恢复星星、错题、徽章与宠物成长记录。</p>
+      <p class="text-xs text-stone-500">建议每月保存一份备份文件到本机或网盘；换平板时导入即可恢复星星、错题、徽章与宠物成长记录。</p>
       <div class="flex flex-wrap gap-2">
         <button type="button" class="btn-bounce min-h-[44px] bg-emerald-500 text-white font-extrabold text-xs px-4 py-2 rounded-xl" @click="exportBackup">📤 导出档案备份</button>
         <button type="button" class="btn-bounce min-h-[44px] bg-sky-50 border border-sky-200 text-sky-700 font-extrabold text-xs px-4 py-2 rounded-xl" @click="pickFile('merge')">📥 导入并智能合并（推荐）</button>

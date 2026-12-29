@@ -1,7 +1,7 @@
 <template>
   <div class="space-y-4">
     <!-- 顶部课程选择器（按当前年级智能排序） + 语音开关 -->
-    <div class="space-y-2.5 bg-white border-2 border-indigo-200 rounded-2xl p-3 shadow-xs">
+    <div class="space-y-2.5 bg-white border-2 border-sky-200 rounded-2xl p-3 shadow-xs">
       <ScrollPillBar
         :active-key="`${activeTerm}:${topic}`"
         fade-from-class="from-white"
@@ -13,7 +13,7 @@
           type="button"
           :data-pill-active="topic === t.id ? 'true' : undefined"
           class="btn-bounce tablet-touch-btn shrink-0 min-h-[44px] px-3 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold border-2 transition whitespace-nowrap flex items-center gap-1"
-          :class="topic === t.id ? 'bg-indigo-500 text-white border-indigo-500 shadow-xs' : 'bg-indigo-50/60 text-indigo-700 border-indigo-100 hover:border-indigo-300'"
+          :class="topic === t.id ? 'bg-sky-500 text-white border-sky-500 shadow-xs' : 'bg-sky-50/60 text-sky-700 border-sky-100 hover:border-sky-300'"
           @click="selectTopic(t.id)"
         >
           <span>{{ t.icon }} {{ t.label }}</span>
@@ -33,7 +33,7 @@
           </span>
         </button>
       </ScrollPillBar>
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-indigo-50">
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-sky-50">
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-[11px] font-bold text-stone-400">
             {{ showAllTopics ? `已展开全部 ${sortedTopics.length} 个实验室（当前 ${activeTermLabel} 推荐置顶）` : `当前 ${activeTermLabel} 精选 ${visibleTopics.length} 个推荐玩法` }}
@@ -41,7 +41,7 @@
           <button
             type="button"
             class="btn-bounce tablet-touch-btn min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition"
-            :class="showAllTopics ? 'bg-indigo-50 text-indigo-700 border-indigo-200' : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-indigo-200'"
+            :class="showAllTopics ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-stone-50 text-stone-600 border-stone-200 hover:border-sky-200'"
             @click="showAllTopics = !showAllTopics"
           >
             {{ showAllTopics ? `🎯 只看 ${activeTermShort} 推荐` : `📂 展开全部 ${sortedTopics.length} 个玩法` }}
@@ -69,7 +69,7 @@
 
     <!-- 新增 7 大算理实验室（按需异步懒加载独立分包） -->
     <div v-if="isNewLab" class="space-y-4">
-      <div class="flex items-start gap-3 bg-white border-2 border-indigo-100 rounded-2xl p-3 shadow-2xs">
+      <div class="flex items-start gap-3 bg-white border-2 border-sky-100 rounded-2xl p-3 shadow-2xs">
         <button
           type="button"
           class="btn-bounce tablet-touch-btn w-12 h-12 rounded-2xl bg-gradient-to-b from-amber-50 to-emerald-50 border border-emerald-200 flex items-center justify-center p-1 shrink-0"
@@ -81,8 +81,8 @@
         </button>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-extrabold text-indigo-500">{{ activePetName }}老师 · 动手玩算理</span>
-            <button type="button" class="tablet-touch-btn min-h-[44px] text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full" @click="say(newLabTeacherLine)">
+            <span class="text-[11px] font-extrabold text-sky-500">{{ activePetName }}老师 · 动手玩算理</span>
+            <button type="button" class="tablet-touch-btn min-h-[44px] text-xs font-bold text-sky-600 bg-sky-50 px-3 py-1.5 rounded-full" @click="say(newLabTeacherLine)">
               🔊 再听一遍
             </button>
           </div>

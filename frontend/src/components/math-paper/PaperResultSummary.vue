@@ -6,14 +6,14 @@
         <div class="text-4xl font-extrabold text-amber-500 tracking-wider">
           {{ '⭐'.repeat(resultStars) }}{{ '☆'.repeat(3 - resultStars) }}
         </div>
-        <div class="flex items-center justify-center gap-4 text-sm font-extrabold">
-          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-xs sm:text-sm font-extrabold">
+          <span class="whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
             答对 {{ resultCorrect }} / {{ total }} 题
           </span>
-          <span class="bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
+          <span class="whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1 rounded-full">
             {{ resultPct }} 分
           </span>
-          <span v-if="resultReward > 0" class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
+          <span v-if="resultReward > 0" class="whitespace-nowrap bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full">
             奖励 +{{ resultReward }}⭐<span v-if="resultDroppedFruit"> · 掉落 1 个 🍎 数学小果</span>
           </span>
         </div>

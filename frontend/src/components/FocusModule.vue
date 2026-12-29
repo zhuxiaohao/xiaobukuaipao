@@ -71,7 +71,7 @@
           v-model="reflection"
           rows="3"
           placeholder="例如：我学会了 8 加 7 等于 15，还背了《咏鹅》"
-          class="w-full border-2 border-teal-200 rounded-2xl px-4 py-3 text-sm font-bold text-stone-800 bg-white outline-none focus:border-teal-400 resize-none user-select-text"
+          class="w-full border-2 border-teal-200 rounded-2xl px-4 py-3 text-sm font-bold text-stone-800 bg-white outline-none focus:border-teal-400 focus-visible:ring-2 focus-visible:ring-indigo-300 resize-none user-select-text"
         ></textarea>
         <div class="flex flex-wrap justify-center gap-2">
           <button
