@@ -11,7 +11,8 @@ export function createPapersRoutes({ papersStore, audit }) {
     const sinceRaw = url.searchParams.get('sinceRevision')
     const sinceRevision = sinceRaw !== null && sinceRaw !== '' && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : null
     const data = papersStore.getPublicPapers({ subject, termId, sinceRevision })
-    sendJson(req, res, 200, data, { etag: `pap-r${data.revision}-${subject || 'all'}-${termId || 'all'}`, cacheControl: 'no-cache' })
+    const sinceTag = sinceRevision === null ? 'full' : `s${sinceRevision}`
+    sendJson(req, res, 200, data, { etag: `pap-r${data.revision}-${subject || 'all'}-${termId || 'all'}-${sinceTag}`, cacheControl: 'no-cache' })
     return true
   }
 

@@ -86,12 +86,12 @@
       <!-- 折叠：PocketBase 后端配置 -->
       <div class="pt-2 border-t border-stone-100">
         <button class="tablet-touch-btn w-full flex items-center justify-between text-xs font-bold text-stone-500 py-2.5" @click="showServerConfig = !showServerConfig">
-          <span>⚙️ 自建 PocketBase 服务器配置</span>
+          <span>⚙️ 自定义云同步服务器（高级）</span>
           <span>{{ showServerConfig ? '▴' : '▾' }}</span>
         </button>
         <div v-show="showServerConfig" class="mt-2 bg-stone-50 p-3 rounded-2xl border border-stone-200 space-y-2">
           <p class="text-[11px] text-stone-500 leading-relaxed">
-            留空时使用<b>本地多账号持久化</b>；填入你的 PocketBase 域名（如 <code>https://study.yourdomain.com</code>）即可云端同步。
+            留空时数据仅保存在本机浏览器；如需多设备同步，可填入自建云同步服务地址（兼容 PocketBase，如 <code>https://study.yourdomain.com</code>）。
           </p>
           <input
             v-model="pbUrl"

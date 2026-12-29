@@ -32,7 +32,8 @@ export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
     if (pathname === '/manage-api/admin/pipeline/run' && method === 'POST') {
       let body = {}
       try {
-        if (Number(req.headers['content-length'] || 0) > 0) body = await readJsonBody(req)
+        const hasBody = Number(req.headers['content-length'] || 0) > 0 || Boolean(req.headers['transfer-encoding'])
+        if (hasBody) body = await readJsonBody(req)
       } catch (err) {
         return sendJson(req, res, err.status || 400, { error: err.message }), true
       }

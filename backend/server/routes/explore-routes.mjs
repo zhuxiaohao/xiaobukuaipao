@@ -13,7 +13,8 @@ export function createExploreRoutes({ exploreStore, audit }) {
       const sinceRaw = url.searchParams.get('sinceRevision')
       const sinceRevision = sinceRaw !== null && sinceRaw !== '' && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : null
       const rev = exploreStore.readExploreStore().revision
-      const etag = sinceRevision !== null ? '' : `exp-r${rev}-${category || 'all'}`
+      const sinceTag = sinceRevision === null ? 'full' : `s${sinceRevision}`
+      const etag = `exp-r${rev}-${category || 'all'}-${sinceTag}`
       await sendCachedJson(req, res, {
         etag,
         getPayload: () => exploreStore.getPublicExplore({ category, sinceRevision }),

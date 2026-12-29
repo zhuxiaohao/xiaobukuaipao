@@ -37,14 +37,14 @@
 
     <!-- 5. 自建音频服务器 + PocketBase + JSON 备份 -->
     <div class="bg-white border-2 border-stone-200 rounded-2xl p-4 space-y-3">
-      <h4 class="font-extrabold text-stone-700">☁️ 音频服务器、PocketBase 与档案备份</h4>
+      <h4 class="font-extrabold text-stone-700">☁️ 云同步、语音服务与档案备份</h4>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
         <div>
           <label class="text-xs font-bold text-stone-500">自托管 MP3 音频基础 URL（默认 /audio/，留空则用系统 TTS）</label>
           <input v-model="form.audioUrl" type="text" placeholder="/audio/" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400" />
         </div>
         <div>
-          <label class="text-xs font-bold text-stone-500">PocketBase 后端域名（留空为本地模式）</label>
+          <label class="text-xs font-bold text-stone-500">云同步服务器地址（留空仅本机保存）</label>
           <input v-model="form.pbUrl" type="url" placeholder="https://study.yourdomain.com" class="w-full mt-1 border-2 border-stone-200 rounded-xl px-3 py-2 text-xs font-bold outline-none focus:border-amber-400" />
         </div>
       </div>

@@ -1,13 +1,13 @@
 <template>
   <section class="space-y-4">
     <!-- 顶部标题与筛选 -->
-    <div class="bg-white border-4 border-teal-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+    <div class="bg-white border-2 border-teal-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h3 class="text-xl font-extrabold text-teal-900">🧭 知识探索馆</h3>
           <p class="text-xs text-stone-500 mt-1">科学 · 宇宙 · 历史 · 地理 · 编程 · 阅读 · 艺术 · 生活</p>
         </div>
-        <div class="bg-teal-50 border border-teal-200 rounded-2xl px-3 py-1.5 text-right shrink-0">
+        <div class="bg-teal-50 border-2 border-teal-200 rounded-2xl px-3 py-1.5 text-right shrink-0">
           <div class="text-[11px] font-bold text-teal-600">已完成探索</div>
           <div class="text-sm font-extrabold text-teal-900 tabular-nums">{{ doneIds.length }} / {{ totalCount }}</div>
         </div>
@@ -24,7 +24,7 @@
           :key="cat.id"
           type="button"
           :data-pill-active="activeCategory === cat.id ? 'true' : undefined"
-          class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 flex items-center gap-1 whitespace-nowrap"
+          class="btn-bounce tablet-touch-btn shrink-0 px-3 py-1.5 rounded-full min-h-[38px] text-xs font-extrabold border-2 flex items-center gap-1 whitespace-nowrap"
           :class="
             activeCategory === cat.id
               ? 'bg-teal-500 border-teal-500 text-white shadow-2xs'
@@ -43,7 +43,7 @@
           v-for="g in GRADE_FILTERS"
           :key="g.id"
           type="button"
-          class="btn-bounce tablet-touch-btn px-3 py-1.5 rounded-full text-xs font-extrabold border transition"
+          class="btn-bounce tablet-touch-btn px-3 py-1.5 rounded-full min-h-[38px] text-xs font-extrabold border-2 transition"
           :class="activeGrade === g.id ? 'bg-sky-500 border-sky-500 text-white' : 'bg-sky-50 border-sky-100 text-sky-700 hover:bg-sky-100'"
           @click="activeGrade = g.id"
         >
@@ -51,7 +51,7 @@
         </button>
         <button
           type="button"
-          class="btn-bounce tablet-touch-btn ml-auto px-3.5 py-1.5 rounded-full text-xs font-extrabold border transition"
+          class="btn-bounce tablet-touch-btn ml-auto px-3.5 py-1.5 rounded-full min-h-[38px] text-xs font-extrabold border-2 transition"
           :class="onlyFav ? 'bg-amber-400 border-amber-500 text-amber-950' : 'bg-amber-50 border-amber-200 text-amber-800'"
           @click="onlyFav = !onlyFav"
         >

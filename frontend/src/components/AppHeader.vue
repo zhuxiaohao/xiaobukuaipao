@@ -24,7 +24,7 @@
           role="dialog"
           aria-modal="true"
           aria-label="切换学习小朋友"
-          class="absolute left-0 top-full mt-1.5 w-56 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1"
+          class="absolute left-0 top-full mt-1.5 w-56 max-w-[calc(100vw-1rem)] max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-amber-200 p-2 z-50 space-y-1 origin-top-left"
         >
           <div class="px-2 py-1 text-[11px] font-bold text-stone-400">切换学习小朋友</div>
           <button
@@ -101,7 +101,7 @@
           role="dialog"
           aria-modal="true"
           aria-label="切换当前年级学期"
-          class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5"
+          class="fixed sm:absolute left-2 sm:left-0 right-2 sm:right-auto top-14 sm:top-full sm:mt-1.5 sm:w-64 max-h-[70dvh] overflow-y-auto bg-white rounded-2xl shadow-xl border-2 border-sky-200 p-2.5 z-50 space-y-1.5 origin-top-left"
         >
           <div class="px-1.5 py-0.5 text-[11px] font-bold text-stone-400">切换当前年级学期（全站同步）</div>
           <div class="grid grid-cols-2 gap-1.5">
@@ -138,7 +138,7 @@
       </button>
       <!-- 离线 / 同步状态徽章 -->
       <button
-        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border shrink-0 touch-hit-expand"
+        class="hidden lg:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold btn-bounce border-2 shrink-0 touch-hit-expand"
         :class="syncBadgeClass"
         title="点击立即同步"
         @click="syncNow(false)"
@@ -150,14 +150,15 @@
 
     <div class="flex items-center gap-1 xs:gap-1.5 sm:gap-2 shrink-0 min-w-0">
       <!-- 今日三科打卡气泡 -->
-      <div class="hidden md:flex items-center gap-1 bg-orange-50/80 px-2 py-1 rounded-full border border-orange-100 shrink-0">
+      <div class="hidden md:flex items-center gap-1 bg-orange-50/80 px-2 py-1 rounded-full border-2 border-orange-100 shrink-0">
         <div v-for="s in subjects" :key="s.k" :class="bubbleClass(s)">{{ s.label }}</div>
       </div>
 
       <!-- 护眼主题切换 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
         :title="themeTitle"
+        :aria-label="themeTitle"
         @click="onCycleTheme"
       >
         {{ themeIcon }}
@@ -165,8 +166,9 @@
 
       <!-- 一键静音开关 -->
       <button
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full bg-stone-100 border-2 border-stone-200 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
         title="静音/开启声音"
+        aria-label="静音或开启声音"
         @click="onToggleMute"
       >
         {{ audioState.muted ? '🔇' : '🔊' }}
@@ -187,9 +189,10 @@
       <!-- 家长后台入口（从底部主导航收拢至右上角，降低孩子误触） -->
       <button
         type="button"
-        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full border flex items-center justify-center text-xs sm:text-sm shrink-0"
+        class="btn-bounce w-7 h-7 sm:w-8 sm:h-8 md:w-[38px] md:h-[38px] rounded-full border-2 flex items-center justify-center text-xs sm:text-sm shrink-0 touch-hit-expand"
         :class="ui.tab === 'parent' ? 'bg-amber-500 border-amber-500 text-white shadow-xs' : 'bg-stone-100 border-stone-200 text-stone-600'"
         title="家长后台"
+        aria-label="家长后台"
         @click="switchTab('parent')"
       >
         ⚙️
@@ -255,7 +258,7 @@ function bubbleClass(s) {
   const done = (store.profile?.dailyTasks?.[s.k] || 0) >= 5
   return done
     ? `w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 scale-110 ${s.doneCls}`
-    : 'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 bg-white border-gray-200 text-gray-400'
+    : 'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold border-2 bg-white border-stone-200 text-stone-500'
 }
 
 const syncText = computed(() => {

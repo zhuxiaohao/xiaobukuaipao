@@ -337,6 +337,38 @@ test('属性[audio-routes + Range + admin Cache]: Chunked POST 解析与畸形 R
       req.end()
     })
     assert.equal(chunkedStatus, 400, 'Chunked POST 非法 JSON 必须被读取并返回 400')
+
+    // V2.9.18 I-10：explore/papers 全量与增量 ETag 严格分离，且 pipeline/run 读取 chunked JSON
+    const expFull = await fetch(`http://127.0.0.1:${port}/manage-api/explore`)
+    const expInc = await fetch(`http://127.0.0.1:${port}/manage-api/explore?sinceRevision=0`)
+    assert.ok(expFull.headers.get('etag') && expInc.headers.get('etag'))
+    assert.notEqual(expFull.headers.get('etag'), expInc.headers.get('etag'), 'explore 全量与增量 ETag 不得碰撞')
+    const papFull = await fetch(`http://127.0.0.1:${port}/manage-api/papers`)
+    const papInc = await fetch(`http://127.0.0.1:${port}/manage-api/papers?sinceRevision=0`)
+    assert.ok(papFull.headers.get('etag') && papInc.headers.get('etag'))
+    assert.notEqual(papFull.headers.get('etag'), papInc.headers.get('etag'), 'papers 全量与增量 ETag 不得碰撞')
+    const pipeRes = await new Promise((resolve, reject) => {
+      const req = http.request({
+        host: '127.0.0.1',
+        port,
+        path: '/manage-api/admin/pipeline/run',
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+          'Transfer-Encoding': 'chunked',
+        },
+      }, (res) => {
+        let data = ''
+        res.on('data', (c) => { data += c })
+        res.on('end', () => resolve({ status: res.statusCode, body: JSON.parse(data) }))
+      })
+      req.on('error', reject)
+      req.write(JSON.stringify({ date: '2026-12-20', force: true, autoPublish: false }))
+      req.end()
+    })
+    assert.equal(pipeRes.status, 200)
+    assert.equal(pipeRes.body.lastRun?.date, '2026-12-20', 'pipeline/run 必须解析 chunked 请求体中的 date')
   } finally {
     app.server.close()
     rmSync(dir, { recursive: true, force: true })

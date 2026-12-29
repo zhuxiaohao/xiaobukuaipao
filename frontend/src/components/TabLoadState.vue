@@ -7,7 +7,7 @@
   >
     <div class="text-5xl animate-float">🦁</div>
     <div class="text-base font-extrabold text-amber-900">小步正在准备课程...</div>
-    <p class="text-xs font-bold text-stone-400">稍等一下，马上就好啦</p>
+    <p class="text-xs font-bold text-stone-500">稍等一下，马上就好啦</p>
   </div>
   <div
     v-else

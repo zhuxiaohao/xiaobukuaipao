@@ -9,7 +9,7 @@
             <span class="text-3xl sm:text-4xl font-extrabold text-orange-600">{{ streakDays }}</span>
             <span class="text-sm font-extrabold text-orange-500">天</span>
           </div>
-          <div class="text-[11px] text-stone-400 mt-1">连续打卡可解锁「坚持三天」「一周打卡王」徽章</div>
+          <div class="text-xs text-stone-500 mt-1">连续打卡可解锁「坚持三天」「一周打卡王」徽章</div>
         </div>
         <div class="text-4xl sm:text-5xl shrink-0">🔥</div>
       </div>
@@ -48,13 +48,13 @@
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
         <button
           type="button"
-          class="btn-bounce text-left rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 p-3 flex items-center gap-3 shadow-2xs"
+          class="btn-bounce text-left rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('math', 'paper')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">📝</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">📝</span>
           <div class="min-w-0">
-            <div class="text-sm font-extrabold text-indigo-900 truncate">数学互动密卷</div>
-            <div class="text-[11px] font-bold text-indigo-600 truncate">1~6 年级全册可练</div>
+            <div class="text-sm font-extrabold text-sky-900 truncate">数学模拟卷</div>
+            <div class="text-[11px] font-bold text-sky-700 truncate">1~6 年级同步真题</div>
           </div>
         </button>
 
@@ -63,46 +63,46 @@
           class="btn-bounce text-left rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('math', 'interactive')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">🍎</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">{{ isLowGrade ? '🍎' : '🧪' }}</span>
           <div class="min-w-0">
-            <div class="text-sm font-extrabold text-sky-900 truncate">凑十 / 破十操作台</div>
-            <div class="text-[11px] font-bold text-sky-600 truncate">亲手凑满 10 变十棒</div>
+            <div class="text-sm font-extrabold text-sky-900 truncate">{{ isLowGrade ? '凑十/破十操作台' : '数学互动实验台' }}</div>
+            <div class="text-[11px] font-bold text-sky-700 truncate">{{ isLowGrade ? '动手摆一摆，秒懂加减法' : '分数/方程/几何可视化操作' }}</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="btn-bounce text-left rounded-2xl border-2 border-pink-200 bg-pink-50 hover:bg-pink-100 p-3 flex items-center gap-3 shadow-2xs"
-          @click="goQuick('chinese', 'pinyin')"
-        >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-pink-200 flex items-center justify-center text-2xl shrink-0">🚂</span>
-          <div class="min-w-0">
-            <div class="text-sm font-extrabold text-pink-900 truncate">声调小车拼装台</div>
-            <div class="text-[11px] font-bold text-pink-600 truncate">认读写拼练 · 听音拼</div>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="btn-bounce text-left rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 p-3 flex items-center gap-3 shadow-2xs"
+          class="btn-bounce text-left rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('math', 'market')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-emerald-200 flex items-center justify-center text-2xl shrink-0">🏪</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">🏪</span>
           <div class="min-w-0">
-            <div class="text-sm font-extrabold text-emerald-900 truncate">小步龙小店</div>
-            <div class="text-[11px] font-bold text-emerald-600 truncate">接单算账 · 找零解锁</div>
+            <div class="text-sm font-extrabold text-sky-900 truncate">小步龙小店</div>
+            <div class="text-[11px] font-bold text-sky-700 truncate">接单算账 · 找零解锁</div>
           </div>
         </button>
 
         <button
           type="button"
-          class="btn-bounce text-left rounded-2xl border-2 border-purple-200 bg-purple-50 hover:bg-purple-100 p-3 flex items-center gap-3 shadow-2xs"
+          class="btn-bounce text-left rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('math', 'brain')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-purple-200 flex items-center justify-center text-2xl shrink-0">🧠</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-sky-200 flex items-center justify-center text-2xl shrink-0">🧠</span>
           <div class="min-w-0">
-            <div class="text-sm font-extrabold text-purple-900 truncate">数学思维拓展</div>
-            <div class="text-[11px] font-bold text-purple-600 truncate">课外逻辑 · 无限出题</div>
+            <div class="text-sm font-extrabold text-sky-900 truncate">数学思维拓展</div>
+            <div class="text-[11px] font-bold text-sky-700 truncate">课外逻辑 · 无限出题</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="btn-bounce text-left rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 p-3 flex items-center gap-3 shadow-2xs"
+          @click="goQuick('chinese', isLowGrade ? 'pinyin' : 'reading')"
+        >
+          <span class="w-11 h-11 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-2xl shrink-0">{{ isLowGrade ? '🚂' : '📖' }}</span>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-rose-900 truncate">{{ isLowGrade ? '声调小车拼装台' : '语文读写工坊' }}</div>
+            <div class="text-[11px] font-bold text-rose-700 truncate">{{ isLowGrade ? '听音拼读 · 轻松学拼音' : '精读赏析 · 写作小教练' }}</div>
           </div>
         </button>
 
@@ -111,10 +111,10 @@
           class="btn-bounce text-left rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('chinese', 'fun')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-rose-200 flex items-center justify-center text-2xl shrink-0">🎯</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-rose-200 flex items-center justify-center text-2xl shrink-0">🎯</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-rose-900 truncate">语文趣味拓展</div>
-            <div class="text-[11px] font-bold text-rose-600 truncate">反义词 · 成语歇后语</div>
+            <div class="text-[11px] font-bold text-rose-700 truncate">反义词 · 成语歇后语</div>
           </div>
         </button>
 
@@ -123,10 +123,22 @@
           class="btn-bounce text-left rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 p-3 flex items-center gap-3 shadow-2xs"
           @click="goQuick('english', 'dialog')"
         >
-          <span class="w-11 h-11 rounded-2xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">💬</span>
+          <span class="w-11 h-11 rounded-xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">💬</span>
           <div class="min-w-0">
             <div class="text-sm font-extrabold text-indigo-900 truncate">英语日常句型</div>
-            <div class="text-[11px] font-bold text-indigo-600 truncate">点读发音 · 跟读录音</div>
+            <div class="text-[11px] font-bold text-indigo-700 truncate">点读发音 · 跟读录音</div>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="btn-bounce text-left rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 p-3 flex items-center gap-3 shadow-2xs"
+          @click="goQuick('english', 'listen')"
+        >
+          <span class="w-11 h-11 rounded-xl bg-white border border-indigo-200 flex items-center justify-center text-2xl shrink-0">🔤</span>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-indigo-900 truncate">单词趣味闯关</div>
+            <div class="text-[11px] font-bold text-indigo-700 truncate">听音选图 · 连连看 · 拼词</div>
           </div>
         </button>
       </div>
@@ -136,7 +148,7 @@
     <div class="bg-white border-2 border-amber-200 rounded-3xl p-4 space-y-2.5">
       <div class="flex items-center justify-between">
         <h3 class="font-extrabold text-amber-900">📋 今日任务（每日轮换）</h3>
-        <span class="text-[11px] font-bold text-stone-400">每天 0 点刷新 · 领完开启宝箱</span>
+        <span class="text-xs font-bold text-stone-500">每天 0 点刷新 · 领完开启宝箱</span>
       </div>
       <div v-for="q in quests" :key="q.id" class="flex items-center gap-2.5 bg-amber-50/70 border border-amber-100 rounded-2xl px-3 py-2.5">
         <span class="text-xl">{{ q.icon }}</span>
@@ -433,6 +445,9 @@ import {
   getFamilyLeaderboard,
 } from '../store/app.js'
 import { switchTab, switchSubTab, showToast, launchConfetti } from '../store/ui.js'
+import { parseGradeNum } from '../../../shared/grade-stage.mjs'
+
+const isLowGrade = computed(() => parseGradeNum(activeTerm.value) <= 2)
 
 function goQuick(tab, sub) {
   switchTab(tab)
