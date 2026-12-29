@@ -3,6 +3,10 @@
 // =========================================================================
 import { derivePetFromTotalExp, normalizePetState } from '../../utils/petEngine.js'
 
+const UNSAFE_OBJ_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+const isPlainObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
+const isSafeKey = (k) => typeof k === 'string' && k.length > 0 && !UNSAFE_OBJ_KEYS.has(k)
+
 function tsOf(v) {
   const t = Date.parse(v || 0)
   return Number.isFinite(t) ? t : 0
@@ -230,8 +234,8 @@ function mergePetAssets(rpRaw, lpRaw) {
  * 且绝不通过 Math.max(stars) 复活已消费星星
  */
 export function mergeChildState(local, remote) {
-  if (!remote || typeof remote !== 'object') return local
-  if (!local || typeof local !== 'object') return remote
+  if (!isPlainObject(remote)) return isPlainObject(local) ? local : {}
+  if (!isPlainObject(local)) return remote
 
   const localTs = Date.parse(local.updatedAt || 0) || 0
   const remoteTs = Date.parse(remote.updatedAt || 0) || 0
@@ -240,21 +244,34 @@ export function mergeChildState(local, remote) {
   // 较新端为基础、较旧端补漏：标量（昵称/头像/学段/时长等）永远由较新端生效
   const merged = { ...other, ...base }
   // 自定义题库按学期键合并，保留两端各自新增的学期，同键以较新端为准
-  merged.customCurriculum = {
-    ...(other.customCurriculum && typeof other.customCurriculum === 'object' ? other.customCurriculum : {}),
-    ...(base.customCurriculum && typeof base.customCurriculum === 'object' ? base.customCurriculum : {}),
+  const customCur = {}
+  for (const src of [other.customCurriculum, base.customCurriculum]) {
+    if (!isPlainObject(src)) continue
+    for (const [k, v] of Object.entries(src)) {
+      if (isSafeKey(k)) customCur[k] = v
+    }
   }
+  merged.customCurriculum = customCur
 
-  // 1. 星星账本去重 + 差额叠加计算余额（防止兑换扣星后被旧快照复活）
+  // 1. 星星账本去重 + 差额叠加计算余额（防止兑换扣星后被旧快照复活，同时防 300 条窗口截断双倍叠加与初始奖励重复）
   const baseLedger = Array.isArray(base.starLedger) ? base.starLedger : []
   const otherLedger = Array.isArray(other.starLedger) ? other.starLedger : []
   const baseLedgerIds = new Set(baseLedger.map((x) => x?.id).filter(Boolean))
+  const hasBaseInitMigration = baseLedger.some((x) => x?.refKey === 'migration:initial')
+  let baseOldestTime = ''
+  if (baseLedger.length >= 300) {
+    for (const x of baseLedger) {
+      const t = String(x?.time || '')
+      if (t && (!baseOldestTime || t < baseOldestTime)) baseOldestTime = t
+    }
+  }
   let otherExtraDelta = 0
   for (const entry of otherLedger) {
     if (!entry || !entry.id) continue
-    if (!baseLedgerIds.has(entry.id)) {
-      otherExtraDelta += Number(entry.delta) || 0
-    }
+    if (baseLedgerIds.has(entry.id)) continue
+    if (entry.refKey === 'migration:initial' && hasBaseInitMigration) continue
+    if (baseOldestTime && entry.time && String(entry.time) < baseOldestTime) continue
+    otherExtraDelta += Number.isFinite(Number(entry.delta)) ? Number(entry.delta) : 0
   }
   const ledgerMap = new Map()
   for (const entry of [...otherLedger, ...baseLedger]) {
@@ -264,7 +281,7 @@ export function mergeChildState(local, remote) {
   merged.starLedger = [...ledgerMap.values()]
     .sort((a, b) => String(b.time || '').localeCompare(String(a.time || '')))
     .slice(0, 300)
-  const baseStars = Math.max(0, Number(base.stars) || 0)
+  const baseStars = Number.isFinite(Number(base.stars)) ? Math.max(0, Number(base.stars)) : 0
   merged.stars = Math.max(0, baseStars + otherExtraDelta)
 
   // 2. 兑换历史按 id 去重，终态（approved/rejected）优先于 pending
@@ -283,33 +300,53 @@ export function mergeChildState(local, remote) {
     .slice(0, 100)
 
   // 3. 闯关进度按每关取最高星级与最好成绩
-  const cp = { ...(remote.challengeProgress || {}) }
-  for (const [k, v] of Object.entries(local.challengeProgress || {})) {
-    const r = cp[k]
-    if (!r || (Number(v?.stars) || 0) > (Number(r?.stars) || 0) || ((Number(v?.stars) || 0) === (Number(r?.stars) || 0) && (Number(v?.best) || 0) >= (Number(r?.best) || 0))) {
-      cp[k] = v
+  const cp = {}
+  if (isPlainObject(remote.challengeProgress)) {
+    for (const [k, v] of Object.entries(remote.challengeProgress)) {
+      if (isSafeKey(k)) cp[k] = v
+    }
+  }
+  if (isPlainObject(local.challengeProgress)) {
+    for (const [k, v] of Object.entries(local.challengeProgress)) {
+      if (!isSafeKey(k)) continue
+      const r = cp[k]
+      if (!r || (Number(v?.stars) || 0) > (Number(r?.stars) || 0) || ((Number(v?.stars) || 0) === (Number(r?.stars) || 0) && (Number(v?.best) || 0) >= (Number(r?.best) || 0))) {
+        cp[k] = v
+      }
     }
   }
   merged.challengeProgress = cp
 
   // 4. 数学互动卷掌握度取最高 bestPct
-  const mp = { ...(remote.mathPaperMastery || {}) }
-  for (const [k, v] of Object.entries(local.mathPaperMastery || {})) {
-    const r = mp[k]
-    if (!r || (Number(v?.bestPct) || 0) >= (Number(r?.bestPct) || 0)) mp[k] = v
+  const mp = {}
+  if (isPlainObject(remote.mathPaperMastery)) {
+    for (const [k, v] of Object.entries(remote.mathPaperMastery)) {
+      if (isSafeKey(k)) mp[k] = v
+    }
+  }
+  if (isPlainObject(local.mathPaperMastery)) {
+    for (const [k, v] of Object.entries(local.mathPaperMastery)) {
+      if (!isSafeKey(k)) continue
+      const r = mp[k]
+      if (!r || (Number(v?.bestPct) || 0) >= (Number(r?.bestPct) || 0)) mp[k] = v
+    }
   }
   merged.mathPaperMastery = mp
 
   // 5. dailyRecords 按 date+subject 取较大 correct_count / wrong_count
   const dr = {}
-  const allDates = new Set([...Object.keys(remote.dailyRecords || {}), ...Object.keys(local.dailyRecords || {})])
+  const rDr = isPlainObject(remote.dailyRecords) ? remote.dailyRecords : {}
+  const lDr = isPlainObject(local.dailyRecords) ? local.dailyRecords : {}
+  const allDates = new Set([...Object.keys(rDr), ...Object.keys(lDr)])
   for (const d of allDates) {
-    const rDay = remote.dailyRecords?.[d] || {}
-    const lDay = local.dailyRecords?.[d] || {}
+    if (!isSafeKey(d)) continue
+    const rDay = isPlainObject(rDr[d]) ? rDr[d] : {}
+    const lDay = isPlainObject(lDr[d]) ? lDr[d] : {}
     dr[d] = {}
     for (const s of new Set([...Object.keys(rDay), ...Object.keys(lDay)])) {
-      const rv = rDay[s] || {}
-      const lv = lDay[s] || {}
+      if (!isSafeKey(s)) continue
+      const rv = isPlainObject(rDay[s]) ? rDay[s] : {}
+      const lv = isPlainObject(lDay[s]) ? lDay[s] : {}
       dr[d][s] = {
         correct_count: Math.max(Number(rv.correct_count) || 0, Number(lv.correct_count) || 0),
         wrong_count: Math.max(Number(rv.wrong_count) || 0, Number(lv.wrong_count) || 0),
@@ -319,11 +356,19 @@ export function mergeChildState(local, remote) {
   merged.dailyRecords = dr
 
   // 6. dailyPractice 按日期合并
-  const dp = { ...(remote.dailyPractice || {}) }
-  for (const [d, v] of Object.entries(local.dailyPractice || {})) {
-    const r = dp[d]
-    if (!r || (v?.completed && !r?.completed) || (Number(v?.correct) || 0) >= (Number(r?.correct) || 0)) {
-      dp[d] = v
+  const dp = {}
+  if (isPlainObject(remote.dailyPractice)) {
+    for (const [d, v] of Object.entries(remote.dailyPractice)) {
+      if (isSafeKey(d)) dp[d] = v
+    }
+  }
+  if (isPlainObject(local.dailyPractice)) {
+    for (const [d, v] of Object.entries(local.dailyPractice)) {
+      if (!isSafeKey(d)) continue
+      const r = dp[d]
+      if (!r || (v?.completed && !r?.completed) || (Number(v?.correct) || 0) >= (Number(r?.correct) || 0)) {
+        dp[d] = v
+      }
     }
   }
   merged.dailyPractice = dp
@@ -377,7 +422,7 @@ export function mergeChildState(local, remote) {
   merged.chineseReadingDone = unionArrays(remote.chineseReadingDone, local.chineseReadingDone)
   merged.englishReadingDone = unionArrays(remote.englishReadingDone, local.englishReadingDone)
   merged.wrongDictationWords = unionArrays(remote.wrongDictationWords, local.wrongDictationWords)
-  merged.rewardEventKeys = unionArrays(remote.rewardEventKeys, local.rewardEventKeys).slice(-500)
+  merged.rewardEventKeys = unionArrays(other.rewardEventKeys, base.rewardEventKeys).slice(-500)
   merged.historyDates = unionArrays(remote.historyDates, local.historyDates)
   const badgeMap = new Map()
   for (const b of [...(remote.badges || []), ...(local.badges || [])]) {
@@ -403,17 +448,28 @@ export function mergeChildState(local, remote) {
 
   // 13. 英语 SRS 词汇掌握度 + 语文听写 SRS：词键并集，已学词取较新复习记录
   merged.vocabMastery = mergeVocabMastery(remote.vocabMastery, local.vocabMastery)
-  const dictationSrs = { ...(remote.dictationSrs && typeof remote.dictationSrs === 'object' ? remote.dictationSrs : {}) }
-  for (const [k, v] of Object.entries(local.dictationSrs && typeof local.dictationSrs === 'object' ? local.dictationSrs : {})) {
-    const prev = dictationSrs[k]
-    if (!prev || String(v?.lastReviewDate || '') >= String(prev?.lastReviewDate || '')) dictationSrs[k] = v
+  const dictationSrs = {}
+  if (isPlainObject(remote.dictationSrs)) {
+    for (const [k, v] of Object.entries(remote.dictationSrs)) {
+      if (isSafeKey(k)) dictationSrs[k] = v
+    }
+  }
+  if (isPlainObject(local.dictationSrs)) {
+    for (const [k, v] of Object.entries(local.dictationSrs)) {
+      if (!isSafeKey(k)) continue
+      const prev = dictationSrs[k]
+      if (!prev || String(v?.lastReviewDate || '') >= String(prev?.lastReviewDate || '')) dictationSrs[k] = v
+    }
   }
   merged.dictationSrs = dictationSrs
 
   // 14. 全局能力统计 counters / stats 与专注会话 focusSessions
-  const mergedCounters = { ...(remote.counters || {}) }
-  for (const k of new Set([...Object.keys(remote.counters || {}), ...Object.keys(local.counters || {})])) {
-    mergedCounters[k] = Math.max(Number(remote.counters?.[k]) || 0, Number(local.counters?.[k]) || 0)
+  const rCnt = isPlainObject(remote.counters) ? remote.counters : {}
+  const lCnt = isPlainObject(local.counters) ? local.counters : {}
+  const mergedCounters = {}
+  for (const k of new Set([...Object.keys(rCnt), ...Object.keys(lCnt)])) {
+    if (!isSafeKey(k)) continue
+    mergedCounters[k] = Math.max(Number(rCnt[k]) || 0, Number(lCnt[k]) || 0)
   }
   merged.counters = mergedCounters
 

@@ -2,15 +2,21 @@
 // 内容流水线（每日一练 / 每周专题）公开与管理路由
 // =========================================================================
 import { TERM_LABELS } from '../lib/term-format.mjs'
-import { readJsonBody, sendJson } from '../lib/http.mjs'
+import { readJsonBody, sendCachedJson, sendJson } from '../lib/http.mjs'
+import { localDateStr } from '../../../shared/date-rng.mjs'
 
 export function createPipelineRoutes({ pipeline, getTerms, termOrder, audit }) {
   async function handlePublic(req, res, pathname, url) {
     if (req.method !== 'GET' || pathname !== '/manage-api/packs') return false
     const termId = url.searchParams.get('termId') || ''
     if (termId && !getTerms()[termId]) return sendJson(req, res, 404, { error: '学段不存在' }), true
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : undefined
-    sendJson(req, res, 200, pipeline.getPublished({ termId, date }))
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get('date') || '') ? url.searchParams.get('date') : localDateStr()
+    const info = pipeline.getManifestInfo()
+    await sendCachedJson(req, res, {
+      etag: `packs-r${info?.revision ?? 0}-${info?.hash || ''}-${termId || 'all'}-${date}`,
+      getPayload: () => pipeline.getPublished({ termId, date }),
+      cacheControl: 'no-cache',
+    })
     return true
   }
 

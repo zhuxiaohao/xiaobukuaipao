@@ -73,20 +73,3 @@ export async function kvSet(key, value) {
     return false
   }
 }
-
-export async function kvRemove(key) {
-  const db = await openDb()
-  if (db) {
-    try {
-      await new Promise((resolve) => {
-        const tx = db.transaction(STORE_NAME, 'readwrite')
-        tx.objectStore(STORE_NAME).delete(key)
-        tx.oncomplete = () => resolve()
-        tx.onerror = () => resolve()
-      })
-    } catch {}
-  }
-  try {
-    localStorage.removeItem(key)
-  } catch {}
-}

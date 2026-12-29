@@ -1,7 +1,7 @@
 // =========================================================================
 // 知识探索馆后端存储与校验层（原子写入 backend/data/explore.json，零外部依赖）
 // =========================================================================
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 export const EXPLORE_CATEGORY_IDS = ['science', 'space', 'history', 'geo', 'coding', 'reading', 'art', 'life']
@@ -186,18 +186,32 @@ export function validateExploreItem(raw) {
 /** 创建探索馆 JSON 存储实例（原子写 .tmp -> rename） */
 export function createExploreStore(dataFile) {
   const dir = path.dirname(dataFile)
+  let storeCache = null // { mtimeMs, size, data }
+  let publicViewCache = { rev: -1, byCategory: new Map() }
 
   function readExploreStore() {
     try {
-      if (!existsSync(dataFile)) {
+      let st
+      try {
+        st = statSync(dataFile)
+      } catch {
+        storeCache = null
         return { revision: 0, updatedAt: '', items: [] }
       }
+      if (storeCache && storeCache.mtimeMs === st.mtimeMs && storeCache.size === st.size) {
+        return storeCache.data
+      }
       const parsed = JSON.parse(readFileSync(dataFile, 'utf8'))
-      return {
+      const data = {
         revision: Number(parsed?.revision) || 0,
         updatedAt: typeof parsed?.updatedAt === 'string' ? parsed.updatedAt : '',
         items: Array.isArray(parsed?.items) ? parsed.items : [],
       }
+      storeCache = { mtimeMs: st.mtimeMs, size: st.size, data }
+      if (publicViewCache.rev !== data.revision) {
+        publicViewCache = { rev: data.revision, byCategory: new Map() }
+      }
+      return data
     } catch (err) {
       console.error('[warn] 读取 explore.json 失败，回退为空列表：', err.message)
       return { revision: 0, updatedAt: '', items: [] }
@@ -214,21 +228,40 @@ export function createExploreStore(dataFile) {
     const tmp = `${dataFile}.tmp`
     writeFileSync(tmp, JSON.stringify(payload, null, 2), 'utf8')
     renameSync(tmp, dataFile)
+    try {
+      const st = statSync(dataFile)
+      storeCache = { mtimeMs: st.mtimeMs, size: st.size, data: payload }
+    } catch {
+      storeCache = null
+    }
+    publicViewCache = { rev: payload.revision, byCategory: new Map() }
     return payload
   }
 
   function getPublicExplore({ category = '', sinceRevision = null } = {}) {
     const store = readExploreStore()
-    const hiddenIds = store.items.filter((it) => it?.hidden).map((it) => it.id)
-    if (sinceRevision !== null && Number.isFinite(sinceRevision) && store.revision <= sinceRevision) {
-      return { revision: store.revision, updatedAt: store.updatedAt, unchanged: true, items: [], hiddenIds }
+    const key = category || 'all'
+    if (publicViewCache.rev !== store.revision) {
+      publicViewCache = { rev: store.revision, byCategory: new Map() }
     }
-    const items = store.items.filter((it) => {
-      if (it?.hidden || it?.status !== 'published') return false
-      if (category && category !== 'all' && it.category !== category) return false
-      return true
-    })
-    return { revision: store.revision, updatedAt: store.updatedAt, items, hiddenIds }
+    const getHiddenIds = () => {
+      if (!publicViewCache.hiddenIds) {
+        publicViewCache.hiddenIds = store.items.filter((it) => it?.hidden).map((it) => it.id)
+      }
+      return publicViewCache.hiddenIds
+    }
+    if (sinceRevision !== null && Number.isFinite(sinceRevision) && store.revision <= sinceRevision) {
+      return { revision: store.revision, updatedAt: store.updatedAt, unchanged: true, items: [], hiddenIds: getHiddenIds() }
+    }
+    if (!publicViewCache.byCategory.has(key)) {
+      const items = store.items.filter((it) => {
+        if (it?.hidden || it?.status !== 'published') return false
+        if (category && category !== 'all' && it.category !== category) return false
+        return true
+      })
+      publicViewCache.byCategory.set(key, { revision: store.revision, updatedAt: store.updatedAt, items, hiddenIds: getHiddenIds() })
+    }
+    return publicViewCache.byCategory.get(key)
   }
 
   function getAdminExplore({ category = '', status = '', q = '' } = {}) {

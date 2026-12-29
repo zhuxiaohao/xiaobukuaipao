@@ -23,15 +23,25 @@ export function addDays(dateStr, days = 0) {
 
 /** 清洗单条掌握度记录 */
 export function normalizeVocabRecord(rec) {
-  if (!rec || typeof rec !== 'object') return null
-  const stage = Math.max(0, Math.min(5, Math.floor(Number(rec.stage) || 0)))
+  if (!rec || typeof rec !== 'object' || Array.isArray(rec)) return null
+  const finiteInt = (v, min = 0, max = Infinity) => {
+    const n = Number(v)
+    if (!Number.isFinite(n) || n <= min) return min
+    return Math.min(max, Math.floor(n))
+  }
+  const stage = finiteInt(rec.stage, 0, 5)
+  const normDate = (s) => {
+    const str = String(s || '').trim()
+    const m = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/.exec(str)
+    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : str
+  }
   return {
     stage,
     bookmarked: Boolean(rec.bookmarked),
-    right: Math.max(0, Math.floor(Number(rec.right) || 0)),
-    wrong: Math.max(0, Math.floor(Number(rec.wrong) || 0)),
-    lastReview: String(rec.lastReview || ''),
-    nextReview: String(rec.nextReview || ''),
+    right: finiteInt(rec.right, 0),
+    wrong: finiteInt(rec.wrong, 0),
+    lastReview: normDate(rec.lastReview),
+    nextReview: normDate(rec.nextReview),
   }
 }
 

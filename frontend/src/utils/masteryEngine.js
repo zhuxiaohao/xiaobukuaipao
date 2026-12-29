@@ -12,11 +12,15 @@ const DAY_MS = 24 * 60 * 60 * 1000
  */
 export function computeMasteryScore(entry, now = Date.now()) {
   if (!entry) return 0
-  const right = Math.max(0, Number(entry.right) || 0)
-  const wrong = Math.max(0, Number(entry.wrong) || 0)
+  const safeFinite = (v) => {
+    const n = Number(v)
+    return Number.isFinite(n) && n > 0 ? n : 0
+  }
+  const right = safeFinite(entry.right)
+  const wrong = safeFinite(entry.wrong)
   const total = right + wrong
-  if (!total) return 0
-  const streak = Math.max(0, Number(entry.streak) || 0)
+  if (!total || !Number.isFinite(total)) return 0
+  const streak = safeFinite(entry.streak)
   const accuracyPart = (right / total) * 70
   const streakPart = Math.min(30, streak * 7.5)
   let score = accuracyPart + streakPart
@@ -29,7 +33,7 @@ export function computeMasteryScore(entry, now = Date.now()) {
       }
     }
   }
-  return Math.max(0, Math.min(100, Math.round(score)))
+  return Number.isFinite(score) ? Math.max(0, Math.min(100, Math.round(score))) : 0
 }
 
 /** 更新某知识点的掌握度记录（返回新对象，不修改入参） */

@@ -126,18 +126,6 @@ export async function deleteRecording(id) {
   await txDone(tx)
 }
 
-/** 录音条数（直接走 childId 索引 count，不读取任何数据体） */
-export async function countRecordings(childId) {
-  const db = await openDb()
-  const cid = String(childId || 'default')
-  return new Promise((resolve, reject) => {
-    const tx = db.transaction(META_STORE, 'readonly')
-    const req = tx.objectStore(META_STORE).index('childId').count(cid)
-    req.onsuccess = () => resolve(Number(req.result) || 0)
-    req.onerror = () => reject(req.error || new Error('统计录音失败'))
-  })
-}
-
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()

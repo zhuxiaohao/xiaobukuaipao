@@ -3,7 +3,7 @@
 // =========================================================================
 import { assertSafeFeedUrl, validateFeedUrlSyntax } from '../ssrf.mjs'
 import { TERM_LABELS, flattenTerm, sortTermIds, termMeta } from '../term-format.mjs'
-import { localDateStr, hashSeed, mulberry32, shuffle } from '../../../../shared/date-rng.mjs'
+import { localDateStr, hashSeed, mulberry32, pickN, randInt, shuffle } from '../../../../shared/date-rng.mjs'
 import { pinyin } from 'pinyin-pro'
 
 // -------------------------------------------------------------------------
@@ -21,14 +21,6 @@ function addDays(dateStr, n) {
   const d = new Date(`${dateStr}T00:00:00`)
   d.setDate(d.getDate() + n)
   return localDateStr(d)
-}
-
-function pickN(arr, rnd, n) {
-  return shuffle(arr, rnd).slice(0, n)
-}
-
-function randInt(rnd, min, max) {
-  return Math.floor(rnd() * (max - min + 1)) + min
 }
 
 // -------------------------------------------------------------------------

@@ -19,7 +19,7 @@ function daysBetween(fromDate, toDate) {
 }
 
 /** 规范化轻量 SRS 字段（兼容旧 review 结构） */
-export function normalizeSrsFields(item = {}) {
+function normalizeSrsFields(item = {}) {
   const raw = item && typeof item === 'object' ? item : {}
   const srsStage = Math.max(0, Math.min(SRS_MAX_STAGE, Math.floor(Number(raw.srsStage ?? raw.stage) || 0)))
   const consecutiveRight = Math.max(0, Math.floor(Number(raw.consecutiveRight) || 0))
@@ -112,7 +112,7 @@ export function collectDueReviewQueue(profile, today = localDateStr(), limit = 1
       audioKey: q.audioKey || '',
       audioText: q.audioText || '',
       audioLang: q.audioLang || '',
-      visual: q.visual ? JSON.parse(JSON.stringify(q.visual)) : null,
+      visual: q.visual || null,
       visualSource: q.visualSource || '',
       explanation: q.explanation || '',
       reviewMode: q.reviewMode || '',
@@ -160,20 +160,26 @@ export function collectDueReviewQueue(profile, today = localDateStr(), limit = 1
     buckets[key].sort((a, b) => b.overdueDays - a.overdueDays || a.id.localeCompare(b.id))
   }
 
-  // 三科轮询交替，保证不会让某一科连续霸屏
+  // 三科轮询交替，保证不会让某一科连续霸屏（使用下标指针替代 shift，截取后才深拷贝 visual）
   const ordered = []
+  const maxItems = Math.max(0, limit)
   const subjects = ['math', 'chinese', 'english']
-  let remaining = subjects.reduce((sum, s) => sum + buckets[s].length, 0)
-  while (remaining > 0) {
+  const cursors = { math: 0, chinese: 0, english: 0 }
+  while (ordered.length < maxItems) {
+    let progressed = false
     for (const s of subjects) {
-      const item = buckets[s].shift()
-      if (item) {
-        ordered.push(item)
-        remaining--
+      if (ordered.length >= maxItems) break
+      const idx = cursors[s]
+      if (idx < buckets[s].length) {
+        const picked = buckets[s][idx]
+        cursors[s] = idx + 1
+        ordered.push(picked.visual ? { ...picked, visual: JSON.parse(JSON.stringify(picked.visual)) } : picked)
+        progressed = true
       }
     }
+    if (!progressed) break
   }
-  return ordered.slice(0, Math.max(0, limit))
+  return ordered
 }
 
 /** 将一次复习结果写回对应数据模型（兼容旧档案，返回更新后的 SRS 记录） */

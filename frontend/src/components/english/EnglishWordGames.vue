@@ -97,6 +97,7 @@
       ref="spellRef"
       :active="activeTab === 'spell'"
       :build-pool-for="buildPoolFor"
+      :fallback-pool="fallbackPoolAll"
     />
   </div>
 </template>

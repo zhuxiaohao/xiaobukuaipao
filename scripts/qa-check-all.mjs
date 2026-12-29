@@ -73,16 +73,31 @@ function runScript(relPath) {
   execFileSync(process.execPath, [path.join(ROOT, relPath)], { cwd: ROOT, stdio: 'pipe' })
 }
 
+const _fileTextCache = new Map()
+function readTextCached(rel) {
+  const norm = rel.replace(/\\/g, '/')
+  if (!_fileTextCache.has(norm)) {
+    _fileTextCache.set(norm, readFileSync(path.join(ROOT, norm), 'utf8'))
+  }
+  return _fileTextCache.get(norm)
+}
+const _walkCache = new Map()
+function walkFilesCached(relDir, exts) {
+  const key = `${relDir}|${exts.join(',')}`
+  if (!_walkCache.has(key)) _walkCache.set(key, walkFiles(relDir, exts))
+  return _walkCache.get(key)
+}
+
 // 1. UTF-8 编码与乱码扫描
 runGate('1/7', 'UTF-8 编码与乱码扫描', () => {
   const files = [
-    ...walkFiles('frontend/src', ['.js', '.mjs', '.vue', '.json']),
-    ...walkFiles('frontend/admin/src', ['.js', '.mjs', '.vue', '.json']),
-    ...walkFiles('backend/server', ['.js', '.mjs', '.vue', '.json']),
+    ...walkFilesCached('frontend/src', ['.js', '.mjs', '.vue', '.json']),
+    ...walkFilesCached('frontend/admin/src', ['.js', '.mjs', '.vue', '.json']),
+    ...walkFilesCached('backend/server', ['.js', '.mjs', '.vue', '.json']),
   ]
   const hits = []
   for (const rel of files) {
-    const text = readFileSync(path.join(ROOT, rel), 'utf8')
+    const text = readTextCached(rel)
     if (text.includes('\uFFFD')) hits.push(rel)
   }
   assert.equal(hits.length, 0, `发现 U+FFFD 乱码字符: ${hits.join(', ')}`)
@@ -176,7 +191,7 @@ runGate('7/7', '静态触控与安全扫描', () => {
   let legacyTouchWarnings = 0
 
   for (const rel of codeFiles) {
-    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    const txt = readTextCached(rel)
     if (/\bv-html\b/.test(txt) && !txt.includes('禁用 v-html')) {
       for (const [idx, line] of txt.split(/\r?\n/).entries()) {
         if (/\bv-html\b/.test(line) && !/^\s*\/\//.test(line)) vHtmlHits.push(`${rel}:${idx + 1}`)
@@ -188,7 +203,7 @@ runGate('7/7', '静态触控与安全扫描', () => {
   }
 
   for (const rel of vueFiles) {
-    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    const txt = readTextCached(rel)
     for (const m of txt.matchAll(/<button\b[^>]*>/gs)) {
       const tag = m[0]
       if (
@@ -210,8 +225,8 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (t4TouchHits.length) errs.push(`T4 目标文件小按钮缺失热区类: ${t4TouchHits.join(', ')}`)
   if (legacyTouchWarnings > 10) errs.push(`存量未扩展热区的紧凑按钮超过阈值 10（实际 ${legacyTouchWarnings} 处）`)
   const modalA11yMissing = []
-  for (const rel of walkFiles('frontend/src', ['.vue'])) {
-    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+  for (const rel of walkFilesCached('frontend/src', ['.vue'])) {
+    const txt = readTextCached(rel)
     if (txt.includes('fixed inset-0') && !/role="(dialog|alertdialog)"/.test(txt)) {
       modalA11yMissing.push(rel)
     }
@@ -219,7 +234,7 @@ runGate('7/7', '静态触控与安全扫描', () => {
   if (modalA11yMissing.length) errs.push(`弹窗缺失 role="dialog"/"alertdialog": ${modalA11yMissing.join(', ')}`)
 
   // V2.4 防回归：多孩 KeepAlive 按 childId 隔离（切娃清空旧缓存槽位）
-  const appVue = readFileSync(path.join(ROOT, 'frontend/src/App.vue'), 'utf8')
+  const appVue = readTextCached('frontend/src/App.vue')
   const keepAliveLines = appVue.split(/\r?\n/).filter((line) => line.includes('<KeepAlive'))
   if (!keepAliveLines.length || !keepAliveLines.some((line) => line.includes('childId'))) {
     errs.push('App.vue <KeepAlive> 缺失 childId 隔离 key（多孩切换会串台）')
@@ -227,8 +242,8 @@ runGate('7/7', '静态触控与安全扫描', () => {
 
   // V2.4 防回归：全站语音停音 100% 配对（0 豁免）
   const speakNoStop = []
-  for (const rel of walkFiles('frontend/src', ['.vue'])) {
-    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+  for (const rel of walkFilesCached('frontend/src', ['.vue'])) {
+    const txt = readTextCached(rel)
     if (/\b(?:speak|speakParagraphs)\s*\(/.test(txt) && !txt.includes('stopSpeaking')) {
       speakNoStop.push(rel)
     }
@@ -237,21 +252,21 @@ runGate('7/7', '静态触控与安全扫描', () => {
 
   // V2.8 T1 防回归：禁止残留裸 defineAsyncComponent(（排除 utils/asyncTab.js）
   const bareAsyncHits = []
-  for (const rel of walkFiles('frontend/src', ['.vue', '.js'])) {
+  for (const rel of walkFilesCached('frontend/src', ['.vue', '.js'])) {
     if (rel.replace(/\\/g, '/').endsWith('frontend/src/utils/asyncTab.js')) continue
-    const txt = readFileSync(path.join(ROOT, rel), 'utf8')
+    const txt = readTextCached(rel)
     if (/\bdefineAsyncComponent\s*\(/.test(txt)) bareAsyncHits.push(rel)
   }
   if (bareAsyncHits.length) errs.push(`残留裸 defineAsyncComponent: ${bareAsyncHits.join(', ')}`)
 
   // V2.9 T0 防回归：禁止 MathModule/ChineseModule 内层 KeepAlive 包裹带 activeTerm 动态 key 的异步子组件
   for (const modRel of ['frontend/src/components/MathModule.vue', 'frontend/src/components/ChineseModule.vue']) {
-    const modTxt = readFileSync(path.join(ROOT, modRel), 'utf8')
+    const modTxt = readTextCached(modRel)
     if (/<KeepAlive[\s\S]*?<component[^>]*:is="activeSubComponent"[^>]*activeTerm/.test(modTxt)) {
       errs.push(`${modRel} 存在 KeepAlive 包裹带 activeTerm 动态 key 的异步子组件（易引发白屏）`)
     }
   }
-  const mpTxt = readFileSync(path.join(ROOT, 'frontend/src/components/MathPaperModule.vue'), 'utf8')
+  const mpTxt = readTextCached('frontend/src/components/MathPaperModule.vue')
   if (!/import\s*\{[^}]*\bactiveTerm\b[^}]*\}\s*from\s*['"]\.\.\/store\/app\.js['"]/.test(mpTxt) || !/activeTerm\.value/.test(mpTxt)) {
     errs.push('frontend/src/components/MathPaperModule.vue 未统一导入并使用 activeTerm')
   }

@@ -214,10 +214,11 @@ export function normalizeProfile(base, incoming) {
   merged.chineseReadingDone = Array.isArray(incoming?.chineseReadingDone) ? [...new Set(incoming.chineseReadingDone)] : []
   merged.writingWorks = Array.isArray(incoming?.writingWorks) ? incoming.writingWorks.slice(0, 30) : []
 
+  const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
   merged.challengeProgress = {}
-  const cpIn = incoming?.challengeProgress && typeof incoming.challengeProgress === 'object' ? incoming.challengeProgress : {}
+  const cpIn = incoming?.challengeProgress && typeof incoming.challengeProgress === 'object' && !Array.isArray(incoming.challengeProgress) ? incoming.challengeProgress : {}
   for (const [key, val] of Object.entries(cpIn)) {
-    if (!key || !val || typeof val !== 'object') continue
+    if (!key || UNSAFE_KEYS.has(key) || !val || typeof val !== 'object' || Array.isArray(val)) continue
     merged.challengeProgress[String(key)] = {
       stars: Math.max(0, Math.min(3, Number(val.stars) || 0)),
       best: Math.max(0, Number(val.best) || 0),

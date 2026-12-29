@@ -32,7 +32,7 @@ export function createAuthService({
   sessionSecret = process.env.XIAOBU_SESSION_SECRET || '',
   trustProxy = process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true',
 } = {}) {
-  const password = String(adminPassword || 'admin123')
+  const password = String(adminPassword ?? '').trim() || 'admin123'
   const isDefaultPassword = password === 'admin123'
   // 派生稳定的签名密钥：重启容器只要管理密码/密钥不变，已签发且未过期的 Token 依然有效
   const signingKey = crypto
@@ -129,7 +129,7 @@ export function createAuthService({
   function clientIp(req) {
     const remote = normalizeIp(req.socket?.remoteAddress) || 'unknown'
     if (!trustProxy || !isTrustedProxyAddress(remote)) return remote
-    // 仅当直连来自可信内网/回环反代时采信代理头
+    // 仅当直连来自可信内网/回环反代时采信代理头（与 Nginx X-Real-IP $remote_addr 契约一致）
     const realIp = normalizeIp(req.headers['x-real-ip'])
     if (realIp && !isPrivateOrReservedIp(realIp)) return realIp
     // X-Forwarded-For 取最右侧的非内网 IP，避免客户端伪造首项绕过限流
@@ -150,6 +150,8 @@ export function createAuthService({
       if (record) loginAttempts.delete(ip)
       return { blocked: false }
     }
+    loginAttempts.delete(ip)
+    loginAttempts.set(ip, record)
     return { blocked: record.count >= 8, retryAfter: Math.ceil((record.resetAt - now) / 1000) }
   }
 
@@ -157,8 +159,14 @@ export function createAuthService({
     pruneMaps()
     const now = Date.now()
     const record = loginAttempts.get(ip)
-    if (!record || record.resetAt <= now) loginAttempts.set(ip, { count: 1, resetAt: now + 5 * 60 * 1000 })
-    else record.count++
+    if (!record || record.resetAt <= now) {
+      loginAttempts.delete(ip)
+      loginAttempts.set(ip, { count: 1, resetAt: now + 5 * 60 * 1000 })
+    } else {
+      record.count++
+      loginAttempts.delete(ip)
+      loginAttempts.set(ip, record)
+    }
   }
 
   function clearLoginFailure(ip) {

@@ -68,7 +68,8 @@ export function createAppServer(options = {}) {
   const DIST_DIR = options.distDir || path.join(ROOT, 'frontend', 'dist')
   const DIST_ADMIN_DIR = options.distAdminDir || path.join(ROOT, 'frontend', 'admin-dist')
 
-  const ADMIN_PASSWORD = options.adminPassword ?? process.env.XIAOBU_ADMIN_PASSWORD ?? 'admin123'
+  const rawAdminPwd = options.adminPassword ?? process.env.XIAOBU_ADMIN_PASSWORD ?? ''
+  const ADMIN_PASSWORD = String(rawAdminPwd).trim() || 'admin123'
   const IS_PROD = (options.nodeEnv ?? process.env.NODE_ENV) === 'production'
   const REQUIRE_STRONG = (options.requireStrongAdminPassword ?? process.env.REQUIRE_STRONG_ADMIN_PASSWORD) === '1'
   const ALLOW_DEFAULT_PWD = (options.allowDefaultPassword ?? process.env.XIAOBU_ALLOW_DEFAULT_PASSWORD) === '1'
@@ -130,15 +131,24 @@ export function createAppServer(options = {}) {
     let list = publicRateWindows.get(ip)
     if (!list) {
       list = []
-      publicRateWindows.set(ip, list)
+    } else {
+      publicRateWindows.delete(ip)
     }
     while (list.length && list[0] <= now - PUBLIC_RATE_WINDOW_MS) list.shift()
+    publicRateWindows.set(ip, list)
     if (list.length >= PUBLIC_RATE_MAX) {
       return { blocked: true, retryAfter: Math.max(1, Math.ceil((list[0] + PUBLIC_RATE_WINDOW_MS - now) / 1000)) }
     }
     list.push(now)
     if (publicRateWindows.size > 2000) {
-      publicRateWindows.delete(publicRateWindows.keys().next().value)
+      for (const [k, tsList] of publicRateWindows) {
+        if (!tsList.length || tsList[tsList.length - 1] <= now - PUBLIC_RATE_WINDOW_MS) {
+          publicRateWindows.delete(k)
+        }
+      }
+      while (publicRateWindows.size > 2000) {
+        publicRateWindows.delete(publicRateWindows.keys().next().value)
+      }
     }
     return { blocked: false }
   }
@@ -159,37 +169,40 @@ export function createAppServer(options = {}) {
       res.writeHead(302, { Location: '/admin/' })
       return res.end()
     }
-    if (!existsSync(path.join(DIST_ADMIN_DIR, 'index.html'))) {
-      return sendText(res, 503, '管理后台尚未构建，请先执行：npm run build:admin')
-    }
     const rel = safeDecode(pathname.slice('/admin/'.length))
     if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
     const target = path.resolve(DIST_ADMIN_DIR, rel || 'index.html')
     if (!isInside(DIST_ADMIN_DIR, target)) return sendText(res, 403, 'Forbidden')
     const NO_STORE_CACHE = 'no-cache, no-store, must-revalidate'
-    const isAsset = rel.startsWith('assets/')
+    const normalizedRel = path.relative(DIST_ADMIN_DIR, target).replace(/\\/g, '/')
+    const isHtml = target.endsWith('index.html') || path.extname(target) === '.html'
+    const isAsset = !isHtml && normalizedRel.startsWith('assets/')
     if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : NO_STORE_CACHE })) return
     if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_ADMIN_DIR, 'index.html'), { cacheControl: NO_STORE_CACHE })) return
+    if (!existsSync(path.join(DIST_ADMIN_DIR, 'index.html'))) {
+      return sendText(res, 503, '管理后台尚未构建，请先执行：npm run build:admin')
+    }
     return sendText(res, 404, 'Not Found')
   }
 
   function serveApp(req, res, pathname) {
-    if (!existsSync(path.join(DIST_DIR, 'index.html'))) {
-      return sendText(res, 503, '学生端尚未构建，请先执行：npm run build')
-    }
     const rel = safeDecode(pathname.slice(1))
     if (rel === null || rel.includes('\0')) return sendText(res, 400, 'Bad Request')
     const target = path.resolve(DIST_DIR, rel || 'index.html')
     if (!isInside(DIST_DIR, target)) return sendText(res, 403, 'Forbidden')
     const NO_STORE_CACHE = 'no-cache, no-store, must-revalidate'
-    const isAsset = rel.startsWith('assets/')
+    const normalizedRel = path.relative(DIST_DIR, target).replace(/\\/g, '/')
     const isHtml = target.endsWith('index.html') || path.extname(target) === '.html'
+    const isAsset = !isHtml && normalizedRel.startsWith('assets/')
     if (isHtml) {
       if (serveStaticFile(req, res, target, { cacheControl: NO_STORE_CACHE, transformHtml: injectRemoteFlag })) return
     } else if (serveStaticFile(req, res, target, { cacheControl: isAsset ? 'public, max-age=31536000, immutable' : NO_STORE_CACHE })) {
       return
     }
     if (!path.extname(rel) && serveStaticFile(req, res, path.join(DIST_DIR, 'index.html'), { cacheControl: NO_STORE_CACHE, transformHtml: injectRemoteFlag })) return
+    if (!existsSync(path.join(DIST_DIR, 'index.html'))) {
+      return sendText(res, 503, '学生端尚未构建，请先执行：npm run build')
+    }
     return sendText(res, 404, 'Not Found')
   }
 

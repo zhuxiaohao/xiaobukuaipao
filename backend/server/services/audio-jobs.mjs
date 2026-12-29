@@ -161,18 +161,19 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
   }
 
   function terminateActiveChild(child) {
-    if (!child || child.killed) return
+    if (!child || child.exitCode !== null || child.signalCode !== null) return
     try {
       child.kill('SIGTERM')
     } catch {}
-    killTimer = setTimeout(() => {
-      if (!child.killed) {
+    const childKillTimer = setTimeout(() => {
+      if (child.exitCode === null && child.signalCode === null) {
         try {
           child.kill('SIGKILL')
         } catch {}
       }
     }, 5000)
-    killTimer.unref?.()
+    childKillTimer.unref?.()
+    child.once('close', () => clearTimeout(childKillTimer))
   }
 
   async function readManifest() {
@@ -278,7 +279,7 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
   }
 
   function startJob({ force = false, source = 'manual', maxItems = 0, concurrency = null, delay = null, retries = null, shuffle = false, kinds = null } = {}) {
-    if (audioJob && audioJob.status === 'running') return { conflict: true, job: jobSummary() }
+    if ((audioJob && audioJob.status === 'running') || activeChild) return { conflict: true, job: jobSummary() }
 
     const cfg = defaultGenConfig()
     const effConcurrency = concurrency ?? cfg.concurrency
@@ -420,7 +421,6 @@ export function createAudioJobService({ rootDir, audioDir, getTerms, onAudit = (
     audioJob.finishedAt = new Date().toISOString()
     audioJob.lines.push('[cancelled] 管理员已手动停止任务（自动补齐暂停 30 分钟）')
     clearJobTimers()
-    activeChild = null
     terminateActiveChild(child)
     if (autoEnabled) {
       autoPausedUntil = Date.now() + DEFAULT_AUTO_PAUSE_AFTER_CANCEL_MS

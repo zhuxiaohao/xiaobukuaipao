@@ -15,9 +15,16 @@ export const SESSION_KEY = 'xiaobu_v2_session'
 // -------------------------------------------------------------------------
 // 本地账号存储工具
 // -------------------------------------------------------------------------
+let accountsCache = { raw: null, data: null }
+
 export function getLocalAccounts() {
   try {
-    return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}')
+    const raw = localStorage.getItem(ACCOUNTS_KEY) || '{}'
+    if (accountsCache.raw === raw && accountsCache.data) return accountsCache.data
+    const parsed = JSON.parse(raw)
+    const safe = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+    accountsCache = { raw, data: safe }
+    return safe
   } catch {
     return {}
   }
@@ -26,7 +33,9 @@ export function getLocalAccounts() {
 let lastQuotaToastAt = 0
 export function saveLocalAccounts(acc) {
   try {
-    localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(acc))
+    const raw = JSON.stringify(acc)
+    localStorage.setItem(ACCOUNTS_KEY, raw)
+    accountsCache = { raw, data: acc }
     return { ok: true }
   } catch (err) {
     const isQuota = err?.name === 'QuotaExceededError' || err?.code === 22
@@ -172,18 +181,23 @@ export async function syncNow(silent = false) {
     if (!silent) showToast('✅ 本地数据已同步保存')
     return true
   }
+  if (store.syncing) return false
   store.syncing = true
-  const res = await pb.flushQueue(null, ({ childId, mergedState, syncedVersion }) => {
-    if (mergedState && store.profile && (store.profile.childId || 'default') === (childId || 'default')) {
-      const combined = mergeChildState(mergedState, store.profile)
-      const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), combined)
-      normalized.childId = childId
-      store.profile = normalized
-      pb.setLastSyncedVersion(childId, syncedVersion)
-      saveProfile(false, { bumpVersion: false })
-    }
-  })
-  store.syncing = false
+  let res
+  try {
+    res = await pb.flushQueue(null, ({ childId, mergedState, syncedVersion }) => {
+      if (mergedState && store.profile && (store.profile.childId || 'default') === (childId || 'default')) {
+        const combined = mergeChildState(mergedState, store.profile)
+        const normalized = normalizeProfile(createEmptyProfile(store.profile.username || ''), combined)
+        normalized.childId = childId
+        store.profile = normalized
+        pb.setLastSyncedVersion(childId, syncedVersion)
+        saveProfile(false, { bumpVersion: false })
+      }
+    })
+  } finally {
+    store.syncing = false
+  }
   if (res.ok) {
     store.pendingSync = Number(res.remaining) || 0
     if (store.pendingSync > 0) {

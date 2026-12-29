@@ -109,7 +109,7 @@ import { buildGameWordPool } from '../../utils/englishGamePool.js'
 import { speak, stopSpeaking, playCorrectSound, playWrongSound } from '../../utils/audio.js'
 import { useMathKeyboard } from '../../composables/useMathKeyboard.js'
 
-const props = defineProps({ active: { type: Boolean, default: false }, buildPoolFor: { type: Function, required: true } })
+const props = defineProps({ active: { type: Boolean, default: false }, buildPoolFor: { type: Function, required: true }, fallbackPool: { type: Array, default: () => [] } })
 const SPELL_LEN_FILTERS = [{ id: 'all', label: '全部' }, { id: 'short', label: '短词 2-5' }, { id: 'long', label: '长词 6-12' }]
 const spellMode = ref('blank')
 const spellLenFilter = ref('all')
@@ -138,7 +138,7 @@ function nextSpellWord() {
   spellFeedback.text = ''
   spellFeedback.cls = ''
   const pool = props.buildPoolFor('spell', spellLenFilter.value)
-  const usable = pool.length ? pool : buildGameWordPool({ source: vocabBankData.value.length ? 'bank' : 'term', termUnits: englishUnits.value, vocabBank: vocabBankData.value, mode: 'spell' })
+  const usable = pool.length ? pool : buildGameWordPool({ source: 'bank', vocabBank: props.fallbackPool, mode: 'spell', lenFilter: spellLenFilter.value })
   if (!usable.length) { spellTarget.value = null; spellTiles.value = []; spellSlots.value = []; return }
   const picked = usable[Math.floor(Math.random() * usable.length)]
   spellTarget.value = picked

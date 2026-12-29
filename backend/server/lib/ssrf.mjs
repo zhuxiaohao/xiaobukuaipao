@@ -11,14 +11,42 @@ const BLOCKED_HOSTNAMES = new Set([
   'metadata',
 ])
 
-export function isPrivateOrReservedIp(ip) {
+function expandIpv6ToHextets(ip) {
   const clean = String(ip || '').trim().toLowerCase()
+  const halves = clean.split('::')
+  if (halves.length > 2) return null
+  const parsePart = (part) => {
+    if (!part) return []
+    const tokens = part.split(':')
+    const out = []
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i]
+      if (tok.includes('.')) {
+        if (i !== tokens.length - 1 || !net.isIPv4(tok)) return null
+        const [a, b, c, d] = tok.split('.').map(Number)
+        out.push((a << 8) | b, (c << 8) | d)
+      } else {
+        if (!/^[0-9a-f]{1,4}$/.test(tok)) return null
+        out.push(parseInt(tok, 16))
+      }
+    }
+    return out
+  }
+  const left = parsePart(halves[0])
+  if (!left) return null
+  if (halves.length === 1) return left.length === 8 ? left : null
+  const right = parsePart(halves[1])
+  if (!right) return null
+  const missing = 8 - left.length - right.length
+  if (missing < 0) return null
+  return [...left, ...Array(missing).fill(0), ...right]
+}
+
+export function isPrivateOrReservedIp(ip) {
+  const clean = String(ip || '').trim().toLowerCase().replace(/^\[|\]$/g, '')
   if (!clean) return true
-  // 处理 IPv4-mapped IPv6（如 ::ffff:127.0.0.1）
-  const v4Mapped = clean.startsWith('::ffff:') ? clean.slice(7) : clean
-  if (net.isIPv4(v4Mapped)) {
-    const parts = v4Mapped.split('.').map(Number)
-    const [a, b] = parts
+  if (net.isIPv4(clean)) {
+    const [a, b] = clean.split('.').map(Number)
     if (a === 0 || a === 10 || a === 127) return true
     if (a === 169 && b === 254) return true // 链路本地 / 云元数据 169.254.169.254
     if (a === 172 && b >= 16 && b <= 31) return true
@@ -28,10 +56,24 @@ export function isPrivateOrReservedIp(ip) {
     return false
   }
   if (net.isIPv6(clean)) {
-    if (clean === '::' || clean === '::1') return true
-    if (clean.startsWith('fc') || clean.startsWith('fd')) return true // ULA 私有段 fc00::/7
-    if (/^fe[89ab]/.test(clean)) return true // 链路本地 fe80::/10
-    if (clean.startsWith('ff')) return true // 组播
+    const h = expandIpv6ToHextets(clean)
+    if (!h) return true
+    const isZeroPrefix5 = h[0] === 0 && h[1] === 0 && h[2] === 0 && h[3] === 0 && h[4] === 0
+    // 拦截 ::、::1
+    if (isZeroPrefix5 && h[5] === 0 && h[6] === 0 && (h[7] === 0 || h[7] === 1)) return true
+    // 拦截所有 IPv4-mapped IPv6（::ffff:127.0.0.1 / ::ffff:7f00:1 / 0:0:0:0:0:ffff:...）与 IPv4-compatible IPv6
+    if ((isZeroPrefix5 && h[5] === 0xffff) || (isZeroPrefix5 && h[5] === 0)) {
+      const v4 = `${(h[6] >> 8) & 0xff}.${h[6] & 0xff}.${(h[7] >> 8) & 0xff}.${h[7] & 0xff}`
+      return isPrivateOrReservedIp(v4)
+    }
+    // 拦截 NAT64 64:ff9b::/96 映射的私有 IPv4
+    if (h[0] === 0x0064 && h[1] === 0xff9b && h[2] === 0 && h[3] === 0 && h[4] === 0 && h[5] === 0) {
+      const v4 = `${(h[6] >> 8) & 0xff}.${h[6] & 0xff}.${(h[7] >> 8) & 0xff}.${h[7] & 0xff}`
+      return isPrivateOrReservedIp(v4)
+    }
+    if ((h[0] & 0xfe00) === 0xfc00) return true // ULA 私有段 fc00::/7
+    if ((h[0] & 0xffc0) === 0xfe80) return true // 链路本地 fe80::/10
+    if ((h[0] & 0xff00) === 0xff00) return true // 组播 ff00::/8
     return false
   }
   return true

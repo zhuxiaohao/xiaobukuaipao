@@ -87,27 +87,28 @@ export function buildGameWordPool({
   lenFilter = 'all',
 } = {}) {
   const bankLookup = buildBankLookup(vocabBank)
-  const termWords = (termUnits || []).flatMap((u) => (u?.words || []).map((w) => enrichWord(w, bankLookup)))
-  const bankWords = (vocabBank || []).map((w) => enrichWord(w, bankLookup))
-  const allAggregated = dedupeByWord([...termWords, ...bankWords])
-
   let pool = []
   if (source === 'bank') {
-    pool = bankWords.filter((w) => {
-      if (catId && catId !== 'all' && w.cat !== catId) return false
-      if (level && Number(w.level) !== Number(level)) return false
-      return true
-    })
-  } else if (source === 'bookmarked') {
-    pool = allAggregated.filter((w) => Boolean(masteryMap?.[normalizeVocabKey(w.word)]?.bookmarked))
-  } else if (source === 'due') {
-    pool = allAggregated.filter((w) => isVocabDue(masteryMap?.[normalizeVocabKey(w.word)], todayStr))
+    pool = (vocabBank || [])
+      .map((w) => enrichWord(w, bankLookup))
+      .filter((w) => {
+        if (catId && catId !== 'all' && w.cat !== catId) return false
+        if (level && Number(w.level) !== Number(level)) return false
+        return true
+      })
+  } else if (source === 'bookmarked' || source === 'due') {
+    const termWords = (termUnits || []).flatMap((u) => (u?.words || []).map((w) => enrichWord(w, bankLookup)))
+    const bankWords = (vocabBank || []).map((w) => enrichWord(w, bankLookup))
+    const allAggregated = dedupeByWord([...termWords, ...bankWords])
+    pool = source === 'bookmarked'
+      ? allAggregated.filter((w) => Boolean(masteryMap?.[normalizeVocabKey(w.word)]?.bookmarked))
+      : allAggregated.filter((w) => isVocabDue(masteryMap?.[normalizeVocabKey(w.word)], todayStr))
   } else {
     if (unitId && unitId !== 'all') {
       const unit = (termUnits || []).find((u) => u.id === unitId)
       pool = (unit?.words || []).map((w) => enrichWord(w, bankLookup))
     } else {
-      pool = termWords
+      pool = (termUnits || []).flatMap((u) => (u?.words || []).map((w) => enrichWord(w, bankLookup)))
     }
   }
 
@@ -155,8 +156,21 @@ export function pickListenQuestion(pool = [], fallbackPool = [], recentWords = [
   const usedEmojis = new Set([String(target.emoji || '').trim()])
 
   const tryFill = (candidates, enforceEmoji) => {
-    for (const cand of shuffle(candidates)) {
-      if (opts.length >= 4) break
+    const n = candidates.length
+    if (!n) return
+    const tried = new Set()
+    const maxProbes = Math.min(n, 48)
+    for (let probe = 0; probe < maxProbes && opts.length < 4 && tried.size < n; probe++) {
+      let idx = Math.floor(Math.random() * n)
+      if (tried.has(idx)) {
+        // 小池线性探测避免重复碰撞
+        for (let step = 1; step < n; step++) {
+          const alt = (idx + step) % n
+          if (!tried.has(alt)) { idx = alt; break }
+        }
+      }
+      tried.add(idx)
+      const cand = candidates[idx]
       const wKey = normalizeVocabKey(cand.word)
       const cnKey = String(cand.cn || '').trim()
       const emKey = String(cand.emoji || '').trim()

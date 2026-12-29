@@ -108,6 +108,7 @@ import { speak, stopSpeaking, playCorrectSound, playWrongSound, playCelebrateSou
 import { useDialogA11y } from '../../composables/useDialogA11y.js'
 import { defineResilientAsyncTab } from '../../utils/asyncTab.js'
 import { isMissingRequiredVisual } from '../../utils/wrongQuestionUtils.js'
+import { normalizeFill } from '../../utils/papers/fillNormalize.js'
 
 const WrongVisualPreview = defineResilientAsyncTab(() => import('../math-paper/WrongVisualPreview.vue'))
 
@@ -156,13 +157,7 @@ function optionClass(opt) {
 const picked = ref('')
 
 function normalizeAnswer(text) {
-  return String(text || '')
-    .replace(/\u3000/g, ' ')
-    .replace(/[’‘]/g, "'")
-    .replace(/[”“]/g, '"')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase()
+  return normalizeFill(text)
 }
 
 function submit(value) {

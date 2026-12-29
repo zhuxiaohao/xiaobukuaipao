@@ -43,7 +43,7 @@ function completeLogin(username, mode, token, cloudState = null, cloudChildId = 
   const cid = store.profile.childId || acc.activeChildId || 'default'
   acc.activeChildId = cid
   acc.children[cid] = JSON.parse(JSON.stringify(store.profile))
-  acc.profile = JSON.parse(JSON.stringify(store.profile))
+  delete acc.profile
   saveLocalAccounts(accounts)
 
   if (mode === 'pocketbase' && cloudChildren.length) {
@@ -168,7 +168,7 @@ export async function switchChildProfile(childId) {
   const target = acc.children[childId]
   if (!target) return false
   acc.activeChildId = childId
-  acc.profile = JSON.parse(JSON.stringify(target))
+  delete acc.profile
   saveLocalAccounts(accounts)
   store.profile = normalizeProfile(createEmptyProfile(store.session.username), target)
   syncChildrenListFromLocal(acc)
@@ -217,7 +217,7 @@ export async function addChildProfile({ nickname, avatar = '🐰', gradeTerm = '
   const acc = ensureAccountChildren(accounts[store.session.username], store.session.username)
   acc.children[localId] = JSON.parse(JSON.stringify(newProf))
   acc.activeChildId = localId
-  acc.profile = JSON.parse(JSON.stringify(newProf))
+  delete acc.profile
   saveLocalAccounts(accounts)
   store.profile = normalizeProfile(createEmptyProfile(store.session.username), newProf)
   syncChildrenListFromLocal(acc)

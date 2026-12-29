@@ -5,6 +5,7 @@ import { QUEUE_KEY, getActiveChildId, getServerUrl, isCloudAuthed, describePbErr
 import { pushDailyRecords, pushRewards } from './records.js'
 
 let flushing = false
+let lastEnqueueTs = 0
 
 export function readQueue() {
   try {
@@ -24,12 +25,16 @@ function writeQueue(queue) {
 
 export function enqueueSnapshot(profile) {
   const cid = profile?.childId || getActiveChildId() || 'default'
-  const queue = readQueue().filter((op) => !(op.type === 'save_state' && (op.childId || 'default') === cid))
+  const existing = readQueue()
+  const maxExistingTs = existing.reduce((m, op) => Math.max(m, Number(op?.ts) || 0), 0)
+  const ts = Math.max(Date.now(), lastEnqueueTs + 1, maxExistingTs + 1)
+  lastEnqueueTs = ts
+  const queue = existing.filter((op) => !(op.type === 'save_state' && (op.childId || 'default') === cid))
   queue.push({
     type: 'save_state',
     childId: cid,
     profile: JSON.parse(JSON.stringify(profile)),
-    ts: Date.now(),
+    ts,
   })
   writeQueue(queue)
   return queue.length

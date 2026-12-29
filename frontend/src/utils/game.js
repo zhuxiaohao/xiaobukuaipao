@@ -113,17 +113,32 @@ function countExploreCats(profile) {
   return known.filter((k) => catSet.has(k)).length
 }
 
+function buildBadgeContext(profile, streak) {
+  const petView = petInfo(profile?.pet || {})
+  return {
+    petLevel: petView.level,
+    petSpeciesCount: petView.unlockedSpecies.length,
+    clearedChallenges: Object.values(profile?.challengeProgress || {}).filter((v) => (v?.stars || 0) >= 1).length,
+    masteredVocab: countMasteredVocab(profile),
+    focusCount: countFocusSessions(profile),
+    exploreCats: countExploreCats(profile),
+    safeStreak: Math.max(0, Number(streak) || 0),
+  }
+}
+
 /** 计算指定勋章的实时进度 { current, target }（保证非负、无 NaN） */
-export function getBadgeProgress(id, profile = {}, streak = 0) {
+export function getBadgeProgress(id, profile = {}, streak = 0, ctx = null) {
   const c = profile?.counters || {}
   const stats = profile?.stats || {}
-  const totalAnswered = (Number(stats.math?.total) || 0) + (Number(stats.chinese?.total) || 0) + (Number(stats.english?.total) || 0)
-  const clearedChallenges = Object.values(profile?.challengeProgress || {}).filter((v) => (v?.stars || 0) >= 1).length
-  const safeStreak = Math.max(0, Number(streak) || 0)
-  const safeNum = (v) => Math.max(0, Number(v) || 0)
+  const safeStreak = ctx ? ctx.safeStreak : Math.max(0, Number(streak) || 0)
+  const safeNum = (v) => {
+    const n = Number(v)
+    return Number.isFinite(n) && n > 0 ? n : 0
+  }
 
   switch (id) {
     case 'first_day': {
+      const totalAnswered = safeNum(stats.math?.total) + safeNum(stats.chinese?.total) + safeNum(stats.english?.total)
       const done = totalAnswered > 0 || safeNum(c.practiceDone) > 0 || (profile?.historyDates || []).length > 0
       return { current: done ? 1 : 0, target: 1 }
     }
@@ -137,34 +152,37 @@ export function getBadgeProgress(id, profile = {}, streak = 0) {
     case 'wrong_clear_20': return { current: Math.max(safeNum(c.monsters), safeNum(c.wrongCleared)), target: 20 }
     case 'review_master': return { current: safeNum(c.reviews), target: 10 }
     case 'stars_100': return { current: safeNum(c.totalStars), target: 100 }
-    case 'pet_lv3': return { current: petInfo(profile?.pet || {}).level, target: 3 }
-    case 'challenge_1': return { current: clearedChallenges, target: 1 }
-    case 'challenge_10': return { current: clearedChallenges, target: 10 }
+    case 'pet_lv3': return { current: ctx ? ctx.petLevel : petInfo(profile?.pet || {}).level, target: 3 }
+    case 'challenge_1': return { current: ctx ? ctx.clearedChallenges : Object.values(profile?.challengeProgress || {}).filter((v) => (v?.stars || 0) >= 1).length, target: 1 }
+    case 'challenge_10': return { current: ctx ? ctx.clearedChallenges : Object.values(profile?.challengeProgress || {}).filter((v) => (v?.stars || 0) >= 1).length, target: 10 }
     case 'explore_10': return { current: Array.isArray(profile?.exploreDone) ? profile.exploreDone.length : 0, target: 10 }
     case 'explore_30': return { current: Array.isArray(profile?.exploreDone) ? profile.exploreDone.length : 0, target: 30 }
-    case 'explore_all_cats': return { current: countExploreCats(profile), target: 8 }
+    case 'explore_all_cats': return { current: ctx ? ctx.exploreCats : countExploreCats(profile), target: 8 }
     case 'pinyin_master': return { current: safeNum(c.pinyinConfuseRight), target: 30 }
     case 'phonics_star': return { current: safeNum(c.phonicsRight), target: 30 }
     case 'cn_reader_10': return { current: Array.isArray(profile?.chineseReadingDone) ? profile.chineseReadingDone.length : 0, target: 10 }
     case 'en_reader_10': return { current: Array.isArray(profile?.englishReadingDone) ? profile.englishReadingDone.length : 0, target: 10 }
     case 'math_brain_20': return { current: safeNum(c.mathBrainRight), target: 20 }
     case 'math_sprint_15': return { current: safeNum(c.mathSprintBest), target: 15 }
-    case 'srs_master_20': return { current: countMasteredVocab(profile), target: 20 }
-    case 'srs_master_100': return { current: countMasteredVocab(profile), target: 100 }
-    case 'focus_5': return { current: countFocusSessions(profile), target: 5 }
-    case 'focus_20': return { current: countFocusSessions(profile), target: 20 }
-    case 'pet_collector_2': return { current: petInfo(profile?.pet || {}).unlockedSpecies.length, target: 2 }
-    case 'pet_collector_4': return { current: petInfo(profile?.pet || {}).unlockedSpecies.length, target: 4 }
+    case 'srs_master_20': return { current: ctx ? ctx.masteredVocab : countMasteredVocab(profile), target: 20 }
+    case 'srs_master_100': return { current: ctx ? ctx.masteredVocab : countMasteredVocab(profile), target: 100 }
+    case 'focus_5': return { current: ctx ? ctx.focusCount : countFocusSessions(profile), target: 5 }
+    case 'focus_20': return { current: ctx ? ctx.focusCount : countFocusSessions(profile), target: 20 }
+    case 'pet_collector_2': return { current: ctx ? ctx.petSpeciesCount : petInfo(profile?.pet || {}).unlockedSpecies.length, target: 2 }
+    case 'pet_collector_4': return { current: ctx ? ctx.petSpeciesCount : petInfo(profile?.pet || {}).unlockedSpecies.length, target: 4 }
     default: return { current: 0, target: 1 }
   }
 }
 
-/** 返回当前已满足条件但尚未拥有的徽章定义列表 */
+/** 返回当前已满足条件但尚未拥有的徽章定义列表（一次预计算共享上下文，避免重复全表扫描） */
 export function newlyEarnedBadges(profile, streak) {
+  const owned = new Set((profile?.badges || []).map((b) => (typeof b === 'string' ? b : b?.id)).filter(Boolean))
+  const candidates = BADGES.filter((b) => !owned.has(b.id))
+  if (!candidates.length) return []
+  const ctx = buildBadgeContext(profile, streak)
   const out = []
-  for (const b of BADGES) {
-    if (hasBadge(profile, b.id)) continue
-    const prog = getBadgeProgress(b.id, profile, streak)
+  for (const b of candidates) {
+    const prog = getBadgeProgress(b.id, profile, streak, ctx)
     if (prog.current >= prog.target) out.push(b)
   }
   return out
@@ -174,12 +192,6 @@ export function newlyEarnedBadges(profile, streak) {
 // 动态每日任务池（18 条任务分 3 个槽位，每天按孩子 ID + 日期稳定抽 3 条）
 // -------------------------------------------------------------------------
 export const ALL_QUESTS_BONUS_STARS = 10
-
-export const DAILY_QUESTS = [
-  { id: 'practice', name: '完成今日一练', desc: '做完每日一练全部题目', icon: '🎯', reward: 5, target: 1 },
-  { id: 'right10', name: '今日答对 10 题', desc: '任何模块答对都计数', icon: '✅', reward: 5, target: 10 },
-  { id: 'monster', name: '消灭 1 只错题怪兽', desc: '去成长宝库打败一只错题怪兽', icon: '⚔️', reward: 5, target: 1 },
-]
 
 export const DAILY_QUEST_POOL = [
   // 槽位 1：核心学科练一练（6 选 1）

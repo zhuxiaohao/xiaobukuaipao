@@ -59,10 +59,106 @@ function buildCspHeader() {
   }
 }
 
+let cachedHtmlHeaders = { key: '', headers: BASE_SECURITY_HEADERS }
+
 function htmlSecurityHeaders() {
+  const key = `${process.env.XIAOBU_CSP_MODE || 'enforce'}|${process.env.XIAOBU_PB_ORIGIN || ''}`
+  if (cachedHtmlHeaders.key === key) return cachedHtmlHeaders.headers
   const csp = buildCspHeader()
-  if (!csp) return BASE_SECURITY_HEADERS
-  return { ...BASE_SECURITY_HEADERS, [csp.name]: csp.value }
+  const headers = csp ? { ...BASE_SECURITY_HEADERS, [csp.name]: csp.value } : BASE_SECURITY_HEADERS
+  cachedHtmlHeaders = { key, headers }
+  return headers
+}
+
+// HTML 预转换与预压缩缓存（按文件路径 + mtimeMs + size 失效，避免每次请求同步读盘与 Brotli 压缩）
+const htmlStaticCache = new Map()
+const jsonBufferCache = new Map()
+const MAX_JSON_CACHE_ENTRIES = 64
+
+function precompressSync(rawBuf) {
+  if (rawBuf.length < GZIP_THRESHOLD) return { raw: rawBuf, br: null, gzip: null }
+  return {
+    raw: rawBuf,
+    br: zlib.brotliCompressSync(rawBuf, BROTLI_OPTS),
+    gzip: zlib.gzipSync(rawBuf),
+  }
+}
+
+function pickPrecompressed(entry, acceptEnc) {
+  if (entry.br && /\bbr\b/i.test(acceptEnc)) return { body: entry.br, encoding: 'br' }
+  if (entry.gzip && /\bgzip\b/i.test(acceptEnc)) return { body: entry.gzip, encoding: 'gzip' }
+  return { body: entry.raw, encoding: null }
+}
+
+function checkEtag304(req, res, etag, cacheControl, extraHeaders = {}) {
+  if (!etag) return false
+  const quoted = `"${etag}"`
+  const inm = String(req.headers['if-none-match'] || '').trim()
+  if (inm === quoted || inm === `W/${quoted}`) {
+    res.writeHead(304, {
+      ...BASE_SECURITY_HEADERS,
+      ...requestIdHeaders(req),
+      ETag: quoted,
+      'Cache-Control': cacheControl,
+      Vary: 'Accept-Encoding',
+      ...extraHeaders,
+    })
+    res.end()
+    return true
+  }
+  return false
+}
+
+/** 路由入口前置 304 短路 + 预序列化/预压缩 JSON 响应缓存（热路径零拷贝、零重复压缩） */
+export async function sendCachedJson(req, res, { etag, getPayload, cacheControl = 'no-cache', extraHeaders = {} }) {
+  const isAdminApi = String(req?.url || '').startsWith('/manage-api/admin/')
+  const effectiveCache = isAdminApi ? 'no-store' : cacheControl
+  if (!isAdminApi && checkEtag304(req, res, etag, effectiveCache, extraHeaders)) return
+  let entry = etag && !isAdminApi ? jsonBufferCache.get(etag) : null
+  if (!entry) {
+    const rawBuf = Buffer.from(JSON.stringify(getPayload()), 'utf8')
+    if (rawBuf.length >= ASYNC_COMPRESS_THRESHOLD) {
+      const [br, gzip] = await Promise.all([
+        brotliCompressAsync(rawBuf, BROTLI_OPTS),
+        gzipAsync(rawBuf),
+      ])
+      entry = { raw: rawBuf, br, gzip }
+    } else {
+      entry = precompressSync(rawBuf)
+    }
+    if (etag && !isAdminApi) {
+      if (jsonBufferCache.size >= MAX_JSON_CACHE_ENTRIES) {
+        jsonBufferCache.delete(jsonBufferCache.keys().next().value)
+      }
+      jsonBufferCache.set(etag, entry)
+    }
+  } else {
+    jsonBufferCache.delete(etag)
+    jsonBufferCache.set(etag, entry)
+  }
+  const acceptEnc = String(req.headers['accept-encoding'] || '')
+  const { body, encoding } = pickPrecompressed(entry, acceptEnc)
+  res.writeHead(200, {
+    ...BASE_SECURITY_HEADERS,
+    ...requestIdHeaders(req),
+    ...(etag && !isAdminApi ? { ETag: `"${etag}"` } : {}),
+    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Length': body.length,
+    'Cache-Control': effectiveCache,
+    ...(encoding ? { 'Content-Encoding': encoding, Vary: 'Accept-Encoding' } : {}),
+    ...extraHeaders,
+  })
+  res.end(req.method === 'HEAD' ? undefined : body)
+}
+
+export function invalidateJsonCache(prefix = '') {
+  if (!prefix) {
+    jsonBufferCache.clear()
+    return
+  }
+  for (const k of jsonBufferCache.keys()) {
+    if (k.startsWith(prefix)) jsonBufferCache.delete(k)
+  }
 }
 
 function compressBufferSync(rawBuf, acceptEnc) {
@@ -208,8 +304,14 @@ export function safeDecode(value) {
 }
 
 export function isInside(base, file) {
+  const resolvedBase = path.resolve(base)
   const resolved = path.resolve(file)
-  return resolved === base || resolved.startsWith(base + path.sep)
+  if (process.platform === 'win32') {
+    const b = resolvedBase.toLowerCase()
+    const f = resolved.toLowerCase()
+    return f === b || f.startsWith(b + path.sep)
+  }
+  return resolved === resolvedBase || resolved.startsWith(resolvedBase + path.sep)
 }
 
 export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', transformHtml = null } = {}) {
@@ -222,10 +324,17 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
   if (!st.isFile()) return false
 
   if (transformHtml) {
-    const html = transformHtml(readFileSync(file, 'utf8'))
-    const rawBuf = Buffer.from(html, 'utf8')
+    const resolvedFile = path.resolve(file)
+    const flagKey = transformHtml ? 't' : 'p'
+    const cacheKey = `${resolvedFile}:${flagKey}`
+    let entry = htmlStaticCache.get(cacheKey)
+    if (!entry || entry.mtimeMs !== st.mtimeMs || entry.size !== st.size) {
+      const html = transformHtml(readFileSync(resolvedFile, 'utf8'))
+      entry = { mtimeMs: st.mtimeMs, size: st.size, ...precompressSync(Buffer.from(html, 'utf8')) }
+      htmlStaticCache.set(cacheKey, entry)
+    }
     const acceptEnc = String(req.headers['accept-encoding'] || '')
-    const { body, encoding } = compressBufferSync(rawBuf, acceptEnc)
+    const { body, encoding } = pickPrecompressed(entry, acceptEnc)
     res.writeHead(200, {
       ...htmlSecurityHeaders(),
       ...requestIdHeaders(req),
@@ -253,6 +362,12 @@ export function serveStaticFile(req, res, file, { cacheControl = 'no-cache', tra
     if (match) {
       let start = match[1] === '' ? null : Number(match[1])
       let end = match[2] === '' ? null : Number(match[2])
+      if (start === null && end === null) {
+        headers['Content-Range'] = `bytes */${st.size}`
+        res.writeHead(416, headers)
+        res.end()
+        return true
+      }
       if (start === null && end !== null) {
         start = Math.max(0, st.size - end)
         end = st.size - 1

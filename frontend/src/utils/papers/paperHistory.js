@@ -18,7 +18,7 @@ export function getPaperRecord(profile, paperId) {
 }
 
 /** 按百分制分数评定星级（>=95 三星，>=85 二星，>=60 一星） */
-export function scoreToStars(score) {
+function scoreToStars(score) {
   const s = Number(score) || 0
   if (s >= 95) return 3
   if (s >= 85) return 2

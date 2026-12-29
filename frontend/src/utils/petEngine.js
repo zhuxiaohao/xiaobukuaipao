@@ -327,7 +327,8 @@ export function derivePetFromTotalExp(totalExp = 0) {
 
 /** 惰性计算心情衰减：超过 24 小时未互动，每天 -10，最低保底 40 */
 export function calculateMoodDecay(state, now = new Date()) {
-  const baseMood = Math.min(100, Math.max(40, Number(state?.mood ?? 80)))
+  const rawMood = Number(state?.mood)
+  const baseMood = Number.isFinite(rawMood) ? Math.min(100, Math.max(40, rawMood)) : 80
   const lastMs = state?.lastInteractAt ? new Date(state.lastInteractAt).getTime() : NaN
   if (!Number.isFinite(lastMs)) return baseMood
   const diffDays = Math.floor((now.getTime() - lastMs) / (1000 * 60 * 60 * 24))

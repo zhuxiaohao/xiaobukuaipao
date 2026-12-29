@@ -5,6 +5,6 @@ export {
   generatePaper, gradeQuestion, formatPaperStarRating, formatUserAnswer, formatCorrectAnswer, toWrongQuestionEntry,
 } from './lowGrade.js'
 export {
-  USE_PARAMETRIC_ENGINE, hasTermEngine, ALL_PAPER_TERMS, HIGHER_TERM_CONFIGS,
+  USE_PARAMETRIC_ENGINE, hasTermEngine, ALL_PAPER_TERMS,
   getHigherTermUnits, getHigherTermModes, generateHigherPaper,
 } from './higherEngine.js'

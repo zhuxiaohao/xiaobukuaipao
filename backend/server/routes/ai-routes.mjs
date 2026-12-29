@@ -19,10 +19,6 @@ const SYSTEM_PROMPTS = {
   'explain-mistake': '你是一位耐心的小学老师，用3步以内简单易懂的中文引导孩子自己找出答案，不要直接批评，不要使用 Markdown 标记。',
 }
 
-function todayKey(nowMs) {
-  return localDateStr(new Date(nowMs))
-}
-
 function extractText(data) {
   if (typeof data === 'string') return data
   const content = data?.choices?.[0]?.message?.content
@@ -61,7 +57,7 @@ export function createAiRoutes({
   }
 
   function usedToday() {
-    return dailyUsage.get(todayKey(now())) || 0
+    return dailyUsage.get(localDateStr(new Date(now()))) || 0
   }
 
   function status() {
@@ -81,13 +77,21 @@ export function createAiRoutes({
       return { ok: true }
     }
     if (rec.count >= IP_MAX_REQUESTS) {
+      ipWindows.delete(ip)
+      ipWindows.set(ip, rec)
       return { ok: false, retryAfter: Math.ceil((rec.resetAt - ts) / 1000) }
     }
     rec.count++
-    // 容量保护，防止恶意 IP 刷爆内存
+    ipWindows.delete(ip)
+    ipWindows.set(ip, rec)
+    // 容量保护：先淘汰过期窗口，再按 LRU 顺序淘汰最久未活跃项
     if (ipWindows.size > 2000) {
-      const oldest = ipWindows.keys().next().value
-      ipWindows.delete(oldest)
+      for (const [k, v] of ipWindows) {
+        if (v.resetAt <= ts) ipWindows.delete(k)
+      }
+      while (ipWindows.size > 2000) {
+        ipWindows.delete(ipWindows.keys().next().value)
+      }
     }
     return { ok: true }
   }
@@ -109,6 +113,7 @@ export function createAiRoutes({
     try {
       const res = await fetchImpl(safeUrl, {
         method: 'POST',
+        redirect: 'error',
         signal: ctrl.signal,
         headers: {
           'Content-Type': 'application/json',
@@ -188,7 +193,7 @@ export function createAiRoutes({
     const prompt = isRetell
       ? `题目：${input.question}\n孩子讲解：${input.second}`
       : `题目：${input.question}\n孩子回答：${input.second || '未作答'}`
-    const quotaKey = todayKey(now())
+    const quotaKey = localDateStr(new Date(now()))
     const usedBefore = dailyUsage.get(quotaKey) || 0
     if (usedBefore >= cfg.dailyLimit) {
       return sendJson(req, res, 429, { error: '今日 AI 辅学额度已用完，请明天再来' }, {

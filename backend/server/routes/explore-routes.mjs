@@ -2,7 +2,8 @@
 // 探索馆内容管理与公开查询路由
 // =========================================================================
 import { getSeasonalSpotlight } from '../lib/seasonal-explore.mjs'
-import { readJsonBody, sendJson } from '../lib/http.mjs'
+import { readJsonBody, sendCachedJson, sendJson } from '../lib/http.mjs'
+import { localDateStr } from '../../../shared/date-rng.mjs'
 
 export function createExploreRoutes({ exploreStore, audit }) {
   async function handlePublic(req, res, pathname, url) {
@@ -11,15 +12,24 @@ export function createExploreRoutes({ exploreStore, audit }) {
       const category = url.searchParams.get('category') || ''
       const sinceRaw = url.searchParams.get('sinceRevision')
       const sinceRevision = sinceRaw !== null && sinceRaw !== '' && /^\d+$/.test(sinceRaw) ? Number(sinceRaw) : null
-      const data = exploreStore.getPublicExplore({ category, sinceRevision })
-      sendJson(req, res, 200, data, { etag: `exp-r${data.revision}-${category || 'all'}`, cacheControl: 'no-cache' })
+      const rev = exploreStore.readExploreStore().revision
+      const etag = sinceRevision !== null ? '' : `exp-r${rev}-${category || 'all'}`
+      await sendCachedJson(req, res, {
+        etag,
+        getPayload: () => exploreStore.getPublicExplore({ category, sinceRevision }),
+        cacheControl: 'no-cache',
+      })
       return true
     }
     if (pathname === '/manage-api/explore/seasonal') {
       const dateParam = url.searchParams.get('date') || ''
-      const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : undefined
-      const pub = exploreStore.getPublicExplore()
-      sendJson(req, res, 200, getSeasonalSpotlight(date, { customItems: pub.items }), { cacheControl: 'no-cache' })
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : localDateStr()
+      const rev = exploreStore.readExploreStore().revision
+      await sendCachedJson(req, res, {
+        etag: `exp-seasonal-r${rev}-${date}`,
+        getPayload: () => getSeasonalSpotlight(date, { customItems: exploreStore.getPublicExplore().items }),
+        cacheControl: 'no-cache',
+      })
       return true
     }
     return false

@@ -89,11 +89,11 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     }
   }
 
-  async function buildWeeklyPack(termId, dateStr, feedUrl) {
+  async function buildWeeklyPack(termId, dateStr, feedUrl, prefetchedTheme = undefined) {
     const week = weekStartStr(dateStr)
     const term = getTerms()[termId]
     const meta = termMeta(termId, term)
-    let theme = await fetchFeedTheme(feedUrl, dateStr)
+    let theme = prefetchedTheme !== undefined ? prefetchedTheme : await fetchFeedTheme(feedUrl, dateStr)
     if (!theme) theme = pickLocalWeeklyTheme(dateStr)
     const rnd = mulberry32(hashSeed(`weekly:${week}:${termId}`))
     return {
@@ -137,6 +137,12 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
     const failedValidation = []
     try {
       const feedUrl = state.settings.feedUrl || ''
+      const week = weekStartStr(date)
+      const needsWeekly = termIds().some((termId) => {
+        const ex = state.packs.find((p) => p.id === `weekly-${week}-${termId}`)
+        return !ex || (force && ex.status !== 'published')
+      })
+      const sharedWeeklyTheme = needsWeekly ? await fetchFeedTheme(feedUrl, date) : null
       for (const termId of termIds()) {
         const dailyId = `daily-${date}-${termId}`
         const existingDaily = state.packs.find((p) => p.id === dailyId)
@@ -159,7 +165,7 @@ function createContentPipeline({ dataFile, getTerms, onAudit = () => {} }) {
         const weeklyId = `weekly-${week}-${termId}`
         const existingWeekly = state.packs.find((p) => p.id === weeklyId)
         if (!existingWeekly || (force && existingWeekly.status !== 'published')) {
-          const pack = await buildWeeklyPack(termId, date, feedUrl)
+          const pack = await buildWeeklyPack(termId, date, feedUrl, sharedWeeklyTheme)
           if (existingWeekly) {
             Object.assign(existingWeekly, {
               content: pack.content,

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { TERM_LABELS, clone, flattenTerm, sortTermIds, termMeta, termStats } from '../lib/term-format.mjs'
 import { validateTerm } from '../lib/validate.mjs'
 import { migrateCurriculumFile } from '../migrate-terms.mjs'
-import { isInside, readJsonBody, sendJson } from '../lib/http.mjs'
+import { invalidateJsonCache, isInside, readJsonBody, sendCachedJson, sendJson } from '../lib/http.mjs'
 import { localDateStr } from '../../../shared/date-rng.mjs'
 
 const SEED_SCRIPT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'seed.mjs')
@@ -112,7 +112,39 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
   }
 
   const termOrder = () => sortTermIds(state.terms)
-  const termHash = (term) => crypto.createHash('sha256').update(JSON.stringify(flattenTerm(term)), 'utf8').digest('hex').slice(0, 16)
+  let publicCache = { rev: -1, order: null, flatTerms: new Map(), hashes: new Map(), curriculum: null, manifestKey: '', manifest: null }
+
+  function resetPublicCache() {
+    publicCache = { rev: state.revision, order: null, flatTerms: new Map(), hashes: new Map(), curriculum: null, manifestKey: '', manifest: null }
+    invalidateJsonCache('cur-')
+    invalidateJsonCache('man-')
+    invalidateJsonCache('term-')
+  }
+
+  function ensurePublicOrder() {
+    if (publicCache.rev !== state.revision) resetPublicCache()
+    if (!publicCache.order) publicCache.order = termOrder()
+    return publicCache.order
+  }
+
+  function getCachedFlatTerm(id) {
+    if (publicCache.rev !== state.revision) resetPublicCache()
+    if (!publicCache.flatTerms.has(id)) {
+      publicCache.flatTerms.set(id, flattenTerm(state.terms[id], id))
+    }
+    return publicCache.flatTerms.get(id)
+  }
+
+  const termHash = (term, id = '') => {
+    if (id) {
+      if (publicCache.rev !== state.revision) resetPublicCache()
+      if (!publicCache.hashes.has(id)) {
+        publicCache.hashes.set(id, crypto.createHash('sha256').update(JSON.stringify(getCachedFlatTerm(id)), 'utf8').digest('hex').slice(0, 16))
+      }
+      return publicCache.hashes.get(id)
+    }
+    return crypto.createHash('sha256').update(JSON.stringify(flattenTerm(term)), 'utf8').digest('hex').slice(0, 16)
+  }
 
   function listSnapshots() {
     if (!existsSync(snapshotsDir)) return []
@@ -159,26 +191,34 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
     const tmp = `${dataFile}.${process.pid}.${Date.now()}.tmp`
     writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8')
     renameSync(tmp, dataFile)
+    resetPublicCache()
   }
 
   function buildPublicCurriculum() {
+    const order = ensurePublicOrder()
+    if (publicCache.curriculum) return publicCache.curriculum
     const terms = {}
-    const order = termOrder()
-    for (const id of order) terms[id] = flattenTerm(state.terms[id], id)
-    return { revision: state.revision, updatedAt: state.updatedAt, order, terms }
+    for (const id of order) terms[id] = getCachedFlatTerm(id)
+    publicCache.curriculum = { revision: state.revision, updatedAt: state.updatedAt, order, terms }
+    return publicCache.curriculum
   }
 
-  function buildSyncManifest() {
+  function buildSyncManifest(packsInfo = null) {
+    const order = ensurePublicOrder()
+    const info = packsInfo || getPipeline().getManifestInfo()
+    const key = `${state.revision}:${info?.revision ?? 0}:${info?.hash || ''}:${info?.rolloutPercent ?? 100}`
+    if (publicCache.manifestKey === key && publicCache.manifest) return publicCache.manifest
     const terms = {}
-    for (const id of termOrder()) terms[id] = { hash: termHash(state.terms[id]) }
-    const packsInfo = getPipeline().getManifestInfo()
-    return {
+    for (const id of order) terms[id] = { hash: termHash(state.terms[id], id) }
+    publicCache.manifestKey = key
+    publicCache.manifest = {
       revision: state.revision,
       updatedAt: state.updatedAt,
-      rolloutPercent: packsInfo.rolloutPercent,
+      rolloutPercent: info.rolloutPercent,
       terms,
-      packs: packsInfo,
+      packs: info,
     }
+    return publicCache.manifest
   }
 
   function adminTerm(id) {
@@ -246,20 +286,32 @@ export function createCurriculumRoutes({ dataDir, seedFile, audit, auth, getPipe
   async function handlePublic(req, res, pathname) {
     if (req.method !== 'GET') return false
     if (pathname === '/manage-api/curriculum') {
-      sendJson(req, res, 200, buildPublicCurriculum(), { etag: `cur-r${state.revision}`, cacheControl: 'no-cache' })
+      await sendCachedJson(req, res, {
+        etag: `cur-r${state.revision}`,
+        getPayload: buildPublicCurriculum,
+        cacheControl: 'no-cache',
+      })
       return true
     }
     if (pathname === '/manage-api/sync/manifest') {
-      const manifest = buildSyncManifest()
-      sendJson(req, res, 200, manifest, { etag: `man-r${state.revision}-p${manifest.packs?.revision ?? 0}`, cacheControl: 'no-cache' })
+      const packsInfo = getPipeline().getManifestInfo()
+      await sendCachedJson(req, res, {
+        etag: `man-r${state.revision}-p${packsInfo?.revision ?? 0}-${packsInfo?.hash || ''}`,
+        getPayload: () => buildSyncManifest(packsInfo),
+        cacheControl: 'no-cache',
+      })
       return true
     }
     const syncTermMatch = /^\/manage-api\/sync\/terms\/([a-zA-Z0-9_]+)$/.exec(pathname)
     if (syncTermMatch) {
       const id = syncTermMatch[1]
       if (!state.terms[id]) return sendJson(req, res, 404, { error: '学段不存在' }), true
-      const hash = termHash(state.terms[id])
-      sendJson(req, res, 200, { id, hash, term: flattenTerm(state.terms[id], id) }, { etag: `term-${id}-${hash}`, cacheControl: 'no-cache' })
+      const hash = termHash(state.terms[id], id)
+      await sendCachedJson(req, res, {
+        etag: `term-${id}-${hash}`,
+        getPayload: () => ({ id, hash, term: getCachedFlatTerm(id) }),
+        cacheControl: 'no-cache',
+      })
       return true
     }
     return false
